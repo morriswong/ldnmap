@@ -126,6 +126,7 @@ build stops and the tests fail otherwise, and each declared code must appear in 
 | Bromley | BAR, BB, BEC, CH, D, E, ELM, F, FV, G, H, I, J, K, LB*, LIN, M, MAP, N, PGE, PLD, R, S, T, U, W, WAL, WG, WMR, WR, Z1, Z2/3/4, Z5 |
 | Ealing | MM1 |
 | Havering | GP6 |
+| Hounslow | TRS, KBR |
 
 Barnet and Hillingdon publish no zone boundaries at all (borough outline only).
 

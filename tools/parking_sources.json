@@ -12943,9 +12943,135 @@
        "to": "18:30"
       }
      ]
+    },
+    "CIW": {
+     "name": "Capital Interchange Way",
+     "hours": "Mon-Sat 7am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "07:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "HH": {
+     "name": "Hounslow Heath",
+     "hours": "Mon-Sat 9am-5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ]
+    },
+    "MW": {
+     "name": "Mill Way",
+     "hours": "Mon-Fri 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "TRS": {
+     "name": "Twickenham Road Shoppers",
+     "hours": "Mon-Sat 9.30am-5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:30",
+       "to": "17:00"
+      }
+     ]
+    },
+    "VFN": {
+     "name": "Vicarage Farm Road North",
+     "hours": "Mon-Sat 8am-6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ]
+    },
+    "VFS": {
+     "name": "Vicarage Farm Road South",
+     "hours": "Mon-Sat 7am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "07:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "KBR": {
+     "name": "Kew Bridge Road",
+     "hours": "Mon-Sun 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
     }
    },
-   "notes": "Zones traced from the council’s interactive CPZ map (its map images are placed exactly, about 2 m per pixel) and named from its own pop-ups. Bedford Park, Central Chiswick, Chiswick Mall, East Chiswick (and its extension), Chrislea Close, Hounslow West, Osborne Road and North Feltham Trading Estate have outlines that aren’t closed there, so their shapes come from asking the map which zone each point is in (to about 25 m; tools/hounslow_zones.py). Hours for the Chiswick zones are from the council’s 2026 traffic orders. The council says its map is guidance only.",
+   "notes": "Zones traced from the council’s interactive CPZ map (its map images are placed exactly, about 2 m per pixel) and named from its own pop-ups. Bedford Park, Central Chiswick, Chiswick Mall, East Chiswick (and its extension), Chrislea Close, Hounslow West, Osborne Road and North Feltham Trading Estate, several small zones and part of Hounslow Town Centre North have outlines that aren’t closed there, so their shapes come from asking the map which zone each point is in (edges to a few metres; check them with tools/hounslow_zones.py). Hours for the Chiswick zones are from the council’s 2026 traffic orders. The council says its map is guidance only.",
    "polygons": {
     "type": "file",
     "path": "hounslow.geojson",
@@ -13083,6 +13209,10 @@
      ],
      "note": "Since August 2025. Pay-only bays, and part of Chiswick Common Road, are still Mon–Sat."
     }
+   },
+   "notDrawn": {
+    "TRS": "On the council map, but its position couldn’t be found again to trace it.",
+    "KBR": "On the council map, but its position couldn’t be found again to trace it."
    }
   },
   "walthamforest": {
