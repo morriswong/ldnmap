@@ -12,7 +12,8 @@ const STATIONS = [/api\.tfl\.gov\.uk/, () => reply({ stopPoints: [
   { commonName: 'Westminster Underground Station', lat: 51.501, lon: -0.125 }] })];
 const ISO = [/isochrone\/v1/, () => reply(isochrones())];
 const SQUARE = { type: 'Polygon', coordinates: [[[-0.2, 51.48], [-0.19, 51.48], [-0.19, 51.49], [-0.2, 51.49], [-0.2, 51.48]]] };
-const BOUNDARY = [/api\.os\.uk/, () => reply({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: SQUARE }] })];
+const AT_POSTCODE = (lat, lng) => [/api\.postcodes\.io\/postcodes\/[A-Z0-9]+$/, () => reply({ status: 200, result: { latitude: lat, longitude: lng } })];
+const POSTCODE = AT_POSTCODE(51.485, -0.195);
 
 // Values made inside the page's own script realm, as plain ones that deepEqual can compare.
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -113,7 +114,7 @@ test('search opened from the travel view goes back to it', async () => {
 });
 
 test('picking a postcode from the travel view takes the old view off the map', async () => {
-  const app = loadApp({ routes: [ISO, STATIONS, BOUNDARY] });
+  const app = loadApp({ routes: [ISO, STATIONS, POSTCODE] });
   await travel(app);
   app.openSearchOverlay();
   app.overlayInput.value = 'sw6 1aa';
@@ -121,8 +122,8 @@ test('picking a postcode from the travel view takes the old view off the map', a
   await settle();
   assert.equal(app.appState, 'modepicker');
   assert.equal(app.lastSearchQuery, 'sw6 1aa');
-  assert.equal(app.marker, null, 'the previous place’s pin is gone');
-  assert.deepEqual(app.map.layerIds(), ['postcode-fill', 'postcode-line']);
+  assert.deepEqual(plain(app.marker.lngLat), [-0.195, 51.485], 'the pin has moved to the postcode');
+  assert.deepEqual(app.map.layerIds(), []);
   app.closePostcodeChip();
   assert.equal(app.appState, 'idle');
   assert.deepEqual(app.map.layerIds(), []);
@@ -140,54 +141,51 @@ test('the back button on the travel card clears the view and its link', async ()
   assert.equal(app.appState, 'idle');
 });
 
-test('a postcode with no boundary still gets working buttons, from its centre', async () => {
-  const app = loadApp({ routes: [
-    [/api\.os\.uk/, () => reply({ type: 'FeatureCollection', features: [] })],
-    [/api\.postcodes\.io\/postcodes\/SW1A1AA/, () => reply({ status: 200, result: { latitude: 51.501, longitude: -0.1416 } })]] });
-  app.goToPostcode('SW1A 1AA');
+test('a bare postcode gets its pin and working buttons from its centre, with no outline', async () => {
+  const app = loadApp({ routes: [POSTCODE] });
+  app.goToPostcode('SW6 1AA');
   assert.equal(app.el('postcode-cta-btn').disabled, true);
   assert.equal(app.el('postcode-park-btn').disabled, true, 'no point to look up parking for yet');
   await settle();
   assert.equal(app.el('postcode-cta-btn').disabled, false);
   assert.equal(app.el('postcode-park-btn').disabled, false);
   assert.equal(app.el('pc-st').classList.contains('is-loading'), false);
-  assert.equal(app.el('pc-st').textContent, 'Boundary unavailable — showing postcode centre');
-  assert.deepEqual([app.pendingPlace.lat, app.pendingPlace.lng], [51.501, -0.1416]);
+  assert.equal(app.el('pc-st').textContent, '');
+  assert.deepEqual([app.pendingPlace.lat, app.pendingPlace.lng], [51.485, -0.195]);
+  assert.deepEqual(plain(app.marker.lngLat), [-0.195, 51.485]);
+  assert.deepEqual(app.map.layerIds(), []);
+  assert.equal(app.fetched.filter((u) => /os\.uk/.test(u)).length, 0, 'nothing is asked of Ordnance Survey');
 });
 
-test('a boundary drawn from its postcode enables the card and is cached', async () => {
-  const app = loadApp({ routes: [BOUNDARY] });
-  app.goToPostcode('SW6 1AA');
+test('a searched place with a postcode needs no lookup and keeps its own point', async () => {
+  const app = loadApp();
+  app.goToPlace({ name: 'The Office', postcode: 'SW6 1AA', lat: 51.4851, lng: -0.1953 });
   await settle();
-  assert.deepEqual(app.map.layerIds(), ['postcode-fill', 'postcode-line']);
   assert.equal(app.el('postcode-cta-btn').disabled, false);
-  assert.ok(Math.abs(app.pendingPlace.lat - 51.485) < 1e-9);
-  assert.ok(app.storage.has('pc:SW6 1AA'));
-  assert.equal(app.map.getPadding().top, 0, 'fitting the boundary leaves no padding on the map');
+  assert.equal(app.el('postcode-park-btn').disabled, false);
+  assert.equal(app.el('pc-st').textContent, '');
+  assert.deepEqual([app.pendingPlace.lat, app.pendingPlace.lng], [51.4851, -0.1953]);
+  assert.equal(app.fetched.filter((u) => /postcodes\.io|os\.uk/.test(u)).length, 0);
 });
 
-test('a boundary that arrives after its card closed is not drawn', async () => {
-  const os = deferred();
-  const app = loadApp({ routes: [[/api\.os\.uk/, () => os.promise]] });
+test('a postcode that answers after its card closed puts no pin down', async () => {
+  const answer = deferred();
+  const app = loadApp({ routes: [[/api\.postcodes\.io/, () => answer.promise]] });
   app.goToPostcode('SW6 1AA');
   app.closePostcodeChip();
-  os.resolve(reply({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: SQUARE }] }));
+  answer.resolve(reply({ status: 200, result: { latitude: 51.485, longitude: -0.195 } }));
   await settle();
-  assert.deepEqual(app.map.layerIds(), []);
-  assert.equal(app.postcodeLayer, null);
-  assert.equal(app.fetched.filter((u) => /postcodes\.io/.test(u)).length, 0);
+  assert.equal(app.marker, null);
+  assert.equal(app.pendingPlace, null);
 });
 
-test('a damaged cache entry is ignored, and expired ones are cleared at startup', async () => {
-  const old = JSON.stringify({ ts: Date.now() - 31 * 24 * 60 * 60 * 1000, geojson: {}, stations: [] });
+test('expired station lists and old postcode outlines are cleared at startup', () => {
+  const old = JSON.stringify({ ts: Date.now() - 31 * 24 * 60 * 60 * 1000, stations: [] });
   const fresh = JSON.stringify({ ts: Date.now(), stations: [] });
-  const app = loadApp({ routes: [BOUNDARY], storage: {
-    'pc:SW6 1AA': '{not json', 'pc:E8 4QN': old, 'st:51.501,-0.125': old, 'st:51.500,-0.120': fresh,
+  const app = loadApp({ storage: {
+    'pc:SW6 1AA': '{not json', 'pc:E8 4QN': fresh, 'st:51.501,-0.125': old, 'st:51.500,-0.120': fresh,
     'recent_searches': '[]', 'ldnmap:fuelLast': '{"location":"E8","fuel":"E10"}' } });
   assert.deepEqual([...app.storage.keys()].sort(), ['ldnmap:fuelLast', 'recent_searches', 'st:51.500,-0.120']);
-  app.goToPostcode('SW6 1AA');
-  await settle();
-  assert.deepEqual(app.map.layerIds(), ['postcode-fill', 'postcode-line']);
 });
 
 test('two quick theme toggles put each layer back once and keep them tracked', async () => {
@@ -207,9 +205,8 @@ test('two quick theme toggles put each layer back once and keep them tracked', a
 });
 
 test('putting the layers back twice on one style is harmless', async () => {
-  const app = loadApp({ routes: [ISO, STATIONS, BOUNDARY] });
+  const app = loadApp({ routes: [ISO, STATIONS, POSTCODE] });
   await travel(app);
-  app.addPostcodeLayers({ type: 'Feature', properties: {}, geometry: SQUARE });
   const before = app.map.layerIds().slice().sort();
   app.rehydrateLayers();
   app.rehydrateLayers();
@@ -482,9 +479,9 @@ test('park near here: the place card has the button, usable once the place has a
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<button class="park-cta" id="postcode-park-btn" type="button" onclick="openParkNear\(\)" disabled>/);
   assert.ok(html.indexOf('id="postcode-park-btn"') < html.indexOf('id="postcode-cta-btn"'), 'above Check Travel Time');
-  const app = loadApp({ routes: [BOUNDARY].concat(parkRoutes()) });
+  const app = loadApp({ routes: [POSTCODE].concat(parkRoutes()) });
   app.goToPostcode('SW6 1AA');
-  assert.equal(app.el('postcode-park-btn').disabled, true, 'a bare postcode has no point until its boundary loads');
+  assert.equal(app.el('postcode-park-btn').disabled, true, 'a bare postcode has no point until its lookup answers');
   await settle();
   assert.equal(app.el('postcode-park-btn').disabled, false);
   // Straight to the results for now, with no stay chosen: no plan screen first.
@@ -1327,10 +1324,8 @@ test('congestion charge: only the newest pick counts while the zone loads', asyn
   assert.equal(app.cczOn, false);
 });
 
-test('congestion charge: a postcode in the zone turns it on once its boundary has loaded', async () => {
-  const COVENT_GARDEN = { type: 'Polygon', coordinates: [[[-0.1245, 51.5115], [-0.1235, 51.5115], [-0.1235, 51.5120], [-0.1245, 51.5120], [-0.1245, 51.5115]]] };
-  const app = loadApp({ now: FRI_3PM, routes: [...CCZ,
-    [/api\.os\.uk/, () => reply({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: COVENT_GARDEN }] })]] });
+test('congestion charge: a postcode in the zone turns it on once its lookup has answered', async () => {
+  const app = loadApp({ now: FRI_3PM, routes: [...CCZ, AT_POSTCODE(51.51175, -0.124)] });
   app.goToPostcode('WC2E 9DD');
   assert.equal(app.fetched.filter((u) => /ccz\.geojson/.test(u)).length, 0, 'no coordinates yet');
   await settle();
@@ -1580,7 +1575,7 @@ const geo = (answer) => ({ geolocation: { calls: 0, getCurrentPosition(ok, fail,
 const REVERSE = (pc) => [/api\.postcodes\.io\/postcodes\?lon=/, () => reply({ status: 200, result: pc ? [{ postcode: pc }] : null })];
 
 test('locate me: your location opens as the place, on your exact point, with its postcode as the label', async () => {
-  const app = loadApp({ routes: [REVERSE('SW6 1AA'), BOUNDARY], navigator: geo(HERE) });
+  const app = loadApp({ routes: [REVERSE('SW6 1AA'), POSTCODE], navigator: geo(HERE) });
   app.el('locate-fab').dispatch('click');
   assert.equal(app.el('locate-fab').getAttribute('aria-busy'), 'true');
   await settle();
@@ -1593,7 +1588,7 @@ test('locate me: your location opens as the place, on your exact point, with its
   assert.equal(app.el('pc-label').textContent, 'Your location');
   assert.equal(app.el('pc-badge').textContent, 'SW6 1AA');
   await settle();
-  // The boundary loaded, but the place stays where you are and the view isn't refitted to it.
+  // The place stays where you are and the view isn't refitted to it.
   assert.equal(app.pendingPlace.lat, HERE.lat);
   assert.equal(app.pendingPlace.lng, HERE.lng);
   assert.equal(app.el('postcode-park-btn').disabled, false, 'Park near here is ready');
@@ -1629,7 +1624,7 @@ test('locate me: a refusal or a failure says so, and nothing moves', async () =>
 
 test('locate me: with Park near here open, it looks again from where you are', async () => {
   const here = cAt(150);
-  const app = loadApp({ routes: [...cczParkRoutes(), REVERSE('EC2V 7AA'), BOUNDARY], navigator: geo({ lat: here[1], lng: here[0] }), now: FRI_3PM });
+  const app = loadApp({ routes: [...cczParkRoutes(), REVERSE('EC2V 7AA'), POSTCODE], navigator: geo({ lat: here[1], lng: here[0] }), now: FRI_3PM });
   await openCczPark(app);
   assert.equal(app.parkPlace.name, 'The Office');
   await app.locateMe();

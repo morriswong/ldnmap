@@ -1,18 +1,19 @@
 var MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
-var OS_TOKEN = '__OS_TOKEN__';
 mapboxgl.accessToken = MAPBOX_TOKEN;
 var COLORS = ['#2ecc71','#3498db','#f39c12','#e74c3c'];
 var MINS = [5,10,15,20];
 var PC_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
-var CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // postcode boundaries, station lists and the last view are kept 30 days
+var CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // station lists and the last view are kept 30 days
 
-// Cached boundaries and station lists are only read again if the same place comes up,
-// so expired ones would otherwise sit in localStorage until it fills.
+// Cached station lists are only read again if the same place comes up, so expired ones would
+// otherwise sit in localStorage until it fills. 'pc:' entries are postcode outlines, which the
+// app no longer draws; they go too.
 (function pruneCaches() {
   try {
     for (var i = localStorage.length - 1; i >= 0; i--) {
       var k = localStorage.key(i);
-      if (k.indexOf('pc:') !== 0 && k.indexOf('st:') !== 0) continue;
+      if (k.indexOf('pc:') === 0) { localStorage.removeItem(k); continue; }
+      if (k.indexOf('st:') !== 0) continue;
       var ts = 0;
       try { ts = JSON.parse(localStorage.getItem(k)).ts; } catch (e) {}
       if (!(Date.now() - ts < CACHE_TTL)) localStorage.removeItem(k);
@@ -113,63 +114,39 @@ function setState(newState) {
 // answer that arrives late (for a card since closed, or an earlier postcode) is dropped.
 var postcodeSeq = 0;
 
-function cachedPostcode(pc) {
-  try {
-    var entry = JSON.parse(localStorage.getItem('pc:' + pc));
-    return entry && Date.now() - entry.ts < CACHE_TTL ? entry.geojson : null;
-  } catch (e) { return null; }
-}
-
+// Put the card's postcode on the map. A searched place already has its coordinates; a bare
+// postcode gets its centre from postcodes.io (free). No outline is drawn: those came from a
+// paid Ordnance Survey service. An exact place (your location) keeps its own view.
 function searchPostcode(pc) {
   pc = pc.trim().toUpperCase();
   if (!pc) return;
   var seq = ++postcodeSeq;
-  setStatus('Fetching ' + pc + '…');
-
-  var cached = cachedPostcode(pc);
-  if (cached) { renderPostcode(cached, seq); return; }
-
-  var url = 'https://api.os.uk/features/ngd/ofa/v1/collections/asu-gbpcd-postcodeunitarea-1/items'
-    + '?filter=' + encodeURIComponent("postcode='" + pc + "'") + '&key=' + OS_TOKEN;
-
-  fetch(url)
-    .then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
-    .then(function(geo) {
-      if (seq !== postcodeSeq) return;
-      // Postcodes with no area of their own (one large building, a PO box) have no polygon.
-      if (!geo.features || geo.features.length === 0) throw new Error('no polygon');
-      try { localStorage.setItem('pc:' + pc, JSON.stringify({ geojson: geo, ts: Date.now() })); } catch(e) {}
-      renderPostcode(geo, seq);
-    })
-    .catch(function() { postcodeCentre(pc, seq); });
-}
-
-// No boundary to draw: find the postcode's centre instead, so its card still works.
-function postcodeCentre(pc, seq) {
-  if (seq !== postcodeSeq) return;
   function done(msg, isError) {
-    if (seq !== postcodeSeq) return;
     document.getElementById('pc-st').classList.remove('is-loading');
     setStatus(msg, isError);
   }
+  function show(lng, lat) {
+    postcodeReady();
+    if (!(pendingPlace && pendingPlace.exact)) map.flyTo({ center: [lng, lat], zoom: 16 });
+    done('');
+  }
+  if (pendingPlace && (pendingPlace.lat || pendingPlace.lng)) { show(pendingPlace.lng, pendingPlace.lat); return; }
+
+  setStatus('Fetching ' + pc + '…');
   fetch('https://api.postcodes.io/postcodes/' + pc.replace(/\s+/g, ''))
     .then(function(res) { return res.json(); })
     .then(function(data) {
       if (seq !== postcodeSeq) return;
       if (!(data.status === 200 && data.result && data.result.latitude)) { done('Postcode lookup failed.', true); return; }
-      var exact = !!(pendingPlace && pendingPlace.exact);
-      if (pendingPlace && !exact) {
-        pendingPlace.lat = data.result.latitude;
-        pendingPlace.lng = data.result.longitude;
+      var lat = data.result.latitude, lng = data.result.longitude;
+      if (pendingPlace) {
+        pendingPlace.lat = lat;
+        pendingPlace.lng = lng;
+        placeMarker(lat, lng);
       }
-      postcodeReady();
-      if (!exact) map.flyTo({ center: [data.result.longitude, data.result.latitude], zoom: 14 });
-      done('Boundary unavailable — showing postcode centre', false);
+      show(lng, lat);
     })
-    .catch(function() { done('Postcode lookup failed.', true); });
+    .catch(function() { if (seq === postcodeSeq) done('Postcode lookup failed.', true); });
 }
 
 // The card's place has its coordinates: its buttons can be used.
@@ -177,48 +154,6 @@ function postcodeReady() {
   document.getElementById('postcode-cta-btn').disabled = false;
   document.getElementById('postcode-park-btn').disabled = false;
   if (pendingPlace) cczCheckPlace(pendingPlace.lng, pendingPlace.lat); // [ccz]
-}
-
-function removePostcodeLayers() {
-  if (map.getLayer('postcode-fill')) map.removeLayer('postcode-fill');
-  if (map.getLayer('postcode-line')) map.removeLayer('postcode-line');
-  if (map.getSource('postcode'))     map.removeSource('postcode');
-  postcodeLayer = null;
-}
-
-function addPostcodeLayers(geo) {
-  removePostcodeLayers();
-  map.addSource('postcode', { type: 'geojson', data: geo });
-  map.addLayer({ id: 'postcode-fill', type: 'fill', source: 'postcode',
-    paint: { 'fill-color': '#8b5cf6', 'fill-opacity': 0.18 } });
-  map.addLayer({ id: 'postcode-line', type: 'line', source: 'postcode',
-    paint: { 'line-color': '#8b5cf6', 'line-width': 2.5, 'line-opacity': 1 } });
-  postcodeLayer = geo;
-}
-
-function renderPostcode(geo, seq) {
-  whenStyleReady(function() {
-    if (seq !== postcodeSeq) return;
-    addPostcodeLayers(geo);
-
-    // An exact place (your location) keeps its own point and view; the postcode is just its label.
-    var bounds = geojsonBounds(geo);
-    var exact = !!(pendingPlace && pendingPlace.exact);
-    if (bounds) {
-      if (!exact) map.fitBounds(bounds, { padding: fitPadding({ top: 24, right: 24, bottom: 24, left: 24 }), maxZoom: 16 });
-      var ctr = bounds.getCenter();
-      if (pendingPlace && pendingPlace.postcode) {
-        if (!exact) {
-          pendingPlace.lat = ctr.lat;
-          pendingPlace.lng = ctr.lng;
-        }
-        postcodeReady();
-      }
-    }
-
-    var pcStEl = document.getElementById('pc-st');
-    if (pcStEl) { pcStEl.textContent = ''; pcStEl.classList.remove('is-loading'); }
-  });
 }
 
 setState('idle');
@@ -262,7 +197,6 @@ var isoLayers = [];
 var selectedMin = null;
 var mode = 'walking';
 var center = null;
-var postcodeLayer = null;
 var pendingPlace = null;
 var postcodeChipVisible = false;
 var lastSearchQuery = '';
@@ -321,8 +255,6 @@ function rehydrateLayers() {
   isoLayers = [];
   saved.forEach(function(l) { addIsoLayer(l.data); });
   if (selectedMin !== null) updateIsoHighlight();
-
-  if (postcodeLayer) addPostcodeLayers(postcodeLayer);
 
   if (stationsData) addStationsLayer(stationsData); // [stations]
   if (fuelData) addFuelLayer(fuelData); // [fuel]
@@ -446,9 +378,9 @@ function showPostcodeChip() {
   var badge = document.getElementById('pc-badge');
   if (badge) badge.textContent = isBare ? '' : postcode;
   var pcSt = document.getElementById('pc-st');
-  if (pcSt) { pcSt.textContent = 'Loading boundary…'; pcSt.classList.add('is-loading'); }
-  // Travel times wait for the boundary (they start from its centre); parking only needs a point,
-  // which a bare postcode doesn't have until its boundary loads. postcodeReady() enables both.
+  if (pcSt) { pcSt.textContent = 'Finding postcode…'; pcSt.classList.add('is-loading'); }
+  // Both buttons need a point, which a bare postcode doesn't have until its lookup answers.
+  // postcodeReady() enables them.
   document.getElementById('postcode-cta-btn').disabled = true;
   document.getElementById('postcode-park-btn').disabled = !pendingPlace.lat;
   document.getElementById('postcode-chip').classList.add('postcode-chip-active');
@@ -456,11 +388,10 @@ function showPostcodeChip() {
 }
 
 function hidePostcodeChip() {
-  postcodeSeq++;   // a boundary still loading is no longer wanted
+  postcodeSeq++;   // a postcode still being looked up is no longer wanted
   closeParkNear(); // [park] it belongs to the card's place
   document.getElementById('postcode-chip').classList.remove('postcode-chip-active');
   postcodeChipVisible = false;
-  removePostcodeLayers();
 }
 
 function chipBack() {
@@ -573,13 +504,13 @@ function goToPlace(place) {
   }
 }
 
-// Show a bare postcode: its card and boundary. Its coordinates (0, 0 until then) come from
-// the boundary once that loads.
+// Show a bare postcode: its card and pin. Its coordinates (0, 0 until then) come from
+// the postcode lookup.
 function goToPostcode(pc) {
   clearTravel();
   closeParkNear(); // [park]
   if (marker) { marker.remove(); marker = null; }
-  pendingPlace = { lng: 0, lat: 0, name: pc, address: 'UK postcode boundary', postcode: pc };
+  pendingPlace = { lng: 0, lat: 0, name: pc, address: 'UK postcode', postcode: pc };
   showPostcodeChip();
   searchPostcode(pc);
   setState('modepicker');
@@ -654,7 +585,7 @@ function renderSuggestions() {
       item.className += ' sugg-postcode';
       item.innerHTML = '<div class="sugg-name"><span class="sugg-pc-icon">▣</span> </div><div class="sugg-addr"></div>';
       item.querySelector('.sugg-name').appendChild(document.createTextNode(s.name));
-      item.querySelector('.sugg-addr').textContent = 'UK postcode boundary';
+      item.querySelector('.sugg-addr').textContent = 'UK postcode';
     } else {
       item.innerHTML = '<div class="sugg-name"></div><div class="sugg-addr"></div>';
       item.querySelector('.sugg-name').textContent = s.name;
@@ -751,7 +682,7 @@ overlayInput.addEventListener('input', function() {
 function getMergedItems() {
   var items = [];
   if (pendingPostcode) {
-    items.push({ type: 'postcode', postcode: pendingPostcode, name: pendingPostcode + ' · Show boundary' });
+    items.push({ type: 'postcode', postcode: pendingPostcode, name: pendingPostcode + ' · Show on map' });
   }
   var pcNorm = pendingPostcode ? pendingPostcode.replace(/\s+/g, '').toUpperCase() : null;
   currentSuggestions.forEach(function(s) {
@@ -4036,7 +3967,7 @@ function cczShowZone() {
 }
 
 // A place was picked: if it's in the zone, show the zone. Places with no coordinates yet (a bare
-// postcode before its boundary loads) are skipped; postcodeReady() asks again.
+// postcode before its lookup answers) are skipped; postcodeReady() asks again.
 function cczCheckPlace(lng, lat) {
   if (!isFinite(lng) || !isFinite(lat) || (lng === 0 && lat === 0)) return;
   var seq = ++cczPickSeq;
