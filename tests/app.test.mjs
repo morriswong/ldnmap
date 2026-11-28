@@ -344,6 +344,15 @@ test('suggestions that arrive after the box is cleared are dropped', async () =>
   assert.match(app.el('overlay-sugg').innerHTML, /search-helper/);
 });
 
+test('the search start page ends with the Buy me a coffee link', () => {
+  const app = loadApp({ routes: [] });
+  app.openSearchOverlay();
+  const tip = app.el('overlay-sugg').children.at(-1);
+  assert.equal(tip.className, 'search-tip');
+  assert.equal(tip.href, 'https://buymeacoffee.com/morriswch');
+  assert.equal(tip.target, '_blank');
+});
+
 test('suggestions answered out of order show the newest query', async () => {
   const first = deferred();
   const app = loadApp({ routes: [
