@@ -128,7 +128,8 @@ def parse_hours(text):
             else:
                 tail_days = gd
             continue
-        lead = re.match(r'^[\s,;]*(&|\b(and|plus)\b)', g, re.I) is not None     # "& Sat-Sun 10am…": a new clause
+        # "& Sat-Sun 10am…" or "…; Sat 10am…": a new clause
+        lead = re.match(r'^\s*;|^[\s,;]*(&|\b(and|plus)\b)', g, re.I) is not None
         trail = re.search(r'(\b(and|plus)|&)[\s,;]*$', g, re.I) is not None   # "Mon-Fri and 9am…": closes this one
         if lead and not trail:
             prefix[i + 1] = gd
@@ -172,6 +173,7 @@ if __name__ == '__main__':
         'Mon-Fri 8.30am-6.30pm': [{'days': WK, 'from': '08:30', 'to': '18:30'}],
         'Monday to Friday 9am to 5pm': [{'days': WK, 'from': '09:00', 'to': '17:00'}],
         'Monday to Saturday 8:30am – 6:30pm': [{'days': [1, 2, 3, 4, 5, 6], 'from': '08:30', 'to': '18:30'}],
+        'Mon-Fri 9.30am-12.30pm & 4.30pm-6.30pm; Sat 9.30am-12.30pm': [{'days': WK, 'from': '09:30', 'to': '12:30'}, {'days': WK, 'from': '16:30', 'to': '18:30'}, {'days': [6], 'from': '09:30', 'to': '12:30'}],
         'Mon-Fri 8.30am-6.30pm and Sat 9am-1pm': [{'days': WK, 'from': '08:30', 'to': '18:30'}, {'days': [6], 'from': '09:00', 'to': '13:00'}],
         'Monday to Sunday 8.30am to 10pm': [{'days': ALL, 'from': '08:30', 'to': '22:00'}],
         'Every day 8am-midnight': [{'days': ALL, 'from': '08:00', 'to': '24:00'}],

@@ -111,6 +111,30 @@ Where a council publishes only a web list of zones and hours, the borough is out
 shown; where it publishes neither, the outline carries a note and a link. Hours are never guessed:
 times the council's wording doesn't settle are `unsure` (shown as unknown).
 
+### Zones not drawn
+
+A zone the council has must never be left off the map silently. Every zone in
+`parking_sources.json` is either drawn or declared in its borough's `notDrawn`, with the reason; the
+build stops and the tests fail otherwise, and each declared code must appear in this table.
+
+| Borough | Zones not on the map |
+|---|---|
+| Lewisham | MT/E |
+| Richmond upon Thames | M3, M4, M5, M8, M9, R |
+| Wandsworth | A1/A2, A1/A3, A1/A5, AO, D5b |
+| Bexley | AW1, WH |
+| Bromley | BAR, BB, BEC, CH, D, E, ELM, F, FV, G, H, I, J, K, LB*, LIN, M, MAP, N, PGE, PLD, R, S, T, U, W, WAL, WG, WMR, WR, Z1, Z2/3/4, Z5 |
+| Ealing | MM1 |
+| Havering | GP6 |
+
+Barnet and Hillingdon publish no zone boundaries at all (borough outline only).
+
+That check can't see a zone nobody recorded. Where zones are traced from a picture or a street list,
+compare them with a second source before calling the borough complete: its traffic orders, its permit
+pages, or a point lookup. A shape that can't be traced still gets an entry in `zones`. (Hounslow lost
+nine zones this way until 2026-11-28.) For Hounslow, `tools/hounslow_zones.py` asks the council's map
+which zones exist.
+
 ### Zones left with unknown hours
 
 Checked 2026-11-26. These stay grey until a source settles them:
