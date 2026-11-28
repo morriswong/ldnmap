@@ -64,7 +64,7 @@
   }
   .theme-fab:active { transform: scale(0.94); }
   .coffee-btn {
-    position: absolute; top: 72px; left: 16px; z-index: 1000;
+    position: absolute; top: 16px; left: 0; right: 0; width: fit-content; margin: 0 auto; z-index: 1000;
     display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px;
     background: #ffdd00; color: #1a1a1a; box-shadow: 0 4px 16px rgba(0,0,0,0.18);
     font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
@@ -284,7 +284,9 @@
     }
     #search-pill:active { transform: translateX(-50%) scale(0.97); }
     .theme-fab { top: 12px; bottom: auto; left: 12px; right: auto; }
-    .coffee-btn { top: 62px; left: 12px; }   /* under the theme button, clear of the charge chip */
+    /* Centred between the corner buttons, as the charge chip below it is. */
+    .coffee-btn { top: 14px; left: 60px; right: 60px; }
+    body[data-state="travel"] .coffee-btn { left: 114px; right: 54px; padding: 0 10px; }   /* clear of the search button */
     .sinput { font-size: 16px; }
     .travel-card, .postcode-chip {
       bottom: 0; left: 0; right: 0; width: auto;
@@ -519,7 +521,7 @@
   .mapboxgl-ctrl-group .ccz-ctrl { display: flex; align-items: center; justify-content: center; }
   .mapboxgl-ctrl-group .ccz-ctrl[aria-pressed="true"] { background: linear-gradient(rgba(234,88,12,0.22), rgba(234,88,12,0.22)), var(--zoom-bg) !important; }
   .ccz-chip {
-    position: absolute; top: 16px; left: 50%; z-index: 1000;
+    position: absolute; top: 60px; left: 50%; z-index: 1000;   /* under the coffee button */
     display: flex; align-items: center; gap: 8px;
     max-width: calc(100% - 32px); min-height: 48px; padding: 7px 16px;
     border-radius: 24px; border: 1px solid var(--glass-border);
@@ -540,7 +542,7 @@
   .ccz-chip-name::after { content: ':'; }
   @media (max-width: 768px) {
     .ccz-chip {
-      top: 12px; left: 60px; right: 60px; width: fit-content; margin: 0 auto; max-width: none;
+      top: 58px; left: 60px; right: 60px; width: fit-content; margin: 0 auto; max-width: none;
       min-height: 40px; padding: 3px 14px; border-radius: 20px; font-size: 12px; line-height: 1.25;
       transform: translateY(-8px);
     }
