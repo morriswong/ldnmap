@@ -129,7 +129,7 @@
   .search-helper-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .search-helper-chip { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: var(--glass-tile-bg); border: 1px solid var(--btn-border); border-radius: 20px; padding: 6px 14px; cursor: pointer; }
   .search-helper-chip:active { opacity: 0.6; }
-  .search-tip { display: block; width: fit-content; margin: 16px auto 0; padding: 10px 16px; font-size: 13px; color: var(--text); text-decoration: none; background: var(--glass-tile-bg); border: 1px solid var(--btn-border); border-radius: 20px; }
+  .search-tip { flex-shrink: 0; align-self: center; margin-top: 10px; padding: 8px 16px; font-size: 13px; font-weight: 600; color: #1a1a1a; text-decoration: none; background: #ffdd00; border-radius: 18px; }
   .search-tip:active { opacity: 0.6; }
   .travel-card, .postcode-chip {
     position: absolute; bottom: 76px; left: 16px; z-index: 1100;

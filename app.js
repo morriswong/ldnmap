@@ -550,19 +550,6 @@ function renderHelperContent() {
     })(i));
     overlaySugg.appendChild(item);
   });
-  appendTipLink();
-}
-
-// "Buy me a coffee", last on the search screen's start page (typing replaces it with suggestions).
-// It follows the list instead of sitting at the screen's foot, where a phone keyboard would cover it.
-function appendTipLink() {
-  var tip = document.createElement('a');
-  tip.className = 'search-tip';
-  tip.href = 'https://buymeacoffee.com/morriswch';
-  tip.target = '_blank';
-  tip.rel = 'noopener noreferrer';
-  tip.textContent = '☕ Buy me a coffee';
-  overlaySugg.appendChild(tip);
 }
 
 // Show a searched place: its postcode card when it has a postcode, else its travel times.
