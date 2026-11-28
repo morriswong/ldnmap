@@ -4013,7 +4013,7 @@ function addCczLayers() {
 // any card or sheet. (A place pick turns the layer on without this, so the view stays on the place.)
 function cczFitPadding() {
   var W = window.innerWidth, H = window.innerHeight, mobile = isMobileView();
-  var pad = mobile ? { top: 64, right: 20, bottom: 90, left: 20 } : { top: 80, right: 70, bottom: 40, left: 40 };
+  var pad = mobile ? { top: 108, right: 20, bottom: 90, left: 20 } : { top: 124, right: 70, bottom: 40, left: 40 };
   LOCATE_COVERS.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el || typeof el.getBoundingClientRect !== 'function') return;

@@ -344,6 +344,11 @@ test('suggestions that arrive after the box is cleared are dropped', async () =>
   assert.match(app.el('overlay-sugg').innerHTML, /search-helper/);
 });
 
+test('the search screen has the Buy me a coffee link between the box and the results', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="overlay-input"[^>]*>\s*<\/div>\s*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank"[^>]*>[^<]*<\/a>\s*<div class="search-overlay-list"/);
+});
+
 test('suggestions answered out of order show the newest query', async () => {
   const first = deferred();
   const app = loadApp({ routes: [
@@ -1342,7 +1347,7 @@ test('congestion charge chip: under the sheets and the search screen, clear of t
   // On mobile: centred on the screen, between the theme button (12–52px) and the zoom buttons
   // (36px wide, 10px in from the right); in the travel view, right of its search button (60–108px).
   const mobile = block(/\n    \.ccz-chip \{([^}]*)\}/);
-  assert.match(mobile, /top: 12px; left: 60px; right: 60px;/);
+  assert.match(mobile, /top: 58px; left: 60px; right: 60px;/);   // under the coffee button (14–50px)
   assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 116px; right: 56px; \}/);
 });
 
