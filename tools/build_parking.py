@@ -758,6 +758,11 @@ def main(argv):
         missing = sorted(set(b.get('zones', {})) - set(zones))
         if missing:
             log(f'  zones with hours but no polygon: {", ".join(missing)}')
+        # A zone is never left off the map silently: it must be declared in `notDrawn`, with why.
+        if set(missing) != set(b.get('notDrawn', {})):
+            raise SystemExit(f'{bid}: notDrawn must list exactly the zones with no polygon; undeclared '
+                             f'{sorted(set(missing) - set(b.get("notDrawn", {})))}, stale '
+                             f'{sorted(set(b.get("notDrawn", {})) - set(missing))}')
         outline = None
         if b.get('partial'):
             # Some zones couldn't be drawn: the borough outline too, so a tap outside the drawn zones lists them all.

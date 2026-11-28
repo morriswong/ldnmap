@@ -693,3 +693,33 @@ test('stayFitsMax: an event day uses the rule’s event max stay', () => {
   assert.equal(stayFitsMax('hf:X', SAT, at(12), 90, true, false), false);
   assert.equal(stayFitsMax('hf:X', SAT, at(21), 240, true, false), true, '30m paid, then free');
 });
+
+test('no zone is left off the map without saying so', () => {
+  const sources = JSON.parse(readFileSync(new URL('tools/parking_sources.json', root), 'utf8')).boroughs;
+  const readme = readFileSync(new URL('data/parking/README.md', root), 'utf8');
+  const zones = JSON.parse(readFileSync(new URL('data/parking/zones.geojson', root), 'utf8')).features;
+  const drawn = new Set(zones.filter((f) => f.properties.zone).map((f) => `${f.properties.b}:${f.properties.zone}`));
+  for (const [bid, b] of Object.entries(sources)) {
+    if (b.boundaryOnly) continue;
+    const missing = Object.keys(b.zones || {}).filter((z) => !drawn.has(`${bid}:${z}`)).sort();
+    const declared = Object.keys(b.notDrawn || {}).sort();
+    assert.deepEqual(declared, missing, `${bid}: notDrawn must list exactly the undrawn zones`);
+    for (const [code, why] of Object.entries(b.notDrawn || {})) assert.ok(why, `${bid}:${code} needs a reason`);
+    if (declared.length) assert.ok(readme.includes(`| ${b.name} | ${Object.keys(b.notDrawn).join(', ')} |`), `${bid}: README table out of date`);
+    if (b.partial) assert.ok(declared.length, `${bid} is partial but names no undrawn zone`);
+  }
+});
+
+test('Hounslow: the zones once missing are drawn, with the later hours on Paxton Road', () => {
+  const zones = JSON.parse(readFileSync(new URL('data/parking/zones.geojson', root), 'utf8')).features;
+  const have = new Set(zones.filter((f) => f.properties.b === 'hounslow').map((f) => f.properties.zone));
+  for (const z of ['BP', 'CC', 'CM', 'EC', 'EC1', 'CH', 'HW', 'OSR', 'NFTE']) assert.ok(have.has(z), z);
+  const streets = JSON.parse(readFileSync(new URL('data/parking/hounslow/streets.geojson', root), 'utf8')).features;
+  for (const name of ['Paxton Road', 'Short Road', 'Sutherland Road']) {
+    assert.ok(streets.some((f) => f.properties.name === name && f.properties.rule === 'hounslow:CM-late'), name);
+  }
+  assert.equal(isControlled('hounslow:CM-late', SUN, at(19), false), 'ctrl');
+  assert.equal(isControlled('hounslow:CM', SUN, at(19), false), 'free');
+  assert.equal(isControlled('hounslow:CC', MON, at(17), false), 'ctrl');
+  assert.equal(isControlled('hounslow:CC', SAT, at(17), false), 'free');
+});

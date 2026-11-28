@@ -4784,7 +4784,10 @@
     "checked": "2026-11-18"
    },
    "maxStayDefault": "4 hours",
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "notDrawn": {
+    "MT/E": "No outline in the council’s data or map."
+   }
   },
   "southwark": {
    "name": "Southwark",
@@ -6086,7 +6089,15 @@
     "url": "https://myringgo.com/parkinglocator/5404",
     "checked": "2026-11-19"
    },
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "notDrawn": {
+    "M3": "Pay and display zone: no outline traced.",
+    "M4": "Pay and display zone: no outline traced.",
+    "M5": "Pay and display zone: no outline traced.",
+    "M8": "Pay and display zone: no outline traced.",
+    "M9": "Pay and display zone: no outline traced.",
+    "R": "Twickenham event-day zone: no outline traced."
+   }
   },
   "wandsworth": {
    "name": "Wandsworth",
@@ -7425,7 +7436,14 @@
     "checked": "2026-11-18"
    },
    "maxStayDefault": "4 hours",
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "notDrawn": {
+    "A1/A2": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
+    "A1/A3": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
+    "A1/A5": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
+    "AO": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
+    "D5b": "Listed by the council, no outline traced (shared-permit roads or no geometry)."
+   }
   },
   "westminster": {
    "name": "Westminster",
@@ -8813,7 +8831,11 @@
     "checked": "2026-11-18"
    },
    "maxStayDefault": "2 hours",
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "notDrawn": {
+    "AW1": "Not in the council’s table of zone streets.",
+    "WH": "Not in the council’s table of zone streets."
+   }
   },
   "bromley": {
    "name": "Bromley",
@@ -9384,7 +9406,42 @@
     "url": "https://www.bromley.gov.uk/directory-record/2538/south-street-bromley",
     "checked": "2026-11-18"
    },
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "notDrawn": {
+    "BAR": "Bromley publishes no outline for this zone.",
+    "BB": "Bromley publishes no outline for this zone.",
+    "BEC": "Bromley publishes no outline for this zone.",
+    "CH": "Bromley publishes no outline for this zone.",
+    "D": "Bromley publishes no outline for this zone.",
+    "E": "Bromley publishes no outline for this zone.",
+    "ELM": "Bromley publishes no outline for this zone.",
+    "F": "Bromley publishes no outline for this zone.",
+    "FV": "Bromley publishes no outline for this zone.",
+    "G": "Bromley publishes no outline for this zone.",
+    "H": "Bromley publishes no outline for this zone.",
+    "I": "Bromley publishes no outline for this zone.",
+    "J": "Bromley publishes no outline for this zone.",
+    "K": "Bromley publishes no outline for this zone.",
+    "LB*": "Bromley publishes no outline for this zone.",
+    "LIN": "Bromley publishes no outline for this zone.",
+    "M": "Bromley publishes no outline for this zone.",
+    "MAP": "Bromley publishes no outline for this zone.",
+    "N": "Bromley publishes no outline for this zone.",
+    "PGE": "Bromley publishes no outline for this zone.",
+    "PLD": "Bromley publishes no outline for this zone.",
+    "R": "Bromley publishes no outline for this zone.",
+    "S": "Bromley publishes no outline for this zone.",
+    "T": "Bromley publishes no outline for this zone.",
+    "U": "Bromley publishes no outline for this zone.",
+    "W": "Bromley publishes no outline for this zone.",
+    "WAL": "Bromley publishes no outline for this zone.",
+    "WG": "Bromley publishes no outline for this zone.",
+    "WMR": "Bromley publishes no outline for this zone.",
+    "WR": "Bromley publishes no outline for this zone.",
+    "Z1": "Bromley publishes no outline for this zone.",
+    "Z2/3/4": "Bromley publishes no outline for this zone.",
+    "Z5": "Bromley publishes no outline for this zone."
+   }
   },
   "ealing": {
    "name": "Ealing",
@@ -9909,7 +9966,10 @@
     "url": "https://www.ealing.gov.uk/download/downloads/id/16797/parking_tariffs.xlsx",
     "checked": "2026-11-18"
    },
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "notDrawn": {
+    "MM1": "No streets of this zone could be placed."
+   }
   },
   "croydon": {
    "name": "Croydon",
@@ -11481,7 +11541,10 @@
     "checked": "2026-11-18"
    },
    "maxStayDefault": "3 hours",
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "notDrawn": {
+    "GP6": "Stanley Close only; the borough has more than one."
+   }
   },
   "hillingdon": {
    "name": "Hillingdon",
@@ -11508,8 +11571,8 @@
    "short": "Hounslow",
    "swaCode": 5540,
    "hoursUrl": "https://hounslow.statmap.co.uk/map/Aurora.svc/run?script=%5CAurora%5CControlled%20Parking%20Zones.AuroraScript%24",
-   "checked": "2026-11-09",
-   "licence": "Zone boundaries traced from Hounslow Council’s interactive CPZ map; hours from its pop-ups. Streets, kerbs and machines: © OpenStreetMap contributors (ODbL).",
+   "checked": "2026-11-28",
+   "licence": "Zone boundaries from Hounslow Council’s interactive CPZ map; hours from its pop-ups and traffic orders. Streets, kerbs and machines: © OpenStreetMap contributors (ODbL).",
    "zones": {
     "GE": {
      "name": "Gunnersbury Estate",
@@ -12690,15 +12753,330 @@
        "to": "20:00"
       }
      ]
+    },
+    "BP": {
+     "name": "Bedford Park",
+     "hours": "Mon-Fri 9am-6pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "18:00"
+      }
+     ]
+    },
+    "CC": {
+     "name": "Central Chiswick",
+     "hours": "Mon-Fri 9.30am-12.30pm & 4.30pm-6.30pm; Sat 9.30am-12.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "12:30"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "16:30",
+       "to": "18:30"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "09:30",
+       "to": "12:30"
+      }
+     ]
+    },
+    "CM": {
+     "name": "Chiswick Mall",
+     "hours": "Mon-Fri 9am-5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "Some roads and bays run 9am–8pm every day. Check the plate beside the bay."
+    },
+    "EC": {
+     "name": "East Chiswick",
+     "hours": "Mon-Sat 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "EC1": {
+     "name": "East Chiswick Extension",
+     "hours": "Mon-Sat 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "CH": {
+     "name": "Chrislea Close",
+     "hours": "Mon-Sun 10am-8pm",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "10:00",
+       "to": "20:00"
+      }
+     ]
+    },
+    "HW": {
+     "name": "Hounslow West",
+     "hours": "Mon-Fri 9.30am-5.30pm; Sat 9.30am-12.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "17:30"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "09:30",
+       "to": "12:30"
+      }
+     ]
+    },
+    "OSR": {
+     "name": "Osborne Road",
+     "hours": "Mon-Fri 9am-5.30pm; Sat 9.30am-12.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:30"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "09:30",
+       "to": "12:30"
+      }
+     ]
+    },
+    "NFTE": {
+     "name": "North Feltham Trading Estate",
+     "hours": "Mon-Fri 8am-6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ]
+    },
+    "CIW": {
+     "name": "Capital Interchange Way",
+     "hours": "Mon-Sat 7am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "07:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "HH": {
+     "name": "Hounslow Heath",
+     "hours": "Mon-Sat 9am-5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ]
+    },
+    "MW": {
+     "name": "Mill Way",
+     "hours": "Mon-Fri 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "TRS": {
+     "name": "Twickenham Road Shoppers",
+     "hours": "Mon-Sat 9.30am-5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:30",
+       "to": "17:00"
+      }
+     ]
+    },
+    "VFN": {
+     "name": "Vicarage Farm Road North",
+     "hours": "Mon-Sat 8am-6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ]
+    },
+    "VFS": {
+     "name": "Vicarage Farm Road South",
+     "hours": "Mon-Sat 7am-7pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "07:00",
+       "to": "19:00"
+      }
+     ]
+    },
+    "KBR": {
+     "name": "Kew Bridge Road",
+     "hours": "Mon-Sun 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ]
     }
    },
-   "notes": "Zones traced from the council’s interactive CPZ map (its map images are placed exactly, about 2 m per pixel) and named from its own pop-ups. Some zones aren’t drawn because their outlines on that map aren’t closed (around Bedford Park, Central Chiswick and Lampton): there the borough is outlined instead. The council says its map is guidance only.",
+   "notes": "Zones traced from the council’s interactive CPZ map (its map images are placed exactly, about 2 m per pixel) and named from its own pop-ups. Bedford Park, Central Chiswick, Chiswick Mall, East Chiswick (and its extension), Chrislea Close, Hounslow West, Osborne Road and North Feltham Trading Estate, several small zones and part of Hounslow Town Centre North have outlines that aren’t closed there, so their shapes come from asking the map which zone each point is in (edges to a few metres; check them with tools/hounslow_zones.py). Hours for the Chiswick zones are from the council’s 2026 traffic orders. The council says its map is guidance only.",
    "polygons": {
     "type": "file",
     "path": "hounslow.geojson",
     "zoneField": "zone"
    },
-   "partial": "Hounslow",
    "bankHolidays": "free",
    "charges": {
     "bands": [
@@ -12743,7 +13121,99 @@
     "url": "https://forms2.hounslow.gov.uk/info/20011/parking_transport_and_streets/2627/emissions-based_parking_charges/2",
     "checked": "2026-11-18"
    },
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "specialStreets": {
+    "CM-late": {
+     "zone": "CM",
+     "name": "Paxton, Short and Sutherland Road bays",
+     "streets": [
+      "Paxton Road",
+      "Short Road",
+      "Sutherland Road"
+     ],
+     "hours": "Mon-Sun 9am-8pm",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "20:00"
+      }
+     ],
+     "note": "Every day. The council’s order also lists a few bays here as Mon–Fri 9am–5pm: check the plate beside the bay. Permit bays at nos. 30–78 Great Chertsey Road keep these hours too."
+    },
+    "EC-late": {
+     "zone": "EC",
+     "name": "Ennismore, Mayfield and Thornton Avenues, Upham Park Road",
+     "streets": [
+      "Ennismore Avenue",
+      "Mayfield Avenue",
+      "Thornton Avenue",
+      "Upham Park Road"
+     ],
+     "hours": "Mon-Sat 9am-9pm; Sun 5pm-9pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "21:00"
+      },
+      {
+       "days": [
+        0
+       ],
+       "from": "17:00",
+       "to": "21:00"
+      }
+     ],
+     "note": "Some pay bays near Chiswick High Road stop at 7pm and are free on Sundays. Check the signs."
+    },
+    "MC-sunday": {
+     "zone": "MC",
+     "name": "Mid Chiswick streets with Sunday controls",
+     "streets": [
+      "Elliott Road",
+      "Windmill Road",
+      "Chardin Road",
+      "Chiswick Common Road"
+     ],
+     "hours": "Mon-Sun 9am-7pm",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "19:00"
+      }
+     ],
+     "note": "Since August 2025. Pay-only bays, and part of Chiswick Common Road, are still Mon–Sat."
+    }
+   },
+   "notDrawn": {
+    "TRS": "On the council map, but its position couldn’t be found again to trace it.",
+    "KBR": "On the council map, but its position couldn’t be found again to trace it."
+   }
   },
   "walthamforest": {
    "name": "Waltham Forest",
