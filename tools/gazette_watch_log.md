@@ -38,4 +38,4 @@ Skipped: none.
 Fetch failures: the Gazette answered every WebFetch with HTTP 202 and an empty body, including a
 known notice page (`/notice/5255658`), so the site was refusing automated fetches this run. No
 HTTP 400s, so the `%20` retry didn't apply. The 2026-11-22 to 2026-11-30 window is unchecked; the
-next run's 8-day window won't cover 2026-11-22 to 2026-11-23, so check those days by hand if needed.
+next run's 8-day window starts 2026-11-29, so check 2026-11-22 to 2026-11-28 by hand if needed.
