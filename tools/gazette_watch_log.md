@@ -22,3 +22,20 @@ Skipped:
 - 5254874 Westminster, made, in force 2026-11-23: Lupus Street cycle works in the A Zone; pay-by-phone bays become a loading bay, car club and EV bays moved.
 
 Fetch failures: "controlled parking zone" and "maximum stay" got HTTP 400 with `+` for spaces (twice); both worked with `%20`, and the step 1 URLs now use `%20`.
+
+## 2026-11-30
+
+Searches (published from 2026-11-22): none could be read.
+- "controlled parking zone": no results page (HTTP 202, empty body, twice)
+- "controlled hours": no results page (HTTP 202, empty body)
+- "maximum stay": no results page (HTTP 202, empty body)
+- "pay and display": no results page (HTTP 202, empty body)
+
+Filed: none (nothing could be read; this is not "nothing changed").
+
+Skipped: none.
+
+Fetch failures: the Gazette answered every WebFetch with HTTP 202 and an empty body, including a
+known notice page (`/notice/5255658`), so the site was refusing automated fetches this run. No
+HTTP 400s, so the `%20` retry didn't apply. The 2026-11-22 to 2026-11-30 window is unchecked; the
+next run's 8-day window won't cover 2026-11-22 to 2026-11-23, so check those days by hand if needed.
