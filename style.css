@@ -230,6 +230,7 @@
   body.light .pc-copy-btn--copied { color: #059669; border-color: rgba(5,150,105,0.3); background: rgba(5,150,105,0.08); }
   .postcode-cta-row { margin-top: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
   .postcode-cta-btns { display: flex; gap: 6px; }
+  .postcode-cta-btns[hidden] { display: none; }   /* moved to the Layers sheet's More tools */
   .postcode-cta-btns .travel-mode-btn {
     flex: 1; font-weight: 600; padding: 10px 0;
     display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
@@ -1139,6 +1140,17 @@
     color: var(--text); font: 700 13px 'DotFix', 'Overpass', sans-serif; text-decoration: underline; text-underline-offset: 3px;
   }
   .layers-style { display: flex; align-items: center; justify-content: space-between; padding-top: 11px; border-top: 1px solid var(--divider); }
+  .layers-tools { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--divider); }
+  .layers-tools-row { display: flex; gap: 8px; margin: 8px 0 6px; }
+  .layers-tool {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 12px;
+    border-radius: 10px; border: 1.5px solid var(--glass-border); background: none; cursor: pointer;
+    color: var(--text); font: 700 13px 'DotFix', 'Overpass', sans-serif;
+  }
+  .layers-tool[hidden] { display: none; }
+  .layers-tool svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .layers-tool:active { background: var(--glass-tile-active); }
+  .layers-tool:focus-visible { outline: 3px solid #ffd100; outline-offset: 2px; }
   .layers-seg { display: flex; overflow: hidden; border-radius: 10px; border: 1.5px solid var(--glass-border); }
   .layers-seg button {
     padding: 7px 16px; border: none; background: none; cursor: pointer;

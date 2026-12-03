@@ -469,13 +469,6 @@ function renderHelperContent() {
   overlaySugg.innerHTML = recent.length
     ? '<div class="search-helper"><p class="search-helper-hint">Recent searches</p></div>'
     : SEARCH_HELPER_HTML;
-  if (fuelEnabled) { // [fuel] shortcut above the helper / recents
-    var fuelItem = document.createElement('div');
-    fuelItem.className = 'sugg-item sugg-fuel';
-    fuelItem.innerHTML = '<div class="sugg-name">⛽ Fuel prices near me</div><div class="sugg-addr">Cheapest fuel around your location</div>';
-    fuelItem.addEventListener('click', function() { closeSearchOverlay(); fuelNearMe(); });
-    overlaySugg.insertBefore(fuelItem, overlaySugg.firstChild);
-  }
   recent.forEach(function(r, i) {
     var item = document.createElement('div');
     item.className = 'sugg-item';
@@ -1025,6 +1018,7 @@ function probeFuel() {
       if (!d || !d.enabled) return;
       fuelEnabled = true;
       document.getElementById('postcode-fuel-btn').hidden = false;
+      document.getElementById('layers-fuel').hidden = false;   // [layers] More tools
       document.getElementById('travel-fuel-btn').hidden = false;
     })
     .catch(function() {});
@@ -4530,8 +4524,42 @@ var layersFab = document.getElementById('layers-fab');
 
 function layersOpen() { return !!(layersPanel && layersPanel.classList.contains('open')); }
 
+// More tools: the place they work on. The picked place (the card's), else the travel view's, else
+// the middle of the map.
+var MAP_CENTRE_NAME = 'The map’s centre';
+function layersToolPlace() {
+  var p = pendingPlace;
+  if (postcodeChipVisible && p && isFinite(p.lng) && isFinite(p.lat) && !(p.lng === 0 && p.lat === 0)) return { lng: p.lng, lat: p.lat, name: p.name, place: true };
+  if (lastRunArgs) return { lng: lastRunArgs.lng, lat: lastRunArgs.lat, name: lastRunArgs.label || 'This place', travel: true };
+  var c = map.getCenter();
+  return { lng: c.lng, lat: c.lat, name: MAP_CENTRE_NAME };
+}
+function syncLayersTools() {
+  var t = layersToolPlace();
+  var sub = document.getElementById('layers-tools-sub');
+  if (sub) sub.textContent = (t.place || t.travel) && t.name !== MAP_CENTRE_NAME ? 'For ' + t.name : 'For the middle of the map';
+}
+function layersTravel() {
+  var t = layersToolPlace();
+  closeLayers();
+  if (t.travel) return;                        // already showing
+  if (t.place) { launchFromPostcodeDefault(); return; }
+  closeParkNear();
+  mode = 'walking';
+  updateModeButtons();
+  setState('travel');
+  run(t.lng, t.lat, t.name);
+}
+function layersFuel() {
+  var t = layersToolPlace();
+  closeLayers();
+  if (t.place && pendingPlace.postcode) fuelFromPostcode();
+  else fuelNear(t.lat, t.lng, t.name);
+}
+
 function openLayers() {
   syncLayersPanel();
+  syncLayersTools();
   layersPanel.classList.add('open');
   layersFab.setAttribute('aria-expanded', 'true');
 }
@@ -4539,6 +4567,8 @@ function closeLayers() {
   layersPanel.classList.remove('open');
   layersFab.setAttribute('aria-expanded', 'false');
 }
+document.getElementById('layers-travel').addEventListener('click', layersTravel);
+document.getElementById('layers-fuel').addEventListener('click', layersFuel);
 
 function loadLayerPrefs() {
   try {

@@ -147,6 +147,15 @@
       <button type="button" id="layers-dark" aria-pressed="false">Dark</button>
     </div>
   </div>
+  <!-- Travel times and fuel prices live here, out of the way: for the picked place, else the map's centre. -->
+  <div class="layers-tools" role="group" aria-labelledby="layers-tools-name">
+    <div class="layers-name" id="layers-tools-name">More tools</div>
+    <div class="layers-tools-row">
+      <button type="button" class="layers-tool" id="layers-travel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Travel times</button>
+      <button type="button" class="layers-tool" id="layers-fuel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></svg>Fuel prices</button>
+    </div>
+    <div class="layers-sub" id="layers-tools-sub"></div>
+  </div>
 </div>
 <!-- [ccz] while the picked place is in the Congestion Charge zone: a small sign saying whether the
      charge applies (the C disc solid orange while it does) -->
@@ -337,7 +346,7 @@
       </span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
-    <div class="postcode-cta-btns">
+    <div class="postcode-cta-btns" hidden><!-- travel times and fuel moved to the Layers sheet's More tools -->
       <button class="travel-mode-btn" id="postcode-cta-btn" disabled onclick="launchFromPostcodeDefault()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>

@@ -277,6 +277,37 @@ test('fuel: the list, the pins and the cheapest station', async () => {
   assert.equal(JSON.parse(app.storage.get('ldnmap:fuelLast')).location, 'SW6');
 });
 
+test('more tools: travel times and fuel are in the Layers sheet, for the picked place or the map centre', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="postcode-cta-btns" hidden>/, 'not on the place card');
+  const app = loadApp({ routes: [ISO, STATIONS, [/\/api\/fuel\?/, () => reply(FUEL('E10', 'SW6'))], [/\/api\/fuel$/, () => reply({ enabled: true })]] });
+  await settle();
+  assert.equal(app.el('layers-fuel').hidden, false, 'fuel shows once the service says it is on');
+  app.renderHelperContent();
+  assert.doesNotMatch(app.el('overlay-sugg').innerHTML + app.el('overlay-sugg').textContent, /Fuel prices near me/, 'not on the search screen');
+  // Nothing picked: the middle of the map.
+  app.openLayers();
+  assert.equal(app.el('layers-tools-sub').textContent, 'For the middle of the map');
+  app.el('layers-fuel').dispatch('click');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
+  assert.ok(app.fuelPanel.classList.contains('open'));
+  const c = app.map.getCenter();
+  assert.deepEqual(plain(app.fuelPoint), { lat: c.lat, lng: c.lng });
+  assert.equal(app.fuelInput.value, 'The map’s centre');
+  app.closeFuel();
+  app.openLayers();
+  app.el('layers-travel').dispatch('click');
+  await settle();
+  assert.equal(app.appState, 'travel');
+  assert.deepEqual(plain(app.lastRunArgs), { lng: c.lng, lat: c.lat, label: 'The map’s centre' });
+  // In the travel view the tools are for that place, and Travel times just closes the sheet.
+  app.openLayers();
+  assert.equal(app.el('layers-tools-sub').textContent, 'For the middle of the map');
+  app.el('layers-travel').dispatch('click');
+  assert.equal(app.appState, 'travel');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
+});
+
 test('fuel: changing fuel during a lookup ends on the fuel selected', async () => {
   const petrol = deferred();
   const app = loadApp({ routes: [
