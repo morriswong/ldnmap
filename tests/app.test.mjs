@@ -1347,7 +1347,7 @@ test('congestion charge sign: shows for a picked place in the zone, not for pann
   app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: null });
   await settle();
   assert.ok(app.el('ccz-chip').classList.contains('open'));
-  assert.equal(chipText(app), '£18 charge until 6pm');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
   assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
   app.goToPlace({ name: 'Wandsworth', lng: -0.19, lat: 51.46, postcode: null });
   await settle();
@@ -1415,24 +1415,24 @@ test('congestion charge chip: free in the evening, and it moves on every minute'
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 10, 20, 20, 0) });   // Fri 8pm
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'No charge until 12pm tomorrow');
+  assert.equal(chipText(app), 'No Congestion Charge until 12pm tomorrow');
   assert.equal(app.el('ccz-chip').classList.contains('is-charging'), false);
   assert.deepEqual([...app.intervals.values()].map((t) => t.ms), [60000]);
   app.setNow(Date.UTC(2026, 10, 21, 12, 0));                                   // Sat noon
   app.runIntervals();
-  assert.equal(chipText(app), '£18 charge until 6pm');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
   assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
   app.setNow(Date.UTC(2026, 10, 22, 18, 30));                                  // Sun 6:30pm
   app.runIntervals();
-  assert.equal(chipText(app), 'No charge until 7am tomorrow');
+  assert.equal(chipText(app), 'No Congestion Charge until 7am tomorrow');
 });
 
 test('congestion charge chip: bank holidays come with the zone and give weekend hours', async () => {
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 7, 31, 9, 0) });     // 10am BST, Mon 31 Aug
   app.toggleCcz(true);
-  assert.equal(chipText(app), '£18 charge until 6pm', 'before the list arrives: an ordinary Monday');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm', 'before the list arrives: an ordinary Monday');
   await settle();
-  assert.equal(chipText(app), 'No charge until 12pm');
+  assert.equal(chipText(app), 'No Congestion Charge until 12pm');
 });
 
 test('congestion charge: without the zone file the chip says so, and a second try loads it', async () => {
@@ -1447,7 +1447,7 @@ test('congestion charge: without the zone file the chip says so, and a second tr
   ok = true;
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), '£18 charge until 6pm');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
   assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
 });
 

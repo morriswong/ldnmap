@@ -3939,13 +3939,14 @@ function updateCczChip() {
   syncLayersPanel();                                   // its line says the same
 }
 
-// The chip's one line: '£18 charge until 6pm', 'No charge until 7am tomorrow', 'No charge now'.
+// The chip's one line: 'Congestion Charge applies until 6pm', 'No Congestion Charge until 7am tomorrow'.
+// It names the charge itself (no price: the sign is to say whether it applies).
 function cczChipLine(now) {
   var s = ccStatusAt(now);
-  if (s.charging) return '£' + CCZ_PRICES.standard.daily + ' charge until ' + ccClock(s.until);
-  if (!s.next) return 'No charge now';
+  if (s.charging) return 'Congestion Charge applies until ' + ccClock(s.until);
+  if (!s.next) return 'No Congestion Charge now';
   var word = ccDayWord(s.next, now);
-  return 'No charge until ' + ccClock(s.next) + (word ? ' ' + word : '');
+  return 'No Congestion Charge until ' + ccClock(s.next) + (word ? ' ' + word : '');
 }
 
 // The chip shows while the picked place is in the zone (and Park near here, with its own banner,
