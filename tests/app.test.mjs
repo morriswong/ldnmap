@@ -392,6 +392,20 @@ test('the search screen has the Buy me a coffee link under the examples, and the
   assert.doesNotMatch(html, /id="coffee-btn"/, 'the map shows the name, not the coffee button');
 });
 
+test('icons and link previews: real files, named FreePark LDN, and deployed', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = read('index.html'), deploy = read('.github/workflows/deploy.yml');
+  const files = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'og.png'];
+  for (const f of files) {
+    assert.ok(readFileSync(new URL('../' + f, import.meta.url)).length > 0, f + ' exists');
+    assert.match(deploy, new RegExp('cp [^\\n]*\\b' + f.replace('.', '\\.') + '\\b[^\\n]* site/'), f + ' is copied to the site');
+  }
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/freeparkldn\.pages\.dev\/og\.png">/);
+  assert.equal(JSON.parse(read('manifest.webmanifest')).name, 'FreePark LDN');
+  assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /ldnmap/i, 'no old name in the head');
+});
+
 test('suggestions answered out of order show the newest query', async () => {
   const first = deferred();
   const app = loadApp({ routes: [
