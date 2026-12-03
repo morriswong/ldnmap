@@ -52,7 +52,7 @@
   body[data-state="travel"] #search-pill { padding: 0; width: 48px; justify-content: center; }
   body[data-state="travel"] #search-pill .pill-label { display: none; }
   .theme-fab {
-    display: flex; position: absolute; bottom: 16px; right: 16px; z-index: 1000;
+    display: flex; position: absolute; bottom: 40px; right: 16px; z-index: 1000;   /* clear of Mapbox's ⓘ credit */
     width: 40px; height: 40px; border-radius: 20px;
     background: var(--glass-fab-bg);
     backdrop-filter: blur(30px) saturate(180%);
@@ -214,7 +214,6 @@
   .pc-copy-btn:active { opacity: 0.6; }
   .pc-copy-btn--copied { color: #2ecc71; border-color: rgba(46,204,113,0.3); background: rgba(46,204,113,0.08); }
   body.light .pc-copy-btn--copied { color: #059669; border-color: rgba(5,150,105,0.3); background: rgba(5,150,105,0.08); }
-  .postcode-chip-attrib { font-size: 9px; color: var(--text-faint); text-align: right; margin-top: 6px; }
   .postcode-cta-row { margin-top: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
   .postcode-cta-btns { display: flex; gap: 6px; }
   .postcode-cta-btns .travel-mode-btn {
@@ -391,8 +390,8 @@
   /* ===== FUEL PRICES ===== */
   /* Desktop: a floating card on the right, clear of the left-hand travel card. */
   .fuel-panel {
-    position: absolute; right: 16px; bottom: 64px; z-index: 1150;
-    width: 340px; max-height: min(560px, calc(var(--app-h, 100dvh) - 140px));
+    position: absolute; right: 16px; bottom: 88px; z-index: 1150;   /* above the theme and locate buttons */
+    width: 340px; max-height: min(560px, calc(var(--app-h, 100dvh) - 164px));
     display: flex; flex-direction: column;
     border-radius: 20px;
     background: var(--glass-pill-bg);
@@ -515,7 +514,7 @@
      and in the travel view moves right of the search button, under every sheet and the search screen. */
   .ccz-sign {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border-radius: 50%; background: #dc2626; color: #fff;
+    width: 20px; height: 20px; border-radius: 50%; background: #ea580c; color: #fff;   /* the zone's orange: red means red routes here */
     font: 700 13px/1 'DM Sans', sans-serif;
   }
   .mapboxgl-ctrl-group .ccz-ctrl { display: flex; align-items: center; justify-content: center; }
@@ -906,7 +905,7 @@
   /* Bottom right: beside the theme button on a computer; on a phone, above whichever card or
      sheet covers the corner (app.js sets `bottom`), and out of the way when a sheet is pulled up. */
   .locate-box {
-    position: absolute; right: 66px; bottom: 16px; z-index: 1000;
+    position: absolute; right: 66px; bottom: 40px; z-index: 1000;   /* level with the theme button */
     display: flex; align-items: center; gap: 8px;
     transition: bottom 0.3s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s;
   }

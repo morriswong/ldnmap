@@ -1691,3 +1691,18 @@ test('parking: the cost calculator offers only stays the max stay allows', async
   open({ kind: 'street', name: 'Red Route', tfl: true });
   assert.deepEqual(offered(), [30, 60, 90, 120, 180, 240], 'zone rules don’t apply on a red route');
 });
+
+test('closed panels are inert: out of the tab order and away from screen readers', () => {
+  const app = loadApp({ routes: [] });
+  for (const id of ['fuel-panel', 'parking-panel', 'park-panel', 'search-overlay', 'postcode-chip', 'travel-card']) {
+    assert.equal(app.el(id).inert, true, id + ' starts closed');
+  }
+  app.el('fuel-panel').classList.add('open');
+  app.el('postcode-chip').classList.add('postcode-chip-active');
+  app.document.body.dataset.state = 'travel';
+  app.syncPanelsInert();
+  assert.equal(app.el('fuel-panel').inert, false);
+  assert.equal(app.el('postcode-chip').inert, false);
+  assert.equal(app.el('travel-card').inert, false);
+  assert.equal(app.el('park-panel').inert, true);
+});

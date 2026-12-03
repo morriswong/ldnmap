@@ -2438,13 +2438,18 @@ function parkDurLong(m) {
 function parkMoney(x) { return '£' + x.toFixed(2); }
 // The time `off` minutes after arrival `a`: '7pm', '8:30am tomorrow', 'Mon 8:30am', 'midnight'.
 function parkAt(a, off) {
-  var abs = a.minutes + off, days = Math.floor(abs / 1440), m = abs % 1440;
+  var abs = parkFloor5(a.minutes + off), days = Math.floor(abs / 1440), m = abs % 1440;
   if (m === 0 && days > 0) { days--; m = 1440; }        // the midnight that ends a day is that day's
   var clock = m === 1440 ? 'midnight' : parkingClock(m);
   if (!days) return clock;
   if (days === 1 && a.dayIdx === 0) return clock + ' tomorrow';
   return PARKING_DAYS[(a.day + days) % 7] + ' ' + clock;
 }
+// A clock time rounded down to 5 minutes, for 'until'/'leave by' times: a max stay counted from
+// now (4h from 11:01) says 3pm, never later than you may stay. Council times are already on the
+// 5 minutes, so it only touches those.
+function parkFloor5(m) { return m - (m % 5); }
+
 // An hourly rate: '£2.32/hr', '£4.78–£10.58/hr', 'from £2.32/hr'; '' when the price isn't known.
 function parkRate(t) {
   return t ? parkAmount(t.min, t.max) + '/hr' : '';
@@ -3575,7 +3580,7 @@ function parkRenderDetail() {
     bar.appendChild(piece);
   });
   // A stay cut short (a max stay, permit holders only, unclear hours) says why at the bar's end.
-  var end = limited && parkEndCap(r.now, parkingClock((a.minutes + span) % 1440));
+  var end = limited && parkEndCap(r.now, parkingClock(parkFloor5(a.minutes + span) % 1440));
   if (end) {
     var cap = bar.appendChild(pkEl('span', 'park-bar-end'));
     cap.appendChild(pkEl('b', '', end.word));
@@ -4402,7 +4407,7 @@ function locateLift() {
   locateLiftQueued = false;
   if (!locateBox) return;
   var H = window.innerHeight, W = window.innerWidth;
-  var base = isMobileView() ? 40 : 16, size = 40, right = isMobileView() ? 16 : 66;
+  var base = 40, size = 40, right = isMobileView() ? 16 : 66;
   var colL = W - right - size, colR = W - right, top = H;
   LOCATE_COVERS.forEach(function(id) {
     var el = document.getElementById(id);
@@ -4437,3 +4442,32 @@ if (locateBox && typeof MutationObserver !== 'undefined') {
   queueLocateLift();
 }
 /* ===== END LOCATE ME ===== */
+
+/* ===== CLOSED PANELS ===== */
+// Closed panels, cards and the search screen only fade out (opacity 0, no pointer events), so
+// they stay in the page. `inert` takes a closed one out of the tab order and away from screen
+// readers without changing how it looks or animates. A MutationObserver keeps it in step.
+var PANEL_SHOWN = {
+  'fuel-panel': function(el) { return el.classList.contains('open'); },
+  'parking-panel': function(el) { return el.classList.contains('open'); },
+  'park-panel': function(el) { return el.classList.contains('open'); },
+  'search-overlay': function(el) { return el.classList.contains('open'); },
+  'postcode-chip': function(el) { return el.classList.contains('postcode-chip-active'); },
+  'travel-card': function() { return document.body.dataset.state === 'travel'; }
+};
+function syncPanelsInert() {
+  Object.keys(PANEL_SHOWN).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.inert = !PANEL_SHOWN[id](el);
+  });
+}
+syncPanelsInert();
+if (typeof MutationObserver !== 'undefined') {
+  var panelWatch = new MutationObserver(syncPanelsInert);
+  panelWatch.observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+  Object.keys(PANEL_SHOWN).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) panelWatch.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+}
+/* ===== END CLOSED PANELS ===== */
