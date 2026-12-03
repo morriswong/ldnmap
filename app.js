@@ -4044,7 +4044,7 @@ function addCczLayers() {
       layout: { 'text-field': 'Congestion Charge zone', 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 15, 12], 'text-letter-spacing': 0.04,
         'text-rotate': ['get', 'rot'], 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'map',
-        'text-padding': 6 },
+        'text-max-width': 40, 'text-padding': 6 },   // one line (Mapbox wraps at 10 ems)
       paint: { 'text-color': CCZ_COLORS.line, 'text-halo-color': isDark ? 'rgba(10,10,10,0.9)' : 'rgba(255,255,255,0.95)',
         'text-halo-width': 1.6 } });
   });
