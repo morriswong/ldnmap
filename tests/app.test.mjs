@@ -499,6 +499,64 @@ test('parking: a card waiting for ticket machines fills in when they load', asyn
   assert.deepEqual(app.map.layerIds(), []);
 });
 
+test('street hold: press and hold a parking street for the map apps; a pan, a pinch or a miss does nothing', async () => {
+  const app = loadApp({ routes: PARKING });
+  app.map.zoom = 16;
+  app.map.center = { lng: -0.25, lat: 51.45 };
+  app.toggleParking(true);
+  await settle();
+  const line = { type: 'Feature', properties: { name: 'Alpha Road', zone: 'A', rule: 'x:A' },
+    geometry: { type: 'LineString', coordinates: [[-0.2505, 51.4501], [-0.2495, 51.4501]] } };
+  const touch = (type, x, y, fingers = 1) => app.map.fire(type, { point: { x, y }, lngLat: { lng: -0.25, lat: 51.45 },
+    originalEvent: { touches: Array.from({ length: type === 'touchend' ? 0 : fingers }) } });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shown = () => !!(app.holdDest && app.holdMarker && app.holdMarker.added);
+
+  // A miss: no street under the finger.
+  app.map.rendered = {};
+  touch('touchstart', 640, 400);
+  await wait(app.HOLD_MS + 50);
+  assert.equal(shown(), false, 'nothing off the streets');
+
+  app.map.rendered = { 'parking-streets': [line] };
+  // Lifted early: a tap. Moved: a pan. Two fingers: a pinch.
+  touch('touchstart', 640, 400); await wait(100); touch('touchend', 640, 400); await wait(app.HOLD_MS);
+  assert.equal(shown(), false, 'a tap');
+  touch('touchstart', 640, 400); touch('touchmove', 660, 400); await wait(app.HOLD_MS + 50);
+  assert.equal(shown(), false, 'a pan');
+  touch('touchstart', 640, 400, 2); await wait(app.HOLD_MS + 50);
+  assert.equal(shown(), false, 'a pinch');
+
+  // Held still: the bubble, on the street (snapped onto its line), with the three apps.
+  touch('touchstart', 640, 400); touch('touchmove', 643, 402); await wait(app.HOLD_MS + 50);
+  assert.equal(shown(), true);
+  assert.equal(app.holdDest.name, 'Alpha Road');
+  assert.ok(Math.abs(app.holdDest.lat - 51.4501) < 1e-9, 'on the street’s line');
+  const links = app.holdBubble.children.filter((c) => c.tagName === 'A');
+  assert.deepEqual(links.map((a) => a.getAttribute('aria-label')),
+    ['Drive to Alpha Road in Google Maps', 'Drive to Alpha Road in Apple Maps', 'Drive to Alpha Road in Waze']);
+  assert.match(links[1].href, /maps\.apple\.com\/\?daddr=51\.450100,-0\.250000&dirflg=d/);
+
+  // The click that ends the hold neither closes it nor opens the street's card; a later tap closes it.
+  app.map.fire('click', { point: { x: 640, y: 400 }, lngLat: { lng: -0.25, lat: 51.45 } });
+  assert.equal(shown(), true);
+  assert.equal(app.parkingSel, null, 'no card from the lifting tap');
+  app.holdShownAt = 0;
+  app.map.fire('click', { point: { x: 1, y: 1 }, lngLat: { lng: -0.25, lat: 51.45 } });
+  assert.equal(shown(), false);
+
+  // A right-click does the same on a computer; turning parking off takes it away; below street level, nothing.
+  app.map.fire('contextmenu', { point: { x: 640, y: 400 }, lngLat: { lng: -0.25, lat: 51.45 } });
+  assert.equal(shown(), true);
+  app.toggleParking(false);
+  assert.equal(shown(), false);
+  app.toggleParking(true);
+  await settle();
+  app.map.zoom = 13;
+  app.map.fire('contextmenu', { point: { x: 640, y: 400 }, lngLat: { lng: -0.25, lat: 51.45 } });
+  assert.equal(shown(), false, 'streets aren’t drawn below street level');
+});
+
 test('a shared link restores its view; a bad one does nothing', async () => {
   const app = loadApp({ routes: [ISO, NO_STATIONS], hash: '#p=51.50070,-0.12460&m=cycling&b=15&q=Big%20Ben' });
   await settle();

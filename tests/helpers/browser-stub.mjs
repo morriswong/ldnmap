@@ -154,7 +154,8 @@ class FakeMap {
   getZoom() { return this.zoom; }
   getPadding() { return this.padding; }
   getBounds() { return new LngLatBounds([this.center.lng - 0.05, this.center.lat - 0.03], [this.center.lng + 0.05, this.center.lat + 0.03]); }
-  project(c) { return { x: (c[0] - this.center.lng) * 10000 + 640, y: (this.center.lat - c[1]) * 10000 + 400 }; }
+  // Like Mapbox, a point can be [lng, lat] or { lng, lat }.
+  project(c) { if (!Array.isArray(c)) c = [c.lng, c.lat]; return { x: (c[0] - this.center.lng) * 10000 + 640, y: (this.center.lat - c[1]) * 10000 + 400 }; }
   // Nothing is rendered; a test can set `rendered` to { layerId: [features] }.
   queryRenderedFeatures(p, o) { return ((o && o.layers) || []).reduce((a, id) => a.concat((this.rendered || {})[id] || []), []); }
   // A padding passed to flyTo/easeTo/jumpTo stays on the map; fitBounds' padding doesn't.
