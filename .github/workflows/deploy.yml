@@ -46,7 +46,7 @@ jobs:
           }}}}' > body.json
           curl -sf -X PATCH -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
             --data @body.json \
-            "https://api.cloudflare.com/client/v4/accounts/a30a1eec7f8eb1e19439a3bc00d47beb/pages/projects/ldnmap" \
+            "https://api.cloudflare.com/client/v4/accounts/a30a1eec7f8eb1e19439a3bc00d47beb/pages/projects/freeparkldn" \
             | jq '{success, errors}'
           rm body.json
 
@@ -55,4 +55,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: a30a1eec7f8eb1e19439a3bc00d47beb
-          command: pages deploy site --project-name=ldnmap --branch=${{ github.ref_name }}
+          command: pages deploy site --project-name=freeparkldn --branch=${{ github.ref_name }}

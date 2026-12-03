@@ -2,7 +2,7 @@
 
 A travel-time visualisation tool for London. Pick a point on the map and instantly see how far you can walk, cycle, or drive in 5 / 10 / 15 / 20 minutes.
 
-**Live:** [ldnmap.pages.dev](https://ldnmap.pages.dev)
+**Live:** [freeparkldn.pages.dev](https://freeparkldn.pages.dev)
 
 ## Features
 

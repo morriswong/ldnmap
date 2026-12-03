@@ -44,7 +44,7 @@ import urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SOURCES = os.path.join(ROOT, 'tools', 'parking_sources.json')
 RULES = os.path.join(ROOT, 'data', 'parking', 'rules.json')
-UA = 'ldnmap-parking-check/1.0 (+https://ldnmap.pages.dev)'
+UA = 'ldnmap-parking-check/1.0 (+https://freeparkldn.pages.dev)'
 RINGGO = 'https://www.myringgo.com/{slug}/parkinglocator/{code}'
 LABEL = 'parking-data'
 RINGGO_DELAY = 5      # seconds between MyRingGo requests: it rate-limits

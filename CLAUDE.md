@@ -54,10 +54,10 @@ Two conventions hold the state together:
 
 ## Deploy
 
-Pushing to `main` or `dev` triggers `.github/workflows/deploy.yml`, which runs `npm test`, copies the site's files (`index.html`, `style.css`, `app.js`, `parking-rules.js`, `congestion.js`, `data/`) into `site/`, injects tokens into `site/app.js` and deploys that folder to Cloudflare Pages (project: `ldnmap`, account `a30a1eec7f8eb1e19439a3bc00d47beb`). A new top-level file the page needs must be added to the workflow's copy step.
+Pushing to `main` or `dev` triggers `.github/workflows/deploy.yml`, which runs `npm test`, copies the site's files (`index.html`, `style.css`, `app.js`, `parking-rules.js`, `congestion.js`, `data/`) into `site/`, injects tokens into `site/app.js` and deploys that folder to Cloudflare Pages (project: `freeparkldn`, account `a30a1eec7f8eb1e19439a3bc00d47beb`). A new top-level file the page needs must be added to the workflow's copy step.
 
-- `main` → production at `ldnmap.pages.dev`
-- `dev` → preview at `dev.ldnmap.pages.dev`
+- `main` → production at `freeparkldn.pages.dev` (`ldnmap.pages.dev` only redirects there)
+- `dev` → preview at `dev.freeparkldn.pages.dev`
 
 **All visual / responsive / mobile fixes go through `dev` first.** Only merge to `main` after the user confirms the preview URL on a real device.
 
@@ -80,7 +80,7 @@ Past failures: a one-line "zoom button blocked" complaint cascaded into 4 broken
 1. **Reproduce first**. Spawn the `visual-qa` agent (headless Chromium via Playwright MCP). Resize to the relevant viewport (default mobile: iPhone 390x844; desktop: 1280x800). Screenshot the *current* state. Inspect console. **If you don't have a screenshot of the actual problem, you don't have a diagnosis — do not edit code.**
 2. **State the diagnosis as one sentence with evidence**: "Element X covers Element Y" or "Element X paints outside the viewport because Z". Cite the screenshot. If you can't write that sentence, you're guessing — go back to step 1.
 3. **Library CSS interaction → grep first**. Any fix that touches Mapbox GL JS controls or any third-party CSS requires reading or grepping the library's actual CSS to confirm positioning model (absolute / relative / floats / flex) before recommending `padding`, `margin`, `top`, etc. Children's positioning context determines whether parent styling propagates.
-4. **Push to `dev` branch**. Wait for `dev.ldnmap.pages.dev` to deploy. Re-run `visual-qa` agent against the preview URL to verify the fix landed correctly. Production is never the test environment.
+4. **Push to `dev` branch**. Wait for `dev.freeparkldn.pages.dev` to deploy. Re-run `visual-qa` agent against the preview URL to verify the fix landed correctly. Production is never the test environment.
 5. **User confirms on a real device** before merging dev → main.
 
 ## Methodology rules (general)

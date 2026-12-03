@@ -22,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 
-UA = 'ldnmap-parking-check/1.0 (+https://ldnmap.pages.dev)'
+UA = 'ldnmap-parking-check/1.0 (+https://freeparkldn.pages.dev)'
 DELAY = 1.5   # seconds between requests to one site
 RBKC_DELAY = 5  # consult.rbkc.gov.uk asks for Crawl-delay: 5
 

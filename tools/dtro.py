@@ -31,7 +31,7 @@ import urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SOURCES = os.path.join(ROOT, 'tools', 'parking_sources.json')
 BASE = os.environ.get('DTRO_BASE', 'https://dtro.dft.gov.uk/v1').rstrip('/')
-UA = 'ldnmap-parking-check/1.0 (+https://ldnmap.pages.dev)'
+UA = 'ldnmap-parking-check/1.0 (+https://freeparkldn.pages.dev)'
 PAGE_SIZE = 50   # the API's maximum
 MAX_PAGES = 200
 MIN_INTERVAL = 0.6   # seconds between requests: the API's spike arrest allows 120 a minute
