@@ -28,9 +28,6 @@ jobs:
       - name: Inject Mapbox token
         run: sed -i 's/__MAPBOX_TOKEN__/${{ secrets.MAPBOX_TOKEN }}/g' site/app.js
 
-      - name: Inject OS token
-        run: sed -i 's/__OS_TOKEN__/${{ secrets.OS_TOKEN }}/g' site/app.js
-
       # The fuel lookup's server URL and key live in repo secrets and are copied into the
       # Pages project's environment for this branch (dev -> Preview, main -> Production).
       # Skipped until FUEL_MCP_TOKEN is set.
@@ -49,7 +46,7 @@ jobs:
           }}}}' > body.json
           curl -sf -X PATCH -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
             --data @body.json \
-            "https://api.cloudflare.com/client/v4/accounts/a30a1eec7f8eb1e19439a3bc00d47beb/pages/projects/ldnmap" \
+            "https://api.cloudflare.com/client/v4/accounts/a30a1eec7f8eb1e19439a3bc00d47beb/pages/projects/freeparkldn" \
             | jq '{success, errors}'
           rm body.json
 
@@ -58,4 +55,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: a30a1eec7f8eb1e19439a3bc00d47beb
-          command: pages deploy site --project-name=ldnmap --branch=${{ github.ref_name }}
+          command: pages deploy site --project-name=freeparkldn --branch=${{ github.ref_name }}

@@ -2,13 +2,13 @@
 
 A travel-time visualisation tool for London. Pick a point on the map and instantly see how far you can walk, cycle, or drive in 5 / 10 / 15 / 20 minutes.
 
-**Live:** [ldnmap.pages.dev](https://ldnmap.pages.dev)
+**Live:** [freeparkldn.pages.dev](https://freeparkldn.pages.dev)
 
 ## Features
 
 - Isochrone overlays via the Mapbox Isochrone API (walking, cycling, driving)
 - Location search with Mapbox Search Box (suggest + retrieve flow)
-- Postcode boundary lookup via Ordnance Survey NGD API
+- Postcode lookup via postcodes.io
 - Fuel prices (optional): from a postcode card, the travel card, or **Fuel prices near me** on the search screen; the cheapest stations appear in a list and on the map
 - Parking (every London borough and the City): the **P** button colours controlled parking zones and streets red (controlled), green (free), purple (permit holders only) or grey (hours not readable) at any day and time, and tapping a street shows its hours, max stay, yellow-line rules, nearby ticket machines and charges. Coverage and sources are in `data/parking/README.md`
 - Light / dark theme toggle
@@ -34,7 +34,7 @@ Built on **Mapbox GL JS** for the map, tiles, isochrones, and geocoding.
 ## Running locally
 
 ```bash
-# Substitute real tokens for __MAPBOX_TOKEN__ and __OS_TOKEN__ in app.js, then:
+# Substitute a real token for __MAPBOX_TOKEN__ in app.js, then:
 python3 -m http.server
 ```
 

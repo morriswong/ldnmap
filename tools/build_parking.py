@@ -41,7 +41,7 @@ OUT = os.path.join(ROOT, 'data', 'parking')
 SOURCES = os.path.join(ROOT, 'tools', 'parking_sources.json')
 CACHE = os.environ.get('PARKING_CACHE', '/tmp/ldnmap-parking-cache')
 UA = 'Mozilla/5.0 (ldnmap parking data build)'
-OSM_UA = 'ldnmap-parking-build/1.0 (+https://ldnmap.pages.dev)'   # Overpass refuses browser-like agents
+OSM_UA = 'ldnmap-parking-build/1.0 (+https://freeparkldn.pages.dev)'   # Overpass refuses browser-like agents
 OVERPASS = 'https://overpass-api.de/api/interpreter'
 
 CLS = {'motorway': 1, 'trunk': 1, 'primary': 1, 'secondary': 2, 'tertiary': 3,

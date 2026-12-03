@@ -27,7 +27,7 @@ import zipfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'data', 'ccz.geojson')
 URL = 'https://s3-eu-west-1.amazonaws.com/roads.data.tfl.gov.uk/boundaries/CC_Boundary_20211026_Shape%20Files.zip'
-UA = 'ldnmap-ccz-build/1.0 (+https://ldnmap.pages.dev)'
+UA = 'ldnmap-ccz-build/1.0 (+https://freeparkldn.pages.dev)'
 TOLERANCE_M = 2.0
 DECIMALS = 6        # about 0.1 m
 

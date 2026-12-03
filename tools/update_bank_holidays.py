@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RULES = os.path.join(ROOT, 'data', 'parking', 'rules.json')
 HOLIDAYS = os.path.join(ROOT, 'data', 'bank-holidays.json')
 URL = 'https://www.gov.uk/bank-holidays.json'
-UA = 'ldnmap-parking-check/1.0 (+https://ldnmap.pages.dev)'
+UA = 'ldnmap-parking-check/1.0 (+https://freeparkldn.pages.dev)'
 
 
 def fetch_dates():
