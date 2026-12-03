@@ -162,11 +162,12 @@ function tariffOver(basis, options, note, url) {
 
 // The hourly price for a rule, or null when the data has none:
 // { min, max (null for a 'from' price), exact (min === max and certain),
-//   basis: 'zone' | 'flat' | 'bands' | 'fuel' | 'from', by: 'emissions' | 'fuel' | null (what a
+//   basis: 'zone' | 'flat' | 'bands' | 'fuel' | 'range' | 'from', by: 'emissions' | 'fuel' | words | null (what a
 //   range depends on), bands ([{label, perHour}] for bands/fuel, else null), note, url }.
 // Precedence: the rule's own price.bands, then its price.perHour (exact unless the borough prices
 // by emissions band or fuel, when it's the cheapest band: a 'from' price), then the borough's flat
-// rate, its emissions bands, its fuel rates. 'zone'/'note' boroughs without a rule price: null.
+// rate, its emissions bands, its fuel rates, its published range (charges.range: basis 'range', or
+// 'from' with no top, `by` its own words). 'zone'/'note' boroughs without any of these: null.
 function ruleTariff(ruleKey) {
   var rule = parkingRule(ruleKey);
   if (!rule) return null;
@@ -199,6 +200,13 @@ function ruleTariff(ruleKey) {
     return tariffOver('fuel', bFuel.map(function(k) {
       return { label: TARIFF_FUEL_LABELS[k] || k.charAt(0).toUpperCase() + k.slice(1), perHour: c.byFuel[k] };
     }), note, url);
+  }
+  // A borough that prices street by street but publishes its lowest (and maybe highest) hourly
+  // rate: charges.range { min, max (null: a 'from' price), by (what it depends on, in words) }.
+  if (c.range && tariffRate(c.range.min)) {
+    var hi = tariffRate(c.range.max) ? c.range.max : null;
+    return { min: c.range.min, max: hi, exact: false, basis: hi === null ? 'from' : 'range',
+      by: c.range.by || 'location', bands: null, note: note || null, url: url || null };
   }
   return null;
 }

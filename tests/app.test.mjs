@@ -457,6 +457,8 @@ const parkRoutes = (streets, matrix) => [
   [/directions-matrix\/v1\/mapbox\/walking\//, matrix || matrixReply]];
 const parkNames = (app) => app.el('park-body').querySelectorAll('.park-name').map((e) => e.textContent);
 const parkRows = (app) => app.el('park-body').querySelectorAll('.park-row').map((e) => e.textContent);
+const parkTags = (app) => app.el('park-body').querySelectorAll('.park-tag').map((t) => t.textContent);
+const parkFreeJump = (app) => (app.el('park-body').querySelectorAll('.park-free-jump')[0] || {}).textContent;
 const parkLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('park-results') === 0);
 const parkZoneLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('park-zones') === 0);
 
@@ -464,9 +466,7 @@ const parkZoneLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('pa
 function openParkNow(app, where) {
   const c = where || D;
   app.pendingPlace = { name: 'The Venue', lat: c[1], lng: c[0], postcode: 'X1 1AA' };
-  const found = app.openParkNear();
-  app.parkSort = 'nearest';     // the list opens on Cheapest; these tests read it nearest first
-  return found;
+  return app.openParkNear();
 }
 // Open it and plan 10:00 today for 2 hours, as Change would; the test's parkFind() then overtakes
 // the "now" lookup the opening started.
@@ -525,13 +525,15 @@ test('park near here: plan, then the zones and odd streets where the whole stay 
   const rows = parkRows(app);
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · Xshire4h max · fits 2h£4\.00paid all stay$/);
   assert.match(rows[1], /^5minMarket RowZone A · Alpha4h max · fits 2h£6\.00paid all stay$/);
-  assert.match(rows[2], /^8minZone B · B zoneNearest: Bravo Street · XshireFree$/);
+  assert.match(rows[2], /^8minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree$/);
   assert.match(rows[3], /Check signs$/);
   assert.match(app.el('park-body').textContent, /not whether a space is free\. Check the signs\.$/);
   assert.equal(app.el('park-body').querySelectorAll('.pk-note').length, 0, 'the place is in a zone');
 
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Market Row', 'Zone U · U zone']);
+  // One list, nearest first; how far it is to park for free is a tap away at the top.
+  assert.deepEqual(parkTags(app), ['Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking8 min walk · Zone B · B zone');
+  assert.equal(app.el('park-body').querySelectorAll('.park-seg-btn').length, 0, 'no sort buttons');
 
   // On the map: the results over the parking layer, which this turned on with its panel shut.
   assert.deepEqual(parkLayers(app), ['park-results-casing', 'park-results-line', 'park-results-sel']);
@@ -630,7 +632,7 @@ test('park near here: no stay chosen lists where you can park now, the rate and 
   assert.deepEqual(parkNames(app), ['Zone A · Alpha', 'Zone B · B zone', 'Zone N · N zone', 'Zone V · V zone', 'Zone Q · Q zone', 'Zone U · U zone']);
   const rows = parkRows(app);
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · XshireUp to 4h, until 9pm£2\.00\/hr$/);
-  assert.match(rows[1], /^8minZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
+  assert.match(rows[1], /^8minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
   assert.match(rows[2], /^10minZone N · N zoneNearest: Nine Road · XshirePaid until 6:30pm, then free£2\.32\/hr$/);
   assert.match(rows[3], /^11minZone V · V zoneNearest: Vesper Way · XshireFree until 7pm, then paidFreethen £4\.78–£10\.58\/hr$/);
   assert.match(rows[4], /^14minZone Q · Q zoneNearest: Quay Lane · XshireFree until 6pm, then permit holders onlyFree$/);
@@ -639,9 +641,9 @@ test('park near here: no stay chosen lists where you can park now, the rate and 
   const feats = app.map.getSource('park-results').def.data.features;
   assert.deepEqual(plain(feats.map((f) => app.parkResults[f.properties.i].name + ':' + f.properties.state)).sort(),
     ['Zone A:paid', 'Zone B:free', 'Zone N:paid', 'Zone Q:free', 'Zone U:unknown', 'Zone V:free']);
-  // Cheapest: by the hourly rate now, free first.
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone V · V zone', 'Zone Q · Q zone', 'Zone A · Alpha', 'Zone N · N zone', 'Zone U · U zone']);
+  // Free now 8 min away: only the first free row is tagged, and it's the shortcut.
+  assert.deepEqual(parkTags(app), ['Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking8 min walk · Zone B · B zone');
 
   // A zone's card covers the time you can stay (up to 24 hours) and what it costs.
   const card = (name) => {
@@ -732,7 +734,7 @@ test('park near here: nowhere to park now offers to plan for later', async () =>
   assert.equal(app.parkView, 'plan');
 });
 
-test('park near here: nearest and cheapest orders', async () => {
+test('park near here: one list by walk, then price, tagged where it gets cheaper', async () => {
   const paid2h = [{ start: 0, end: 120, status: 'ctrl' }];
   const tariff = (basis, min, max, by) => ({ min, max, exact: min === max, basis, by: by || null, bands: null, note: null, url: null });
   const ok = (segments, paidMin, costMin, costMax, t) => ({ ok: true, status: 'ok', segments, paidMin,
@@ -766,16 +768,16 @@ test('park near here: nearest and cheapest orders', async () => {
   assert.match(rows[1], /^3minZone CNearest: Cedar.*Price unknownpaid 10–11am, free after$/);
   assert.match(rows[2], /^5minZone F.*£3\.00–£9\.00paid all stayby car emissions$/);
   assert.match(rows[3], /^6minZone G.*from £4\.00paid all stayby car emissions$/);
-  assert.match(rows[4], /^7minZone E.*£2\.00free 10–11am, paid after$/);
+  assert.match(rows[4], /^7minCheaper than anything nearerZone E.*£2\.00free 10–11am, paid after$/);
   assert.match(rows[6], /^10minZone H.*£6\.00–£12\.00paid all stayby fuel type$/);
   assert.match(rows[7], /^1minZone D.*Check signs$/);
   // A range can wrap after its dash rather than squeeze the street name.
   const fir = app.el('park-body').querySelectorAll('.park-amt')[2];
   assert.deepEqual(fir.children.map((c) => c.tagName.toLowerCase()), ['#text', 'wbr', '#text']);
-  // Cheapest: free first, then by the lowest cost (a range or 'from' by its bottom), unknown prices
-  // after every known one, hours that couldn't be read last.
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone E', 'Zone F', 'Zone G', 'Zone A · Alpha', 'Zone H', 'Zone C', 'Zone D']);
+  // Tags only where it certainly gets cheaper: E's £2 is under everything nearer (A £4.64, F from
+  // £3, G from £4); F (up to £9) and G (no top) might not be; B is the nearest free.
+  assert.deepEqual(parkTags(app), ['Cheaper than anything nearer', 'Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking9 min walk · Zone B · B zone');
 });
 
 // Prices the way the real data holds them: x prices by its rules (a Westminster-style rule with
@@ -820,8 +822,8 @@ test('park near here: prices from rule bands, borough bands, a "from" price and 
   assert.match(rows[1], /^3minZone N · N zoneNearest: Nook Street · ZshirePrice unknownpaid all stay$/);
   assert.match(rows[2], /^4minZone Y.*£5\.00–£10\.00paid all stayby car emissions$/);
   assert.match(rows[3], /^5minZone F.*from £5\.00paid all stayby car emissions$/);
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone Y · Y zone', 'Zone F · F zone', 'Zone W · West End', 'Zone N · N zone'], 'a tie at £5 goes to the shorter walk');
+  assert.deepEqual(parkTags(app), [], 'Y tops out at £10, over W’s lowest £9.56: not certainly cheaper');
+  assert.match(app.el('park-body').textContent, /Nothing free within a 20 min walk for this stay\./);
 
   const priceLink = (body) => body.descendants().filter((e) => e.tagName === 'A' && /parking charges/.test(e.textContent))[0];
   const card = (name) => {
@@ -866,8 +868,8 @@ test('park near here: with no stay chosen, the hourly rate: a range, a "from" pr
   assert.match(rows[3], /^5minZone F.*No max stay listedfrom £2\.50\/hrby car emissions$/);
   const wren = app.el('park-body').querySelectorAll('.park-amt')[0];
   assert.deepEqual(wren.children.map((c) => c.tagName.toLowerCase()), ['#text', 'wbr', '#text'], 'a range can wrap after its dash');
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone Y · Y zone', 'Zone F · F zone', 'Zone W · West End', 'Zone N · N zone'], 'by the lowest rate, unknown last');
+  assert.deepEqual(parkTags(app), [], 'Y’s £5.00 top is over W’s £4.78');
+  assert.match(app.el('park-body').textContent, /Nothing free within a 20 min walk now\./);
 });
 
 test('park near here: a place outside every zone says so, and still lists zones in reach', async () => {
@@ -913,11 +915,9 @@ test('park near here: one row per zone, odd streets on their own, the zones fram
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · XshireUp to 4h, until 9pm£2\.00\/hr$/);
   assert.match(rows[1], /^5minMarket RowZone A · AlphaUp to 4h, until 9pm£3\.00\/hr$/);
   assert.match(rows[2], /^8minShort StreetZone A · AlphaUp to 1h, until 6pm£2\.00\/hr$/, 'its own max stay, not the zone’s');
-  assert.match(rows[3], /^10minZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
+  assert.match(rows[3], /^10minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
   assert.ok(app.el('park-body').querySelectorAll('.park-row')[0].className.includes('park-row--zone'));
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Short Street', 'Market Row'], 'free first, then a tie at £2 by walk');
-  app.parkSetSort('nearest');
+  assert.equal(parkFreeJump(app), 'Free parking10 min walk · Zone B · B zone');
 
   // The map: each listed zone's outline in its row's state, and only the odd streets drawn until a
   // zone is opened.
@@ -1021,20 +1021,21 @@ test('park near here: one row per zone, odd streets on their own, the zones fram
   assert.equal(app.map.getSource('park-zones'), undefined);
 });
 
-test('park near here: the list opens cheapest first, every time', async () => {
+test('park near here: the list opens nearest first, with the free shortcut, every time', async () => {
   const app = loadApp({ routes: zoneRoutes() });
   app.parkNowMinutes = () => 17 * 60;                 // 5pm
   const open = () => { app.pendingPlace = { name: 'The Venue', lat: D[1], lng: D[0], postcode: 'X1 1AA' }; return app.openParkNear(); };
-  const pressed = () => app.el('park-body').querySelectorAll('.park-seg-btn').filter((b) => b.getAttribute('aria-pressed') === 'true')
-    .map((b) => b.textContent);
   await open();
-  assert.deepEqual(pressed(), ['Cheapest']);
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Short Street', 'Market Row']);
-  app.parkSetSort('nearest');
-  assert.deepEqual(pressed(), ['Nearest']);
+  const first = parkNames(app);
+  assert.equal(first[0], 'Zone A · Alpha', 'the zone the place is in, a minute away');
+  assert.match(parkFreeJump(app), /^Free parking\d+ min walk · Zone B · B zone$/);
+  // The shortcut opens the free zone's card.
+  app.el('park-body').querySelectorAll('.park-free-jump')[0].dispatch('click');
+  assert.equal(app.parkView, 'detail');
+  assert.equal(app.parkResults[app.parkSelIdx].name, 'Zone B');
   app.closeParkNear();
   await open();
-  assert.deepEqual(pressed(), ['Cheapest'], 'back to Cheapest for the next place');
+  assert.deepEqual(parkNames(app), first, 'the same order for the next look');
 });
 
 test('park near here: nothing fits the stay offers to shorten it', async () => {

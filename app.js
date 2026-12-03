@@ -2360,7 +2360,6 @@ var parkPrevPlan = null;       // the plan of the results the plan screen was op
 var parkView = null;           // 'loading' | 'results' | 'detail' | 'plan' | 'error'
 var parkResults = [];          // see parkResult(); `i` on the map features is the index here
 var parkInfo = null;           // { arrival, inZone, outline, covered, ccz } for the results showing
-var parkSort = 'cheapest';
 var parkSelIdx = -1;
 var parkData = null;           // the park-results GeoJSON on the map, or null
 var parkZoneData = null;       // the park-zones GeoJSON (the listed zones' outlines), or null
@@ -2651,24 +2650,52 @@ function parkResult(c) {
     costMax: free ? 0 : paid && num(plan.costMin) !== null ? num(plan.costMax) : null };
 }
 
-// Nearest: by walk. Cheapest: free first, then by the lowest cost (a range or 'from' price by its
-// bottom; with no stay chosen, the lowest hourly rate now), then by walk; unknown prices after
-// known ones. Streets whose hours couldn't be read go last in both. The row for parking outside
-// the Congestion Charge zone (`outside`) sits above the list, so it isn't in it.
+// One list, nearest first: by walk, then by price (free first, a range or 'from' price by its
+// bottom; with no stay chosen, the hourly rate now; unknown prices after known ones), then by
+// distance and name. Streets whose hours couldn't be read go last. Each entry is { r, i, tag }:
+// tag 'free' marks the nearest free row when something nearer costs money, 'cheaper' a row that
+// costs less than everything nearer with a known price, said only when it certainly does (its
+// highest price under their lowest; a 'from' price never does), so the list shows how much
+// further you'd walk to pay less. The row outside the Congestion Charge zone (`outside`) sits
+// above the list, so it isn't in it.
 function parkSorted() {
-  var key = function(r) { return r.now ? r.rateMin : r.costMin; };
-  return parkResults.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) { return !x.r.outside; }).sort(function(x, y) {
+  var lo = function(r) { return r.now ? r.rateMin : r.costMin; };
+  var hi = function(r) {
+    if (lo(r) === null) return null;
+    if (r.now) return r.tariff && r.tariff.exact ? r.rateMin : r.rateMax;
+    return r.price !== null ? r.price : r.costMax;
+  };
+  var rows = parkResults.map(function(r, i) { return { r: r, i: i, tag: null }; }).filter(function(x) { return !x.r.outside; }).sort(function(x, y) {
     var a = x.r, b = y.r;
     var u = (a.state === 'unknown') - (b.state === 'unknown');
     if (u) return u;
-    if (parkSort === 'cheapest') {
-      var ka = key(a), kb = key(b);
-      var n = (ka === null) - (kb === null);
-      if (n) return n;
-      if (ka !== null && ka !== kb) return ka - kb;
-    }
-    return a.walk - b.walk || a.d - b.d || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    if (a.walk !== b.walk) return a.walk - b.walk;
+    var ka = lo(a), kb = lo(b);
+    var n = (ka === null) - (kb === null);
+    if (n) return n;
+    if (ka !== null && ka !== kb) return ka - kb;
+    return a.d - b.d || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   });
+  var best = null, freeSeen = false, any = false;
+  rows.forEach(function(x) {
+    var r = x.r;
+    if (r.state === 'unknown') return;
+    var l = lo(r), h = hi(r);
+    if (l === 0) {
+      if (!freeSeen && any) x.tag = 'free';
+      freeSeen = true;
+    } else if (h !== null && best !== null && h < best && !freeSeen) x.tag = 'cheaper';
+    any = true;
+    if (l !== null && (best === null || l < best)) best = l;
+  });
+  return rows;
+}
+
+// The nearest free row ({ r, i, tag }) when the nearest row isn't free; undefined otherwise.
+function parkNearestFree(rows) {
+  var first = rows[0];
+  if (!first || first.r.state === 'free' && (first.r.now ? first.r.rateMin === 0 : first.r.costMin === 0)) return undefined;
+  return rows.filter(function(x) { return x.tag === 'free'; })[0];
 }
 
 // '£4.64', '£9.56–£21.16', or 'from £4.64' (max null) for amounts min..max; '' when min is unknown.
@@ -2678,10 +2705,13 @@ function parkAmount(min, max) {
   return min === max ? parkMoney(min) : parkMoney(min) + '–' + parkMoney(max);
 }
 
-// What a price that isn't exact depends on: 'by car emissions', 'by fuel type'; '' for one price.
+// What a price that isn't exact depends on: 'by car emissions', 'by fuel type', or a published
+// range's own words ('by street and fuel'); '' for one price.
 function parkBasisWords(t) {
   if (!t || t.exact) return '';
-  return t.by === 'fuel' ? 'by fuel type' : 'by car emissions';
+  if (t.by === 'fuel') return 'by fuel type';
+  if (t.by === 'emissions' || !t.by) return 'by car emissions';
+  return 'by ' + t.by;
 }
 
 // A council's charges note cut to its first sentence or two (about `max` characters), never mid-bracket.
@@ -2743,7 +2773,8 @@ function parkRowSub(r) {
 }
 // The odd streets listed in a zone row's zone, in the list's order.
 function parkOddStreets(r) {
-  return parkSorted().filter(function(x) { return x.r.kind === 'street' && x.r.b === r.b && x.r.zone === r.zone; });
+  return parkSorted().filter(function(x) { return x.r.kind === 'street' && x.r.b === r.b && x.r.zone === r.zone; })
+    .map(function(x) { return { r: x.r, i: x.i, tag: null }; });   // 'nearer' means the whole list's
 }
 
 // The minutes a street's card covers: the stay, or with none chosen, parkWindow().
@@ -2964,7 +2995,6 @@ function openParkNear() {
   if (fuelPanel.classList.contains('open')) closeFuel();
   parkPlace = { name: p.name, lat: p.lat, lng: p.lng };
   parkPlan = parkDefaultPlan();
-  parkSort = 'cheapest';
   parkResults = [];
   parkSelIdx = -1;
   parkInfo = null;
@@ -3080,11 +3110,6 @@ function parkTapResult(i) {
   if (!parkPlace || (parkView !== 'results' && parkView !== 'detail')) return;
   if (parkView === 'detail' && parkSelIdx === i) return;
   parkShowDetail(i);
-}
-
-function parkSetSort(s) {
-  parkSort = s;
-  parkRender();
 }
 
 // Find parking: load what's needed, list the zones and odd streets, draw them. When the place is
@@ -3419,13 +3444,18 @@ function parkRenderResults() {
     return;
   }
 
-  var seg = parkGroup('park-seg park-compact', 'Sort zones and streets');
-  [['nearest', 'Nearest'], ['cheapest', 'Cheapest']].forEach(function(s) {
-    var b = parkButton('park-seg-btn', s[1], function() { parkSetSort(s[0]); });
-    b.setAttribute('aria-pressed', parkSort === s[0] ? 'true' : 'false');
-    seg.appendChild(b);
-  });
-  parkBody.appendChild(seg);
+  // How far to walk to park for free: a shortcut to the nearest free row when the nearest isn't,
+  // or one quiet line when nothing within the walk is free.
+  var free = parkNearestFree(rows);
+  if (free) {
+    var jump = parkButton('park-free-jump park-compact', undefined, function() { parkShowDetail(free.i); });
+    jump.appendChild(pkEl('span', 'park-free-jump-word', 'Free parking'));
+    jump.appendChild(pkEl('span', 'park-free-jump-where', free.r.walk + ' min walk · ' + parkRowTitle(free.r)));
+    parkBody.appendChild(jump);
+  } else if (!rows.some(function(x) { return x.r.state === 'free'; })) {
+    parkBody.appendChild(pkEl('p', 'pk-small park-free-none park-compact', 'Nothing free within a ' + PARK_WALK_MAX + ' min walk '
+      + (a.now ? 'now' : 'for this stay') + '.'));
+  }
 
   var list = pkEl('ul', 'park-list');
   rows.forEach(function(x) { list.appendChild(parkRowEl(x)); });
@@ -3447,6 +3477,7 @@ function parkRowEl(x) {
   row.appendChild(walk);
   var main = pkEl('span', 'park-main');
   if (r.outside) main.appendChild(pkEl('span', 'park-ccz-tag', parkOutsideLine(r)));
+  if (x.tag) main.appendChild(pkEl('span', 'park-tag park-tag--' + x.tag, x.tag === 'free' ? 'Nearest free' : 'Cheaper than anything nearer'));
   main.appendChild(pkEl('span', 'park-name', parkRowTitle(r)));
   main.appendChild(pkEl('span', 'park-zone', parkRowSub(r)));
   if (r.now) main.appendChild(pkEl('span', 'park-stay', parkStayLine(r)));
@@ -3658,6 +3689,11 @@ function parkPriceDetail(card, r, borough) {
       list.appendChild(li);
     });
     card.appendChild(list);
+  } else if (t && t.by && t.by !== 'fuel' && t.by !== 'emissions') {
+    // A published range (charges.range): what it is, then the council's own words.
+    card.appendChild(pkEl('p', 'pk-small', (t.max === null ? parkMoney(t.min) + ' an hour is the lowest street rate the council publishes'
+      : 'Between ' + parkMoney(t.min) + ' and ' + parkMoney(t.max) + ' an hour') + ', depending on ' + t.by + '. Your street’s price is on the sign and in the parking app.'));
+    if (charges.note) card.appendChild(pkEl('p', 'pk-small park-price-note', parkShortNote(charges.note)));
   } else if (t && t.basis === 'from') {
     card.appendChild(pkEl('p', 'pk-small', parkAmount(r.costMin, null) + ': the lowest rate published for this zone. '
       + 'The price depends on your car\u2019s ' + (t.by === 'fuel' ? 'fuel type' : 'emissions') + ', so yours may be higher.'));
