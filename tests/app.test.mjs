@@ -442,6 +442,19 @@ test('speed: a data file the head already asked for is used once, and fetched ag
   assert.ok(app.fetched.slice(before).some((u) => /zones\.geojson\?v=/.test(u)), 'a failed early request is made again');
 });
 
+test('home screen: the page ends above the home indicator, the strip below in the page colour', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('/* ===== HOME SCREEN ===== */'), css.indexOf('/* ===== END HOME SCREEN ===== */'));
+  assert.match(block, /@media \(display-mode: standalone\) and \(max-width: 768px\)/, 'only from the home screen, on a phone');
+  assert.match(block, /body \{ height: calc\(var\(--app-h, 100dvh\) - var\(--home-bar\)\); \}/);
+  assert.doesNotMatch(block, /env\(safe-area/, 'env() reads 0 without viewport-fit=cover');
+  assert.doesNotMatch(html, /viewport-fit=cover/);
+  // The status bar band (theme-color) and the strip below are the light page colour.
+  assert.match(html, /<meta name="theme-color" content="#ece9e1" media="\(prefers-color-scheme: light\)">/);
+  assert.match(css, /body\.light \{[^}]*--bg: #ece9e1/);
+});
+
 test('suggestions answered out of order show the newest query', async () => {
   const first = deferred();
   const app = loadApp({ routes: [
