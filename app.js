@@ -3966,6 +3966,58 @@ function removeCczLayers() {
   if (map.getLayer('ccz-line')) map.removeLayer('ccz-line');
   if (map.getLayer('ccz-fill')) map.removeLayer('ccz-fill');
   if (map.getSource('ccz')) map.removeSource('ccz');
+  if (map.getSource('ccz-labels')) map.removeSource('ccz-labels');
+}
+
+// Where to write the zone's name along its edge: points every ~700 m on straight-ish stretches, each
+// with the edge's direction there (`rot`, kept upright). Mapbox's own line labels can't be used: the
+// edge follows the streets, turning sharply every few metres, so a label never finds room on it.
+var CCZ_LABEL_EVERY = 700, CCZ_LABEL_HALF = 150, CCZ_LABEL_BEND = 35;   // metres
+var cczLabelCache = null;
+function cczLabelPoints(zone) {
+  if (cczLabelCache && cczLabelCache.zone === zone) return cczLabelCache.points;
+  var kx = 111320 * Math.cos(51.5 * Math.PI / 180), ky = 110540;   // metres per degree in London
+  var features = [];
+  var rings = [];
+  (zone.features || [zone]).forEach(function(f) {
+    var g = f.geometry || f;
+    if (g.type === 'Polygon') rings.push(g.coordinates[0]);
+    else if (g.type === 'MultiPolygon') g.coordinates.forEach(function(p) { rings.push(p[0]); });
+  });
+  rings.forEach(function(ring) {
+    var xy = ring.map(function(c) { return [c[0] * kx, c[1] * ky]; });
+    var dist = [0];
+    for (var i = 1; i < xy.length; i++) dist.push(dist[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+    var total = dist[dist.length - 1];
+    var at = function(d) {                       // the point d metres along the ring
+      var k = 1;
+      while (k < dist.length - 1 && dist[k] < d) k++;
+      var t = (d - dist[k - 1]) / ((dist[k] - dist[k - 1]) || 1);
+      return [xy[k - 1][0] + t * (xy[k][0] - xy[k - 1][0]), xy[k - 1][1] + t * (xy[k][1] - xy[k - 1][1])];
+    };
+    var straight = function(d) {                 // every vertex within ±HALF close to the chord?
+      var a = at(d - CCZ_LABEL_HALF), b = at(d + CCZ_LABEL_HALF);
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      for (var i = 0; i < xy.length; i++) {
+        if (dist[i] < d - CCZ_LABEL_HALF || dist[i] > d + CCZ_LABEL_HALF) continue;
+        if (Math.abs((xy[i][0] - a[0]) * dy - (xy[i][1] - a[1]) * dx) / len > CCZ_LABEL_BEND) return null;
+      }
+      var rot = Math.atan2(-dy, dx) * 180 / Math.PI;   // clockwise from east, as text-rotate wants
+      if (rot > 90) rot -= 180; else if (rot < -90) rot += 180;
+      return rot;
+    };
+    if (total < 4 * CCZ_LABEL_HALF) return;      // the little islands in the zone file
+    for (var d = CCZ_LABEL_HALF; d < total - CCZ_LABEL_HALF; ) {
+      var rot = straight(d);
+      if (rot === null) { d += 40; continue; }
+      var p = at(d);
+      features.push({ type: 'Feature', properties: { rot: Math.round(rot * 10) / 10 },
+        geometry: { type: 'Point', coordinates: [p[0] / kx, p[1] / ky] } });
+      d += CCZ_LABEL_EVERY;
+    }
+  });
+  cczLabelCache = { zone: zone, points: { type: 'FeatureCollection', features: features } };
+  return cczLabelCache.points;
 }
 
 // The tint goes under the roads and the outline above them but under their names, like the
@@ -3987,11 +4039,12 @@ function addCczLayers() {
       paint: { 'line-color': CCZ_COLORS.line, 'line-opacity': 0.9, 'line-dasharray': [3, 1.5],
         'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 14, 2.5, 17, 4] } }, underLabels);
     // Its name written along the edge, every so often, so the dashed line says what it is.
-    map.addLayer({ id: 'ccz-label', type: 'symbol', source: 'ccz', minzoom: 11,
-      layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 11, 260, 16, 520],
-        'text-field': 'Congestion Charge zone', 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
+    map.addSource('ccz-labels', { type: 'geojson', data: cczLabelPoints(cczData) });
+    map.addLayer({ id: 'ccz-label', type: 'symbol', source: 'ccz-labels', minzoom: 11,
+      layout: { 'text-field': 'Congestion Charge zone', 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 15, 12], 'text-letter-spacing': 0.04,
-        'text-max-angle': 30, 'text-padding': 4 },
+        'text-rotate': ['get', 'rot'], 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'map',
+        'text-padding': 6 },
       paint: { 'text-color': CCZ_COLORS.line, 'text-halo-color': isDark ? 'rgba(10,10,10,0.9)' : 'rgba(255,255,255,0.95)',
         'text-halo-width': 1.6 } });
   });
