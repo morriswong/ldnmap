@@ -56,7 +56,7 @@ Two conventions hold the state together:
 
 ## Deploy
 
-Pushing to `main` or `dev` triggers `.github/workflows/deploy.yml`, which runs `npm test`, copies the site's files (`index.html`, `style.css`, `app.js`, `parking-rules.js`, `congestion.js`, `data/`) into `site/`, injects tokens into `site/app.js` and deploys that folder to Cloudflare Pages (project: `freeparkldn`, account `a30a1eec7f8eb1e19439a3bc00d47beb`). A new top-level file the page needs must be added to the workflow's copy step.
+Pushing to `main` or `dev` triggers `.github/workflows/deploy.yml`, which runs `npm test`, copies the site's files (`index.html`, `style.css`, `app.js`, `parking-rules.js`, `congestion.js`, `data/`) into `site/`, injects tokens into `site/app.js` and deploys that folder to Cloudflare Pages (project: `freeparkldn`, account `a30a1eec7f8eb1e19439a3bc00d47beb`). A new top-level file the page needs must be added to the workflow's copy step. That includes the icons and link-preview files (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest`, `og.png`: the blue P sign; a test checks they exist and are copied). They must be real files: Pages answers a missing path with `index.html`, so `/favicon.ico` or `/apple-touch-icon.png` would otherwise return the page.
 
 - `main` → production at `freeparkldn.pages.dev` (`ldnmap.pages.dev` only redirects there)
 - `dev` → preview at `dev.freeparkldn.pages.dev`
