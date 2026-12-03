@@ -164,11 +164,7 @@ function toggleTheme() {
   document.body.classList.toggle('light', !isDark);
   syncParkingColors();   // [parking] before setStyle, so rehydrateLayers() draws with the new theme's set
   syncCczColors();       // [ccz] likewise
-  var iconHtml = isDark
-    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
-    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  var fab = document.getElementById('theme-icon-fab');
-  if (fab) fab.innerHTML = iconHtml;
+  if (typeof syncLayersPanel === 'function') syncLayersPanel();   // [layers] its Light / Dark buttons
   map.setStyle(buildStyleUrl(isDark));
 }
 
@@ -1043,7 +1039,7 @@ function saveFuelLast(location) {
 
 function openFuel() {
   if (parkPlace) closeParkNear();       // [park] the panels share a spot
-  if (parkingOn) toggleParking(false);  // [parking] the two panels share a spot
+  closeParkingCard();                   // [parking] the two panels share a spot; the layer stays
   if (!fuelResults.children.length) renderFuelEmpty();
   fuelPanel.classList.add('open');
   document.body.classList.add('fuel-open');
@@ -1446,9 +1442,9 @@ probeFuel();
 // rules (data/parking/, see its README) are fetched once, the first time the layer goes
 // on; each borough's streets, kerbs and ticket machines are fetched when the map is over
 // it at street level. The status logic lives in parking-rules.js (isControlled), so it
-// can be unit-tested. The P map button turns it on; the
-// panel's close button turns it off. Below street level a tap zooms in; at street level
-// it opens a card.
+// can be unit-tested. It is on from the start (the Layers sheet turns it off; see LAYERS). Its
+// panel opens for a tap on a zone or street (a card) or from the Layers sheet (the day and time),
+// and closing it leaves the layer on.
 var PARKING_URL = '/data/parking/';
 var PARKING_ATTRIB = 'Parking data: London borough councils; streets © OpenStreetMap contributors';
 var PARKING_STREET_ZOOM = 15;
@@ -1494,6 +1490,7 @@ var parkingEvent = false;
 var parkingBH = false;          // false, true (ticked by hand) or today's 'MM-DD' when following the clock on a bank holiday
 var parkingSel = null;         // the open card: { kind: 'zone'|'street', b, zone, rule, name, tfl, lngLat }
 var parkingTimer = null;
+var parkingFailed = false;     // the last load failed (the Layers sheet says so)
 
 var parkingPanel = document.getElementById('parking-panel');
 var parkingBody = document.getElementById('parking-body');
@@ -1505,25 +1502,6 @@ var parkingEventBox = document.getElementById('parking-event');
 var parkingBHBox = document.getElementById('parking-bh');
 var parkingCalc = { band: null, minutes: 60, surcharge: false };
 
-// The P button under the zoom buttons.
-map.addControl({
-  onAdd: function() {
-    var wrap = document.createElement('div');
-    wrap.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'parking-ctrl';
-    b.className = 'parking-ctrl';
-    b.title = 'Parking';
-    b.setAttribute('aria-label', 'Parking');
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<span class="pk-sign" aria-hidden="true">P</span>';
-    b.addEventListener('click', function() { toggleParking(!parkingOn); });
-    wrap.appendChild(b);
-    return wrap;
-  },
-  onRemove: function() {}
-}, 'top-right');
 
 function parkingGet(name) {
   return fetch(PARKING_URL + name).then(function(r) {
@@ -1623,14 +1601,16 @@ function splitKerbSides(features) {
   return out;
 }
 
+// The layer on or off. Turning it on doesn't open the panel: the map is the answer.
 function toggleParking(on) {
   if (parkPlace) {                      // [park] its view rides on the layer: it goes first
     closeParkNear();
     if (!on && !parkingOn) return;
   }
-  if (on === parkingOn) { if (on) openParkingPanel(); return; }
+  if (on === parkingOn) return;
   parkingOn = on;
-  document.getElementById('parking-ctrl').setAttribute('aria-pressed', on ? 'true' : 'false');
+  parkingFailed = false;
+  syncLayersPanel();
   if (!on) {
     closeParkingPanel();
     removeParkingLayers();
@@ -1638,11 +1618,10 @@ function toggleParking(on) {
     clearInterval(parkingTimer);
     return;
   }
-  if (fuelPanel.classList.contains('open')) closeFuel();
-  openParkingPanel();
   parkingMessage('pending', 'Loading parking zones');
   loadParkingData().then(function() {
     if (!parkingOn) return;
+    syncLayersPanel();
     if (parkingNow) followParkingClock();
     syncParkingWhen();
     addParkingLayers();
@@ -1656,11 +1635,14 @@ function toggleParking(on) {
       recolourParking();
     }, 30000);
   }).catch(function() {
+    parkingFailed = true;
+    syncLayersPanel();
     parkingMessage('error', 'Couldn’t load the parking data. Try again.');
   });
 }
 
 function openParkingPanel() {
+  if (fuelPanel.classList.contains('open')) closeFuel();   // the panels share a spot
   parkingPanel.classList.add('open');
   document.body.classList.add('parking-open');
   if (window.__parkingSheet) window.__parkingSheet.open();
@@ -1670,6 +1652,12 @@ function closeParkingPanel() {
   parkingPanel.classList.remove('open');
   document.body.classList.remove('parking-open');
   if (window.__parkingSheet) window.__parkingSheet.close();
+}
+
+// The panel's close button: the card goes, the layer stays.
+function closeParkingCard() {
+  if (parkingSel) setParkingSel(null);
+  closeParkingPanel();
 }
 
 // The borough at a point, or null: the zone or borough outline drawn there (or nearest it, when the
@@ -1710,7 +1698,7 @@ function syncParkingWhen() {
   parkingTime.value = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   parkingNowBtn.setAttribute('aria-pressed', parkingNow ? 'true' : 'false');
   parkingEventBox.checked = parkingEvent;
-  parkingBHBox.checked = !!parkingBH;
+  parkingBHBox.checked = !!parkingBH;  syncLayersPanel();   // [layers] 'Coloured for …'
 }
 
 function onParkingWhenChange() {
@@ -1927,6 +1915,7 @@ function parkingSelFilter() {
 /* --- taps --- */
 map.on('click', function(e) {
   if (!parkingOn || parkPlace || !map.getLayer('parking-zones-fill')) return;   // [park] its own taps
+  if (layersOpen()) return;                                   // [layers] this tap only closes the sheet
   if (map.getLayer('fuel-circle') && map.queryRenderedFeatures(e.point, { layers: ['fuel-circle'] }).length) return;
   var zone = map.queryRenderedFeatures(e.point, { layers: ['parking-zones-fill'] })[0];
   if (!zone) {
@@ -1940,14 +1929,13 @@ map.on('click', function(e) {
       return;
     }
   }
-  if (map.getZoom() < PARKING_STREET_ZOOM - 0.01) {
-    // Below street level the first tap zooms in to the zone.
-    if (zone) map.flyTo({ center: e.lngLat, zoom: PARKING_STREET_ZOOM + 0.5 });
-    return;
+  // Below street level the streets aren't drawn, so a tap opens the zone's card (it never moves
+  // the map: the layer covers London, so any tap could land on it).
+  var street = null;
+  if (map.getZoom() >= PARKING_STREET_ZOOM - 0.01) {
+    var box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
+    street = nearestRendered(map.queryRenderedFeatures(box, { layers: ['parking-streets'] }), e.lngLat);
   }
-  var box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
-  var streets = map.queryRenderedFeatures(box, { layers: ['parking-streets'] });
-  var street = nearestRendered(streets, e.lngLat);
   if (street) {
     var p = street.properties;
     setParkingSel({ kind: 'street', b: p.rule.split(':')[0], zone: p.zone, rule: p.rule, name: p.name, tfl: !!p.tfl, lngLat: e.lngLat });
@@ -2970,12 +2958,13 @@ function parkFitResults() {
 // The parking layer, at the arrival time, for context. Its panel stays shut while this is open.
 function parkUseParkingLayer() {
   parkOwnsParking = !parkingOn;
-  parkPrevParking = parkingOn ? { now: parkingNow, when: parkingWhen, bh: parkingBH, event: parkingEvent } : null;
+  parkPrevParking = parkingOn ? { now: parkingNow, when: parkingWhen, bh: parkingBH, event: parkingEvent,
+    panel: parkingPanel.classList.contains('open') } : null;
   if (parkingOn) {
     closeParkingPanel();
   } else {
     parkingOn = true;
-    document.getElementById('parking-ctrl').setAttribute('aria-pressed', 'true');
+    syncLayersPanel();
   }
   loadParkingData().then(function() {
     if (!parkPlace || !parkingOn) return;
@@ -3048,7 +3037,7 @@ function closeParkNear() {
     if (parkingNow) followParkingClock();
     syncParkingWhen();
     recolourParking();
-    openParkingPanel();
+    if (prev.panel) openParkingPanel();
   }
 }
 
@@ -3862,9 +3851,11 @@ function setStatus(msg, isError) {
 }
 
 /* ===== CONGESTION CHARGE ===== */
-// The London Congestion Charge zone: the C button under the P button turns on an orange outline
-// of the zone (data/ccz.geojson, TfL's boundary; see data/README.md) and a chip saying whether
-// the charge applies now, refreshed every minute. The rules live in congestion.js
+// The London Congestion Charge zone: an orange outline of the zone (data/ccz.geojson, TfL's
+// boundary; see data/README.md), on from the start (the Layers sheet turns it off), and a chip
+// saying whether the charge applies now, refreshed every minute. People look at the zone to know
+// whether a trip costs £18 and where its edge is, so the chip shows only while the map is over the
+// zone (cczSyncChip()). The rules live in congestion.js
 // (ccStatusAt, ccStatusText, ccInZone, ccChargeForTrip, ccFreeAlternative) so they can be
 // unit-tested. Picking a place inside the zone turns the layer on.
 var CCZ_URL = '/data/ccz.geojson';
@@ -3887,30 +3878,10 @@ var cczData = null;         // the zone's GeoJSON once loaded
 var cczLoading = null;      // the in-flight load, so a tap and a pick share it
 var cczTimer = null;
 var cczPickSeq = 0;         // the newest place picked; an older one's answer is dropped
-var cczBtn = null;
+var CCZ_CHIP_ZOOM = 11;      // zoomed out further, the chip would be about half of London
 var cczChip = document.getElementById('ccz-chip');
 var cczChipStatus = document.getElementById('ccz-chip-status');
 
-// The C button, under the P button.
-map.addControl({
-  onAdd: function() {
-    var wrap = document.createElement('div');
-    wrap.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'ccz-ctrl';
-    b.className = 'ccz-ctrl';
-    b.title = 'Congestion Charge zone';
-    b.setAttribute('aria-label', 'Congestion Charge zone');
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<span class="ccz-sign" aria-hidden="true">C</span>';
-    b.addEventListener('click', function() { toggleCcz(!cczOn); if (cczOn) cczShowZone(); });
-    wrap.appendChild(b);
-    cczBtn = b;
-    return wrap;
-  },
-  onRemove: function() {}
-}, 'top-right');
 
 function cczGet(url) {
   return fetch(url).then(function(r) {
@@ -3939,22 +3910,23 @@ function loadCczData() {
 function toggleCcz(on) {
   if (on === cczOn) return;
   cczOn = on;
-  (cczBtn || document.getElementById('ccz-ctrl')).setAttribute('aria-pressed', on ? 'true' : 'false');
   clearInterval(cczTimer);
   if (!on) {
     if (!cczPark) removeCczLayers();
-    cczChip.classList.remove('open');
+    cczSyncChip();
+    syncLayersPanel();
     return;
   }
   updateCczChip();
-  cczChip.classList.add('open');
   cczTimer = setInterval(updateCczChip, 60000);
   loadCczData().then(function() {
     if (!cczOn) return;
     updateCczChip();                                   // the bank holidays may change it
     addCczLayers();
+    cczSyncChip();
   }).catch(function() {
     if (cczOn) cczChipStatus.textContent = 'Couldn’t load the zone';
+    syncLayersPanel();
   });
 }
 
@@ -3962,7 +3934,16 @@ function updateCczChip() {
   var now = new Date();
   cczChip.classList.toggle('is-charging', ccStatusAt(now).charging);
   cczChipStatus.textContent = ccStatusText(now);
+  syncLayersPanel();                                   // its line says the same
 }
+
+// The chip shows while the middle of the map is in the zone: you're looking at the zone (or at a
+// place in it: the map centres on a pick). Elsewhere it would be noise.
+function cczSyncChip() {
+  var c = map.getCenter();
+  cczChip.classList.toggle('open', !!(cczOn && cczData && map.getZoom() >= CCZ_CHIP_ZOOM && ccInZone(c.lng, c.lat)));
+}
+map.on('moveend', cczSyncChip);
 
 function removeCczLayers() {
   if (map.getLayer('ccz-line')) map.removeLayer('ccz-line');
@@ -3991,8 +3972,9 @@ function addCczLayers() {
   });
 }
 
-// Turned on with the C button: bring the whole zone into view, clear of the chip, the controls and
-// any card or sheet. (A place pick turns the layer on without this, so the view stays on the place.)
+// Turned on in the Layers sheet with none of the zone in view: bring the whole zone into view,
+// clear of the chip, the controls and any card or sheet. (A place pick turns the layer on without
+// this, so the view stays on the place.)
 function cczFitPadding() {
   var W = window.innerWidth, H = window.innerHeight, mobile = isMobileView();
   var pad = mobile ? { top: 108, right: 20, bottom: 90, left: 20 } : { top: 124, right: 70, bottom: 40, left: 40 };
@@ -4028,7 +4010,7 @@ function cczCheckPlace(lng, lat) {
   }).catch(function() {});
 }
 // Park near here draws the zone's outline (no chip) while its results are near the zone, so the
-// banner and the 'outside the charge zone' row can be read against it. The C button is untouched.
+// banner and the 'outside the charge zone' row can be read against it. The layer's switch is untouched.
 function cczShowForPark(on) {
   cczPark = !!on;
   if (!cczPark) { if (!cczOn) removeCczLayers(); return; }
@@ -4410,15 +4392,18 @@ if (locateBtn) locateBtn.addEventListener('click', function() { locateMe(); });
 
 // On a phone the cards and sheets fill the bottom of the screen, so the button rides just above
 // whichever one covers its corner, and steps aside when a sheet is pulled up most of the way.
-var LOCATE_COVERS = ['travel-card', 'postcode-chip', 'fuel-panel', 'parking-panel', 'park-panel'];
+var LOCATE_COVERS = ['travel-card', 'postcode-chip', 'fuel-panel', 'parking-panel', 'park-panel', 'layers-panel'];
 var locateLiftQueued = false;
 
 function locateLift() {
   locateLiftQueued = false;
   if (!locateBox) return;
-  var H = window.innerHeight, W = window.innerWidth;
-  var base = 40, size = 40, right = isMobileView() ? 16 : 66;
-  var colL = W - right - size, colR = W - right, top = H;
+  var H = window.innerHeight, W = window.innerWidth, mobile = isMobileView();
+  // The buttons (Layers and Locate): a column on a phone, a row on a computer.
+  var size = mobile ? 92 : 40, width = mobile ? 46 : 92, right = mobile ? 12 : 16;
+  // On a phone the search bar runs along the bottom (but moves to the top in the travel view).
+  var base = mobile && document.body.dataset.state !== 'travel' ? 76 : 40;
+  var colL = W - right - width, colR = W - right, top = H;
   LOCATE_COVERS.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el || typeof el.getBoundingClientRect !== 'function') return;
@@ -4453,6 +4438,106 @@ if (locateBox && typeof MutationObserver !== 'undefined') {
 }
 /* ===== END LOCATE ME ===== */
 
+/* ===== LAYERS ===== */
+// One Layers button (with Locate, bottom right) opens a sheet with the map's layers and style, as
+// Google and Apple Maps do: Parking zones and the Congestion Charge zone, each with a switch, and
+// Light / Dark. Both layers are on from the start, since the map coloured for now is the answer;
+// what you switch off in the sheet stays off next time (LAYERS_KEY). Only the sheet saves it: Park
+// near here and a place in the charge zone turn a layer on for themselves without changing it.
+var LAYERS_KEY = 'freepark:layers';
+var layersPanel = document.getElementById('layers-panel');
+var layersFab = document.getElementById('layers-fab');
+
+function layersOpen() { return !!(layersPanel && layersPanel.classList.contains('open')); }
+
+function openLayers() {
+  syncLayersPanel();
+  layersPanel.classList.add('open');
+  layersFab.setAttribute('aria-expanded', 'true');
+}
+function closeLayers() {
+  layersPanel.classList.remove('open');
+  layersFab.setAttribute('aria-expanded', 'false');
+}
+
+function loadLayerPrefs() {
+  try {
+    var v = JSON.parse(localStorage.getItem(LAYERS_KEY) || 'null');
+    if (v && typeof v === 'object') return { parking: v.parking !== false, ccz: v.ccz !== false };
+  } catch (e) {}
+  return { parking: true, ccz: true };
+}
+function saveLayerPrefs() {
+  try { localStorage.setItem(LAYERS_KEY, JSON.stringify({ parking: parkingOn, ccz: cczOn })); } catch (e) {}
+}
+
+// The sheet in step with the layers: switches, the time the parking colours are for, the charge now.
+function syncLayersPanel() {
+  if (!layersPanel) return;
+  var sw = function(id, on) {   // a switch's aria-checked, or a style button's aria-pressed
+    var b = document.getElementById(id);
+    if (b) b.setAttribute(/^layers-(light|dark)$/.test(id) ? 'aria-pressed' : 'aria-checked', on ? 'true' : 'false');
+  };
+  sw('layers-parking', parkingOn);
+  sw('layers-ccz', cczOn);
+  layersPanel.classList.toggle('is-parking-off', !parkingOn);
+  var pSub = document.getElementById('layers-parking-sub');
+  if (pSub) pSub.textContent = !parkingOn ? 'Off'
+    : parkingFailed ? 'Couldn’t load the parking data. Switch it off and on to try again.'
+    : !parkingData ? 'Loading…'
+    : parkingNow ? 'Coloured for now' + (parkingBH ? ' (bank holiday)' : '')
+    : 'Coloured for ' + PARKING_DAYS[parkingWhen.day] + ' ' + parkingClock(parkingWhen.minutes) + (parkingBH ? ' (bank holiday)' : '');
+  var cSub = document.getElementById('layers-ccz-sub');
+  if (cSub) cSub.textContent = cczOn ? ccStatusText(new Date()) : 'Off';
+  sw('layers-light', !isDark);
+  sw('layers-dark', isDark);
+}
+
+if (layersFab) layersFab.addEventListener('click', function() { if (layersOpen()) closeLayers(); else openLayers(); });
+var layersParkingSw = document.getElementById('layers-parking');
+if (layersParkingSw) layersParkingSw.addEventListener('click', function() {
+  toggleParking(!parkingOn);
+  saveLayerPrefs();
+});
+var layersCczSw = document.getElementById('layers-ccz');
+if (layersCczSw) layersCczSw.addEventListener('click', function() {
+  toggleCcz(!cczOn);
+  saveLayerPrefs();
+  // Switched on with none of the zone in view (say, from Croydon): show where it is.
+  if (cczOn) loadCczData().then(function(zone) {
+    var bb = geojsonBounds(zone), v = map.getBounds();
+    var inView = bb && bb.getWest() <= v.getEast() && bb.getEast() >= v.getWest() && bb.getSouth() <= v.getNorth() && bb.getNorth() >= v.getSouth();
+    if (bb && cczOn && !inView) {
+      closeLayers();
+      cczShowZone();
+    }
+  }).catch(function() {});
+});
+var layersWhenBtn = document.getElementById('layers-when');
+if (layersWhenBtn) layersWhenBtn.addEventListener('click', function() {
+  // The day and time the parking colours are for: the parking panel, with no card open.
+  closeLayers();
+  if (parkPlace) closeParkNear();
+  if (parkingSel) setParkingSel(null);
+  openParkingPanel();
+});
+['light', 'dark'].forEach(function(t) {
+  var b = document.getElementById('layers-' + t);
+  if (b) b.addEventListener('click', function() { if ((t === 'dark') !== isDark) toggleTheme(); });
+});
+// A tap on the map, or Escape, closes the sheet.
+map.on('click', function() { if (layersOpen()) closeLayers(); });
+document.addEventListener('keydown', function(e) { if (e && e.key === 'Escape' && layersOpen()) closeLayers(); });
+
+// The start: each layer as it was left (both on the first time).
+(function() {
+  var prefs = loadLayerPrefs();
+  if (prefs.parking) toggleParking(true);
+  if (prefs.ccz) toggleCcz(true);
+  syncLayersPanel();
+})();
+/* ===== END LAYERS ===== */
+
 /* ===== CLOSED PANELS ===== */
 // Closed panels, cards and the search screen only fade out (opacity 0, no pointer events), so
 // they stay in the page. `inert` takes a closed one out of the tab order and away from screen
@@ -4461,6 +4546,7 @@ var PANEL_SHOWN = {
   'fuel-panel': function(el) { return el.classList.contains('open'); },
   'parking-panel': function(el) { return el.classList.contains('open'); },
   'park-panel': function(el) { return el.classList.contains('open'); },
+  'layers-panel': function(el) { return el.classList.contains('open'); },
   'search-overlay': function(el) { return el.classList.contains('open'); },
   'postcode-chip': function(el) { return el.classList.contains('postcode-chip-active'); },
   'travel-card': function() { return document.body.dataset.state === 'travel'; }

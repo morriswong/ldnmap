@@ -26,24 +26,71 @@
   </svg>
   <span class="pill-label">Where are you parking?</span>
 </button>
-<!-- The name, always on the map, top centre (sheets and the search screen cover it): a road-sign
-     plate with double yellow lines under it -->
-<div id="brand" class="brand" role="img" aria-label="FreePark LDN"><span class="brand-word">FreePark</span><span class="brand-ldn">LDN</span></div>
-<button class="theme-fab" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
-  <svg id="theme-icon-fab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-  </svg>
-</button>
-<!-- Locate me: bottom right, riding above whichever card or sheet covers that corner -->
+<!-- The name, top left: a UK parking sign (white P on sign blue, white border). A label, so taps
+     go through it to the map. -->
+<div id="brand" class="brand" role="img" aria-label="FreePark LDN"><span class="brand-p" aria-hidden="true">P</span><span class="brand-name" aria-hidden="true">FreePark<span class="brand-ldn">LDN</span></span></div>
+<!-- Layers and Locate me: one group, bottom right, riding above whichever card or sheet covers
+     that corner (a column on a phone, a row on a computer) -->
 <div id="locate-box" class="locate-box">
   <div id="locate-msg" class="locate-msg" role="status" aria-live="polite"></div>
-  <button id="locate-fab" class="locate-fab" type="button" title="Use my location" aria-label="Use my location" aria-busy="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 11l19-9-9 19-2-8-8-2z"/>
-    </svg>
-  </button>
+  <div class="map-fabs">
+    <button id="layers-fab" class="map-fab layers-fab" type="button" title="Map layers" aria-label="Map layers" aria-expanded="false" aria-controls="layers-panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>
+      </svg>
+    </button>
+    <button id="locate-fab" class="map-fab locate-fab" type="button" title="Use my location" aria-label="Use my location" aria-busy="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+      </svg>
+    </button>
+  </div>
 </div>
-<!-- [ccz] while the Congestion Charge layer is on: whether the charge applies now -->
+<!-- [layers] the map's layers and style, from the Layers button -->
+<div id="layers-panel" class="layers-panel" role="dialog" aria-label="Map layers">
+  <div class="layers-head">
+    <div class="layers-title">Map</div>
+    <button class="travel-card-btn" type="button" onclick="closeLayers()" aria-label="Close map layers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+  <div class="layers-row">
+    <span class="pk-sign layers-icon" aria-hidden="true">P</span>
+    <div class="layers-text">
+      <div class="layers-name" id="layers-parking-name">Parking zones</div>
+      <div class="layers-sub" id="layers-parking-sub"></div>
+    </div>
+    <button type="button" class="layers-switch" id="layers-parking" role="switch" aria-checked="false" aria-labelledby="layers-parking-name"><span></span></button>
+  </div>
+  <div class="layers-parking-more">
+    <div class="parking-legend layers-key" role="group" aria-label="Parking key">
+      <span><i class="pk-dot pk-ctrl"></i>Pay</span>
+      <span><i class="pk-dot pk-free"></i>Free</span>
+      <span><i class="pk-dot pk-permit"></i>Permit</span>
+      <span><i class="pk-dot pk-unknown"></i>Check signs</span>
+      <span><i class="pk-dot pk-tfl"></i>Red route</span>
+    </div>
+    <button type="button" class="layers-link" id="layers-when">Change day and time</button>
+  </div>
+  <div class="layers-row">
+    <span class="ccz-sign layers-icon" aria-hidden="true">C</span>
+    <div class="layers-text">
+      <div class="layers-name" id="layers-ccz-name">Congestion Charge zone</div>
+      <div class="layers-sub" id="layers-ccz-sub"></div>
+    </div>
+    <button type="button" class="layers-switch" id="layers-ccz" role="switch" aria-checked="false" aria-labelledby="layers-ccz-name"><span></span></button>
+  </div>
+  <div class="layers-style" role="group" aria-label="Map style">
+    <span class="layers-name">Map style</span>
+    <div class="layers-seg">
+      <button type="button" id="layers-light" aria-pressed="true">Light</button>
+      <button type="button" id="layers-dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</div>
+<!-- [ccz] while the map is over the Congestion Charge zone: whether the charge applies now -->
 <div id="ccz-chip" class="ccz-chip" role="status" aria-live="polite">
   <span class="ccz-chip-dot" aria-hidden="true"></span>
   <span class="ccz-chip-text"><span class="ccz-chip-name">Congestion Charge</span> <span id="ccz-chip-status" class="ccz-chip-status"></span></span>
@@ -82,11 +129,11 @@
   <div class="fuel-attrib">Prices from the UK Fuel Finder service · Open Government Licence v3.0</div>
 </div>
 
-<!-- [parking] opened from the P map button -->
+<!-- [parking] opened by a tap on a zone or street, or from the Layers sheet's Change day and time -->
 <div id="parking-panel" class="fuel-panel parking-panel" role="dialog" aria-label="Parking">
   <div class="sheet-grabber" id="parking-grabber"><span></span></div>
   <div class="fuel-header">
-    <button class="travel-card-btn" onclick="toggleParking(false)" aria-label="Turn parking off">
+    <button class="travel-card-btn" onclick="closeParkingCard()" aria-label="Close parking">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6L6 18M6 6l12 12"/>
       </svg>
