@@ -1089,7 +1089,7 @@
   .layers-panel {
     position: absolute; right: 16px; bottom: 92px; z-index: 1150; width: 320px;
     padding: 10px 16px 14px; border-radius: 16px;
-    background: var(--glass-sheet-bg); border: 1px solid var(--glass-border); box-shadow: var(--plate-shadow);
+    background: var(--zoom-bg); border: 1px solid var(--glass-border); box-shadow: var(--plate-shadow);   /* solid: nothing shows through */
     color: var(--text); font-family: 'DotFix', 'Overpass', sans-serif;
     opacity: 0; transform: translateY(8px); pointer-events: none;
     transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);

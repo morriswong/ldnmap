@@ -156,6 +156,7 @@ function postcodeReady() {
   if (pendingPlace) cczCheckPlace(pendingPlace.lng, pendingPlace.lat); // [ccz]
 }
 
+document.body.dataset.state = appState;   // setState() skips a state it's already in, so the first one is set here
 setState('idle');
 
 // The button shows the theme a tap switches to: a moon in light mode, a sun in dark mode.
