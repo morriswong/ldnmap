@@ -1,6 +1,6 @@
 /* Overpass: drawn from the road-sign alphabet; one family for the whole app. Its middle dot sits
    against the next word ('Now ·any length'), so that one character comes from the system font. */
-@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap');
+/* Overpass is linked from index.html's head, so it downloads alongside this file. */
 @font-face {
   font-family: 'DotFix'; unicode-range: U+00B7; font-weight: 100 900;
   src: local('Helvetica Neue'), local('HelveticaNeue'), local('Arial'), local('Roboto'), local('DejaVu Sans');
@@ -1281,3 +1281,17 @@
     .brand, .brand-name, .brand-name-in, .brand-help, .guide-track, .guide-dots i { transition: none; }
   }
   /* ===== END GUIDE ===== */
+
+  /* ===== HOME SCREEN ===== */
+  /* Opened from the home screen, iOS draws the page down to the screen's bottom edge, under the home
+     indicator (34pt). The page ends --home-bar above it instead (the search bar's own 12px gap makes
+     up the rest); the strip below shows the page colour, like the status bar band at the top
+     (theme-color matches it). The safe-area env() values aren't used: they read 0 without viewport-fit=cover.
+     Sheets that cover the screen keep reaching its edge, padded so their buttons clear the indicator. */
+  @media (display-mode: standalone) and (max-width: 768px) {
+    :root { --home-bar: 22px; }
+    body { height: calc(var(--app-h, 100dvh) - var(--home-bar)); }
+    .fuel-panel { padding-bottom: 34px; }
+    .guide { padding-bottom: 34px; }
+  }
+  /* ===== END HOME SCREEN ===== */

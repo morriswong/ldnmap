@@ -11,7 +11,8 @@ the files it writes.
 Writes:
   data/parking/rules.json          boroughs + one rule per zone/street rule ("<borough>:<zone>")
   data/parking/zones.geojson       every zone polygon (properties: b, zone, rule, lx, ly)
-  data/parking/<borough>/streets.geojson, kerb.geojson, machines.geojson  (loaded on demand)
+  data/parking/<borough>/streets.geojson, kerb.geojson, machines.geojson  (the whole borough)
+  data/parking/<borough>/t/<x>_<y>.json, data/parking/tiles.json         (the same in ~1 km tiles: tile_parking.py)
 
 Sources per borough are in tools/parking_sources.json: a polygon service (ArcGIS REST, WFS,
 GeoJSON or zipped Shapefile) and the council's hours text per zone, parsed into periods by
@@ -35,6 +36,7 @@ from shapely.ops import transform, unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parking_hours import parse_hours  # noqa: E402
+import tile_parking  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'data', 'parking')
@@ -770,7 +772,7 @@ def main(argv):
             all_zones.append(outline_feature(bid, outline))
         for code, g in sorted(zones.items()):
             pt = g.representative_point()
-            all_zones.append(feature(g.simplify(0.00001), {'b': bid, 'zone': code, 'rule': f'{bid}:{code}',
+            all_zones.append(feature(g.simplify(tile_parking.ZONE_TOLERANCE), {'b': bid, 'zone': code, 'rule': f'{bid}:{code}',
                                                             'lx': round(pt.x, 5), 'ly': round(pt.y, 5)}))
         entry = borough_entry(b, unary_union(list(zones.values()) + ([outline] if outline else [])).bounds)
         if b.get('partial'):
@@ -805,6 +807,7 @@ def main(argv):
     known = sum(b['knownHours'] for b in all_boroughs.values())
     total = sum(b['zoneCount'] for b in all_boroughs.values())
     log(f'{len(all_boroughs)} boroughs, {total} zones, {known} with readable hours')
+    tile_parking.main([])   # the street files in ~1 km tiles, and tiles.json, for the page to fetch by area
 
 
 if __name__ == '__main__':
