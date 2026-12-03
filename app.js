@@ -3962,6 +3962,7 @@ function cczSyncChip() {
 }
 
 function removeCczLayers() {
+  if (map.getLayer('ccz-label')) map.removeLayer('ccz-label');
   if (map.getLayer('ccz-line')) map.removeLayer('ccz-line');
   if (map.getLayer('ccz-fill')) map.removeLayer('ccz-fill');
   if (map.getSource('ccz')) map.removeSource('ccz');
@@ -3985,6 +3986,14 @@ function addCczLayers() {
       layout: { 'line-join': 'round' },
       paint: { 'line-color': CCZ_COLORS.line, 'line-opacity': 0.9, 'line-dasharray': [3, 1.5],
         'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 14, 2.5, 17, 4] } }, underLabels);
+    // Its name written along the edge, every so often, so the dashed line says what it is.
+    map.addLayer({ id: 'ccz-label', type: 'symbol', source: 'ccz', minzoom: 11,
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 11, 260, 16, 520],
+        'text-field': 'Congestion Charge zone', 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 15, 12], 'text-letter-spacing': 0.04,
+        'text-max-angle': 30, 'text-padding': 4 },
+      paint: { 'text-color': CCZ_COLORS.line, 'text-halo-color': isDark ? 'rgba(10,10,10,0.9)' : 'rgba(255,255,255,0.95)',
+        'text-halo-width': 1.6 } });
   });
 }
 

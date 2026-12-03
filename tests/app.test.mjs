@@ -1214,7 +1214,7 @@ test('layers: parking and the charge zone are on from the start, coloured for no
   assert.equal(app.cczOn, true);
   await settle();
   assert.ok(app.map.getLayer('parking-zones-fill'));
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
   assert.equal(app.el('parking-panel').classList.contains('open'), false, 'no panel: the map is the answer');
   assert.equal(app.el('layers-parking').getAttribute('aria-checked'), 'true');
   assert.equal(app.el('layers-ccz').getAttribute('aria-checked'), 'true');
@@ -1375,7 +1375,7 @@ test('congestion charge: without the zone file the chip says so, and a second tr
   app.toggleCcz(true);
   await settle();
   assert.equal(chipText(app), '£18 charge until 6pm');
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
 });
 
 test('congestion charge: the zone comes back after a theme change, in the new theme’s colours', async () => {
@@ -1385,11 +1385,11 @@ test('congestion charge: the zone comes back after a theme change, in the new th
   app.toggleTheme();
   assert.deepEqual(cczLayers(app), [], 'the old style took them');
   app.map.finishStyle();
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
   assert.equal(app.map.getPaintProperty('ccz-line', 'line-color'), app.CCZ_PALETTES.dark.line);
   assert.equal(app.map.getPaintProperty('ccz-fill', 'fill-color'), app.CCZ_PALETTES.dark.fill);
   app.rehydrateLayers();                                        // safe to run twice
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
   app.toggleTheme();
   app.map.finishStyle();
   assert.equal(app.map.getPaintProperty('ccz-line', 'line-color'), app.CCZ_PALETTES.light.line);
@@ -1406,7 +1406,7 @@ test('congestion charge: picking a place in the zone turns it on; outside it doe
   await settle();
   assert.equal(inside.cczOn, true);
   assert.ok(inside.el('ccz-chip').classList.contains('open'));
-  assert.deepEqual(cczLayers(inside), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(inside), ['ccz-fill', 'ccz-line', 'ccz-label']);
 
   const outside = loadApp({ routes: [ISO, NO_STATIONS, ...CCZ], now: FRI_3PM });
   outside.goToPlace({ lng: -0.1426, lat: 51.5392, name: 'Camden Town', address: '', postcode: null });
