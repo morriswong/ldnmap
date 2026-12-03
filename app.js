@@ -4632,6 +4632,14 @@ var guideTrack = document.getElementById('guide-track');
 var guideNextBtn = document.getElementById('guide-next');
 var guideBackBtn = document.getElementById('guide-back');
 var GUIDE_STEPS = 4;
+// The ? on the P is yellow until the guide has been opened, then grey, remembered on this device.
+var GUIDE_SEEN_KEY = 'freepark:guideSeen';
+function guideSeen() { try { return localStorage.getItem(GUIDE_SEEN_KEY) === '1'; } catch (e) { return false; } }
+function markGuideSeen() {
+  if (brandEl) brandEl.classList.add('is-seen');
+  try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch (e) {}
+}
+if (brandEl && guideSeen()) brandEl.classList.add('is-seen');
 var guideStep = 0;
 
 // The fold animates the name's max-width, from its real width (measured, so the slide starts at once
@@ -4665,6 +4673,7 @@ function openGuide() {
   if (!guideEl) return;
   if (layersOpen()) closeLayers();
   foldBrand();
+  markGuideSeen();
   guideShow(0);
   guideEl.classList.add('open');
   if (typeof guideEl.focus === 'function') guideEl.focus();

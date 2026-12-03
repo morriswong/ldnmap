@@ -1229,8 +1229,12 @@ test('guide: the sign shows its name, folds into the P, and a tap on it opens th
   const brand = app.el('brand'), guide = app.el('guide');
   brand.classList.add('is-open');   // as the page starts
   app.openLayers();
+  assert.equal(brand.classList.contains('is-seen'), false, 'the ? is yellow until the guide is opened');
   brand.dispatch('click');
   assert.ok(guide.classList.contains('open'));
+  assert.ok(brand.classList.contains('is-seen'), 'then grey');
+  assert.equal(app.storage.get('freepark:guideSeen'), '1');
+  assert.ok(loadApp({ routes: [], storage: { 'freepark:guideSeen': '1' } }).el('brand').classList.contains('is-seen'), 'and stays grey next visit');
   assert.equal(brand.classList.contains('is-open'), false, 'opening the guide folds the sign');
   assert.equal(app.el('layers-panel').classList.contains('open'), false, 'and shuts the layers sheet');
   assert.equal(app.guideStep, 0);
