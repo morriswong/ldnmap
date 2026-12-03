@@ -1709,6 +1709,7 @@ function toggleParking(on) {
   syncLayersPanel();
   if (!on) {
     closeParkingPanel();
+    holdClear();
     removeParkingLayers();
     parkingSel = null;
     clearInterval(parkingTimer);
@@ -2011,6 +2012,7 @@ function parkingSelFilter() {
 /* --- taps --- */
 map.on('click', function(e) {
   if (!parkingOn || parkPlace || !map.getLayer('parking-zones-fill')) return;   // [park] its own taps
+  if (holdJustShown()) return;                                // [hold] the end of a long press
   if (layersOpen()) return;                                   // [layers] this tap only closes the sheet
   if (map.getLayer('fuel-circle') && map.queryRenderedFeatures(e.point, { layers: ['fuel-circle'] }).length) return;
   var zone = map.queryRenderedFeatures(e.point, { layers: ['parking-zones-fill'] })[0];
@@ -3885,17 +3887,20 @@ function parkPickDest(lngLat) {
   if (parkNavBox) parkNavFill(parkNavBox, r);
 }
 
-function parkDestFill() {
-  var b = parkDestBubble;
+function parkDestFill() { navBubbleFill(parkDestBubble, parkDest); }
+
+// A Drive here bubble's contents for a spot { lng, lat, name }: a button for each navigation app.
+// Park near here's spot and a long-pressed street (STREET HOLD) share it.
+function navBubbleFill(b, dest) {
   b.innerHTML = '';
   b.appendChild(pkEl('span', 'park-dest-label', 'Drive here'));
-  navAppLinks(parkDest.lat, parkDest.lng).forEach(function(l) {
+  navAppLinks(dest.lat, dest.lng).forEach(function(l) {
     var a = b.appendChild(pkLink('', l.href));
     a.className = 'park-dest-app park-dest-app--' + l.app;
     a.appendChild(pkEl('span', 'park-dest-ico'));
     a.appendChild(pkEl('span', 'park-dest-name', l.app === 'waze' ? 'Waze' : l.label.replace(' Maps', '')));
     a.title = l.label;
-    a.setAttribute('aria-label', 'Drive to ' + parkDest.name + ' in ' + l.label);
+    a.setAttribute('aria-label', 'Drive to ' + dest.name + ' in ' + l.label);
   });
 }
 
@@ -3909,16 +3914,23 @@ function parkSyncDest() {
     haversineMetres(parkDest.lat, parkDest.lng, parkPlace.lat, parkPlace.lng) < 40));
   if (!parkDest) { if (parkDestMarker) parkDestMarker.remove(); return; }
   if (!parkDestMarker) {
-    var el = pkEl('div', 'park-dest');
-    el.appendChild(pkEl('div', 'park-dest-dot'));
-    parkDestBubble = el.appendChild(pkEl('div', 'park-dest-bubble'));
-    ['mousedown', 'touchstart', 'pointerdown', 'click', 'dblclick', 'wheel'].forEach(function(type) {
-      parkDestBubble.addEventListener(type, function(e) { if (e && e.stopPropagation) e.stopPropagation(); });
-    });
-    parkDestMarker = new mapboxgl.Marker({ element: el });
+    var d = navDestEl();
+    parkDestBubble = d.bubble;
+    parkDestMarker = new mapboxgl.Marker({ element: d.el });
   }
   parkDestFill();
   parkDestMarker.setLngLat([parkDest.lng, parkDest.lat]).addTo(map);
+}
+
+// The dot and bubble element (a Marker's), with taps and drags on the bubble kept off the map.
+function navDestEl() {
+  var el = pkEl('div', 'park-dest');
+  el.appendChild(pkEl('div', 'park-dest-dot'));
+  var bubble = el.appendChild(pkEl('div', 'park-dest-bubble'));
+  ['mousedown', 'touchstart', 'pointerdown', 'click', 'dblclick', 'wheel'].forEach(function(type) {
+    bubble.addEventListener(type, function(e) { if (e && e.stopPropagation) e.stopPropagation(); });
+  });
+  return { el: el, bubble: bubble };
 }
 
 // Tapping a result street or a listed zone on the map opens its card; a street drawn over a zone
@@ -3926,13 +3938,13 @@ function parkSyncDest() {
 // On the open card's own streets (or anywhere in its zone) a tap moves the spot to drive to.
 map.on('click', 'park-results-casing', function(e) {
   var f = e.features && e.features[0];
-  if (!f) return;
+  if (!f || holdJustShown()) return;
   if (parkView === 'detail' && f.properties.i === parkSelIdx) parkPickDest(e.lngLat);
   else parkTapResult(f.properties.i);
 });
 map.on('click', 'park-zones-fill', function(e) {
   var f = e.features && e.features[0];
-  if (!f) return;
+  if (!f || holdJustShown()) return;
   if (map.getLayer('park-results-casing') && map.queryRenderedFeatures(e.point, { layers: ['park-results-casing'] }).length) return;
   if (parkView === 'detail' && f.properties.i === parkSelIdx) parkPickDest(e.lngLat);
   else parkTapResult(f.properties.i);
@@ -4483,6 +4495,87 @@ window.__parkSheet = makeSnapSheet({
   isOpen: function () { return parkPanel.classList.contains('open'); }
 });
 /* ===== END DRAGGABLE BOTTOM SHEET ===== */
+
+/* ===== STREET HOLD ===== */
+// Press and hold a parking street (or right-click it on a computer) for a Drive here bubble on it:
+// Google Maps, Apple Maps and Waze to that point. A hold, not a tap, so panning the map and tapping
+// a street for its card stay as they are. Only on streets the map draws (parking on, street level);
+// a hold anywhere else does nothing. Any tap on the map, or the parking layer going off, takes it away.
+var HOLD_MS = 500;            // how long a press must last
+var HOLD_SLOP_PX = 10;        // how far the finger may drift before it's a pan instead
+var HOLD_HIT_PX = 14;         // how close to a street the press must be
+var holdTimer = null, holdStart = null;
+var holdDest = null;          // { lng, lat, name } while the bubble is up
+var holdMarker = null, holdBubble = null;
+var holdShownAt = 0;          // when it last came up: the tap that ends a hold mustn't also close it
+
+function holdStreetAt(point, lngLat) {
+  if (!parkingOn || map.getZoom() < PARKING_STREET_ZOOM - 0.01) return null;
+  var layers = ['park-results-casing', 'parking-streets'].filter(function(id) { return map.getLayer(id); });
+  if (!layers.length) return null;
+  var box = [[point.x - HOLD_HIT_PX, point.y - HOLD_HIT_PX], [point.x + HOLD_HIT_PX, point.y + HOLD_HIT_PX]];
+  var f = nearestRendered(map.queryRenderedFeatures(box, { layers: layers }), lngLat);
+  if (!f) return null;
+  var o = [lngLat.lng, lngLat.lat], best = null;
+  var lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  lines.forEach(function(line) {
+    var n = parkNearestOnLine(line, o);
+    if (!best || n.d < best.d) best = n;
+  });
+  var name = (f.properties && (f.properties.name || f.properties.street)) || 'this street';
+  return { lng: best.c[0], lat: best.c[1], name: name };
+}
+
+// A press held long enough: the bubble on the street under it, if there is one.
+function holdAt(point, lngLat) {
+  var dest = holdStreetAt(point, lngLat);
+  if (!dest) return false;
+  holdDest = dest;
+  holdShownAt = Date.now();
+  if (!holdMarker) {
+    var d = navDestEl();
+    d.el.classList.add('park-dest--hold');
+    holdBubble = d.bubble;
+    holdMarker = new mapboxgl.Marker({ element: d.el });
+  }
+  navBubbleFill(holdBubble, holdDest);
+  holdMarker.setLngLat([dest.lng, dest.lat]).addTo(map);
+  if (navigator.vibrate) navigator.vibrate(15);
+  return true;
+}
+
+function holdClear() {
+  holdDest = null;
+  if (holdMarker) holdMarker.remove();
+}
+
+// The tap that lifts a hold (or ends a right-click) isn't a tap on the map.
+function holdJustShown() { return Date.now() - holdShownAt < 700; }
+
+function holdCancel() { clearTimeout(holdTimer); holdTimer = null; holdStart = null; }
+
+map.on('touchstart', function(e) {
+  holdCancel();
+  var t = e.originalEvent && e.originalEvent.touches;
+  if (!t || t.length !== 1) return;            // two fingers: a pinch
+  holdStart = { point: e.point, lngLat: e.lngLat };
+  holdTimer = setTimeout(function() {
+    var s = holdStart;
+    holdCancel();
+    if (s) holdAt(s.point, s.lngLat);
+  }, HOLD_MS);
+});
+map.on('touchmove', function(e) {
+  if (!holdStart) return;
+  var t = e.originalEvent && e.originalEvent.touches;
+  var dx = e.point.x - holdStart.point.x, dy = e.point.y - holdStart.point.y;
+  if ((t && t.length !== 1) || dx * dx + dy * dy > HOLD_SLOP_PX * HOLD_SLOP_PX) holdCancel();
+});
+map.on('touchend', holdCancel);
+map.on('touchcancel', holdCancel);
+map.on('contextmenu', function(e) { holdAt(e.point, e.lngLat); });
+map.on('click', function() { if (holdDest && !holdJustShown()) holdClear(); });
+/* ===== END STREET HOLD ===== */
 
 /* ===== LOCATE ME ===== */
 // The arrow button in the bottom-right corner: asks the browser where you are, puts a blue dot

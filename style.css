@@ -885,6 +885,8 @@
     border: 7px solid transparent; border-bottom: 0; border-top-color: #111827;
   }
   .park-dest-label { margin-right: 2px; }
+  /* A long press on the map is a hold, not a request for iOS's callout or text selection. */
+  .mapboxgl-canvas-container { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .park-dest-app {
     display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px;
     color: inherit; text-decoration: none;
