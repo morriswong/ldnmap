@@ -405,7 +405,7 @@
   /* Desktop: a floating card on the right, clear of the left-hand travel card. */
   .fuel-panel {
     position: absolute; right: 16px; bottom: 88px; z-index: 1150;   /* above the theme and locate buttons */
-    width: 340px; max-height: min(560px, calc(var(--app-h, 100dvh) - 164px));
+    width: 340px; max-height: min(536px, calc(var(--app-h, 100dvh) - 164px));   /* top stays under the P and C buttons */
     display: flex; flex-direction: column;
     border-radius: 20px;
     background: var(--glass-pill-bg);
