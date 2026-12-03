@@ -1185,3 +1185,81 @@
     .layers-panel, .layers-switch, .layers-switch span { transition: none; }
   }
   /* ===== END LAYOUT ===== */
+
+  /* ===== GUIDE ===== */
+  /* The sign opens with its name for 5 s, then folds into the P (app.js drops .is-open). It's a button:
+     a tap opens the guide, which the little yellow ? on its corner hints at. */
+  .brand { pointer-events: auto; cursor: pointer; overflow: visible; transition: padding 0.35s ease, width 0.35s ease; }
+  .brand:focus-visible { outline: 3px solid var(--yellow, #ffd100); outline-offset: 2px; }
+  .brand:active { transform: scale(0.96); }
+  .brand-name { overflow: hidden; white-space: nowrap; max-width: 140px; transition: max-width 0.35s ease, opacity 0.2s ease; }
+  .brand:not(.is-open) { padding-right: 3px; gap: 0; }
+  .brand:not(.is-open) .brand-name { max-width: 0; opacity: 0; }
+  .brand-help {
+    position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; padding-top: 1px;
+    background: #ffd100; color: #111214; box-shadow: 0 0 0 1.5px #fff;
+    font: 900 10px/1 'DotFix', 'Overpass', sans-serif;
+  }
+  .brand.is-open .brand-help { opacity: 0; }
+  .brand-help { transition: opacity 0.2s ease 0.25s; }
+
+  .guide {
+    position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(10, 12, 16, 0.45); outline: none;
+  }
+  .guide.open { display: flex; }
+  .guide-card {
+    width: 100%; max-width: 380px; max-height: calc(var(--app-h, 100dvh) - 32px); display: flex; flex-direction: column;
+    background: var(--zoom-bg); color: var(--text); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.3);
+  }
+  .guide-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 18px; }
+  .guide-title { font: 800 13px/1 'DotFix', 'Overpass', sans-serif; color: var(--text-dim); }
+  .guide-viewport { overflow: hidden; flex: 1; min-height: 0; }
+  .guide-track { display: flex; height: 100%; transition: transform 0.3s ease; }
+  .guide-step { flex: 0 0 100%; min-width: 0; overflow-y: auto; padding: 10px 20px 6px; }
+  .guide-step h2 { margin: 14px 0 6px; font: 800 20px/1.2 'DotFix', 'Overpass', sans-serif; }
+  .guide-step p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: var(--text); }
+  .guide-step b { font-weight: 800; }
+  .guide-note { color: var(--text-dim) !important; font-size: 13px !important; }
+  .guide-key { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; font-size: 14px; line-height: 1.3; }
+  .guide-key li { display: flex; align-items: center; gap: 8px; }
+  .guide-key b { min-width: 52px; }
+
+  /* The picture at the top of each card, drawn from the app's own pieces. */
+  .guide-art { height: 96px; border-radius: 12px; background: var(--input-bg); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .guide-art--colours i { width: 14%; height: 44px; border-radius: 6px; opacity: 0.85; }
+  .guide-art--find { flex-direction: column; gap: 8px; }
+  .guide-fake-search { width: 78%; padding: 9px 12px; border-radius: 10px; background: var(--zoom-bg); color: var(--text-dim); font: 700 13px 'DotFix', 'Overpass', sans-serif; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .guide-fake-cta { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 10px; background: #1d4ed8; color: #fff; font: 800 13px 'DotFix', 'Overpass', sans-serif; }
+  .guide-fake-cta .pk-sign { width: 22px; height: 22px; border-radius: 5px; background: #fff; color: #1d4ed8; font-size: 14px; }
+  .guide-art--ccz { background-image: repeating-linear-gradient(90deg, #ea580c 0 10px, transparent 10px 16px); background-size: 100% 3px; background-position: 0 50%; background-repeat: no-repeat; background-color: var(--input-bg); }
+  .guide-art--ccz .ccz-sign { width: 44px; height: 44px; font-size: 24px; }
+  .guide-art--fabs { gap: 0; }
+  .guide-art--fabs span { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: var(--zoom-bg); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .guide-art--fabs span:first-child { border-radius: 12px 0 0 12px; border-right: 1px solid var(--btn-border); }
+  .guide-art--fabs span:last-child { border-radius: 0 12px 12px 0; }
+  .guide-art--fabs svg { width: 20px; height: 20px; }
+
+  .guide-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 16px; }
+  .guide-dots { display: flex; gap: 6px; margin-right: auto; }
+  .guide-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--btn-border); transition: background 0.2s, width 0.2s; }
+  .guide-dots i.on { width: 18px; border-radius: 4px; background: var(--text); }
+  .guide-back, .guide-next { height: 40px; padding: 0 16px; border-radius: 10px; border: none; font: 800 14px 'DotFix', 'Overpass', sans-serif; cursor: pointer; }
+  .guide-back { background: transparent; color: var(--text-dim); }
+  .guide-next { background: #1d4ed8; color: #fff; min-width: 84px; }
+  .guide-back:focus-visible, .guide-next:focus-visible { outline: 3px solid #ffd100; outline-offset: 2px; }
+
+  @media (max-width: 768px) {
+    /* The name shows beside the P for its first 5 s, then the square is all that's left. */
+    .brand.is-open, body[data-state="travel"] .brand.is-open { width: auto; padding: 0 10px 0 0; justify-content: flex-start; }
+    .brand.is-open .brand-name { display: flex; }
+    .brand:not(.is-open) .brand-name { display: none; }
+    .guide { align-items: flex-end; padding: 8px; }
+    .guide-card { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand, .brand-name, .brand-help, .guide-track, .guide-dots i { transition: none; }
+  }
+  /* ===== END GUIDE ===== */

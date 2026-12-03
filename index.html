@@ -26,9 +26,67 @@
   </svg>
   <span class="pill-label">Where are you parking?</span>
 </button>
-<!-- The name, top left: a UK parking sign (white P on sign blue, white border). A label, so taps
-     go through it to the map. -->
-<div id="brand" class="brand" role="img" aria-label="FreePark LDN"><span class="brand-p" aria-hidden="true">P</span><span class="brand-name" aria-hidden="true">FreePark<span class="brand-ldn">LDN</span></span></div>
+<!-- The name, top left: a UK parking sign (white P on sign blue, white border). On a phone it shows
+     the name for 5 seconds, then folds into the P. A tap opens the guide (the ? badge says so). -->
+<button id="brand" class="brand is-open" type="button" aria-label="FreePark LDN: how it works" aria-haspopup="dialog" aria-controls="guide"><span class="brand-p" aria-hidden="true">P</span><span class="brand-name" aria-hidden="true">FreePark<span class="brand-ldn">LDN</span></span><span class="brand-help" aria-hidden="true">?</span></button>
+<!-- [guide] how it works: four cards, from the P sign -->
+<div id="guide" class="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
+  <div class="guide-card">
+    <div class="guide-head">
+      <div class="guide-title" id="guide-title">How FreePark works</div>
+      <button class="travel-card-btn" type="button" id="guide-close" aria-label="Close the guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="guide-viewport" id="guide-viewport">
+      <div class="guide-track" id="guide-track">
+        <section class="guide-step" aria-roledescription="step" aria-label="1 of 4">
+          <div class="guide-art guide-art--colours" aria-hidden="true">
+            <i class="pk-ctrl"></i><i class="pk-free"></i><i class="pk-permit"></i><i class="pk-unknown"></i><i class="pk-tfl"></i>
+          </div>
+          <h2>The colours</h2>
+          <ul class="guide-key">
+            <li><i class="pk-dot pk-ctrl"></i><b>Blue</b> you can park, and pay</li>
+            <li><i class="pk-dot pk-free"></i><b>Green</b> free to park right now</li>
+            <li><i class="pk-dot pk-permit"></i><b>Purple</b> residents’ permit holders only</li>
+            <li><i class="pk-dot pk-unknown"></i><b>Grey</b> the council’s hours are unclear: check the signs</li>
+            <li><i class="pk-dot pk-tfl"></i><b>Red</b> red route: no parking</li>
+          </ul>
+          <p>The map is coloured for right now, and changes as the hours do.</p>
+        </section>
+        <section class="guide-step" aria-roledescription="step" aria-label="2 of 4">
+          <div class="guide-art guide-art--find" aria-hidden="true">
+            <span class="guide-fake-search">Where are you parking?</span>
+            <span class="guide-fake-cta"><span class="pk-sign">P</span>Park near here</span>
+          </div>
+          <h2>Find somewhere to park</h2>
+          <p>Search where you’re going, then tap <b>Park near here</b>. You’ll see where you can park now, for how long, what it costs, and the walk.</p>
+          <p>The nearest free spot is at the top of the list, if there’s one in walking distance. Tap <b>Change</b> to plan a later arrival or a longer stay.</p>
+        </section>
+        <section class="guide-step" aria-roledescription="step" aria-label="3 of 4">
+          <div class="guide-art guide-art--ccz" aria-hidden="true"><span class="ccz-sign">C</span></div>
+          <h2>The Congestion Charge</h2>
+          <p>The orange dashed line is the zone. Driving in it costs <b>£18 a day</b>, 7am to 6pm on weekdays and 12pm to 6pm at weekends and on bank holidays.</p>
+          <p>Pick a place inside it and the C sign tells you if you’d pay now. Park near here adds the charge for your stay and finds parking just outside the zone.</p>
+        </section>
+        <section class="guide-step" aria-roledescription="step" aria-label="4 of 4">
+          <div class="guide-art guide-art--fabs" aria-hidden="true">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></span>
+          </div>
+          <h2>Layers and your location</h2>
+          <p>The <b>layers</b> button turns the parking zones or the charge zone off, changes the day and time the map is coloured for, and switches to dark. The <b>arrow</b> finds where you are.</p>
+          <p class="guide-note">The signs on the street are what count. The map comes from council data and can be out of date.</p>
+        </section>
+      </div>
+    </div>
+    <div class="guide-foot">
+      <div class="guide-dots" id="guide-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="guide-back" id="guide-back">Back</button>
+      <button type="button" class="guide-next" id="guide-next">Next</button>
+    </div>
+  </div>
+</div>
 <!-- Layers and Locate me: one group, bottom right, riding above whichever card or sheet covers
      that corner (a column on a phone, a row on a computer) -->
 <div id="locate-box" class="locate-box">

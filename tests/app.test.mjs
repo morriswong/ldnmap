@@ -357,7 +357,7 @@ test('the search screen has the Buy me a coffee link under the examples, and the
   const app = loadApp({ routes: [] });
   assert.match(app.SEARCH_HELPER_HTML, /search-helper-chips[^]*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank" rel="noopener noreferrer">/);
   assert.match(html, /<title>FreePark LDN/);
-  assert.match(html, /id="brand"[^>]*aria-label="FreePark LDN"/);
+  assert.match(html, /<button id="brand" class="brand is-open"[^>]*aria-label="FreePark LDN: how it works"/);
   assert.doesNotMatch(html, /id="coffee-btn"/, 'the map shows the name, not the coffee button');
 });
 
@@ -1222,6 +1222,44 @@ test('layers: parking and the charge zone are on from the start, coloured for no
   assert.equal(app.el('layers-ccz-sub').textContent, 'Charging now · until 6pm');
   assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'no sign until a place in the zone is picked');
   assert.equal(app.storage.has('freepark:layers'), false, 'nothing saved until the sheet is used');
+});
+
+test('guide: the sign shows its name, folds into the P, and a tap on it opens the guide', async () => {
+  const app = loadApp({ routes: [] });
+  const brand = app.el('brand'), guide = app.el('guide');
+  brand.classList.add('is-open');   // as the page starts
+  app.openLayers();
+  brand.dispatch('click');
+  assert.ok(guide.classList.contains('open'));
+  assert.equal(brand.classList.contains('is-open'), false, 'opening the guide folds the sign');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false, 'and shuts the layers sheet');
+  assert.equal(app.guideStep, 0);
+  assert.equal(app.el('guide-back').hidden, true);
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');
+  assert.equal(app.guideStep, 3);
+  assert.equal(app.el('guide-next').textContent, 'Done');
+  assert.equal(app.el('guide-back').hidden, false);
+  app.el('guide-back').dispatch('click');
+  assert.equal(app.guideStep, 2);
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');   // Done
+  assert.equal(guide.classList.contains('open'), false);
+  // Again: it starts from the first card, and Escape and the arrow keys work.
+  brand.dispatch('click');
+  assert.equal(app.guideStep, 0);
+  const key = (k) => app.document.listeners.keydown.forEach((l) => l.fn({ key: k, preventDefault() {} }));
+  key('ArrowRight');
+  assert.equal(app.guideStep, 1);
+  key('ArrowLeft'); key('ArrowLeft');
+  assert.equal(app.guideStep, 0, 'never before the first card');
+  key('Escape');
+  assert.equal(guide.classList.contains('open'), false);
+  // Picking a place folds the sign straight away (the charge sign may go beside it).
+  brand.classList.add('is-open');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133 });
+  assert.equal(brand.classList.contains('is-open'), false);
 });
 
 test('layers: the sheet opens from its button, its switches turn the layers off, and that is remembered', async () => {

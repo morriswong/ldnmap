@@ -218,7 +218,9 @@ export function loadApp(opts) {
   const ctx = {
     document,
     console: { log() {}, warn() {}, error() {} },
-    setTimeout, clearTimeout,
+    // Long timers (the sign folding after 5 s) don't keep the test run alive.
+    setTimeout: (fn, ms, ...a) => { const t = setTimeout(fn, ms, ...a); if (ms >= 1000 && t && t.unref) t.unref(); return t; },
+    clearTimeout,
     setInterval: (fn, ms) => { intervals.set(++intervalId, { fn, ms }); return intervalId; },
     clearInterval: (id) => { intervals.delete(id); },
     requestAnimationFrame: (fn) => fn(),

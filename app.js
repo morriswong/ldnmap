@@ -495,6 +495,7 @@ function goToPlace(place) {
   clearTravel();
   closeParkNear(); // [park] it was for the previous place
   pendingPlace = place;
+  if (typeof foldBrand === 'function') foldBrand();   // [guide] the charge sign may go beside the P
   map.flyTo({ center: [place.lng, place.lat], zoom: place.zoom || 12, duration: 1000 });
   placeMarker(place.lat, place.lng);
   cczCheckPlace(place.lng, place.lat); // [ccz]
@@ -4619,6 +4620,81 @@ document.addEventListener('keydown', function(e) { if (e && e.key === 'Escape' &
 })();
 /* ===== END LAYERS ===== */
 
+/* ===== GUIDE ===== */
+// The name in the top-left corner: on a phone it shows 'FreePark LDN' for BRAND_OPEN_MS, then folds
+// into the P (sooner if a place is picked, since the charge sign goes beside it). A tap on it opens
+// the guide: four cards (#guide), Next / Back, a swipe, or the arrow keys; Escape or the close button
+// shuts it and gives focus back to the P.
+var BRAND_OPEN_MS = 5000;
+var brandEl = document.getElementById('brand');
+var guideEl = document.getElementById('guide');
+var guideTrack = document.getElementById('guide-track');
+var guideNextBtn = document.getElementById('guide-next');
+var guideBackBtn = document.getElementById('guide-back');
+var GUIDE_STEPS = 4;
+var guideStep = 0;
+
+function foldBrand() { if (brandEl) brandEl.classList.remove('is-open'); }
+setTimeout(foldBrand, BRAND_OPEN_MS);
+
+function guideOpen() { return !!(guideEl && guideEl.classList.contains('open')); }
+
+function guideShow(i) {
+  guideStep = Math.max(0, Math.min(GUIDE_STEPS - 1, i));
+  if (guideTrack) guideTrack.style.transform = 'translateX(' + (-100 * guideStep) + '%)';
+  var steps = guideTrack && guideTrack.children ? guideTrack.children : [];
+  for (var k = 0; k < steps.length; k++) steps[k].inert = k !== guideStep;   // only the card in view is read or tabbed to
+  var dots = document.getElementById('guide-dots');
+  if (dots && dots.children) for (var d = 0; d < dots.children.length; d++) dots.children[d].classList.toggle('on', d === guideStep);
+  if (guideBackBtn) guideBackBtn.hidden = guideStep === 0;
+  if (guideNextBtn) guideNextBtn.textContent = guideStep === GUIDE_STEPS - 1 ? 'Done' : 'Next';
+}
+
+function openGuide() {
+  if (!guideEl) return;
+  if (layersOpen()) closeLayers();
+  foldBrand();
+  guideShow(0);
+  guideEl.classList.add('open');
+  if (typeof guideEl.focus === 'function') guideEl.focus();
+}
+function closeGuide() {
+  if (!guideOpen()) return;
+  guideEl.classList.remove('open');
+  if (brandEl && typeof brandEl.focus === 'function') brandEl.focus();
+}
+
+if (brandEl) brandEl.addEventListener('click', openGuide);
+if (guideNextBtn) guideNextBtn.addEventListener('click', function() {
+  if (guideStep === GUIDE_STEPS - 1) closeGuide(); else guideShow(guideStep + 1);
+});
+if (guideBackBtn) guideBackBtn.addEventListener('click', function() { guideShow(guideStep - 1); });
+var guideCloseBtn = document.getElementById('guide-close');
+if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+if (guideEl) guideEl.addEventListener('click', function(e) { if (e && e.target === guideEl) closeGuide(); });   // the dimmed backdrop
+document.addEventListener('keydown', function(e) {
+  if (!guideOpen() || !e) return;
+  if (e.key === 'Escape') closeGuide();
+  else if (e.key === 'ArrowRight') guideShow(guideStep + 1);
+  else if (e.key === 'ArrowLeft') guideShow(guideStep - 1);
+});
+// A sideways swipe moves a card (a mostly-vertical one is left to scroll the card).
+(function() {
+  var vp = document.getElementById('guide-viewport');
+  if (!vp) return;
+  var x0 = null, y0 = null;
+  vp.addEventListener('touchstart', function(e) { var t = e.touches && e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
+  vp.addEventListener('touchend', function(e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t || x0 === null) return;
+    var dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) guideShow(guideStep + (dx < 0 ? 1 : -1));
+  });
+})();
+guideShow(0);
+/* ===== END GUIDE ===== */
+
 /* ===== CLOSED PANELS ===== */
 // Closed panels, cards and the search screen only fade out (opacity 0, no pointer events), so
 // they stay in the page. `inert` takes a closed one out of the tab order and away from screen
@@ -4628,6 +4704,7 @@ var PANEL_SHOWN = {
   'parking-panel': function(el) { return el.classList.contains('open'); },
   'park-panel': function(el) { return el.classList.contains('open'); },
   'layers-panel': function(el) { return el.classList.contains('open'); },
+  'guide': function(el) { return el.classList.contains('open'); },
   'search-overlay': function(el) { return el.classList.contains('open'); },
   'postcode-chip': function(el) { return el.classList.contains('postcode-chip-active'); },
   'travel-card': function() { return document.body.dataset.state === 'travel'; }
