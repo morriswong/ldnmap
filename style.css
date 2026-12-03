@@ -1055,17 +1055,33 @@
      Search sits under it on a computer; on a phone it's a bar along the bottom, as in Apple Maps. */
   .brand {
     top: 16px; left: 16px; right: auto; margin: 0; width: auto;
-    height: 40px; padding: 0 13px 0 5px; gap: 7px; border: none; border-radius: 8px;
+    height: 34px; padding: 0 11px 0 3px; gap: 4px; border: none; border-radius: 7px;
     background: #1d4ed8; color: #fff;
-    box-shadow: inset 0 0 0 2px #1d4ed8, inset 0 0 0 3.5px #fff, var(--plate-shadow);
-    font: 800 15px/1 'DotFix', 'Overpass', sans-serif; letter-spacing: 0; text-transform: none;
+    box-shadow: inset 0 0 0 2px #1d4ed8, inset 0 0 0 3px #fff, var(--plate-shadow);
+    font: 800 14px/1 'DotFix', 'Overpass', sans-serif; letter-spacing: 0; text-transform: none;
   }
   .brand::after { content: none; }
-  .brand-p { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding-top: 4px; font-size: 27px; font-weight: 900; }
-  .brand-name { display: flex; align-items: baseline; gap: 4px; padding-top: 3px; }
-  .brand-ldn { background: none; color: rgba(255,255,255,0.78); padding: 0; border-radius: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; }
-  #search-pill { top: 68px; }
-  .ccz-chip { top: 16px; }   /* top centre; the name is in the corner */
+  .brand-p { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; padding-top: 3px; font-size: 22px; font-weight: 900; }
+  .brand-name { display: flex; align-items: baseline; gap: 4px; padding-top: 2px; }
+  .brand-ldn { background: none; color: rgba(255,255,255,0.78); padding: 0; border-radius: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+  #search-pill { top: 60px; }
+
+  /* The charge: a small white sign like TfL's (signs keep their colours in both themes), the same
+     height and corners as the P. The C disc is solid orange while the charge applies, a ring when not. */
+  .ccz-chip {
+    top: 16px; height: 34px; min-height: 0; padding: 0 12px 0 4px; gap: 8px;
+    border-radius: 7px; border: none; background: #fff; color: #111214;
+    box-shadow: inset 0 0 0 1px rgba(17,18,20,0.18), var(--plate-shadow);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    font: 700 13px/1 'DotFix', 'Overpass', sans-serif;
+  }
+  .ccz-chip-sign.ccz-sign { width: 26px; height: 26px; font-size: 15px; flex-shrink: 0;
+    background: #fff; color: #ea580c; box-shadow: inset 0 0 0 2.5px #ea580c; }
+  .ccz-chip.is-charging .ccz-chip-sign.ccz-sign { background: #ea580c; color: #fff; box-shadow: none; }
+  .ccz-chip-text { padding-top: 2px; }
+  .ccz-chip-name { font-weight: 800; }
+  .ccz-chip-name::after { content: none; }
+  .ccz-chip-status { font-weight: 600; color: #111214; }
 
   /* Layers and Locate: one plate, split by a hairline. */
   .locate-box { right: 16px; }
@@ -1131,8 +1147,11 @@
   .layers-seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
   @media (max-width: 768px) {
-    .brand { top: 12px; left: 12px; }
-    body[data-state="travel"] .brand { left: 68px; padding: 0 13px 0 5px; }   /* right of the search button */
+    /* Just the P on a phone: a 32px square, like an app icon (the name is in the tab and on a computer). */
+    .brand, body[data-state="travel"] .brand { top: 12px; left: 12px; width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 7px; }
+    body[data-state="travel"] .brand { left: 68px; }   /* right of the search button */
+    .brand-p { width: 32px; height: 32px; font-size: 21px; }
+    .brand-name { display: none; }
     /* Search: a full-width bar along the bottom. */
     #search-pill {
       top: auto; bottom: 12px; left: 12px; right: 12px; transform: none;
@@ -1140,10 +1159,14 @@
     }
     #search-pill:active { transform: scale(0.98); }
     body[data-state="travel"] #search-pill { top: 12px; left: 12px; right: auto; bottom: auto; height: 48px; }
-    /* The charge line: under the name, left-aligned like Apple's weather badge. */
+    /* The charge sign: beside the P, in the same row and the same height. */
     .ccz-chip, body[data-state="travel"] .ccz-chip {
-      top: 62px; left: 12px; right: auto; margin: 0; width: fit-content; max-width: calc(100% - 24px);
+      top: 12px; left: 52px; right: auto; margin: 0; width: fit-content; max-width: calc(100% - 64px);
+      height: 32px; min-height: 0; padding: 0 11px 0 3px; border-radius: 7px; font-size: 13px; line-height: 1;
     }
+    body[data-state="travel"] .ccz-chip { left: 108px; max-width: calc(100% - 120px); }
+    .ccz-chip-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* read out, not shown: the C says it */
+    .ccz-chip-status { display: inline; font-size: 13px; color: #111214; }
     /* Pinch to zoom on a phone: no zoom buttons (the top right had only those left). */
     .mapboxgl-ctrl-top-right { display: none; }
     /* The Mapbox logo and credit stay in sight: above the search bar, side by side. */

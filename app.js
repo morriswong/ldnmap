@@ -353,6 +353,7 @@ function closeTravelCard() {
   if (marker) { marker.remove(); marker = null; }
   clearTravel();
   pendingPlace = null;
+  cczSyncChip();   // [ccz] its place has gone
   setState('idle');
   clearPermalink(); // [permalink]
 }
@@ -362,6 +363,7 @@ function closePostcodeChip() {
   clearTravel();
   if (marker) { marker.remove(); marker = null; }
   pendingPlace = null;
+  cczSyncChip();   // [ccz] its place has gone
   setState('idle');
   clearPermalink(); // [permalink]
 }
@@ -421,6 +423,7 @@ function modePickerBack() {
     fetchSuggest(q);
   }
   pendingPlace = null;
+  cczSyncChip();   // [ccz]
 }
 
 function newSessionToken() {
@@ -3001,6 +3004,7 @@ function openParkNear() {
   parkInfo = null;
   parkPrevPlan = null;
   parkUseParkingLayer();
+  cczSyncChip();   // [ccz] the panel's banner says it
   parkPanel.classList.add('open');
   document.body.classList.add('park-open');
   parkSheetTo('half');
@@ -3021,6 +3025,7 @@ function closeParkNear() {
   parkSyncDest();
   clearParkResults();
   cczShowForPark(false);
+  cczSyncChip();
   parkPanel.classList.remove('open');
   document.body.classList.remove('park-open');
   if (window.__parkSheet) window.__parkSheet.close();
@@ -3854,9 +3859,9 @@ function setStatus(msg, isError) {
 /* ===== CONGESTION CHARGE ===== */
 // The London Congestion Charge zone: an orange outline of the zone (data/ccz.geojson, TfL's
 // boundary; see data/README.md), on from the start (the Layers sheet turns it off), and a chip
-// saying whether the charge applies now, refreshed every minute. People look at the zone to know
-// whether a trip costs £18 and where its edge is, so the chip shows only while the map is over the
-// zone (cczSyncChip()). The rules live in congestion.js
+// saying whether the charge applies now, refreshed every minute. The chip matters when you're going
+// somewhere in the zone, so it shows only while the picked place is in it (cczSyncChip()), and not
+// with Park near here open (its banner says the same, with the trip's cost). The rules live in congestion.js
 // (ccStatusAt, ccStatusText, ccInZone, ccChargeForTrip, ccFreeAlternative) so they can be
 // unit-tested. Picking a place inside the zone turns the layer on.
 var CCZ_URL = '/data/ccz.geojson';
@@ -3878,8 +3883,8 @@ var cczPark = false;        // Park near here wants the outline drawn (cczShowFo
 var cczData = null;         // the zone's GeoJSON once loaded
 var cczLoading = null;      // the in-flight load, so a tap and a pick share it
 var cczTimer = null;
+var cczFailed = false;      // the last load failed (the Layers sheet says so)
 var cczPickSeq = 0;         // the newest place picked; an older one's answer is dropped
-var CCZ_CHIP_ZOOM = 11;      // zoomed out further, the chip would be about half of London
 var cczChip = document.getElementById('ccz-chip');
 var cczChipStatus = document.getElementById('ccz-chip-status');
 
@@ -3911,6 +3916,7 @@ function loadCczData() {
 function toggleCcz(on) {
   if (on === cczOn) return;
   cczOn = on;
+  cczFailed = false;
   clearInterval(cczTimer);
   if (!on) {
     if (!cczPark) removeCczLayers();
@@ -3926,7 +3932,7 @@ function toggleCcz(on) {
     addCczLayers();
     cczSyncChip();
   }).catch(function() {
-    if (cczOn) cczChipStatus.textContent = 'Couldn’t load the zone';
+    cczFailed = true;
     syncLayersPanel();
   });
 }
@@ -3934,17 +3940,26 @@ function toggleCcz(on) {
 function updateCczChip() {
   var now = new Date();
   cczChip.classList.toggle('is-charging', ccStatusAt(now).charging);
-  cczChipStatus.textContent = ccStatusText(now);
+  cczChipStatus.textContent = cczChipLine(now);
   syncLayersPanel();                                   // its line says the same
 }
 
-// The chip shows while the middle of the map is in the zone: you're looking at the zone (or at a
-// place in it: the map centres on a pick). Elsewhere it would be noise.
-function cczSyncChip() {
-  var c = map.getCenter();
-  cczChip.classList.toggle('open', !!(cczOn && cczData && map.getZoom() >= CCZ_CHIP_ZOOM && ccInZone(c.lng, c.lat)));
+// The chip's one line: '£18 charge until 6pm', 'No charge until 7am tomorrow', 'No charge now'.
+function cczChipLine(now) {
+  var s = ccStatusAt(now);
+  if (s.charging) return '£' + CCZ_PRICES.standard.daily + ' charge until ' + ccClock(s.until);
+  if (!s.next) return 'No charge now';
+  var word = ccDayWord(s.next, now);
+  return 'No charge until ' + ccClock(s.next) + (word ? ' ' + word : '');
 }
-map.on('moveend', cczSyncChip);
+
+// The chip shows while the picked place is in the zone (and Park near here, with its own banner,
+// is shut). Panning over the zone with nothing picked shows only the outline.
+function cczSyncChip() {
+  var p = pendingPlace;
+  cczChip.classList.toggle('open', !!(cczOn && cczData && p && !parkPlace &&
+    isFinite(p.lng) && isFinite(p.lat) && !(p.lng === 0 && p.lat === 0) && ccInZone(p.lng, p.lat)));
+}
 
 function removeCczLayers() {
   if (map.getLayer('ccz-line')) map.removeLayer('ccz-line');
@@ -4008,6 +4023,7 @@ function cczCheckPlace(lng, lat) {
   loadCczData().then(function() {
     if (seq !== cczPickSeq) return;
     if (ccInZone(lng, lat)) toggleCcz(true);
+    cczSyncChip();
   }).catch(function() {});
 }
 // Park near here draws the zone's outline (no chip) while its results are near the zone, so the
@@ -4489,7 +4505,9 @@ function syncLayersPanel() {
     : parkingNow ? 'Coloured for now' + (parkingBH ? ' (bank holiday)' : '')
     : 'Coloured for ' + PARKING_DAYS[parkingWhen.day] + ' ' + parkingClock(parkingWhen.minutes) + (parkingBH ? ' (bank holiday)' : '');
   var cSub = document.getElementById('layers-ccz-sub');
-  if (cSub) cSub.textContent = cczOn ? ccStatusText(new Date()) : 'Off';
+  if (cSub) cSub.textContent = !cczOn ? 'Off'
+    : cczFailed ? 'Couldn’t load the zone. Switch it off and on to try again.'
+    : ccStatusText(new Date());
   sw('layers-light', !isDark);
   sw('layers-dark', isDark);
 }

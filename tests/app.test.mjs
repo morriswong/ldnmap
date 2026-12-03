@@ -1220,7 +1220,7 @@ test('layers: parking and the charge zone are on from the start, coloured for no
   assert.equal(app.el('layers-ccz').getAttribute('aria-checked'), 'true');
   assert.equal(app.el('layers-parking-sub').textContent, 'Coloured for now');
   assert.equal(app.el('layers-ccz-sub').textContent, 'Charging now · until 6pm');
-  assert.ok(app.el('ccz-chip').classList.contains('open'), 'the map opens on Westminster, in the zone');
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'no sign until a place in the zone is picked');
   assert.equal(app.storage.has('freepark:layers'), false, 'nothing saved until the sheet is used');
 });
 
@@ -1266,23 +1266,33 @@ test('layers: Change day and time opens the parking panel; closing it leaves the
   assert.ok(app.map.getLayer('parking-zones-fill'));
 });
 
-test('congestion charge chip: shows while the map is over the zone, not elsewhere or zoomed right out', async () => {
+test('congestion charge sign: shows for a picked place in the zone, not for panning over it or with Park near here', async () => {
   const app = loadApp({ routes: CCZ, now: FRI_3PM });
   app.toggleCcz(true);
-  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'not before the zone has loaded');
   await settle();
-  assert.ok(app.el('ccz-chip').classList.contains('open'), 'Westminster is in the zone');
-  assert.equal(chipText(app), 'Charging now · until 6pm');
-  moveTo(app, -0.19, 51.46);                                     // Wandsworth
-  assert.equal(app.el('ccz-chip').classList.contains('open'), false);
-  moveTo(app, -0.1, 51.515);                                     // the City
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'the map is over the zone, but nothing is picked');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: null });
+  await settle();
   assert.ok(app.el('ccz-chip').classList.contains('open'));
-  moveTo(app, -0.1, 51.515, 10);                                 // all of London
+  assert.equal(chipText(app), '£18 charge until 6pm');
+  assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
+  app.goToPlace({ name: 'Wandsworth', lng: -0.19, lat: 51.46, postcode: null });
+  await settle();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'a place outside the zone');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: 'EC2R 8AH' });
+  await settle();
+  assert.ok(app.el('ccz-chip').classList.contains('open'));
+  app.parkPlace = { name: 'Bank', lat: 51.5133, lng: -0.0886 };   // Park near here: its banner says it
+  app.cczSyncChip();
   assert.equal(app.el('ccz-chip').classList.contains('open'), false);
-  moveTo(app, -0.1, 51.515, 13);
+  app.parkPlace = null;
+  app.cczSyncChip();
+  app.closePostcodeChip();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'the place has gone');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: null });
+  await settle();
   app.toggleCcz(false);
   assert.equal(app.el('ccz-chip').classList.contains('open'), false);
-  assert.deepEqual(app.map.layerIds(), []);
   assert.equal(app.intervals.size, 0, 'the minute timer stops');
 });
 
@@ -1332,24 +1342,24 @@ test('congestion charge chip: free in the evening, and it moves on every minute'
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 10, 20, 20, 0) });   // Fri 8pm
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Free now · starts 12pm tomorrow');
+  assert.equal(chipText(app), 'No charge until 12pm tomorrow');
   assert.equal(app.el('ccz-chip').classList.contains('is-charging'), false);
   assert.deepEqual([...app.intervals.values()].map((t) => t.ms), [60000]);
   app.setNow(Date.UTC(2026, 10, 21, 12, 0));                                   // Sat noon
   app.runIntervals();
-  assert.equal(chipText(app), 'Charging now · until 6pm');
+  assert.equal(chipText(app), '£18 charge until 6pm');
   assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
   app.setNow(Date.UTC(2026, 10, 22, 18, 30));                                  // Sun 6:30pm
   app.runIntervals();
-  assert.equal(chipText(app), 'Free now · starts 7am tomorrow');
+  assert.equal(chipText(app), 'No charge until 7am tomorrow');
 });
 
 test('congestion charge chip: bank holidays come with the zone and give weekend hours', async () => {
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 7, 31, 9, 0) });     // 10am BST, Mon 31 Aug
   app.toggleCcz(true);
-  assert.equal(chipText(app), 'Charging now · until 6pm', 'before the list arrives: an ordinary Monday');
+  assert.equal(chipText(app), '£18 charge until 6pm', 'before the list arrives: an ordinary Monday');
   await settle();
-  assert.equal(chipText(app), 'Free now · starts 12pm');
+  assert.equal(chipText(app), 'No charge until 12pm');
 });
 
 test('congestion charge: without the zone file the chip says so, and a second try loads it', async () => {
@@ -1358,13 +1368,13 @@ test('congestion charge: without the zone file the chip says so, and a second tr
     [/data\/ccz\.geojson/, () => (ok ? reply(CCZ_ZONE) : reply({}, 500))], CCZ[1]] });
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Couldn’t load the zone');
+  assert.match(app.el('layers-ccz-sub').textContent, /^Couldn’t load the zone/);
   assert.deepEqual(cczLayers(app), []);
   app.toggleCcz(false);
   ok = true;
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Charging now · until 6pm');
+  assert.equal(chipText(app), '£18 charge until 6pm');
   assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
 });
 
@@ -1431,11 +1441,10 @@ test('congestion charge chip: under the sheets and the search screen, clear of t
   assert.ok(z('\\.ccz-chip') < z('\\.fuel-panel'), 'under the fuel / parking / park sheets');
   assert.ok(z('\\.ccz-chip') < z('\\.travel-card, \\.postcode-chip'), 'under the place and travel cards');
   assert.ok(z('\\.ccz-chip') < z('\\.search-overlay'), 'under the search screen');
-  // On mobile: centred on the screen, between the theme button (12–52px) and the zoom buttons
-  // (36px wide, 10px in from the right); in the travel view, right of its search button (60–108px).
-  const mobile = block(/\n    \.ccz-chip \{([^}]*)\}/);
-  assert.match(mobile, /top: 58px; left: 60px; right: 60px;/);   // under the name (14–50px)
-  assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 116px; right: 56px; \}/);
+  // On a phone: in the top row, right of the 32px P square (12–44px), the same height as it; in the
+  // travel view, right of the search button and the P (12–100px).
+  assert.match(css, /\.ccz-chip, body\[data-state="travel"\] \.ccz-chip \{\s*top: 12px; left: 52px;[^}]*height: 32px;/);
+  assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 108px;/);
 });
 
 // --- Park near here and the Congestion Charge ------------------------------------------------
