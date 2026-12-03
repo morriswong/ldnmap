@@ -34,7 +34,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<!-- The font in parallel with style.css (an @import inside it waited for style.css first). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
+<script>
+// Start the map's data downloads now, while the map library and app.js are still on their way:
+// earlyFetch() in app.js picks these up. Only for the layers that are on (the Layers sheet's choice).
+(function() {
+  var v = '__DATA_VERSION__', on = {}, early = window.__early = {};
+  try { on = JSON.parse(localStorage.getItem('freepark:layers') || '{}') || {}; } catch (e) {}
+  function get(path) { early[path] = fetch(path + '?v=' + v); }
+  if (on.parking !== false) { get('/data/parking/rules.json'); get('/data/parking/zones.geojson'); }
+  if (on.ccz !== false) { get('/data/ccz.geojson'); get('/data/bank-holidays.json'); }
+})();
+</script>
 </head>
 <body class="light">
 <div id="map"></div>
@@ -383,8 +396,8 @@
 </div>
 
 <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
-<script src="parking-rules.js"></script>
-<script src="congestion.js"></script>
-<script src="app.js"></script>
+<script src="parking-rules.js?v=__APP_VERSION__"></script>
+<script src="congestion.js?v=__APP_VERSION__"></script>
+<script src="app.js?v=__APP_VERSION__"></script>
 </body>
 </html>

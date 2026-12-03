@@ -1482,7 +1482,7 @@ var PARKING_YELLOW = {   // used when a borough's own wording isn't in the data
 var parkingOn = false;
 var parkingData = null;        // { zones, labels } once loaded; borough detail is in parkingDetail
 var parkingLoading = null;     // the in-flight load, so double taps share it
-var parkingDetail = {};        // borough id → 'loading' | { streets, kerb, machines } (feature arrays)
+var parkingDetail = {};        // borough id → { streets, kerb, machines (feature arrays, the tiles loaded so far), pending }
 var parkingNow = true;         // follow the clock, or a day/time picked in the panel
 var parkingWhen = londonDayTime(new Date());
 var parkingEvent = false;
@@ -1502,8 +1502,20 @@ var parkingBHBox = document.getElementById('parking-bh');
 var parkingCalc = { band: null, minutes: 60, surcharge: false };
 
 
+// The data files' version (the data folder's git hash, set at deploy): part of every data URL,
+// so browsers can keep the files for good and fetch them again only when the data changes.
+var DATA_V = '__DATA_VERSION__';
+function dataUrl(path) { return path + '?v=' + DATA_V; }
+
+// A data file's response. index.html's head may have started the request already (window.__early,
+// keyed by path, e.g. '/data/parking/rules.json'): that one is used once; if it failed, it's fetched again.
+function earlyFetch(url) {
+  var key = url.split('?')[0], early = window.__early && window.__early[key];
+  if (early) { delete window.__early[key]; return early.then(function(r) { return r.ok ? r : fetch(url); }, function() { return fetch(url); }); }
+  return fetch(url);
+}
 function parkingGet(name) {
-  return fetch(PARKING_URL + name).then(function(r) {
+  return earlyFetch(dataUrl(PARKING_URL + name)).then(function(r) {
     if (!r.ok) throw new Error(name + ' HTTP ' + r.status);
     return r.json();
   });
@@ -1538,45 +1550,130 @@ function parkingBoroughsInView() {
   });
 }
 
-// Fetch the streets, kerbs and machines of each borough in view once the map is at street level.
+// Fetch the streets, kerbs and machines in view (a little past its edges, for the ticket machines
+// within 150 m of a tap) once the map is at street level.
+var PARKING_VIEW_PAD_M = 200;
 function loadParkingDetail() {
   if (!parkingOn || !parkingRules || map.getZoom() < PARKING_DETAIL_ZOOM) return;
+  var v = map.getBounds(), c = v.getCenter ? v.getCenter() : { lat: (v.getNorth() + v.getSouth()) / 2 };
+  var pad = parkingPad(c.lat, PARKING_VIEW_PAD_M);
+  var box = [v.getWest() - pad[0], v.getSouth() - pad[1], v.getEast() + pad[0], v.getNorth() + pad[1]];
   parkingBoroughsInView().forEach(function(id) {
-    if (parkingDetail[id] || !parkingRules.boroughs[id].detail) return;
-    loadParkingBorough(id).catch(function() {});
+    if (!parkingRules.boroughs[id].detail) return;
+    loadParkingArea(id, box).catch(function() {});
   });
 }
 
-// One borough's streets, kerbs and machines, fetched once: callers share the load in flight,
-// and a failed one can be tried again. Park near here uses it too.
-var parkingDetailLoads = {};   // borough id → the promise of its load
+// Degrees of longitude and latitude that make `m` metres at latitude `lat`.
+function parkingPad(lat, m) { return [m / (111320 * Math.cos(lat * Math.PI / 180)), m / 110540]; }
+// The box `m` metres around a point, [west, south, east, north].
+function parkingBoxAround(lng, lat, m) {
+  var p = parkingPad(lat, m);
+  return [lng - p[0], lat - p[1], lng + p[0], lat + p[1]];
+}
+
+/* Street data comes in tiles (tools/tile_parking.py): each borough's streets, kerbs and machines
+   split into squares of tiles.json's `lng` x `lat` degrees (about 1 km), so a lookup fetches only
+   the area it needs instead of the whole borough. A piece crossing a tile edge is in each tile it
+   touches, with `n` (its index in the borough) so it's added once. A borough missing from
+   tiles.json falls back to its whole-borough files. parkingDetail[id] gathers what has loaded:
+   { streets, kerb, machines, tiles (key -> true, or the promise while loading), seen, whole, pending }. */
+var parkingTileLoad = null;    // the promise of tiles.json (null after a failure, to try again)
+function loadParkingTileIndex() {
+  if (!parkingTileLoad) {
+    parkingTileLoad = parkingGet('tiles.json').then(function(ix) {
+      ix.sets = {};
+      Object.keys(ix.b || {}).forEach(function(id) {
+        var s = ix.sets[id] = {};
+        ix.b[id].forEach(function(k) { s[k] = true; });
+      });
+      return ix;
+    }, function() { parkingTileLoad = null; return null; });
+  }
+  return parkingTileLoad;
+}
+
+function parkingDetailOf(id) {
+  return parkingDetail[id] || (parkingDetail[id] = { streets: [], kerb: [], machines: [], tiles: {},
+    seen: { s: {}, k: {}, m: {} }, whole: false, pending: 0 });
+}
+
+// Add a tile's (or a whole borough's) features, each piece once.
+function parkingAddFeatures(d, body) {
+  [['s', 'streets'], ['k', 'kerb'], ['m', 'machines']].forEach(function(p) {
+    var seen = d.seen[p[0]], add = [];
+    (body[p[0]] || []).forEach(function(f) {
+      var n = f.properties && f.properties.n;
+      if (n != null) { if (seen[n]) return; seen[n] = true; }
+      add.push(f);
+    });
+    if (p[0] === 'k') add = splitKerbSides(add);
+    if (add.length) d[p[1]] = d[p[1]].concat(add);
+  });
+}
+
+// When a borough's data has arrived: redraw, and refill a card that was waiting for its machines.
+function parkingDetailArrived(id) {
+  refreshParkingDetailSources();
+  if (parkingSel && parkingSel.b === id) renderParkingBody();
+}
+
+// A borough's streets, kerbs and machines inside `box` ([west, south, east, north]): the tiles not
+// loaded yet are fetched (callers share a tile in flight; a failed tile can be tried again).
+// Resolves with parkingDetail[id] once they're in; rejects if any failed.
+function loadParkingArea(id, box) {
+  return loadParkingTileIndex().then(function(ix) {
+    var set = ix && ix.sets[id];
+    if (!set) return loadParkingBorough(id);
+    var d = parkingDetailOf(id), keys = [];
+    var x0 = Math.floor(box[0] / ix.lng), x1 = Math.floor(box[2] / ix.lng);
+    var y0 = Math.floor(box[1] / ix.lat), y1 = Math.floor(box[3] / ix.lat);
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) if (set[x + '_' + y]) keys.push(x + '_' + y);
+    var loads = keys.map(function(k) {
+      if (d.tiles[k] === true) return null;
+      if (d.tiles[k]) return d.tiles[k];
+      d.pending++;
+      return (d.tiles[k] = parkingGet(id + '/t/' + k + '.json').then(function(body) {
+        d.tiles[k] = true;
+        d.pending--;
+        parkingAddFeatures(d, body);
+      }, function(e) {
+        delete d.tiles[k];
+        d.pending--;
+        throw e;
+      }));
+    }).filter(Boolean);
+    if (!loads.length) return d;
+    return Promise.all(loads).then(function() { parkingDetailArrived(id); return d; },
+      function(e) { parkingDetailArrived(id); throw e; });
+  });
+}
+
+// The whole borough at once: only for a borough that has no tiles.
 function loadParkingBorough(id) {
-  var d = parkingDetail[id];
-  if (d && d !== 'loading') return Promise.resolve(d);
-  if (parkingDetailLoads[id]) return parkingDetailLoads[id];
-  parkingDetail[id] = 'loading';
-  parkingDetailLoads[id] = Promise.all(['streets', 'kerb', 'machines'].map(function(n) { return parkingGet(id + '/' + n + '.geojson'); }))
-    .then(function(d) {
-      delete parkingDetailLoads[id];
-      parkingDetail[id] = { streets: d[0].features, kerb: splitKerbSides(d[1].features), machines: d[2].features };
-      refreshParkingDetailSources();
-      if (parkingSel && parkingSel.b === id) renderParkingBody();   // its card was waiting for the machines
-      return parkingDetail[id];
+  var d = parkingDetailOf(id);
+  if (d.whole === true) return Promise.resolve(d);
+  if (d.whole) return d.whole;
+  d.pending++;
+  d.whole = Promise.all(['streets', 'kerb', 'machines'].map(function(n) { return parkingGet(id + '/' + n + '.geojson'); }))
+    .then(function(r) {
+      d.whole = true;
+      d.pending--;
+      parkingAddFeatures(d, { s: r[0].features, k: r[1].features, m: r[2].features });
+      parkingDetailArrived(id);
+      return d;
     }, function(e) {
-      delete parkingDetailLoads[id];
-      delete parkingDetail[id];
+      d.whole = false;
+      d.pending--;
       throw e;
     });
-  return parkingDetailLoads[id];
+  return d.whole;
 }
 
 // The detail sources hold every loaded borough together.
 function parkingDetailCollection(name) {
   var features = [];
-  Object.keys(parkingDetail).forEach(function(id) {
-    var d = parkingDetail[id];
-    if (d !== 'loading') features = features.concat(d[name]);
-  });
+  Object.keys(parkingDetail).forEach(function(id) { features = features.concat(parkingDetail[id][name]); });
   return { type: 'FeatureCollection', features: features };
 }
 
@@ -1984,7 +2081,7 @@ function segDist(p, a, b) {
 
 function parkingMachines(b) {
   var d = parkingDetail[b];
-  return d && d !== 'loading' ? d.machines : [];
+  return d ? d.machines : [];
 }
 
 function nearestMachines(b, lngLat, max, within) {
@@ -2156,7 +2253,7 @@ function renderParkingCard(sel) {
     });
     card.appendChild(list);
   } else {
-    card.appendChild(pkEl('p', 'pk-small', detail === 'loading' ? 'Loading…' : 'None mapped nearby. Most councils also take payment by phone.'));
+    card.appendChild(pkEl('p', 'pk-small', detail && detail.pending ? 'Loading…' : 'None mapped nearby. Most councils also take payment by phone.'));
   }
   if (sel.kind === 'zone') {
     var counts = {};
@@ -2546,7 +2643,7 @@ function parkCandidates(ids, o, a, inRules, opts) {
   var maxD = estMax * 80 / 1.3;
   ids.forEach(function(id) {
     var d = parkingDetail[id];
-    if (!d || d === 'loading') return;
+    if (!d) return;
     d.streets.forEach(function(f) {
       var p = f.properties;
       if (p.tfl || !p.name || !p.rule || !f.geometry || f.geometry.type !== 'LineString') return;
@@ -3138,7 +3235,12 @@ function parkFind() {
     var ids = area.boroughs.filter(detail);
     var outIds = ccz && ccz.charge.charged ? parkArea(place.lng, place.lat, PARK_CCZ_REACH_M).boroughs.filter(detail) : [];
     var all = ids.concat(outIds.filter(function(id) { return ids.indexOf(id) === -1; }));
-    return Promise.all(all.map(function(id) { return loadParkingBorough(id).catch(function() { return null; }); }))
+    // Only the tiles a listed street could be in: as far as the longest straight-line estimate kept.
+    var near = parkingBoxAround(place.lng, place.lat, PARK_EST_MAX * 80 / 1.3);
+    var far = parkingBoxAround(place.lng, place.lat, PARK_CCZ_EST_MAX * 80 / 1.3);
+    return Promise.all(all.map(function(id) {
+      return loadParkingArea(id, outIds.indexOf(id) === -1 ? near : far).catch(function() { return null; });
+    }))
       .then(function() { return { ids: ids, outIds: outIds }; });
   }).then(function(found) {
     if (!found || seq !== parkSeq) return null;
@@ -3859,8 +3961,8 @@ function setStatus(msg, isError) {
 // with Park near here open (its banner says the same, with the trip's cost). The rules live in congestion.js
 // (ccStatusAt, ccStatusText, ccInZone, ccChargeForTrip, ccFreeAlternative) so they can be
 // unit-tested. Picking a place inside the zone turns the layer on.
-var CCZ_URL = '/data/ccz.geojson';
-var CCZ_HOLIDAYS_URL = '/data/bank-holidays.json';
+var CCZ_URL = dataUrl('/data/ccz.geojson');
+var CCZ_HOLIDAYS_URL = dataUrl('/data/bank-holidays.json');
 var CCZ_ATTRIB = 'Congestion Charge zone: Powered by TfL Open Data';
 // Each theme has its own shades, refilled into CCZ_COLORS by syncCczColors() on theme toggle.
 var CCZ_PALETTES = {
@@ -3885,7 +3987,7 @@ var cczChipStatus = document.getElementById('ccz-chip-status');
 
 
 function cczGet(url) {
-  return fetch(url).then(function(r) {
+  return earlyFetch(url).then(function(r) {
     if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
     return r.json();
   });

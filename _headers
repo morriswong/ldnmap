@@ -1,0 +1,26 @@
+# Cloudflare Pages response headers (copied into site/ by the deploy).
+# The app's files and the data are fetched with ?v=<version> (set at deploy: the app files' hash,
+# the data folder's git hash), so a changed file has a new URL: browsers can keep them for good.
+# index.html has no rule here: it's checked on every visit, and it names the current versions.
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/style.css
+  Cache-Control: public, max-age=31536000, immutable
+/parking-rules.js
+  Cache-Control: public, max-age=31536000, immutable
+/congestion.js
+  Cache-Control: public, max-age=31536000, immutable
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+/icon-*
+  Cache-Control: public, max-age=604800
+/og.png
+  Cache-Control: public, max-age=604800
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400

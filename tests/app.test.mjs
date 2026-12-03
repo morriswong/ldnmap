@@ -406,6 +406,42 @@ test('icons and link previews: real files, named FreePark LDN, and deployed', ()
   assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /ldnmap/i, 'no old name in the head');
 });
 
+test('speed: versioned files the browser can keep, data started early, the font in parallel', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = read('index.html'), deploy = read('.github/workflows/deploy.yml'), headers = read('_headers');
+  for (const f of ['style.css', 'parking-rules.js', 'congestion.js', 'app.js']) {
+    assert.match(html, new RegExp('"' + f.replace('.', '\\.') + '\\?v=__APP_VERSION__"'), f + ' is versioned');
+    assert.match(headers, new RegExp('^/' + f.replace('.', '\\.') + '\n  Cache-Control: public, max-age=31536000, immutable', 'm'), f + ' is kept');
+  }
+  assert.match(headers, /^\/data\/\*\n  Cache-Control: public, max-age=31536000, immutable/m);
+  assert.doesNotMatch(headers, /^\/(index\.html)?\s*$/m, 'index.html is never kept: it names the versions');
+  assert.match(read('app.js'), /var DATA_V = '__DATA_VERSION__';/);
+  // The deploy fills both placeholders in, and stops if one is left (it would be cached for good).
+  assert.match(deploy, /sed -i "s\/__APP_VERSION__\/\$APP_VERSION\/g; s\/__DATA_VERSION__\/\$DATA_VERSION\/g" site\/index\.html site\/app\.js/);
+  assert.match(deploy, /grep -l -e __APP_VERSION__ -e __DATA_VERSION__ site\/index\.html site\/app\.js; then echo "version placeholder left"; exit 1/);
+  assert.match(deploy, /cp [^\n]*\b_headers\b[^\n]* site\//);
+  assert.ok(deploy.indexOf('run: python3 tools/tile_parking.py') !== -1 && deploy.indexOf('run: python3 tools/tile_parking.py') < deploy.indexOf('cp -r data site/data'), 'the tiles are cut before the data is copied');
+  // The head starts the data the layers need, by the paths earlyFetch() looks up.
+  for (const p of ['/data/parking/rules.json', '/data/parking/zones.geojson', '/data/ccz.geojson', '/data/bank-holidays.json']) {
+    assert.ok(html.indexOf("get('" + p + "')") !== -1, p + ' started early');
+  }
+  assert.doesNotMatch(read('style.css'), /@import/, 'no font @import holding up the stylesheet');
+  assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Overpass/);
+});
+
+test('speed: a data file the head already asked for is used once, and fetched again if it failed', async () => {
+  const app = loadApp({ routes: [[/rules\.json/, () => reply({ boroughs: {}, rules: {} })]] });
+  const early = Promise.resolve(reply({ from: 'early' }));
+  app.window.__early = { '/data/parking/rules.json': early, '/data/parking/zones.geojson': Promise.reject(new Error('offline')) };
+  app.window.__early['/data/parking/zones.geojson'].catch(() => {});
+  const before = app.fetched.length;
+  assert.deepEqual(plain(await app.parkingGet('rules.json')), { from: 'early' });
+  assert.equal(app.fetched.length, before, 'the early answer, no new request');
+  assert.equal(app.window.__early['/data/parking/rules.json'], undefined, 'used once');
+  await app.parkingGet('zones.geojson').catch(() => {});
+  assert.ok(app.fetched.slice(before).some((u) => /zones\.geojson\?v=/.test(u)), 'a failed early request is made again');
+});
+
 test('suggestions answered out of order show the newest query', async () => {
   const first = deferred();
   const app = loadApp({ routes: [
@@ -534,6 +570,61 @@ function openPark(app, where) {
   openParkNow(app, where);
   Object.assign(app.parkPlan, { dayIdx: 0, minutes: 600, stay: 120, now: false });
 }
+
+// The same streets in tiles, as tools/tile_parking.py writes them: each piece in every tile its
+// bounding box touches, numbered `n`. `failOnce` keys answer 500 the first time.
+function tileRoutes(streets, failOnce = []) {
+  const LNG = 0.015, LAT = 0.01, tiles = {};
+  streets.forEach((f, n) => {
+    const cs = f.geometry.coordinates, xs = cs.map((c) => Math.floor(c[0] / LNG)), ys = cs.map((c) => Math.floor(c[1] / LAT));
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x++) for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+      (tiles[x + '_' + y] = tiles[x + '_' + y] || { s: [], k: [], m: [] }).s.push({ ...f, properties: { ...f.properties, n } });
+    }
+  });
+  const failed = new Set();
+  return { tiles, routes: [
+    [/data\/parking\/tiles\.json/, () => reply({ lng: LNG, lat: LAT, b: { x: Object.keys(tiles) } })],
+    [/data\/parking\/x\/t\/(-?\d+_-?\d+)\.json/, (url) => {
+      const k = url.match(/t\/(-?\d+_-?\d+)\.json/)[1];
+      if (failOnce.includes(k) && !failed.has(k)) { failed.add(k); return reply({}, 500); }
+      return reply(tiles[k]);
+    }]] };
+}
+const tileOf = (c) => Math.floor(c[0] / 0.015) + '_' + Math.floor(c[1] / 0.01);
+
+test('park near here: streets come from the tiles near the place, never the whole borough', async () => {
+  // A street crossing a tile edge (lng -0.24) is in two tiles: it's listed, and loaded, once.
+  const edge = { ...street('Edge Road', 'x:A', 0), geometry: { type: 'LineString', coordinates: [at(650), at(740)] } };
+  const streets = STREETS.concat([edge]);
+  const t = tileRoutes(streets);
+  assert.notEqual(tileOf(at(650)), tileOf(at(740)), 'the fixture really crosses a tile edge');
+  const app = loadApp({ routes: t.routes.concat(parkRoutes(streets)) });
+  await openParkNow(app);
+  assert.equal(app.parkView, 'results');
+  const tileUrls = app.fetched.filter((u) => /\/x\/t\//.test(u)).map((u) => u.match(/t\/(-?\d+_-?\d+)/)[1]);
+  assert.ok(tileUrls.includes(tileOf(D)), 'the place’s tile');
+  assert.ok(!tileUrls.includes(tileOf(at(3000))), 'not Far Avenue’s, 3 km away');
+  assert.deepEqual(app.fetched.filter((u) => /\/x\/(streets|kerb|machines)\.geojson/.test(u)), [], 'no whole-borough files');
+  assert.ok(app.fetched.every((u) => !/\/data\//.test(u) || /\?v=/.test(u)), 'every data URL carries the version');
+  assert.equal(app.parkingDetail.x.streets.filter((f) => f.properties.name === 'Edge Road').length, 1);
+  assert.equal(app.parkResults.filter((r) => r.name === 'Edge Road' || r.street === 'Edge Road').length <= 1, true);
+});
+
+test('parking: tiles load once, and a tile that failed is fetched again next time', async () => {
+  const t = tileRoutes(STREETS, [tileOf(D)]);
+  const app = loadApp({ routes: t.routes.concat(parkRoutes()) });
+  await app.loadParkingData();
+  const box = app.parkingBoxAround(D[0], D[1], 100);
+  await assert.rejects(app.loadParkingArea('x', box));
+  assert.equal(app.parkingDetail.x.tiles[tileOf(D)], undefined, 'not marked as loaded');
+  const d = await app.loadParkingArea('x', box);
+  assert.equal(d.tiles[tileOf(D)], true);
+  assert.ok(d.streets.some((f) => f.properties.name === 'Alpha Road'));
+  const before = app.fetched.length;
+  await app.loadParkingArea('x', box);
+  assert.equal(app.fetched.length, before, 'nothing fetched twice');
+  assert.equal(d.pending, 0);
+});
 
 test('park near here: the place card has the button, usable once the place has a point', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

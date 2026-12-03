@@ -1,6 +1,6 @@
 /* Overpass: drawn from the road-sign alphabet; one family for the whole app. Its middle dot sits
    against the next word ('Now ·any length'), so that one character comes from the system font. */
-@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap');
+/* Overpass is linked from index.html's head, so it downloads alongside this file. */
 @font-face {
   font-family: 'DotFix'; unicode-range: U+00B7; font-weight: 100 900;
   src: local('Helvetica Neue'), local('HelveticaNeue'), local('Arial'), local('Roboto'), local('DejaVu Sans');
