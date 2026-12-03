@@ -4,7 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadApp, reply, deferred, settle, isochrones } from './helpers/browser-stub.mjs';
+import { loadApp as bootApp, reply, deferred, settle, isochrones } from './helpers/browser-stub.mjs';
+
+// The parking and charge-zone layers are on from the start (see 'layers:' below). Most tests are
+// about something else, so they start as someone who switched both off in the Layers sheet would.
+const LAYERS_OFF = { 'freepark:layers': JSON.stringify({ parking: false, ccz: false }) };
+const loadApp = (o = {}) => bootApp({ ...o, storage: { ...LAYERS_OFF, ...(o.storage || {}) } });
 
 const BIG_BEN = { lng: -0.1246, lat: 51.5007, name: 'Big Ben', address: '', postcode: null };
 const NO_STATIONS = [/api\.tfl\.gov\.uk/, () => reply({ stopPoints: [] })];
@@ -185,7 +190,7 @@ test('expired station lists and old postcode outlines are cleared at startup', (
   const app = loadApp({ storage: {
     'pc:SW6 1AA': '{not json', 'pc:E8 4QN': fresh, 'st:51.501,-0.125': old, 'st:51.500,-0.120': fresh,
     'recent_searches': '[]', 'ldnmap:fuelLast': '{"location":"E8","fuel":"E10"}' } });
-  assert.deepEqual([...app.storage.keys()].sort(), ['ldnmap:fuelLast', 'recent_searches', 'st:51.500,-0.120']);
+  assert.deepEqual([...app.storage.keys()].sort(), ['freepark:layers', 'ldnmap:fuelLast', 'recent_searches', 'st:51.500,-0.120']);
 });
 
 test('two quick theme toggles put each layer back once and keep them tracked', async () => {
@@ -214,14 +219,19 @@ test('putting the layers back twice on one style is harmless', async () => {
   assert.equal(app.isoLayers.length, 4);
 });
 
-test('the theme button shows the theme a tap switches to', () => {
+test('map style: Light and Dark in the Layers sheet, the one showing pressed', () => {
   const app = loadApp();
-  app.toggleTheme();                                   // now dark
+  const pressed = () => [app.el('layers-light'), app.el('layers-dark')].map((b) => b.getAttribute('aria-pressed'));
+  assert.deepEqual(pressed(), ['true', 'false']);
+  app.el('layers-light').dispatch('click');            // already light: nothing to do
+  assert.equal(app.map.styles.length, 0);
+  app.el('layers-dark').dispatch('click');
   assert.equal(app.isDark, true);
-  assert.match(app.el('theme-icon-fab').innerHTML, /^<circle/, 'a sun in dark mode');
   assert.match(app.map.styles[0], /dark-v11$/);
-  app.toggleTheme();                                   // light again
-  assert.match(app.el('theme-icon-fab').innerHTML, /^<path d="M21 12\.79/, 'a moon in light mode');
+  assert.deepEqual(pressed(), ['false', 'true']);
+  app.el('layers-light').dispatch('click');
+  assert.equal(app.isDark, false);
+  assert.deepEqual(pressed(), ['true', 'false']);
 });
 
 test('whenStyleReady runs its work once and leaves no listener behind', () => {
@@ -265,6 +275,37 @@ test('fuel: the list, the pins and the cheapest station', async () => {
   assert.deepEqual(plain(props.map((p) => [p.kind, p.label, p.cheapest || 0])), [['station', '130.9p', 1], ['station', '139.9p', 0], ['origin', '', 0]]);
   assert.equal(app.el('fuel-send').disabled, false);
   assert.equal(JSON.parse(app.storage.get('ldnmap:fuelLast')).location, 'SW6');
+});
+
+test('more tools: travel times and fuel are in the Layers sheet, for the picked place or the map centre', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="postcode-cta-btns" hidden>/, 'not on the place card');
+  const app = loadApp({ routes: [ISO, STATIONS, [/\/api\/fuel\?/, () => reply(FUEL('E10', 'SW6'))], [/\/api\/fuel$/, () => reply({ enabled: true })]] });
+  await settle();
+  assert.equal(app.el('layers-fuel').hidden, false, 'fuel shows once the service says it is on');
+  app.renderHelperContent();
+  assert.doesNotMatch(app.el('overlay-sugg').innerHTML + app.el('overlay-sugg').textContent, /Fuel prices near me/, 'not on the search screen');
+  // Nothing picked: the middle of the map.
+  app.openLayers();
+  assert.equal(app.el('layers-tools-sub').textContent, 'For the middle of the map');
+  app.el('layers-fuel').dispatch('click');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
+  assert.ok(app.fuelPanel.classList.contains('open'));
+  const c = app.map.getCenter();
+  assert.deepEqual(plain(app.fuelPoint), { lat: c.lat, lng: c.lng });
+  assert.equal(app.fuelInput.value, 'The map’s centre');
+  app.closeFuel();
+  app.openLayers();
+  app.el('layers-travel').dispatch('click');
+  await settle();
+  assert.equal(app.appState, 'travel');
+  assert.deepEqual(plain(app.lastRunArgs), { lng: c.lng, lat: c.lat, label: 'The map’s centre' });
+  // In the travel view the tools are for that place, and Travel times just closes the sheet.
+  app.openLayers();
+  assert.equal(app.el('layers-tools-sub').textContent, 'For the middle of the map');
+  app.el('layers-travel').dispatch('click');
+  assert.equal(app.appState, 'travel');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
 });
 
 test('fuel: changing fuel during a lookup ends on the fuel selected', async () => {
@@ -341,9 +382,14 @@ test('suggestions that arrive after the box is cleared are dropped', async () =>
   assert.match(app.el('overlay-sugg').innerHTML, /search-helper/);
 });
 
-test('the search screen has the Buy me a coffee link between the box and the results', () => {
+test('the search screen has the Buy me a coffee link under the examples, and the map has the name', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="overlay-input"[^>]*>\s*<\/div>\s*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank"[^>]*>[^<]*<\/a>\s*<div class="search-overlay-list"/);
+  // In the starting view, under the example places: above the keyboard on a phone, until you type.
+  const app = loadApp({ routes: [] });
+  assert.match(app.SEARCH_HELPER_HTML, /search-helper-chips[^]*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /<title>FreePark LDN/);
+  assert.match(html, /<button id="brand" class="brand is-open"[^>]*aria-label="FreePark LDN: how it works"/);
+  assert.doesNotMatch(html, /id="coffee-btn"/, 'the map shows the name, not the coffee button');
 });
 
 test('suggestions answered out of order show the newest query', async () => {
@@ -457,6 +503,8 @@ const parkRoutes = (streets, matrix) => [
   [/directions-matrix\/v1\/mapbox\/walking\//, matrix || matrixReply]];
 const parkNames = (app) => app.el('park-body').querySelectorAll('.park-name').map((e) => e.textContent);
 const parkRows = (app) => app.el('park-body').querySelectorAll('.park-row').map((e) => e.textContent);
+const parkTags = (app) => app.el('park-body').querySelectorAll('.park-tag').map((t) => t.textContent);
+const parkFreeJump = (app) => (app.el('park-body').querySelectorAll('.park-free-jump')[0] || {}).textContent;
 const parkLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('park-results') === 0);
 const parkZoneLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('park-zones') === 0);
 
@@ -464,9 +512,7 @@ const parkZoneLayers = (app) => app.map.layerIds().filter((id) => id.indexOf('pa
 function openParkNow(app, where) {
   const c = where || D;
   app.pendingPlace = { name: 'The Venue', lat: c[1], lng: c[0], postcode: 'X1 1AA' };
-  const found = app.openParkNear();
-  app.parkSort = 'nearest';     // the list opens on Cheapest; these tests read it nearest first
-  return found;
+  return app.openParkNear();
 }
 // Open it and plan 10:00 today for 2 hours, as Change would; the test's parkFind() then overtakes
 // the "now" lookup the opening started.
@@ -525,13 +571,15 @@ test('park near here: plan, then the zones and odd streets where the whole stay 
   const rows = parkRows(app);
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · Xshire4h max · fits 2h£4\.00paid all stay$/);
   assert.match(rows[1], /^5minMarket RowZone A · Alpha4h max · fits 2h£6\.00paid all stay$/);
-  assert.match(rows[2], /^8minZone B · B zoneNearest: Bravo Street · XshireFree$/);
+  assert.match(rows[2], /^8minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree$/);
   assert.match(rows[3], /Check signs$/);
   assert.match(app.el('park-body').textContent, /not whether a space is free\. Check the signs\.$/);
   assert.equal(app.el('park-body').querySelectorAll('.pk-note').length, 0, 'the place is in a zone');
 
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Market Row', 'Zone U · U zone']);
+  // One list, nearest first; how far it is to park for free is a tap away at the top.
+  assert.deepEqual(parkTags(app), ['Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking8 min walk · Zone B · B zone');
+  assert.equal(app.el('park-body').querySelectorAll('.park-seg-btn').length, 0, 'no sort buttons');
 
   // On the map: the results over the parking layer, which this turned on with its panel shut.
   assert.deepEqual(parkLayers(app), ['park-results-casing', 'park-results-line', 'park-results-sel']);
@@ -630,7 +678,7 @@ test('park near here: no stay chosen lists where you can park now, the rate and 
   assert.deepEqual(parkNames(app), ['Zone A · Alpha', 'Zone B · B zone', 'Zone N · N zone', 'Zone V · V zone', 'Zone Q · Q zone', 'Zone U · U zone']);
   const rows = parkRows(app);
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · XshireUp to 4h, until 9pm£2\.00\/hr$/);
-  assert.match(rows[1], /^8minZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
+  assert.match(rows[1], /^8minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
   assert.match(rows[2], /^10minZone N · N zoneNearest: Nine Road · XshirePaid until 6:30pm, then free£2\.32\/hr$/);
   assert.match(rows[3], /^11minZone V · V zoneNearest: Vesper Way · XshireFree until 7pm, then paidFreethen £4\.78–£10\.58\/hr$/);
   assert.match(rows[4], /^14minZone Q · Q zoneNearest: Quay Lane · XshireFree until 6pm, then permit holders onlyFree$/);
@@ -639,9 +687,9 @@ test('park near here: no stay chosen lists where you can park now, the rate and 
   const feats = app.map.getSource('park-results').def.data.features;
   assert.deepEqual(plain(feats.map((f) => app.parkResults[f.properties.i].name + ':' + f.properties.state)).sort(),
     ['Zone A:paid', 'Zone B:free', 'Zone N:paid', 'Zone Q:free', 'Zone U:unknown', 'Zone V:free']);
-  // Cheapest: by the hourly rate now, free first.
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone V · V zone', 'Zone Q · Q zone', 'Zone A · Alpha', 'Zone N · N zone', 'Zone U · U zone']);
+  // Free now 8 min away: only the first free row is tagged, and it's the shortcut.
+  assert.deepEqual(parkTags(app), ['Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking8 min walk · Zone B · B zone');
 
   // A zone's card covers the time you can stay (up to 24 hours) and what it costs.
   const card = (name) => {
@@ -732,7 +780,7 @@ test('park near here: nowhere to park now offers to plan for later', async () =>
   assert.equal(app.parkView, 'plan');
 });
 
-test('park near here: nearest and cheapest orders', async () => {
+test('park near here: one list by walk, then price, tagged where it gets cheaper', async () => {
   const paid2h = [{ start: 0, end: 120, status: 'ctrl' }];
   const tariff = (basis, min, max, by) => ({ min, max, exact: min === max, basis, by: by || null, bands: null, note: null, url: null });
   const ok = (segments, paidMin, costMin, costMax, t) => ({ ok: true, status: 'ok', segments, paidMin,
@@ -766,16 +814,16 @@ test('park near here: nearest and cheapest orders', async () => {
   assert.match(rows[1], /^3minZone CNearest: Cedar.*Price unknownpaid 10–11am, free after$/);
   assert.match(rows[2], /^5minZone F.*£3\.00–£9\.00paid all stayby car emissions$/);
   assert.match(rows[3], /^6minZone G.*from £4\.00paid all stayby car emissions$/);
-  assert.match(rows[4], /^7minZone E.*£2\.00free 10–11am, paid after$/);
+  assert.match(rows[4], /^7minCheaper than anything nearerZone E.*£2\.00free 10–11am, paid after$/);
   assert.match(rows[6], /^10minZone H.*£6\.00–£12\.00paid all stayby fuel type$/);
   assert.match(rows[7], /^1minZone D.*Check signs$/);
   // A range can wrap after its dash rather than squeeze the street name.
   const fir = app.el('park-body').querySelectorAll('.park-amt')[2];
   assert.deepEqual(fir.children.map((c) => c.tagName.toLowerCase()), ['#text', 'wbr', '#text']);
-  // Cheapest: free first, then by the lowest cost (a range or 'from' by its bottom), unknown prices
-  // after every known one, hours that couldn't be read last.
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone E', 'Zone F', 'Zone G', 'Zone A · Alpha', 'Zone H', 'Zone C', 'Zone D']);
+  // Tags only where it certainly gets cheaper: E's £2 is under everything nearer (A £4.64, F from
+  // £3, G from £4); F (up to £9) and G (no top) might not be; B is the nearest free.
+  assert.deepEqual(parkTags(app), ['Cheaper than anything nearer', 'Nearest free']);
+  assert.equal(parkFreeJump(app), 'Free parking9 min walk · Zone B · B zone');
 });
 
 // Prices the way the real data holds them: x prices by its rules (a Westminster-style rule with
@@ -820,8 +868,8 @@ test('park near here: prices from rule bands, borough bands, a "from" price and 
   assert.match(rows[1], /^3minZone N · N zoneNearest: Nook Street · ZshirePrice unknownpaid all stay$/);
   assert.match(rows[2], /^4minZone Y.*£5\.00–£10\.00paid all stayby car emissions$/);
   assert.match(rows[3], /^5minZone F.*from £5\.00paid all stayby car emissions$/);
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone Y · Y zone', 'Zone F · F zone', 'Zone W · West End', 'Zone N · N zone'], 'a tie at £5 goes to the shorter walk');
+  assert.deepEqual(parkTags(app), [], 'Y tops out at £10, over W’s lowest £9.56: not certainly cheaper');
+  assert.match(app.el('park-body').textContent, /Nothing free within a 20 min walk for this stay\./);
 
   const priceLink = (body) => body.descendants().filter((e) => e.tagName === 'A' && /parking charges/.test(e.textContent))[0];
   const card = (name) => {
@@ -866,8 +914,8 @@ test('park near here: with no stay chosen, the hourly rate: a range, a "from" pr
   assert.match(rows[3], /^5minZone F.*No max stay listedfrom £2\.50\/hrby car emissions$/);
   const wren = app.el('park-body').querySelectorAll('.park-amt')[0];
   assert.deepEqual(wren.children.map((c) => c.tagName.toLowerCase()), ['#text', 'wbr', '#text'], 'a range can wrap after its dash');
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone Y · Y zone', 'Zone F · F zone', 'Zone W · West End', 'Zone N · N zone'], 'by the lowest rate, unknown last');
+  assert.deepEqual(parkTags(app), [], 'Y’s £5.00 top is over W’s £4.78');
+  assert.match(app.el('park-body').textContent, /Nothing free within a 20 min walk now\./);
 });
 
 test('park near here: a place outside every zone says so, and still lists zones in reach', async () => {
@@ -913,11 +961,9 @@ test('park near here: one row per zone, odd streets on their own, the zones fram
   assert.match(rows[0], /^1minZone A · AlphaThe Venue is in this zone · XshireUp to 4h, until 9pm£2\.00\/hr$/);
   assert.match(rows[1], /^5minMarket RowZone A · AlphaUp to 4h, until 9pm£3\.00\/hr$/);
   assert.match(rows[2], /^8minShort StreetZone A · AlphaUp to 1h, until 6pm£2\.00\/hr$/, 'its own max stay, not the zone’s');
-  assert.match(rows[3], /^10minZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
+  assert.match(rows[3], /^10minNearest freeZone B · B zoneNearest: Bravo Street · XshireFree, no time limitFree$/);
   assert.ok(app.el('park-body').querySelectorAll('.park-row')[0].className.includes('park-row--zone'));
-  app.parkSetSort('cheapest');
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Short Street', 'Market Row'], 'free first, then a tie at £2 by walk');
-  app.parkSetSort('nearest');
+  assert.equal(parkFreeJump(app), 'Free parking10 min walk · Zone B · B zone');
 
   // The map: each listed zone's outline in its row's state, and only the odd streets drawn until a
   // zone is opened.
@@ -1021,20 +1067,21 @@ test('park near here: one row per zone, odd streets on their own, the zones fram
   assert.equal(app.map.getSource('park-zones'), undefined);
 });
 
-test('park near here: the list opens cheapest first, every time', async () => {
+test('park near here: the list opens nearest first, with the free shortcut, every time', async () => {
   const app = loadApp({ routes: zoneRoutes() });
   app.parkNowMinutes = () => 17 * 60;                 // 5pm
   const open = () => { app.pendingPlace = { name: 'The Venue', lat: D[1], lng: D[0], postcode: 'X1 1AA' }; return app.openParkNear(); };
-  const pressed = () => app.el('park-body').querySelectorAll('.park-seg-btn').filter((b) => b.getAttribute('aria-pressed') === 'true')
-    .map((b) => b.textContent);
   await open();
-  assert.deepEqual(pressed(), ['Cheapest']);
-  assert.deepEqual(parkNames(app), ['Zone B · B zone', 'Zone A · Alpha', 'Short Street', 'Market Row']);
-  app.parkSetSort('nearest');
-  assert.deepEqual(pressed(), ['Nearest']);
+  const first = parkNames(app);
+  assert.equal(first[0], 'Zone A · Alpha', 'the zone the place is in, a minute away');
+  assert.match(parkFreeJump(app), /^Free parking\d+ min walk · Zone B · B zone$/);
+  // The shortcut opens the free zone's card.
+  app.el('park-body').querySelectorAll('.park-free-jump')[0].dispatch('click');
+  assert.equal(app.parkView, 'detail');
+  assert.equal(app.parkResults[app.parkSelIdx].name, 'Zone B');
   app.closeParkNear();
   await open();
-  assert.deepEqual(pressed(), ['Cheapest'], 'back to Cheapest for the next place');
+  assert.deepEqual(parkNames(app), first, 'the same order for the next look');
 });
 
 test('park near here: nothing fits the stay offers to shorten it', async () => {
@@ -1104,7 +1151,7 @@ test('parking colours: red only for red routes, pay is sign blue, each theme its
   assert.deepEqual(vars(':root'), dark);
   assert.deepEqual(vars('body\\.light'), light);
   // The Park near here panel has its own key, outside the body it re-renders.
-  assert.match(html, /id="park-legend"[^]*Pay to park[^]*Free[^]*Permit only[^]*Hours unknown[^]*Red route: no parking[^]*id="park-body"/);
+  assert.match(html, /id="park-legend"[^]*>Pay<[^]*>Free<[^]*>Permit<[^]*>Check signs<[^]*>Red route<[^]*id="park-body"/);   // short, to fit one line on a phone
   app.toggleTheme();
   assert.deepEqual(plain(app.PARKING_COLORS), dark);
   assert.equal(app.PARK_STATE_COLORS.paid, dark.ctrl, 'Park near here follows the theme too');
@@ -1151,10 +1198,17 @@ test('park near here: the parking layer, if it was on, is handed back as it was'
   assert.equal(app.parkingOn, true);
   assert.equal(app.parkingNow, true);
   assert.deepEqual(plain(app.parkingWhen), before);
-  assert.ok(app.el('parking-panel').classList.contains('open'));
+  assert.equal(app.el('parking-panel').classList.contains('open'), false, 'it was shut, so it stays shut');
   assert.ok(app.map.getLayer('parking-zones-fill'));
   assert.deepEqual(parkLayers(app), []);
-  // The P button with the view open turns both off.
+  // With the parking panel open (the day and time), it comes back open.
+  app.el('layers-when').dispatch('click');
+  assert.ok(app.el('parking-panel').classList.contains('open'));
+  openPark(app);
+  assert.equal(app.el('parking-panel').classList.contains('open'), false);
+  app.closeParkNear();
+  assert.ok(app.el('parking-panel').classList.contains('open'));
+  // Switching parking off with the view open turns both off.
   openPark(app);
   await app.parkFind();
   app.toggleParking(false);
@@ -1177,87 +1231,208 @@ const chipText = (app) => app.el('ccz-chip-status').textContent;
 const controlButtons = (app) => app.map.controls.filter((c) => typeof c.control.onAdd === 'function')
   .map((c) => ({ id: c.control.onAdd(app.map).children[0].id, position: c.position }));
 
-test('congestion charge: a C button right under the P button, labelled for screen readers', () => {
-  const app = loadApp({ routes: CCZ, now: FRI_3PM });
-  const ids = controlButtons(app).map((c) => c.id);
-  assert.equal(ids.indexOf('ccz-ctrl'), ids.indexOf('parking-ctrl') + 1);
-  assert.equal(controlButtons(app)[ids.indexOf('ccz-ctrl')].position, 'top-right');
-  const b = app.cczBtn;                                         // the button from the last onAdd
-  assert.equal(b.id, 'ccz-ctrl');
-  assert.equal(b.getAttribute('aria-label'), 'Congestion Charge zone');
-  assert.equal(b.getAttribute('aria-pressed'), 'false');
-  assert.match(b.innerHTML, /aria-hidden="true">C</);
+// The Layers sheet's switch for the charge zone (the sheet saves what it switches).
+const cczSwitch = (app) => app.el('layers-ccz');
+const moveTo = (app, lng, lat, zoom) => {
+  app.map.center = { lng, lat };
+  if (zoom !== undefined) app.map.zoom = zoom;
+  app.map.fire('moveend');
+};
+
+test('layers: parking and the charge zone are on from the start, coloured for now', async () => {
+  const app = bootApp({ routes: [...parkRoutes(), ...CCZ], now: FRI_3PM });
+  assert.equal(app.parkingOn, true);
+  assert.equal(app.cczOn, true);
+  await settle();
+  assert.ok(app.map.getLayer('parking-zones-fill'));
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
+  assert.equal(app.el('parking-panel').classList.contains('open'), false, 'no panel: the map is the answer');
+  assert.equal(app.el('layers-parking').getAttribute('aria-checked'), 'true');
+  assert.equal(app.el('layers-ccz').getAttribute('aria-checked'), 'true');
+  assert.equal(app.el('layers-parking-sub').textContent, 'Coloured for now');
+  assert.equal(app.el('layers-ccz-sub').textContent, 'Charging now · until 6pm');
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'no sign until a place in the zone is picked');
+  assert.equal(app.storage.has('freepark:layers'), false, 'nothing saved until the sheet is used');
 });
 
-test('congestion charge: the button draws the zone and shows the chip, and takes them away', async () => {
-  const app = loadApp({ routes: CCZ, now: FRI_3PM });
-  controlButtons(app);
-  app.cczBtn.dispatch('click');
-  assert.equal(app.cczOn, true);
-  assert.equal(app.cczBtn.getAttribute('aria-pressed'), 'true');
-  assert.ok(app.el('ccz-chip').classList.contains('open'), 'the chip shows at once');
-  assert.equal(chipText(app), 'Charging now · until 6pm');
-  assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
+test('guide: the sign shows its name, folds into the P, and a tap on it opens the guide', async () => {
+  const app = loadApp({ routes: [] });
+  const brand = app.el('brand'), guide = app.el('guide');
+  brand.classList.add('is-open');   // as the page starts
+  app.openLayers();
+  assert.equal(brand.classList.contains('is-seen'), false, 'the ? is yellow until the guide is opened');
+  brand.dispatch('click');
+  assert.ok(guide.classList.contains('open'));
+  assert.ok(brand.classList.contains('is-seen'), 'then grey');
+  assert.equal(app.storage.get('freepark:guideSeen'), '1');
+  assert.ok(loadApp({ routes: [], storage: { 'freepark:guideSeen': '1' } }).el('brand').classList.contains('is-seen'), 'and stays grey next visit');
+  assert.equal(brand.classList.contains('is-open'), false, 'opening the guide folds the sign');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false, 'and shuts the layers sheet');
+  assert.equal(app.guideStep, 0);
+  assert.equal(app.el('guide-back').hidden, true);
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');
+  assert.equal(app.guideStep, 3);
+  assert.equal(app.el('guide-next').textContent, 'Done');
+  assert.equal(app.el('guide-back').hidden, false);
+  app.el('guide-back').dispatch('click');
+  assert.equal(app.guideStep, 2);
+  app.el('guide-next').dispatch('click');
+  app.el('guide-next').dispatch('click');   // Done
+  assert.equal(guide.classList.contains('open'), false);
+  // Again: it starts from the first card, and Escape and the arrow keys work.
+  brand.dispatch('click');
+  assert.equal(app.guideStep, 0);
+  const key = (k) => app.document.listeners.keydown.forEach((l) => l.fn({ key: k, preventDefault() {} }));
+  key('ArrowRight');
+  assert.equal(app.guideStep, 1);
+  key('ArrowLeft'); key('ArrowLeft');
+  assert.equal(app.guideStep, 0, 'never before the first card');
+  key('Escape');
+  assert.equal(guide.classList.contains('open'), false);
+  // Picking a place folds the sign straight away (the charge sign may go beside it).
+  brand.classList.add('is-open');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133 });
+  assert.equal(brand.classList.contains('is-open'), false);
+});
+
+test('layers: the sheet opens from its button, its switches turn the layers off, and that is remembered', async () => {
+  const app = bootApp({ routes: [...parkRoutes(), ...CCZ], now: FRI_3PM });
   await settle();
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
-  assert.match(app.map.getSource('ccz').def.attribution, /TfL Open Data/);
-  assert.equal(app.map.getPaintProperty('ccz-line', 'line-color'), app.CCZ_PALETTES.light.line);
-  app.cczBtn.dispatch('click');
+  app.el('layers-fab').dispatch('click');
+  assert.ok(app.el('layers-panel').classList.contains('open'));
+  assert.equal(app.el('layers-fab').getAttribute('aria-expanded'), 'true');
+  app.el('layers-parking').dispatch('click');
+  assert.equal(app.parkingOn, false);
+  assert.equal(app.map.getLayer('parking-zones-fill'), undefined);
+  assert.ok(app.el('layers-panel').classList.contains('is-parking-off'), 'its key and time link go');
+  assert.equal(app.el('layers-parking-sub').textContent, 'Off');
+  cczSwitch(app).dispatch('click');
   assert.equal(app.cczOn, false);
-  assert.equal(app.cczBtn.getAttribute('aria-pressed'), 'false');
+  assert.deepEqual(cczLayers(app), []);
   assert.equal(app.el('ccz-chip').classList.contains('open'), false);
-  assert.deepEqual(app.map.layerIds(), []);
-  assert.equal(app.map.getSource('ccz'), undefined);
+  assert.deepEqual(JSON.parse(app.storage.get('freepark:layers')), { parking: false, ccz: false });
+  app.map.fire('click', { point: { x: 1, y: 1 }, lngLat: { lng: 0, lat: 0 } });   // a tap on the map closes it
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
+  assert.equal(app.el('layers-fab').getAttribute('aria-expanded'), 'false');
+  // Next time: as left.
+  const again = bootApp({ routes: [...parkRoutes(), ...CCZ], now: FRI_3PM, storage: { 'freepark:layers': app.storage.get('freepark:layers') } });
+  assert.equal(again.parkingOn, false);
+  assert.equal(again.cczOn, false);
+  assert.deepEqual(again.fetched.filter((u) => /\/data\//.test(u)), [], 'nothing to fetch for layers that are off');
+});
+
+test('layers: Change day and time opens the parking panel; closing it leaves the layer on', async () => {
+  const app = bootApp({ routes: [...parkRoutes(), ...CCZ], now: FRI_3PM });
+  await settle();
+  app.openLayers();
+  app.el('layers-when').dispatch('click');
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
+  assert.ok(app.el('parking-panel').classList.contains('open'));
+  app.parkingDay.value = '6';                                    // Saturday
+  app.parkingDay.dispatch('change');
+  assert.match(app.el('layers-parking-sub').textContent, /^Coloured for Sat /);
+  app.closeParkingCard();
+  assert.equal(app.el('parking-panel').classList.contains('open'), false);
+  assert.equal(app.parkingOn, true);
+  assert.ok(app.map.getLayer('parking-zones-fill'));
+});
+
+test('congestion charge sign: shows for a picked place in the zone, not for panning over it or with Park near here', async () => {
+  const app = loadApp({ routes: CCZ, now: FRI_3PM });
+  app.toggleCcz(true);
+  await settle();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'the map is over the zone, but nothing is picked');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: null });
+  await settle();
+  assert.ok(app.el('ccz-chip').classList.contains('open'));
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
+  assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
+  app.goToPlace({ name: 'Wandsworth', lng: -0.19, lat: 51.46, postcode: null });
+  await settle();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'a place outside the zone');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: 'EC2R 8AH' });
+  await settle();
+  assert.ok(app.el('ccz-chip').classList.contains('open'));
+  app.parkPlace = { name: 'Bank', lat: 51.5133, lng: -0.0886 };   // Park near here: its banner says it
+  app.cczSyncChip();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false);
+  app.parkPlace = null;
+  app.cczSyncChip();
+  app.closePostcodeChip();
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false, 'the place has gone');
+  app.goToPlace({ name: 'Bank', lng: -0.0886, lat: 51.5133, postcode: null });
+  await settle();
+  app.toggleCcz(false);
+  assert.equal(app.el('ccz-chip').classList.contains('open'), false);
   assert.equal(app.intervals.size, 0, 'the minute timer stops');
 });
 
-test('congestion charge: tapping the button frames the whole zone, a place pick does not', async () => {
+test('congestion charge: switched on in the sheet away from the zone, it frames the zone; over it, the view stays', async () => {
   const app = loadApp({ routes: CCZ, now: FRI_3PM, mobile: true });
-  controlButtons(app);
   const fits = () => app.map.calls.filter((c) => c.name === 'fitBounds');
-  app.cczBtn.dispatch('click');
-  await settle();
-  assert.equal(fits().length, 1);
-  app.cczBtn.dispatch('click');                                  // off: the view stays
-  await settle();
-  assert.equal(fits().length, 1);
-  app.cczCheckPlace(-0.12, 51.51);
+  cczSwitch(app).dispatch('click');                              // at Westminster
   await settle();
   assert.equal(app.cczOn, true);
+  assert.equal(fits().length, 0);
+  cczSwitch(app).dispatch('click');                              // off
+  moveTo(app, -0.1, 51.37);                                      // Croydon
+  app.openLayers();
+  cczSwitch(app).dispatch('click');
+  await settle();
+  assert.equal(fits().length, 1);
+  assert.equal(app.el('layers-panel').classList.contains('open'), false, 'the sheet steps aside for the zone');
+  cczSwitch(app).dispatch('click');                              // off before it loads again: nothing moves
+  cczSwitch(app).dispatch('click');
+  cczSwitch(app).dispatch('click');
+  await settle();
   assert.equal(fits().length, 1);
 });
 
-test('congestion charge: turned off before the zone loads, the view stays', async () => {
-  const app = loadApp({ routes: CCZ, now: FRI_3PM });
-  controlButtons(app);
-  app.cczBtn.dispatch('click');
-  app.cczBtn.dispatch('click');
+test('parking: below street level a tap opens the zone card and never moves the map', async () => {
+  const app = loadApp({ routes: parkRoutes() });
+  app.toggleParking(true);
   await settle();
-  assert.equal(app.map.calls.filter((c) => c.name === 'fitBounds').length, 0);
+  app.map.zoom = 12;
+  const zone = app.parkingData.zones.features.find((f) => !f.properties.outline);
+  app.map.rendered = { 'parking-zones-fill': [zone] };
+  const moves = app.map.calls.length;
+  app.map.fire('click', { point: { x: 1, y: 1 }, lngLat: { lng: -0.1, lat: 51.5 } });
+  assert.equal(app.map.calls.length, moves, 'no flyTo');
+  assert.equal(app.parkingSel.kind, 'zone');
+  assert.equal(app.parkingSel.zone, zone.properties.zone);
+  assert.ok(app.el('parking-panel').classList.contains('open'));
+  // With the Layers sheet open, the tap only closes it.
+  app.closeParkingCard();
+  app.openLayers();
+  app.map.fire('click', { point: { x: 1, y: 1 }, lngLat: { lng: -0.1, lat: 51.5 } });
+  assert.equal(app.parkingSel, null);
+  assert.equal(app.el('layers-panel').classList.contains('open'), false);
 });
 
 test('congestion charge chip: free in the evening, and it moves on every minute', async () => {
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 10, 20, 20, 0) });   // Fri 8pm
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Free now · starts 12pm tomorrow');
+  assert.equal(chipText(app), 'No Congestion Charge until 12pm tomorrow');
   assert.equal(app.el('ccz-chip').classList.contains('is-charging'), false);
   assert.deepEqual([...app.intervals.values()].map((t) => t.ms), [60000]);
   app.setNow(Date.UTC(2026, 10, 21, 12, 0));                                   // Sat noon
   app.runIntervals();
-  assert.equal(chipText(app), 'Charging now · until 6pm');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
   assert.ok(app.el('ccz-chip').classList.contains('is-charging'));
   app.setNow(Date.UTC(2026, 10, 22, 18, 30));                                  // Sun 6:30pm
   app.runIntervals();
-  assert.equal(chipText(app), 'Free now · starts 7am tomorrow');
+  assert.equal(chipText(app), 'No Congestion Charge until 7am tomorrow');
 });
 
 test('congestion charge chip: bank holidays come with the zone and give weekend hours', async () => {
   const app = loadApp({ routes: CCZ, now: Date.UTC(2026, 7, 31, 9, 0) });     // 10am BST, Mon 31 Aug
   app.toggleCcz(true);
-  assert.equal(chipText(app), 'Charging now · until 6pm', 'before the list arrives: an ordinary Monday');
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm', 'before the list arrives: an ordinary Monday');
   await settle();
-  assert.equal(chipText(app), 'Free now · starts 12pm');
+  assert.equal(chipText(app), 'No Congestion Charge until 12pm');
 });
 
 test('congestion charge: without the zone file the chip says so, and a second try loads it', async () => {
@@ -1266,14 +1441,14 @@ test('congestion charge: without the zone file the chip says so, and a second tr
     [/data\/ccz\.geojson/, () => (ok ? reply(CCZ_ZONE) : reply({}, 500))], CCZ[1]] });
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Couldn’t load the zone');
+  assert.match(app.el('layers-ccz-sub').textContent, /^Couldn’t load the zone/);
   assert.deepEqual(cczLayers(app), []);
   app.toggleCcz(false);
   ok = true;
   app.toggleCcz(true);
   await settle();
-  assert.equal(chipText(app), 'Charging now · until 6pm');
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.equal(chipText(app), 'Congestion Charge applies until 6pm');
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
 });
 
 test('congestion charge: the zone comes back after a theme change, in the new theme’s colours', async () => {
@@ -1283,11 +1458,11 @@ test('congestion charge: the zone comes back after a theme change, in the new th
   app.toggleTheme();
   assert.deepEqual(cczLayers(app), [], 'the old style took them');
   app.map.finishStyle();
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
   assert.equal(app.map.getPaintProperty('ccz-line', 'line-color'), app.CCZ_PALETTES.dark.line);
   assert.equal(app.map.getPaintProperty('ccz-fill', 'fill-color'), app.CCZ_PALETTES.dark.fill);
   app.rehydrateLayers();                                        // safe to run twice
-  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(app), ['ccz-fill', 'ccz-line', 'ccz-label']);
   app.toggleTheme();
   app.map.finishStyle();
   assert.equal(app.map.getPaintProperty('ccz-line', 'line-color'), app.CCZ_PALETTES.light.line);
@@ -1304,7 +1479,7 @@ test('congestion charge: picking a place in the zone turns it on; outside it doe
   await settle();
   assert.equal(inside.cczOn, true);
   assert.ok(inside.el('ccz-chip').classList.contains('open'));
-  assert.deepEqual(cczLayers(inside), ['ccz-fill', 'ccz-line']);
+  assert.deepEqual(cczLayers(inside), ['ccz-fill', 'ccz-line', 'ccz-label']);
 
   const outside = loadApp({ routes: [ISO, NO_STATIONS, ...CCZ], now: FRI_3PM });
   outside.goToPlace({ lng: -0.1426, lat: 51.5392, name: 'Camden Town', address: '', postcode: null });
@@ -1339,11 +1514,10 @@ test('congestion charge chip: under the sheets and the search screen, clear of t
   assert.ok(z('\\.ccz-chip') < z('\\.fuel-panel'), 'under the fuel / parking / park sheets');
   assert.ok(z('\\.ccz-chip') < z('\\.travel-card, \\.postcode-chip'), 'under the place and travel cards');
   assert.ok(z('\\.ccz-chip') < z('\\.search-overlay'), 'under the search screen');
-  // On mobile: centred on the screen, between the theme button (12–52px) and the zoom buttons
-  // (36px wide, 10px in from the right); in the travel view, right of its search button (60–108px).
-  const mobile = block(/\n    \.ccz-chip \{([^}]*)\}/);
-  assert.match(mobile, /top: 58px; left: 60px; right: 60px;/);   // under the coffee button (14–50px)
-  assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 116px; right: 56px; \}/);
+  // On a phone: in the top row, right of the 32px P square (12–44px), the same height as it; in the
+  // travel view, right of the search button and the P (12–100px).
+  assert.match(css, /\.ccz-chip, body\[data-state="travel"\] \.ccz-chip \{\s*top: 12px; left: 52px;[^}]*height: 32px;/);
+  assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 108px;/);
 });
 
 // --- Park near here and the Congestion Charge ------------------------------------------------
@@ -1689,4 +1863,19 @@ test('parking: the cost calculator offers only stays the max stay allows', async
   arrive(600);
   open({ kind: 'street', name: 'Red Route', tfl: true });
   assert.deepEqual(offered(), [30, 60, 90, 120, 180, 240], 'zone rules don’t apply on a red route');
+});
+
+test('closed panels are inert: out of the tab order and away from screen readers', () => {
+  const app = loadApp({ routes: [] });
+  for (const id of ['fuel-panel', 'parking-panel', 'park-panel', 'search-overlay', 'postcode-chip', 'travel-card']) {
+    assert.equal(app.el(id).inert, true, id + ' starts closed');
+  }
+  app.el('fuel-panel').classList.add('open');
+  app.el('postcode-chip').classList.add('postcode-chip-active');
+  app.document.body.dataset.state = 'travel';
+  app.syncPanelsInert();
+  assert.equal(app.el('fuel-panel').inert, false);
+  assert.equal(app.el('postcode-chip').inert, false);
+  assert.equal(app.el('travel-card').inert, false);
+  assert.equal(app.el('park-panel').inert, true);
 });

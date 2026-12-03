@@ -368,8 +368,8 @@ test('planStay: a borough priced by emissions band gives a range for the paid ti
 });
 
 test('planStay: paid time with no price in the data has null costs but is still ok', () => {
-  // Islington sets prices street by street: only a note and a link.
-  const p = planStay('islington:A', THU, at(10), 60, false, false);
+  // Camden sets prices street by street and its figures couldn't be read: only a note and a link.
+  const p = planStay('camden:CAB', THU, at(10), 60, false, false);
   assert.equal(p.status, 'ok');
   assert.equal(p.paidMin, 60);
   assert.equal(p.tariff, null);
@@ -377,6 +377,11 @@ test('planStay: paid time with no price in the data has null costs but is still 
   assert.equal(p.cost, null);
   assert.equal(p.costMin, null);
   assert.equal(p.costMax, null);
+  // Islington publishes only its lowest street rate: a 'from' cost
+  const i = planStay('islington:A', THU, at(10), 60, false, false);
+  assert.equal(i.costMin, 4.25);
+  assert.equal(i.costMax, null);
+  assert.equal(i.cost, null);
   // Hours that can't be read: no cost at all, never £0
   const u = planStay('nope:Z', SUN, at(10), 60, false, false);
   assert.equal(u.costMin, null);
@@ -444,8 +449,19 @@ test('ruleTariff: each way the data prices a rule', () => {
   assert.equal(city.max, 10);
   assert.deepEqual(city.bands.map((b) => b.label), ['Electric', 'Petrol', 'Diesel', 'Other']);
   assert.deepEqual(plain(ruleTariff('rbkc:1')).bands.map((b) => b.label), ['Electric', 'Petrol', 'Diesel']);
-  // model 'note' (prices street by street) and unknown keys: none
-  assert.equal(ruleTariff('islington:A'), null);
+  // model 'note' (prices street by street): its published range when it has one, else none
+  const isl = plain(ruleTariff('islington:A'));
+  assert.equal(isl.basis, 'from');
+  assert.equal(isl.min, 4.25);
+  assert.equal(isl.max, null);
+  assert.equal(isl.exact, false);
+  assert.equal(isl.by, 'street and fuel');
+  const gre = plain(ruleTariff(Object.keys(rules.rules).find((k) => k.startsWith('greenwich:'))));
+  assert.equal(gre.basis, 'range');
+  assert.equal(gre.min, 1.1);
+  assert.equal(gre.max, 8.3);
+  assert.equal(gre.exact, false);
+  assert.equal(ruleTariff('camden:CAB'), null);
   assert.equal(ruleTariff('nope:Z'), null);
 });
 
@@ -468,7 +484,7 @@ test('ruleTariff: a rule price in a borough priced by band is a "from" price (La
 test('every rule in a borough with prices gets a tariff', () => {
   for (const [key, r] of Object.entries(rules.rules)) {
     const c = (rules.boroughs[r.borough] || {}).charges || {};
-    const priced = c.model === 'flat' || (c.bands && c.bands.length) || c.byFuel || (r.price && (r.price.perHour != null || (r.price.bands || []).length));
+    const priced = c.model === 'flat' || (c.bands && c.bands.length) || c.byFuel || (c.range && c.range.min > 0) || (r.price && (r.price.perHour != null || (r.price.bands || []).length));
     const t = ruleTariff(key);
     if (!priced) continue;
     assert.ok(t, key + ' has prices but no tariff');

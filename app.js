@@ -156,6 +156,7 @@ function postcodeReady() {
   if (pendingPlace) cczCheckPlace(pendingPlace.lng, pendingPlace.lat); // [ccz]
 }
 
+document.body.dataset.state = appState;   // setState() skips a state it's already in, so the first one is set here
 setState('idle');
 
 // The button shows the theme a tap switches to: a moon in light mode, a sun in dark mode.
@@ -164,11 +165,7 @@ function toggleTheme() {
   document.body.classList.toggle('light', !isDark);
   syncParkingColors();   // [parking] before setStyle, so rehydrateLayers() draws with the new theme's set
   syncCczColors();       // [ccz] likewise
-  var iconHtml = isDark
-    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
-    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  var fab = document.getElementById('theme-icon-fab');
-  if (fab) fab.innerHTML = iconHtml;
+  if (typeof syncLayersPanel === 'function') syncLayersPanel();   // [layers] its Light / Dark buttons
   map.setStyle(buildStyleUrl(isDark));
 }
 
@@ -180,17 +177,16 @@ map.on('style.load', function() {
   updateMarkerColor();
 });
 
+// The place: an ink pin with a yellow centre and a white edge (it reads on both map themes), its
+// tip on the place (anchor 'bottom'). style.css (.place-pin) draws it.
 var markerEl = (function() {
   var el = document.createElement('div');
-  el.style.cssText = 'width:20px;height:20px;border-radius:50%;border:4px solid;cursor:pointer;box-sizing:border-box;';
+  el.className = 'place-pin';
+  el.innerHTML = '<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1.5C7.1 1.5 1.5 7 1.5 13.8c0 9 12.5 20.7 12.5 20.7s12.5-11.7 12.5-20.7C26.5 7 20.9 1.5 14 1.5z"/><circle cx="14" cy="13.5" r="5"/></svg>';
   return el;
 })();
-function updateMarkerColor() {
-  markerEl.style.backgroundColor = isDark ? '#fff' : '#1a1a1a';
-  markerEl.style.borderColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
-}
-updateMarkerColor();
-var markerInstance = new mapboxgl.Marker({ element: markerEl });
+function updateMarkerColor() {}   // the pin reads on both themes; kept for its callers
+var markerInstance = new mapboxgl.Marker({ element: markerEl, anchor: 'bottom' });
 var marker = null;
 
 var isoLayers = [];
@@ -357,6 +353,7 @@ function closeTravelCard() {
   if (marker) { marker.remove(); marker = null; }
   clearTravel();
   pendingPlace = null;
+  cczSyncChip();   // [ccz] its place has gone
   setState('idle');
   clearPermalink(); // [permalink]
 }
@@ -366,6 +363,7 @@ function closePostcodeChip() {
   clearTravel();
   if (marker) { marker.remove(); marker = null; }
   pendingPlace = null;
+  cczSyncChip();   // [ccz] its place has gone
   setState('idle');
   clearPermalink(); // [permalink]
 }
@@ -425,6 +423,7 @@ function modePickerBack() {
     fetchSuggest(q);
   }
   pendingPlace = null;
+  cczSyncChip();   // [ccz]
 }
 
 function newSessionToken() {
@@ -442,7 +441,14 @@ var overlayInput = document.getElementById('overlay-input');
 var overlaySugg = document.getElementById('overlay-sugg');
 var overlayEl = document.getElementById('search-overlay');
 
-var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hint">Search for any place, landmark or postcode</p><div class="search-helper-chips"><button class="search-helper-chip" onclick="triggerExampleSearch(\'Big Ben\')">Big Ben</button></div></div>';
+// A suggestion's address without the country every one of them ends in.
+function suggAddress(a) { return String(a).replace(/,\s*United Kingdom$/, ''); }
+
+var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hint">Where are you going? Pick a place to see where you can park, for how long and what it costs.</p><div class="search-helper-chips">'
+  + ['Angel', 'Clapham Junction', 'Brick Lane', 'Wembley Stadium'].map(function(q) {
+    return '<button class="search-helper-chip" onclick="triggerExampleSearch(\'' + q + '\')">' + q + '</button>';
+  }).join('') + '</div>'
+  + '<a class="search-tip" href="https://buymeacoffee.com/morriswch" target="_blank" rel="noopener noreferrer">☕ Like it? Buy me a coffee</a></div>';
 
 var RECENT_KEY = 'recent_searches';
 
@@ -463,19 +469,12 @@ function renderHelperContent() {
   overlaySugg.innerHTML = recent.length
     ? '<div class="search-helper"><p class="search-helper-hint">Recent searches</p></div>'
     : SEARCH_HELPER_HTML;
-  if (fuelEnabled) { // [fuel] shortcut above the helper / recents
-    var fuelItem = document.createElement('div');
-    fuelItem.className = 'sugg-item sugg-fuel';
-    fuelItem.innerHTML = '<div class="sugg-name">⛽ Fuel prices near me</div><div class="sugg-addr">Cheapest fuel around your location</div>';
-    fuelItem.addEventListener('click', function() { closeSearchOverlay(); fuelNearMe(); });
-    overlaySugg.insertBefore(fuelItem, overlaySugg.firstChild);
-  }
   recent.forEach(function(r, i) {
     var item = document.createElement('div');
     item.className = 'sugg-item';
     item.innerHTML = '<div class="sugg-name"><span class="sugg-recent-icon">◷</span> </div><div class="sugg-addr"></div>';
     item.querySelector('.sugg-name').appendChild(document.createTextNode(r.name));
-    item.querySelector('.sugg-addr').textContent = r.address || '';
+    item.querySelector('.sugg-addr').textContent = suggAddress(r.address || '');
     item.addEventListener('mousedown', (function(idx) {
       return function(e) { e.preventDefault(); launchRecentSearch(idx); };
     })(i));
@@ -489,6 +488,7 @@ function goToPlace(place) {
   clearTravel();
   closeParkNear(); // [park] it was for the previous place
   pendingPlace = place;
+  if (typeof foldBrand === 'function') foldBrand();   // [guide] the charge sign may go beside the P
   map.flyTo({ center: [place.lng, place.lat], zoom: place.zoom || 12, duration: 1000 });
   placeMarker(place.lat, place.lng);
   cczCheckPlace(place.lng, place.lat); // [ccz]
@@ -540,7 +540,7 @@ function openSearchOverlay() {
   preSearchState = appState;
   setState('search');
   overlayInput.value = '';
-  overlayInput.placeholder = 'Search Maps';
+  overlayInput.placeholder = 'Search a place, station or postcode';
   pendingPostcode = null;
   currentSuggestions = [];
   renderHelperContent();
@@ -589,7 +589,7 @@ function renderSuggestions() {
     } else {
       item.innerHTML = '<div class="sugg-name"></div><div class="sugg-addr"></div>';
       item.querySelector('.sugg-name').textContent = s.name;
-      item.querySelector('.sugg-addr').textContent = s.place_formatted || s.full_address || '';
+      item.querySelector('.sugg-addr').textContent = suggAddress(s.place_formatted || s.full_address || '');
     }
     item.addEventListener('mousedown', function(e) { e.preventDefault(); selectSuggestionFromList(i, items); });
     overlaySugg.appendChild(item);
@@ -1018,6 +1018,7 @@ function probeFuel() {
       if (!d || !d.enabled) return;
       fuelEnabled = true;
       document.getElementById('postcode-fuel-btn').hidden = false;
+      document.getElementById('layers-fuel').hidden = false;   // [layers] More tools
       document.getElementById('travel-fuel-btn').hidden = false;
     })
     .catch(function() {});
@@ -1037,7 +1038,7 @@ function saveFuelLast(location) {
 
 function openFuel() {
   if (parkPlace) closeParkNear();       // [park] the panels share a spot
-  if (parkingOn) toggleParking(false);  // [parking] the two panels share a spot
+  closeParkingCard();                   // [parking] the two panels share a spot; the layer stays
   if (!fuelResults.children.length) renderFuelEmpty();
   fuelPanel.classList.add('open');
   document.body.classList.add('fuel-open');
@@ -1440,9 +1441,9 @@ probeFuel();
 // rules (data/parking/, see its README) are fetched once, the first time the layer goes
 // on; each borough's streets, kerbs and ticket machines are fetched when the map is over
 // it at street level. The status logic lives in parking-rules.js (isControlled), so it
-// can be unit-tested. The P map button turns it on; the
-// panel's close button turns it off. Below street level a tap zooms in; at street level
-// it opens a card.
+// can be unit-tested. It is on from the start (the Layers sheet turns it off; see LAYERS). Its
+// panel opens for a tap on a zone or street (a card) or from the Layers sheet (the day and time),
+// and closing it leaves the layer on.
 var PARKING_URL = '/data/parking/';
 var PARKING_ATTRIB = 'Parking data: London borough councils; streets © OpenStreetMap contributors';
 var PARKING_STREET_ZOOM = 15;
@@ -1488,6 +1489,7 @@ var parkingEvent = false;
 var parkingBH = false;          // false, true (ticked by hand) or today's 'MM-DD' when following the clock on a bank holiday
 var parkingSel = null;         // the open card: { kind: 'zone'|'street', b, zone, rule, name, tfl, lngLat }
 var parkingTimer = null;
+var parkingFailed = false;     // the last load failed (the Layers sheet says so)
 
 var parkingPanel = document.getElementById('parking-panel');
 var parkingBody = document.getElementById('parking-body');
@@ -1499,25 +1501,6 @@ var parkingEventBox = document.getElementById('parking-event');
 var parkingBHBox = document.getElementById('parking-bh');
 var parkingCalc = { band: null, minutes: 60, surcharge: false };
 
-// The P button under the zoom buttons.
-map.addControl({
-  onAdd: function() {
-    var wrap = document.createElement('div');
-    wrap.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'parking-ctrl';
-    b.className = 'parking-ctrl';
-    b.title = 'Parking';
-    b.setAttribute('aria-label', 'Parking');
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<span class="pk-sign" aria-hidden="true">P</span>';
-    b.addEventListener('click', function() { toggleParking(!parkingOn); });
-    wrap.appendChild(b);
-    return wrap;
-  },
-  onRemove: function() {}
-}, 'top-right');
 
 function parkingGet(name) {
   return fetch(PARKING_URL + name).then(function(r) {
@@ -1617,14 +1600,16 @@ function splitKerbSides(features) {
   return out;
 }
 
+// The layer on or off. Turning it on doesn't open the panel: the map is the answer.
 function toggleParking(on) {
   if (parkPlace) {                      // [park] its view rides on the layer: it goes first
     closeParkNear();
     if (!on && !parkingOn) return;
   }
-  if (on === parkingOn) { if (on) openParkingPanel(); return; }
+  if (on === parkingOn) return;
   parkingOn = on;
-  document.getElementById('parking-ctrl').setAttribute('aria-pressed', on ? 'true' : 'false');
+  parkingFailed = false;
+  syncLayersPanel();
   if (!on) {
     closeParkingPanel();
     removeParkingLayers();
@@ -1632,11 +1617,10 @@ function toggleParking(on) {
     clearInterval(parkingTimer);
     return;
   }
-  if (fuelPanel.classList.contains('open')) closeFuel();
-  openParkingPanel();
   parkingMessage('pending', 'Loading parking zones');
   loadParkingData().then(function() {
     if (!parkingOn) return;
+    syncLayersPanel();
     if (parkingNow) followParkingClock();
     syncParkingWhen();
     addParkingLayers();
@@ -1650,11 +1634,14 @@ function toggleParking(on) {
       recolourParking();
     }, 30000);
   }).catch(function() {
+    parkingFailed = true;
+    syncLayersPanel();
     parkingMessage('error', 'Couldn’t load the parking data. Try again.');
   });
 }
 
 function openParkingPanel() {
+  if (fuelPanel.classList.contains('open')) closeFuel();   // the panels share a spot
   parkingPanel.classList.add('open');
   document.body.classList.add('parking-open');
   if (window.__parkingSheet) window.__parkingSheet.open();
@@ -1664,6 +1651,12 @@ function closeParkingPanel() {
   parkingPanel.classList.remove('open');
   document.body.classList.remove('parking-open');
   if (window.__parkingSheet) window.__parkingSheet.close();
+}
+
+// The panel's close button: the card goes, the layer stays.
+function closeParkingCard() {
+  if (parkingSel) setParkingSel(null);
+  closeParkingPanel();
 }
 
 // The borough at a point, or null: the zone or borough outline drawn there (or nearest it, when the
@@ -1704,7 +1697,7 @@ function syncParkingWhen() {
   parkingTime.value = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   parkingNowBtn.setAttribute('aria-pressed', parkingNow ? 'true' : 'false');
   parkingEventBox.checked = parkingEvent;
-  parkingBHBox.checked = !!parkingBH;
+  parkingBHBox.checked = !!parkingBH;  syncLayersPanel();   // [layers] 'Coloured for …'
 }
 
 function onParkingWhenChange() {
@@ -1846,7 +1839,7 @@ function addParkingLayers() {
       paint: { 'line-color': PARKING_COLORS.unknown, 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } }, underLabels);
     map.addLayer({ id: 'parking-zones-fill', type: 'fill', source: 'parking-zones', filter: ['!', ['has', 'outline']],
       paint: { 'fill-color': ruleColor,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.35, 12, 0.28, 15, 0.12, 17, 0.06] } }, underRoads);
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.24, 12, 0.17, 15, 0.09, 17, 0.05] } }, underRoads);   // light enough to read the streets through
     map.addLayer({ id: 'parking-zones-line', type: 'line', source: 'parking-zones', filter: ['!', ['has', 'outline']],
       paint: { 'line-color': ruleColor, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1, 16, 2.5],
         'line-opacity': parkingLineOpacity().zones } }, underLabels);
@@ -1921,6 +1914,7 @@ function parkingSelFilter() {
 /* --- taps --- */
 map.on('click', function(e) {
   if (!parkingOn || parkPlace || !map.getLayer('parking-zones-fill')) return;   // [park] its own taps
+  if (layersOpen()) return;                                   // [layers] this tap only closes the sheet
   if (map.getLayer('fuel-circle') && map.queryRenderedFeatures(e.point, { layers: ['fuel-circle'] }).length) return;
   var zone = map.queryRenderedFeatures(e.point, { layers: ['parking-zones-fill'] })[0];
   if (!zone) {
@@ -1934,14 +1928,13 @@ map.on('click', function(e) {
       return;
     }
   }
-  if (map.getZoom() < PARKING_STREET_ZOOM - 0.01) {
-    // Below street level the first tap zooms in to the zone.
-    if (zone) map.flyTo({ center: e.lngLat, zoom: PARKING_STREET_ZOOM + 0.5 });
-    return;
+  // Below street level the streets aren't drawn, so a tap opens the zone's card (it never moves
+  // the map: the layer covers London, so any tap could land on it).
+  var street = null;
+  if (map.getZoom() >= PARKING_STREET_ZOOM - 0.01) {
+    var box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
+    street = nearestRendered(map.queryRenderedFeatures(box, { layers: ['parking-streets'] }), e.lngLat);
   }
-  var box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
-  var streets = map.queryRenderedFeatures(box, { layers: ['parking-streets'] });
-  var street = nearestRendered(streets, e.lngLat);
   if (street) {
     var p = street.properties;
     setParkingSel({ kind: 'street', b: p.rule.split(':')[0], zone: p.zone, rule: p.rule, name: p.name, tfl: !!p.tfl, lngLat: e.lngLat });
@@ -2360,7 +2353,6 @@ var parkPrevPlan = null;       // the plan of the results the plan screen was op
 var parkView = null;           // 'loading' | 'results' | 'detail' | 'plan' | 'error'
 var parkResults = [];          // see parkResult(); `i` on the map features is the index here
 var parkInfo = null;           // { arrival, inZone, outline, covered, ccz } for the results showing
-var parkSort = 'cheapest';
 var parkSelIdx = -1;
 var parkData = null;           // the park-results GeoJSON on the map, or null
 var parkZoneData = null;       // the park-zones GeoJSON (the listed zones' outlines), or null
@@ -2439,13 +2431,18 @@ function parkDurLong(m) {
 function parkMoney(x) { return '£' + x.toFixed(2); }
 // The time `off` minutes after arrival `a`: '7pm', '8:30am tomorrow', 'Mon 8:30am', 'midnight'.
 function parkAt(a, off) {
-  var abs = a.minutes + off, days = Math.floor(abs / 1440), m = abs % 1440;
+  var abs = parkFloor5(a.minutes + off), days = Math.floor(abs / 1440), m = abs % 1440;
   if (m === 0 && days > 0) { days--; m = 1440; }        // the midnight that ends a day is that day's
   var clock = m === 1440 ? 'midnight' : parkingClock(m);
   if (!days) return clock;
   if (days === 1 && a.dayIdx === 0) return clock + ' tomorrow';
   return PARKING_DAYS[(a.day + days) % 7] + ' ' + clock;
 }
+// A clock time rounded down to 5 minutes, for 'until'/'leave by' times: a max stay counted from
+// now (4h from 11:01) says 3pm, never later than you may stay. Council times are already on the
+// 5 minutes, so it only touches those.
+function parkFloor5(m) { return m - (m % 5); }
+
 // An hourly rate: '£2.32/hr', '£4.78–£10.58/hr', 'from £2.32/hr'; '' when the price isn't known.
 function parkRate(t) {
   return t ? parkAmount(t.min, t.max) + '/hr' : '';
@@ -2651,24 +2648,52 @@ function parkResult(c) {
     costMax: free ? 0 : paid && num(plan.costMin) !== null ? num(plan.costMax) : null };
 }
 
-// Nearest: by walk. Cheapest: free first, then by the lowest cost (a range or 'from' price by its
-// bottom; with no stay chosen, the lowest hourly rate now), then by walk; unknown prices after
-// known ones. Streets whose hours couldn't be read go last in both. The row for parking outside
-// the Congestion Charge zone (`outside`) sits above the list, so it isn't in it.
+// One list, nearest first: by walk, then by price (free first, a range or 'from' price by its
+// bottom; with no stay chosen, the hourly rate now; unknown prices after known ones), then by
+// distance and name. Streets whose hours couldn't be read go last. Each entry is { r, i, tag }:
+// tag 'free' marks the nearest free row when something nearer costs money, 'cheaper' a row that
+// costs less than everything nearer with a known price, said only when it certainly does (its
+// highest price under their lowest; a 'from' price never does), so the list shows how much
+// further you'd walk to pay less. The row outside the Congestion Charge zone (`outside`) sits
+// above the list, so it isn't in it.
 function parkSorted() {
-  var key = function(r) { return r.now ? r.rateMin : r.costMin; };
-  return parkResults.map(function(r, i) { return { r: r, i: i }; }).filter(function(x) { return !x.r.outside; }).sort(function(x, y) {
+  var lo = function(r) { return r.now ? r.rateMin : r.costMin; };
+  var hi = function(r) {
+    if (lo(r) === null) return null;
+    if (r.now) return r.tariff && r.tariff.exact ? r.rateMin : r.rateMax;
+    return r.price !== null ? r.price : r.costMax;
+  };
+  var rows = parkResults.map(function(r, i) { return { r: r, i: i, tag: null }; }).filter(function(x) { return !x.r.outside; }).sort(function(x, y) {
     var a = x.r, b = y.r;
     var u = (a.state === 'unknown') - (b.state === 'unknown');
     if (u) return u;
-    if (parkSort === 'cheapest') {
-      var ka = key(a), kb = key(b);
-      var n = (ka === null) - (kb === null);
-      if (n) return n;
-      if (ka !== null && ka !== kb) return ka - kb;
-    }
-    return a.walk - b.walk || a.d - b.d || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    if (a.walk !== b.walk) return a.walk - b.walk;
+    var ka = lo(a), kb = lo(b);
+    var n = (ka === null) - (kb === null);
+    if (n) return n;
+    if (ka !== null && ka !== kb) return ka - kb;
+    return a.d - b.d || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   });
+  var best = null, freeSeen = false, any = false;
+  rows.forEach(function(x) {
+    var r = x.r;
+    if (r.state === 'unknown') return;
+    var l = lo(r), h = hi(r);
+    if (l === 0) {
+      if (!freeSeen && any) x.tag = 'free';
+      freeSeen = true;
+    } else if (h !== null && best !== null && h < best && !freeSeen) x.tag = 'cheaper';
+    any = true;
+    if (l !== null && (best === null || l < best)) best = l;
+  });
+  return rows;
+}
+
+// The nearest free row ({ r, i, tag }) when the nearest row isn't free; undefined otherwise.
+function parkNearestFree(rows) {
+  var first = rows[0];
+  if (!first || first.r.state === 'free' && (first.r.now ? first.r.rateMin === 0 : first.r.costMin === 0)) return undefined;
+  return rows.filter(function(x) { return x.tag === 'free'; })[0];
 }
 
 // '£4.64', '£9.56–£21.16', or 'from £4.64' (max null) for amounts min..max; '' when min is unknown.
@@ -2678,10 +2703,13 @@ function parkAmount(min, max) {
   return min === max ? parkMoney(min) : parkMoney(min) + '–' + parkMoney(max);
 }
 
-// What a price that isn't exact depends on: 'by car emissions', 'by fuel type'; '' for one price.
+// What a price that isn't exact depends on: 'by car emissions', 'by fuel type', or a published
+// range's own words ('by street and fuel'); '' for one price.
 function parkBasisWords(t) {
   if (!t || t.exact) return '';
-  return t.by === 'fuel' ? 'by fuel type' : 'by car emissions';
+  if (t.by === 'fuel') return 'by fuel type';
+  if (t.by === 'emissions' || !t.by) return 'by car emissions';
+  return 'by ' + t.by;
 }
 
 // A council's charges note cut to its first sentence or two (about `max` characters), never mid-bracket.
@@ -2743,7 +2771,8 @@ function parkRowSub(r) {
 }
 // The odd streets listed in a zone row's zone, in the list's order.
 function parkOddStreets(r) {
-  return parkSorted().filter(function(x) { return x.r.kind === 'street' && x.r.b === r.b && x.r.zone === r.zone; });
+  return parkSorted().filter(function(x) { return x.r.kind === 'street' && x.r.b === r.b && x.r.zone === r.zone; })
+    .map(function(x) { return { r: x.r, i: x.i, tag: null }; });   // 'nearer' means the whole list's
 }
 
 // The minutes a street's card covers: the stay, or with none chosen, parkWindow().
@@ -2928,12 +2957,13 @@ function parkFitResults() {
 // The parking layer, at the arrival time, for context. Its panel stays shut while this is open.
 function parkUseParkingLayer() {
   parkOwnsParking = !parkingOn;
-  parkPrevParking = parkingOn ? { now: parkingNow, when: parkingWhen, bh: parkingBH, event: parkingEvent } : null;
+  parkPrevParking = parkingOn ? { now: parkingNow, when: parkingWhen, bh: parkingBH, event: parkingEvent,
+    panel: parkingPanel.classList.contains('open') } : null;
   if (parkingOn) {
     closeParkingPanel();
   } else {
     parkingOn = true;
-    document.getElementById('parking-ctrl').setAttribute('aria-pressed', 'true');
+    syncLayersPanel();
   }
   loadParkingData().then(function() {
     if (!parkPlace || !parkingOn) return;
@@ -2964,12 +2994,12 @@ function openParkNear() {
   if (fuelPanel.classList.contains('open')) closeFuel();
   parkPlace = { name: p.name, lat: p.lat, lng: p.lng };
   parkPlan = parkDefaultPlan();
-  parkSort = 'cheapest';
   parkResults = [];
   parkSelIdx = -1;
   parkInfo = null;
   parkPrevPlan = null;
   parkUseParkingLayer();
+  cczSyncChip();   // [ccz] the panel's banner says it
   parkPanel.classList.add('open');
   document.body.classList.add('park-open');
   parkSheetTo('half');
@@ -2990,6 +3020,7 @@ function closeParkNear() {
   parkSyncDest();
   clearParkResults();
   cczShowForPark(false);
+  cczSyncChip();
   parkPanel.classList.remove('open');
   document.body.classList.remove('park-open');
   if (window.__parkSheet) window.__parkSheet.close();
@@ -3007,7 +3038,7 @@ function closeParkNear() {
     if (parkingNow) followParkingClock();
     syncParkingWhen();
     recolourParking();
-    openParkingPanel();
+    if (prev.panel) openParkingPanel();
   }
 }
 
@@ -3080,11 +3111,6 @@ function parkTapResult(i) {
   if (!parkPlace || (parkView !== 'results' && parkView !== 'detail')) return;
   if (parkView === 'detail' && parkSelIdx === i) return;
   parkShowDetail(i);
-}
-
-function parkSetSort(s) {
-  parkSort = s;
-  parkRender();
 }
 
 // Find parking: load what's needed, list the zones and odd streets, draw them. When the place is
@@ -3419,13 +3445,18 @@ function parkRenderResults() {
     return;
   }
 
-  var seg = parkGroup('park-seg park-compact', 'Sort zones and streets');
-  [['nearest', 'Nearest'], ['cheapest', 'Cheapest']].forEach(function(s) {
-    var b = parkButton('park-seg-btn', s[1], function() { parkSetSort(s[0]); });
-    b.setAttribute('aria-pressed', parkSort === s[0] ? 'true' : 'false');
-    seg.appendChild(b);
-  });
-  parkBody.appendChild(seg);
+  // How far to walk to park for free: a shortcut to the nearest free row when the nearest isn't,
+  // or one quiet line when nothing within the walk is free.
+  var free = parkNearestFree(rows);
+  if (free) {
+    var jump = parkButton('park-free-jump park-compact', undefined, function() { parkShowDetail(free.i); });
+    jump.appendChild(pkEl('span', 'park-free-jump-word', 'Free parking'));
+    jump.appendChild(pkEl('span', 'park-free-jump-where', free.r.walk + ' min walk · ' + parkRowTitle(free.r)));
+    parkBody.appendChild(jump);
+  } else if (!rows.some(function(x) { return x.r.state === 'free'; })) {
+    parkBody.appendChild(pkEl('p', 'pk-small park-free-none park-compact', 'Nothing free within a ' + PARK_WALK_MAX + ' min walk '
+      + (a.now ? 'now' : 'for this stay') + '.'));
+  }
 
   var list = pkEl('ul', 'park-list');
   rows.forEach(function(x) { list.appendChild(parkRowEl(x)); });
@@ -3447,6 +3478,7 @@ function parkRowEl(x) {
   row.appendChild(walk);
   var main = pkEl('span', 'park-main');
   if (r.outside) main.appendChild(pkEl('span', 'park-ccz-tag', parkOutsideLine(r)));
+  if (x.tag) main.appendChild(pkEl('span', 'park-tag park-tag--' + x.tag, x.tag === 'free' ? 'Nearest free' : 'Cheaper than anything nearer'));
   main.appendChild(pkEl('span', 'park-name', parkRowTitle(r)));
   main.appendChild(pkEl('span', 'park-zone', parkRowSub(r)));
   if (r.now) main.appendChild(pkEl('span', 'park-stay', parkStayLine(r)));
@@ -3544,7 +3576,7 @@ function parkRenderDetail() {
     bar.appendChild(piece);
   });
   // A stay cut short (a max stay, permit holders only, unclear hours) says why at the bar's end.
-  var end = limited && parkEndCap(r.now, parkingClock((a.minutes + span) % 1440));
+  var end = limited && parkEndCap(r.now, parkingClock(parkFloor5(a.minutes + span) % 1440));
   if (end) {
     var cap = bar.appendChild(pkEl('span', 'park-bar-end'));
     cap.appendChild(pkEl('b', '', end.word));
@@ -3658,6 +3690,11 @@ function parkPriceDetail(card, r, borough) {
       list.appendChild(li);
     });
     card.appendChild(list);
+  } else if (t && t.by && t.by !== 'fuel' && t.by !== 'emissions') {
+    // A published range (charges.range): what it is, then the council's own words.
+    card.appendChild(pkEl('p', 'pk-small', (t.max === null ? parkMoney(t.min) + ' an hour is the lowest street rate the council publishes'
+      : 'Between ' + parkMoney(t.min) + ' and ' + parkMoney(t.max) + ' an hour') + ', depending on ' + t.by + '. Your street’s price is on the sign and in the parking app.'));
+    if (charges.note) card.appendChild(pkEl('p', 'pk-small park-price-note', parkShortNote(charges.note)));
   } else if (t && t.basis === 'from') {
     card.appendChild(pkEl('p', 'pk-small', parkAmount(r.costMin, null) + ': the lowest rate published for this zone. '
       + 'The price depends on your car\u2019s ' + (t.by === 'fuel' ? 'fuel type' : 'emissions') + ', so yours may be higher.'));
@@ -3764,6 +3801,10 @@ function parkDestFill() {
 // stay off the map, so pressing a button doesn't also move the spot or pan the map.
 function parkSyncDest() {
   if (parkView !== 'detail' || !parkPlace) parkDest = null;
+  // A spot to drive to right at the place (within 40 m): its dot and bubble mark it, and the place's
+  // pin would only show from under the bubble, so it steps aside until the spot moves or goes.
+  markerEl.classList.toggle('place-pin--under', !!(parkDest && parkPlace &&
+    haversineMetres(parkDest.lat, parkDest.lng, parkPlace.lat, parkPlace.lng) < 40));
   if (!parkDest) { if (parkDestMarker) parkDestMarker.remove(); return; }
   if (!parkDestMarker) {
     var el = pkEl('div', 'park-dest');
@@ -3811,9 +3852,11 @@ function setStatus(msg, isError) {
 }
 
 /* ===== CONGESTION CHARGE ===== */
-// The London Congestion Charge zone: the C button under the P button turns on an orange outline
-// of the zone (data/ccz.geojson, TfL's boundary; see data/README.md) and a chip saying whether
-// the charge applies now, refreshed every minute. The rules live in congestion.js
+// The London Congestion Charge zone: an orange outline of the zone (data/ccz.geojson, TfL's
+// boundary; see data/README.md), on from the start (the Layers sheet turns it off), and a chip
+// saying whether the charge applies now, refreshed every minute. The chip matters when you're going
+// somewhere in the zone, so it shows only while the picked place is in it (cczSyncChip()), and not
+// with Park near here open (its banner says the same, with the trip's cost). The rules live in congestion.js
 // (ccStatusAt, ccStatusText, ccInZone, ccChargeForTrip, ccFreeAlternative) so they can be
 // unit-tested. Picking a place inside the zone turns the layer on.
 var CCZ_URL = '/data/ccz.geojson';
@@ -3835,31 +3878,11 @@ var cczPark = false;        // Park near here wants the outline drawn (cczShowFo
 var cczData = null;         // the zone's GeoJSON once loaded
 var cczLoading = null;      // the in-flight load, so a tap and a pick share it
 var cczTimer = null;
+var cczFailed = false;      // the last load failed (the Layers sheet says so)
 var cczPickSeq = 0;         // the newest place picked; an older one's answer is dropped
-var cczBtn = null;
 var cczChip = document.getElementById('ccz-chip');
 var cczChipStatus = document.getElementById('ccz-chip-status');
 
-// The C button, under the P button.
-map.addControl({
-  onAdd: function() {
-    var wrap = document.createElement('div');
-    wrap.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'ccz-ctrl';
-    b.className = 'ccz-ctrl';
-    b.title = 'Congestion Charge zone';
-    b.setAttribute('aria-label', 'Congestion Charge zone');
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = '<span class="ccz-sign" aria-hidden="true">C</span>';
-    b.addEventListener('click', function() { toggleCcz(!cczOn); if (cczOn) cczShowZone(); });
-    wrap.appendChild(b);
-    cczBtn = b;
-    return wrap;
-  },
-  onRemove: function() {}
-}, 'top-right');
 
 function cczGet(url) {
   return fetch(url).then(function(r) {
@@ -3888,35 +3911,109 @@ function loadCczData() {
 function toggleCcz(on) {
   if (on === cczOn) return;
   cczOn = on;
-  (cczBtn || document.getElementById('ccz-ctrl')).setAttribute('aria-pressed', on ? 'true' : 'false');
+  cczFailed = false;
   clearInterval(cczTimer);
   if (!on) {
     if (!cczPark) removeCczLayers();
-    cczChip.classList.remove('open');
+    cczSyncChip();
+    syncLayersPanel();
     return;
   }
   updateCczChip();
-  cczChip.classList.add('open');
   cczTimer = setInterval(updateCczChip, 60000);
   loadCczData().then(function() {
     if (!cczOn) return;
     updateCczChip();                                   // the bank holidays may change it
     addCczLayers();
+    cczSyncChip();
   }).catch(function() {
-    if (cczOn) cczChipStatus.textContent = 'Couldn’t load the zone';
+    cczFailed = true;
+    syncLayersPanel();
   });
 }
 
 function updateCczChip() {
   var now = new Date();
   cczChip.classList.toggle('is-charging', ccStatusAt(now).charging);
-  cczChipStatus.textContent = ccStatusText(now);
+  cczChipStatus.textContent = cczChipLine(now);
+  syncLayersPanel();                                   // its line says the same
+}
+
+// The chip's one line: 'Congestion Charge applies until 6pm', 'No Congestion Charge until 7am tomorrow'.
+// It names the charge itself (no price: the sign is to say whether it applies).
+function cczChipLine(now) {
+  var s = ccStatusAt(now);
+  if (s.charging) return 'Congestion Charge applies until ' + ccClock(s.until);
+  if (!s.next) return 'No Congestion Charge now';
+  var word = ccDayWord(s.next, now);
+  return 'No Congestion Charge until ' + ccClock(s.next) + (word ? ' ' + word : '');
+}
+
+// The chip shows while the picked place is in the zone (and Park near here, with its own banner,
+// is shut). Panning over the zone with nothing picked shows only the outline.
+function cczSyncChip() {
+  var p = pendingPlace;
+  cczChip.classList.toggle('open', !!(cczOn && cczData && p && !parkPlace &&
+    isFinite(p.lng) && isFinite(p.lat) && !(p.lng === 0 && p.lat === 0) && ccInZone(p.lng, p.lat)));
 }
 
 function removeCczLayers() {
+  if (map.getLayer('ccz-label')) map.removeLayer('ccz-label');
   if (map.getLayer('ccz-line')) map.removeLayer('ccz-line');
   if (map.getLayer('ccz-fill')) map.removeLayer('ccz-fill');
   if (map.getSource('ccz')) map.removeSource('ccz');
+  if (map.getSource('ccz-labels')) map.removeSource('ccz-labels');
+}
+
+// Where to write the zone's name along its edge: points every ~700 m on straight-ish stretches, each
+// with the edge's direction there (`rot`, kept upright). Mapbox's own line labels can't be used: the
+// edge follows the streets, turning sharply every few metres, so a label never finds room on it.
+var CCZ_LABEL_EVERY = 700, CCZ_LABEL_HALF = 150, CCZ_LABEL_BEND = 35;   // metres
+var cczLabelCache = null;
+function cczLabelPoints(zone) {
+  if (cczLabelCache && cczLabelCache.zone === zone) return cczLabelCache.points;
+  var kx = 111320 * Math.cos(51.5 * Math.PI / 180), ky = 110540;   // metres per degree in London
+  var features = [];
+  var rings = [];
+  (zone.features || [zone]).forEach(function(f) {
+    var g = f.geometry || f;
+    if (g.type === 'Polygon') rings.push(g.coordinates[0]);
+    else if (g.type === 'MultiPolygon') g.coordinates.forEach(function(p) { rings.push(p[0]); });
+  });
+  rings.forEach(function(ring) {
+    var xy = ring.map(function(c) { return [c[0] * kx, c[1] * ky]; });
+    var dist = [0];
+    for (var i = 1; i < xy.length; i++) dist.push(dist[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+    var total = dist[dist.length - 1];
+    var at = function(d) {                       // the point d metres along the ring
+      var k = 1;
+      while (k < dist.length - 1 && dist[k] < d) k++;
+      var t = (d - dist[k - 1]) / ((dist[k] - dist[k - 1]) || 1);
+      return [xy[k - 1][0] + t * (xy[k][0] - xy[k - 1][0]), xy[k - 1][1] + t * (xy[k][1] - xy[k - 1][1])];
+    };
+    var straight = function(d) {                 // every vertex within ±HALF close to the chord?
+      var a = at(d - CCZ_LABEL_HALF), b = at(d + CCZ_LABEL_HALF);
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+      for (var i = 0; i < xy.length; i++) {
+        if (dist[i] < d - CCZ_LABEL_HALF || dist[i] > d + CCZ_LABEL_HALF) continue;
+        if (Math.abs((xy[i][0] - a[0]) * dy - (xy[i][1] - a[1]) * dx) / len > CCZ_LABEL_BEND) return null;
+      }
+      var rot = Math.atan2(-dy, dx) * 180 / Math.PI;   // clockwise from east, as text-rotate wants
+      if (rot > 90) rot -= 180; else if (rot < -90) rot += 180;
+      return rot;
+    };
+    if (total < 4 * CCZ_LABEL_HALF) return;      // the little islands in the zone file
+    for (var d = CCZ_LABEL_HALF; d < total - CCZ_LABEL_HALF; ) {
+      var rot = straight(d);
+      if (rot === null) { d += 40; continue; }
+      var p = at(d);
+      features.push({ type: 'Feature', properties: { rot: Math.round(rot * 10) / 10 },
+        geometry: { type: 'Point', coordinates: [p[0] / kx, p[1] / ky] } });
+      d += CCZ_LABEL_EVERY;
+    }
+  });
+  cczLabelCache = { zone: zone, points: { type: 'FeatureCollection', features: features } };
+  return cczLabelCache.points;
 }
 
 // The tint goes under the roads and the outline above them but under their names, like the
@@ -3937,11 +4034,21 @@ function addCczLayers() {
       layout: { 'line-join': 'round' },
       paint: { 'line-color': CCZ_COLORS.line, 'line-opacity': 0.9, 'line-dasharray': [3, 1.5],
         'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 14, 2.5, 17, 4] } }, underLabels);
+    // Its name written along the edge, every so often, so the dashed line says what it is.
+    map.addSource('ccz-labels', { type: 'geojson', data: cczLabelPoints(cczData) });
+    map.addLayer({ id: 'ccz-label', type: 'symbol', source: 'ccz-labels', minzoom: 11,
+      layout: { 'text-field': 'Congestion Charge zone', 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 15, 12], 'text-letter-spacing': 0.04,
+        'text-rotate': ['get', 'rot'], 'text-rotation-alignment': 'map', 'text-pitch-alignment': 'map',
+        'text-max-width': 40, 'text-padding': 6 },   // one line (Mapbox wraps at 10 ems)
+      paint: { 'text-color': CCZ_COLORS.line, 'text-halo-color': isDark ? 'rgba(10,10,10,0.9)' : 'rgba(255,255,255,0.95)',
+        'text-halo-width': 1.6 } });
   });
 }
 
-// Turned on with the C button: bring the whole zone into view, clear of the chip, the controls and
-// any card or sheet. (A place pick turns the layer on without this, so the view stays on the place.)
+// Turned on in the Layers sheet with none of the zone in view: bring the whole zone into view,
+// clear of the chip, the controls and any card or sheet. (A place pick turns the layer on without
+// this, so the view stays on the place.)
 function cczFitPadding() {
   var W = window.innerWidth, H = window.innerHeight, mobile = isMobileView();
   var pad = mobile ? { top: 108, right: 20, bottom: 90, left: 20 } : { top: 124, right: 70, bottom: 40, left: 40 };
@@ -3974,10 +4081,11 @@ function cczCheckPlace(lng, lat) {
   loadCczData().then(function() {
     if (seq !== cczPickSeq) return;
     if (ccInZone(lng, lat)) toggleCcz(true);
+    cczSyncChip();
   }).catch(function() {});
 }
 // Park near here draws the zone's outline (no chip) while its results are near the zone, so the
-// banner and the 'outside the charge zone' row can be read against it. The C button is untouched.
+// banner and the 'outside the charge zone' row can be read against it. The layer's switch is untouched.
 function cczShowForPark(on) {
   cczPark = !!on;
   if (!cczPark) { if (!cczOn) removeCczLayers(); return; }
@@ -4359,15 +4467,18 @@ if (locateBtn) locateBtn.addEventListener('click', function() { locateMe(); });
 
 // On a phone the cards and sheets fill the bottom of the screen, so the button rides just above
 // whichever one covers its corner, and steps aside when a sheet is pulled up most of the way.
-var LOCATE_COVERS = ['travel-card', 'postcode-chip', 'fuel-panel', 'parking-panel', 'park-panel'];
+var LOCATE_COVERS = ['travel-card', 'postcode-chip', 'fuel-panel', 'parking-panel', 'park-panel', 'layers-panel'];
 var locateLiftQueued = false;
 
 function locateLift() {
   locateLiftQueued = false;
   if (!locateBox) return;
-  var H = window.innerHeight, W = window.innerWidth;
-  var base = isMobileView() ? 40 : 16, size = 40, right = isMobileView() ? 16 : 66;
-  var colL = W - right - size, colR = W - right, top = H;
+  var H = window.innerHeight, W = window.innerWidth, mobile = isMobileView();
+  // The buttons (Layers and Locate): a column on a phone, a row on a computer.
+  var size = mobile ? 92 : 40, width = mobile ? 46 : 92, right = mobile ? 12 : 16;
+  // On a phone the search bar runs along the bottom (but moves to the top in the travel view).
+  var base = mobile && document.body.dataset.state !== 'travel' ? 76 : 40;
+  var colL = W - right - width, colR = W - right, top = H;
   LOCATE_COVERS.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el || typeof el.getBoundingClientRect !== 'function') return;
@@ -4401,3 +4512,267 @@ if (locateBox && typeof MutationObserver !== 'undefined') {
   queueLocateLift();
 }
 /* ===== END LOCATE ME ===== */
+
+/* ===== LAYERS ===== */
+// One Layers button (with Locate, bottom right) opens a sheet with the map's layers and style, as
+// Google and Apple Maps do: Parking zones and the Congestion Charge zone, each with a switch, and
+// Light / Dark. Both layers are on from the start, since the map coloured for now is the answer;
+// what you switch off in the sheet stays off next time (LAYERS_KEY). Only the sheet saves it: Park
+// near here and a place in the charge zone turn a layer on for themselves without changing it.
+var LAYERS_KEY = 'freepark:layers';
+var layersPanel = document.getElementById('layers-panel');
+var layersFab = document.getElementById('layers-fab');
+
+function layersOpen() { return !!(layersPanel && layersPanel.classList.contains('open')); }
+
+// More tools: the place they work on. The picked place (the card's), else the travel view's, else
+// the middle of the map.
+var MAP_CENTRE_NAME = 'The map’s centre';
+function layersToolPlace() {
+  var p = pendingPlace;
+  if (postcodeChipVisible && p && isFinite(p.lng) && isFinite(p.lat) && !(p.lng === 0 && p.lat === 0)) return { lng: p.lng, lat: p.lat, name: p.name, place: true };
+  if (lastRunArgs) return { lng: lastRunArgs.lng, lat: lastRunArgs.lat, name: lastRunArgs.label || 'This place', travel: true };
+  var c = map.getCenter();
+  return { lng: c.lng, lat: c.lat, name: MAP_CENTRE_NAME };
+}
+function syncLayersTools() {
+  var t = layersToolPlace();
+  var sub = document.getElementById('layers-tools-sub');
+  if (sub) sub.textContent = (t.place || t.travel) && t.name !== MAP_CENTRE_NAME ? 'For ' + t.name : 'For the middle of the map';
+}
+function layersTravel() {
+  var t = layersToolPlace();
+  closeLayers();
+  if (t.travel) return;                        // already showing
+  if (t.place) { launchFromPostcodeDefault(); return; }
+  closeParkNear();
+  mode = 'walking';
+  updateModeButtons();
+  setState('travel');
+  run(t.lng, t.lat, t.name);
+}
+function layersFuel() {
+  var t = layersToolPlace();
+  closeLayers();
+  if (t.place && pendingPlace.postcode) fuelFromPostcode();
+  else fuelNear(t.lat, t.lng, t.name);
+}
+
+function openLayers() {
+  syncLayersPanel();
+  syncLayersTools();
+  layersPanel.classList.add('open');
+  layersFab.setAttribute('aria-expanded', 'true');
+}
+function closeLayers() {
+  layersPanel.classList.remove('open');
+  layersFab.setAttribute('aria-expanded', 'false');
+}
+document.getElementById('layers-travel').addEventListener('click', layersTravel);
+document.getElementById('layers-fuel').addEventListener('click', layersFuel);
+
+function loadLayerPrefs() {
+  try {
+    var v = JSON.parse(localStorage.getItem(LAYERS_KEY) || 'null');
+    if (v && typeof v === 'object') return { parking: v.parking !== false, ccz: v.ccz !== false };
+  } catch (e) {}
+  return { parking: true, ccz: true };
+}
+function saveLayerPrefs() {
+  try { localStorage.setItem(LAYERS_KEY, JSON.stringify({ parking: parkingOn, ccz: cczOn })); } catch (e) {}
+}
+
+// The sheet in step with the layers: switches, the time the parking colours are for, the charge now.
+function syncLayersPanel() {
+  if (!layersPanel) return;
+  var sw = function(id, on) {   // a switch's aria-checked, or a style button's aria-pressed
+    var b = document.getElementById(id);
+    if (b) b.setAttribute(/^layers-(light|dark)$/.test(id) ? 'aria-pressed' : 'aria-checked', on ? 'true' : 'false');
+  };
+  sw('layers-parking', parkingOn);
+  sw('layers-ccz', cczOn);
+  layersPanel.classList.toggle('is-parking-off', !parkingOn);
+  var pSub = document.getElementById('layers-parking-sub');
+  if (pSub) pSub.textContent = !parkingOn ? 'Off'
+    : parkingFailed ? 'Couldn’t load the parking data. Switch it off and on to try again.'
+    : !parkingData ? 'Loading…'
+    : parkingNow ? 'Coloured for now' + (parkingBH ? ' (bank holiday)' : '')
+    : 'Coloured for ' + PARKING_DAYS[parkingWhen.day] + ' ' + parkingClock(parkingWhen.minutes) + (parkingBH ? ' (bank holiday)' : '');
+  var cSub = document.getElementById('layers-ccz-sub');
+  if (cSub) cSub.textContent = !cczOn ? 'Off'
+    : cczFailed ? 'Couldn’t load the zone. Switch it off and on to try again.'
+    : ccStatusText(new Date());
+  sw('layers-light', !isDark);
+  sw('layers-dark', isDark);
+}
+
+if (layersFab) layersFab.addEventListener('click', function() { if (layersOpen()) closeLayers(); else openLayers(); });
+var layersParkingSw = document.getElementById('layers-parking');
+if (layersParkingSw) layersParkingSw.addEventListener('click', function() {
+  toggleParking(!parkingOn);
+  saveLayerPrefs();
+});
+var layersCczSw = document.getElementById('layers-ccz');
+if (layersCczSw) layersCczSw.addEventListener('click', function() {
+  toggleCcz(!cczOn);
+  saveLayerPrefs();
+  // Switched on with none of the zone in view (say, from Croydon): show where it is.
+  if (cczOn) loadCczData().then(function(zone) {
+    var bb = geojsonBounds(zone), v = map.getBounds();
+    var inView = bb && bb.getWest() <= v.getEast() && bb.getEast() >= v.getWest() && bb.getSouth() <= v.getNorth() && bb.getNorth() >= v.getSouth();
+    if (bb && cczOn && !inView) {
+      closeLayers();
+      cczShowZone();
+    }
+  }).catch(function() {});
+});
+var layersWhenBtn = document.getElementById('layers-when');
+if (layersWhenBtn) layersWhenBtn.addEventListener('click', function() {
+  // The day and time the parking colours are for: the parking panel, with no card open.
+  closeLayers();
+  if (parkPlace) closeParkNear();
+  if (parkingSel) setParkingSel(null);
+  openParkingPanel();
+});
+['light', 'dark'].forEach(function(t) {
+  var b = document.getElementById('layers-' + t);
+  if (b) b.addEventListener('click', function() { if ((t === 'dark') !== isDark) toggleTheme(); });
+});
+// A tap on the map, or Escape, closes the sheet.
+map.on('click', function() { if (layersOpen()) closeLayers(); });
+document.addEventListener('keydown', function(e) { if (e && e.key === 'Escape' && layersOpen()) closeLayers(); });
+
+// The start: each layer as it was left (both on the first time).
+(function() {
+  var prefs = loadLayerPrefs();
+  if (prefs.parking) toggleParking(true);
+  if (prefs.ccz) toggleCcz(true);
+  syncLayersPanel();
+})();
+/* ===== END LAYERS ===== */
+
+/* ===== GUIDE ===== */
+// The name in the top-left corner: it shows 'FreePark LDN' for BRAND_OPEN_MS, then folds
+// into the P (sooner if a place is picked, since the charge sign goes beside it). A tap on it opens
+// the guide: four cards (#guide), Next / Back, a swipe, or the arrow keys; Escape or the close button
+// shuts it and gives focus back to the P.
+var BRAND_OPEN_MS = 3000;
+var brandEl = document.getElementById('brand');
+var guideEl = document.getElementById('guide');
+var guideTrack = document.getElementById('guide-track');
+var guideNextBtn = document.getElementById('guide-next');
+var guideBackBtn = document.getElementById('guide-back');
+var GUIDE_STEPS = 4;
+// The ? on the P is yellow until the guide has been opened, then grey, remembered on this device.
+var GUIDE_SEEN_KEY = 'freepark:guideSeen';
+function guideSeen() { try { return localStorage.getItem(GUIDE_SEEN_KEY) === '1'; } catch (e) { return false; } }
+function markGuideSeen() {
+  if (brandEl) brandEl.classList.add('is-seen');
+  try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch (e) {}
+}
+if (brandEl && guideSeen()) brandEl.classList.add('is-seen');
+var guideStep = 0;
+
+// The fold animates the name's max-width, from its real width (measured, so the slide starts at once
+// rather than shrinking unseen through spare room) down to 0.
+function measureBrand() {
+  var name = brandEl && brandEl.querySelector ? brandEl.querySelector('.brand-name-in') : null;
+  if (name && name.scrollWidth) brandEl.style.setProperty('--brand-name-w', name.scrollWidth + 'px');
+}
+function foldBrand() {
+  if (!brandEl || !brandEl.classList.contains('is-open')) return;
+  measureBrand();
+  void brandEl.offsetWidth;   // lay out at the measured width first, so the change to 0 animates
+  brandEl.classList.remove('is-open');
+}
+setTimeout(foldBrand, BRAND_OPEN_MS);
+
+function guideOpen() { return !!(guideEl && guideEl.classList.contains('open')); }
+
+function guideShow(i) {
+  guideStep = Math.max(0, Math.min(GUIDE_STEPS - 1, i));
+  if (guideTrack) guideTrack.style.transform = 'translateX(' + (-100 * guideStep) + '%)';
+  var steps = guideTrack && guideTrack.children ? guideTrack.children : [];
+  for (var k = 0; k < steps.length; k++) steps[k].inert = k !== guideStep;   // only the card in view is read or tabbed to
+  var dots = document.getElementById('guide-dots');
+  if (dots && dots.children) for (var d = 0; d < dots.children.length; d++) dots.children[d].classList.toggle('on', d === guideStep);
+  if (guideBackBtn) guideBackBtn.hidden = guideStep === 0;
+  if (guideNextBtn) guideNextBtn.textContent = guideStep === GUIDE_STEPS - 1 ? 'Done' : 'Next';
+}
+
+function openGuide() {
+  if (!guideEl) return;
+  if (layersOpen()) closeLayers();
+  foldBrand();
+  markGuideSeen();
+  guideShow(0);
+  guideEl.classList.add('open');
+  if (typeof guideEl.focus === 'function') guideEl.focus();
+}
+function closeGuide() {
+  if (!guideOpen()) return;
+  guideEl.classList.remove('open');
+  if (brandEl && typeof brandEl.focus === 'function') brandEl.focus();
+}
+
+if (brandEl) brandEl.addEventListener('click', openGuide);
+if (guideNextBtn) guideNextBtn.addEventListener('click', function() {
+  if (guideStep === GUIDE_STEPS - 1) closeGuide(); else guideShow(guideStep + 1);
+});
+if (guideBackBtn) guideBackBtn.addEventListener('click', function() { guideShow(guideStep - 1); });
+var guideCloseBtn = document.getElementById('guide-close');
+if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuide);
+if (guideEl) guideEl.addEventListener('click', function(e) { if (e && e.target === guideEl) closeGuide(); });   // the dimmed backdrop
+document.addEventListener('keydown', function(e) {
+  if (!guideOpen() || !e) return;
+  if (e.key === 'Escape') closeGuide();
+  else if (e.key === 'ArrowRight') guideShow(guideStep + 1);
+  else if (e.key === 'ArrowLeft') guideShow(guideStep - 1);
+});
+// A sideways swipe moves a card (a mostly-vertical one is left to scroll the card).
+(function() {
+  var vp = document.getElementById('guide-viewport');
+  if (!vp) return;
+  var x0 = null, y0 = null;
+  vp.addEventListener('touchstart', function(e) { var t = e.touches && e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { passive: true });
+  vp.addEventListener('touchend', function(e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t || x0 === null) return;
+    var dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) guideShow(guideStep + (dx < 0 ? 1 : -1));
+  });
+})();
+guideShow(0);
+/* ===== END GUIDE ===== */
+
+/* ===== CLOSED PANELS ===== */
+// Closed panels, cards and the search screen only fade out (opacity 0, no pointer events), so
+// they stay in the page. `inert` takes a closed one out of the tab order and away from screen
+// readers without changing how it looks or animates. A MutationObserver keeps it in step.
+var PANEL_SHOWN = {
+  'fuel-panel': function(el) { return el.classList.contains('open'); },
+  'parking-panel': function(el) { return el.classList.contains('open'); },
+  'park-panel': function(el) { return el.classList.contains('open'); },
+  'layers-panel': function(el) { return el.classList.contains('open'); },
+  'guide': function(el) { return el.classList.contains('open'); },
+  'search-overlay': function(el) { return el.classList.contains('open'); },
+  'postcode-chip': function(el) { return el.classList.contains('postcode-chip-active'); },
+  'travel-card': function() { return document.body.dataset.state === 'travel'; }
+};
+function syncPanelsInert() {
+  Object.keys(PANEL_SHOWN).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.inert = !PANEL_SHOWN[id](el);
+  });
+}
+syncPanelsInert();
+if (typeof MutationObserver !== 'undefined') {
+  var panelWatch = new MutationObserver(syncPanelsInert);
+  panelWatch.observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+  Object.keys(PANEL_SHOWN).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) panelWatch.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+}
+/* ===== END CLOSED PANELS ===== */

@@ -1389,6 +1389,11 @@
    },
    "charges": {
     "model": "note",
+    "range": {
+     "min": 1.1,
+     "max": 8.3,
+     "by": "location and emissions"
+    },
     "note": "Three location tariffs with base (pay-and-display / highest-emission) 1-hour prices £3.10, £6.20 and £8.30; pay-by-phone discounts for vehicles under 255 g/km CO2, down to £1.10/hour for 0 g/km on the cheapest tariff (e.g. 76–90 g/km: £1.60 / £3.10 / £4.20). Which zones use which tariff isn't stated (price shown in the PayByPhone app). Visitor vouchers: typically £26 for 5 all-day / £13.50 for 5 half-day in daytime zones, £13.50 for 10 in short-hours zones.",
     "url": "https://www.royalgreenwich.gov.uk/parking-transport-and-streets/find-and-pay-parking/check-pay-phone-and-pay-and-display-parking",
     "checked": "2026-11-18"
@@ -4397,6 +4402,11 @@
    "bankHolidays": "free",
    "charges": {
     "model": "note",
+    "range": {
+     "min": 4.25,
+     "max": null,
+     "by": "street and fuel"
+    },
     "dieselPerHour": 7.45,
     "visitorFromPerHour": 2.25,
     "note": "Base price is £4.25–£7.30/hour depending on location (per-street RingGo tariffs; e.g. Agdon Street 61001 is £7.30/hour). Mon–Fri 10am–1pm adds up to £1.05 peak surcharge (not in zones G, HE, TW, U, Z). Fuel surcharge per hour on top: petrol/hybrid 1–185g/km £2.30, 186–225g/km £2.85, over 226g/km £4.26, diesel £7.45; EVs pay the base price. Zone C standard tariff £6.90/hour. Match-day controlled bays £14.15/hour. Visitor e-vouchers £4.55/hour (£2.25 discounted for residents) plus fuel surcharge.",
