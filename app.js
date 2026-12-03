@@ -448,7 +448,7 @@ var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hin
   + ['Angel', 'Clapham Junction', 'Brick Lane', 'Wembley Stadium'].map(function(q) {
     return '<button class="search-helper-chip" onclick="triggerExampleSearch(\'' + q + '\')">' + q + '</button>';
   }).join('') + '</div>'
-  + '<a class="search-tip" href="https://buymeacoffee.com/morriswch" target="_blank" rel="noopener noreferrer">☕ Free to use · buy me a coffee</a></div>';
+  + '<a class="search-tip" href="https://buymeacoffee.com/morriswch" target="_blank" rel="noopener noreferrer">☕ Like it? Buy me a coffee</a></div>';
 
 var RECENT_KEY = 'recent_searches';
 
@@ -3811,6 +3811,10 @@ function parkDestFill() {
 // stay off the map, so pressing a button doesn't also move the spot or pan the map.
 function parkSyncDest() {
   if (parkView !== 'detail' || !parkPlace) parkDest = null;
+  // A spot to drive to right at the place (within 40 m): its dot and bubble mark it, and the place's
+  // pin would only show from under the bubble, so it steps aside until the spot moves or goes.
+  markerEl.classList.toggle('place-pin--under', !!(parkDest && parkPlace &&
+    haversineMetres(parkDest.lat, parkDest.lng, parkPlace.lat, parkPlace.lng) < 40));
   if (!parkDest) { if (parkDestMarker) parkDestMarker.remove(); return; }
   if (!parkDestMarker) {
     var el = pkEl('div', 'park-dest');
