@@ -4621,11 +4621,11 @@ document.addEventListener('keydown', function(e) { if (e && e.key === 'Escape' &
 /* ===== END LAYERS ===== */
 
 /* ===== GUIDE ===== */
-// The name in the top-left corner: on a phone it shows 'FreePark LDN' for BRAND_OPEN_MS, then folds
+// The name in the top-left corner: it shows 'FreePark LDN' for BRAND_OPEN_MS, then folds
 // into the P (sooner if a place is picked, since the charge sign goes beside it). A tap on it opens
 // the guide: four cards (#guide), Next / Back, a swipe, or the arrow keys; Escape or the close button
 // shuts it and gives focus back to the P.
-var BRAND_OPEN_MS = 5000;
+var BRAND_OPEN_MS = 3000;
 var brandEl = document.getElementById('brand');
 var guideEl = document.getElementById('guide');
 var guideTrack = document.getElementById('guide-track');
@@ -4634,7 +4634,18 @@ var guideBackBtn = document.getElementById('guide-back');
 var GUIDE_STEPS = 4;
 var guideStep = 0;
 
-function foldBrand() { if (brandEl) brandEl.classList.remove('is-open'); }
+// The fold animates the name's max-width, from its real width (measured, so the slide starts at once
+// rather than shrinking unseen through spare room) down to 0.
+function measureBrand() {
+  var name = brandEl && brandEl.querySelector ? brandEl.querySelector('.brand-name-in') : null;
+  if (name && name.scrollWidth) brandEl.style.setProperty('--brand-name-w', name.scrollWidth + 'px');
+}
+function foldBrand() {
+  if (!brandEl || !brandEl.classList.contains('is-open')) return;
+  measureBrand();
+  void brandEl.offsetWidth;   // lay out at the measured width first, so the change to 0 animates
+  brandEl.classList.remove('is-open');
+}
 setTimeout(foldBrand, BRAND_OPEN_MS);
 
 function guideOpen() { return !!(guideEl && guideEl.classList.contains('open')); }

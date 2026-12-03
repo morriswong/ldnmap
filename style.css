@@ -1189,20 +1189,25 @@
   /* ===== GUIDE ===== */
   /* The sign opens with its name for 5 s, then folds into the P (app.js drops .is-open). It's a button:
      a tap opens the guide, which the little yellow ? on its corner hints at. */
-  .brand { pointer-events: auto; cursor: pointer; overflow: visible; transition: padding 0.35s ease, width 0.35s ease; }
+  .brand { pointer-events: auto; cursor: pointer; overflow: visible; padding: 0 3px; gap: 0; }
   .brand:focus-visible { outline: 3px solid var(--yellow, #ffd100); outline-offset: 2px; }
   .brand:active { transform: scale(0.96); }
-  .brand-name { overflow: hidden; white-space: nowrap; max-width: 140px; transition: max-width 0.35s ease, opacity 0.2s ease; }
-  .brand:not(.is-open) { padding-right: 3px; gap: 0; }
-  .brand:not(.is-open) .brand-name { max-width: 0; opacity: 0; }
+  /* Only one thing moves: the name's clip, from its measured width (--brand-name-w) to 0. Its spacing
+     is inside the clip (.brand-name-in), so the sign's own padding never jumps. */
+  .brand-name { display: flex; overflow: hidden; padding-top: 0; max-width: 0; opacity: 0;
+    transition: max-width 0.55s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease; }
+  .brand.is-open .brand-name { max-width: var(--brand-name-w, 160px); opacity: 1; }
+  .brand-name-in { display: flex; align-items: baseline; gap: 4px; padding: 2px 8px 0 4px; white-space: nowrap;
+    transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1); }
+  .brand:not(.is-open) .brand-name-in { transform: translateX(-8px); }
   .brand-help {
     position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; padding-top: 1px;
     background: #ffd100; color: #111214; box-shadow: 0 0 0 1.5px #fff;
     font: 900 10px/1 'DotFix', 'Overpass', sans-serif;
   }
-  .brand.is-open .brand-help { opacity: 0; }
-  .brand-help { transition: opacity 0.2s ease 0.25s; }
+  .brand.is-open .brand-help { opacity: 0; transform: scale(0.4); }
+  .brand-help { transition: opacity 0.25s ease 0.35s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s; }
 
   .guide {
     position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center;
@@ -1253,13 +1258,13 @@
 
   @media (max-width: 768px) {
     /* The name shows beside the P for its first 5 s, then the square is all that's left. */
-    .brand.is-open, body[data-state="travel"] .brand.is-open { width: auto; padding: 0 10px 0 0; justify-content: flex-start; }
-    .brand.is-open .brand-name { display: flex; }
-    .brand:not(.is-open) .brand-name { display: none; }
+    .brand, body[data-state="travel"] .brand { width: auto; padding: 0; justify-content: flex-start; }
+    .brand-name { display: flex; }
+    .brand-name-in { padding: 2px 10px 0 2px; }
     .guide { align-items: flex-end; padding: 8px; }
     .guide-card { max-width: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .brand, .brand-name, .brand-help, .guide-track, .guide-dots i { transition: none; }
+    .brand, .brand-name, .brand-name-in, .brand-help, .guide-track, .guide-dots i { transition: none; }
   }
   /* ===== END GUIDE ===== */
