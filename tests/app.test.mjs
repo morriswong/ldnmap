@@ -341,9 +341,14 @@ test('suggestions that arrive after the box is cleared are dropped', async () =>
   assert.match(app.el('overlay-sugg').innerHTML, /search-helper/);
 });
 
-test('the search screen has the Buy me a coffee link between the box and the results', () => {
+test('the search screen has the Buy me a coffee link under the examples, and the map has the name', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="overlay-input"[^>]*>\s*<\/div>\s*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank"[^>]*>[^<]*<\/a>\s*<div class="search-overlay-list"/);
+  // In the starting view, under the example places: above the keyboard on a phone, until you type.
+  const app = loadApp({ routes: [] });
+  assert.match(app.SEARCH_HELPER_HTML, /search-helper-chips[^]*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank" rel="noopener noreferrer">/);
+  assert.match(html, /<title>FreePark LDN/);
+  assert.match(html, /id="brand"[^>]*aria-label="FreePark LDN"/);
+  assert.doesNotMatch(html, /id="coffee-btn"/, 'the map shows the name, not the coffee button');
 });
 
 test('suggestions answered out of order show the newest query', async () => {
@@ -1105,7 +1110,7 @@ test('parking colours: red only for red routes, pay is sign blue, each theme its
   assert.deepEqual(vars(':root'), dark);
   assert.deepEqual(vars('body\\.light'), light);
   // The Park near here panel has its own key, outside the body it re-renders.
-  assert.match(html, /id="park-legend"[^]*Pay to park[^]*Free[^]*Permit only[^]*Hours unknown[^]*Red route: no parking[^]*id="park-body"/);
+  assert.match(html, /id="park-legend"[^]*>Pay<[^]*>Free<[^]*>Permit<[^]*>Check signs<[^]*>Red route<[^]*id="park-body"/);   // short, to fit one line on a phone
   app.toggleTheme();
   assert.deepEqual(plain(app.PARKING_COLORS), dark);
   assert.equal(app.PARK_STATE_COLORS.paid, dark.ctrl, 'Park near here follows the theme too');
@@ -1343,7 +1348,7 @@ test('congestion charge chip: under the sheets and the search screen, clear of t
   // On mobile: centred on the screen, between the theme button (12–52px) and the zoom buttons
   // (36px wide, 10px in from the right); in the travel view, right of its search button (60–108px).
   const mobile = block(/\n    \.ccz-chip \{([^}]*)\}/);
-  assert.match(mobile, /top: 58px; left: 60px; right: 60px;/);   // under the coffee button (14–50px)
+  assert.match(mobile, /top: 58px; left: 60px; right: 60px;/);   // under the name (14–50px)
   assert.match(css, /body\[data-state="travel"\] \.ccz-chip \{ left: 116px; right: 56px; \}/);
 });
 

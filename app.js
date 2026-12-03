@@ -180,17 +180,16 @@ map.on('style.load', function() {
   updateMarkerColor();
 });
 
+// The place: an ink pin with a yellow centre and a white edge (it reads on both map themes), its
+// tip on the place (anchor 'bottom'). style.css (.place-pin) draws it.
 var markerEl = (function() {
   var el = document.createElement('div');
-  el.style.cssText = 'width:20px;height:20px;border-radius:50%;border:4px solid;cursor:pointer;box-sizing:border-box;';
+  el.className = 'place-pin';
+  el.innerHTML = '<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1.5C7.1 1.5 1.5 7 1.5 13.8c0 9 12.5 20.7 12.5 20.7s12.5-11.7 12.5-20.7C26.5 7 20.9 1.5 14 1.5z"/><circle cx="14" cy="13.5" r="5"/></svg>';
   return el;
 })();
-function updateMarkerColor() {
-  markerEl.style.backgroundColor = isDark ? '#fff' : '#1a1a1a';
-  markerEl.style.borderColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
-}
-updateMarkerColor();
-var markerInstance = new mapboxgl.Marker({ element: markerEl });
+function updateMarkerColor() {}   // the pin reads on both themes; kept for its callers
+var markerInstance = new mapboxgl.Marker({ element: markerEl, anchor: 'bottom' });
 var marker = null;
 
 var isoLayers = [];
@@ -442,7 +441,14 @@ var overlayInput = document.getElementById('overlay-input');
 var overlaySugg = document.getElementById('overlay-sugg');
 var overlayEl = document.getElementById('search-overlay');
 
-var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hint">Search for any place, landmark or postcode</p><div class="search-helper-chips"><button class="search-helper-chip" onclick="triggerExampleSearch(\'Big Ben\')">Big Ben</button></div></div>';
+// A suggestion's address without the country every one of them ends in.
+function suggAddress(a) { return String(a).replace(/,\s*United Kingdom$/, ''); }
+
+var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hint">Where are you going? Pick a place to see where you can park, for how long and what it costs.</p><div class="search-helper-chips">'
+  + ['Angel', 'Clapham Junction', 'Brick Lane', 'Wembley Stadium'].map(function(q) {
+    return '<button class="search-helper-chip" onclick="triggerExampleSearch(\'' + q + '\')">' + q + '</button>';
+  }).join('') + '</div>'
+  + '<a class="search-tip" href="https://buymeacoffee.com/morriswch" target="_blank" rel="noopener noreferrer">☕ Free to use · buy me a coffee</a></div>';
 
 var RECENT_KEY = 'recent_searches';
 
@@ -475,7 +481,7 @@ function renderHelperContent() {
     item.className = 'sugg-item';
     item.innerHTML = '<div class="sugg-name"><span class="sugg-recent-icon">◷</span> </div><div class="sugg-addr"></div>';
     item.querySelector('.sugg-name').appendChild(document.createTextNode(r.name));
-    item.querySelector('.sugg-addr').textContent = r.address || '';
+    item.querySelector('.sugg-addr').textContent = suggAddress(r.address || '');
     item.addEventListener('mousedown', (function(idx) {
       return function(e) { e.preventDefault(); launchRecentSearch(idx); };
     })(i));
@@ -540,7 +546,7 @@ function openSearchOverlay() {
   preSearchState = appState;
   setState('search');
   overlayInput.value = '';
-  overlayInput.placeholder = 'Search Maps';
+  overlayInput.placeholder = 'Search a place, station or postcode';
   pendingPostcode = null;
   currentSuggestions = [];
   renderHelperContent();
@@ -589,7 +595,7 @@ function renderSuggestions() {
     } else {
       item.innerHTML = '<div class="sugg-name"></div><div class="sugg-addr"></div>';
       item.querySelector('.sugg-name').textContent = s.name;
-      item.querySelector('.sugg-addr').textContent = s.place_formatted || s.full_address || '';
+      item.querySelector('.sugg-addr').textContent = suggAddress(s.place_formatted || s.full_address || '');
     }
     item.addEventListener('mousedown', function(e) { e.preventDefault(); selectSuggestionFromList(i, items); });
     overlaySugg.appendChild(item);
@@ -1846,7 +1852,7 @@ function addParkingLayers() {
       paint: { 'line-color': PARKING_COLORS.unknown, 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } }, underLabels);
     map.addLayer({ id: 'parking-zones-fill', type: 'fill', source: 'parking-zones', filter: ['!', ['has', 'outline']],
       paint: { 'fill-color': ruleColor,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.35, 12, 0.28, 15, 0.12, 17, 0.06] } }, underRoads);
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.24, 12, 0.17, 15, 0.09, 17, 0.05] } }, underRoads);   // light enough to read the streets through
     map.addLayer({ id: 'parking-zones-line', type: 'line', source: 'parking-zones', filter: ['!', ['has', 'outline']],
       paint: { 'line-color': ruleColor, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 12, 1, 16, 2.5],
         'line-opacity': parkingLineOpacity().zones } }, underLabels);
