@@ -425,6 +425,8 @@ test('speed: versioned files the browser can keep, data started early, the font 
   for (const p of ['/data/parking/rules.json', '/data/parking/tiles.json', '/data/ccz.geojson', '/data/bank-holidays.json']) {
     assert.ok(html.indexOf("get('" + p + "')") !== -1, p + ' started early');
   }
+  // Before any stylesheet: an inline script waits for the stylesheets above it.
+  assert.ok(html.indexOf("get('/data/parking/rules.json')") < html.indexOf('rel="stylesheet"'), 'the data starts before the stylesheets');
   // The first view's zone chunks too, for the view app.js starts on.
   const start = read('app.js').match(/center: \[(-?[\d.]+), (-?[\d.]+)\],\n  zoom: (\d+),/);
   assert.ok(start, 'app.js starts on a fixed view');

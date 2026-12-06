@@ -31,13 +31,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://freeparkldn.pages.dev/">
-<link rel="preconnect" href="https://api.mapbox.com">
-<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
-<!-- The font is ours (fonts/, faces in style.css): no trip to Google's servers first. Not preloaded:
-     on a slow connection that held up style.css, which the first paint waits for. -->
-<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 <script>
 // Start the map's data downloads now, while the map library and app.js are still on their way:
+// before the stylesheets, since the browser runs an inline script only once the stylesheets above it
+// have arrived (Mapbox's CSS can take seconds on a slow phone connection).
 // earlyFetch() in app.js picks these up. Only for the layers that are on (the Layers sheet's choice).
 // tiles.json says which zone chunks the first view needs (zones.geojson is only the fallback).
 (function() {
@@ -62,6 +59,11 @@
   if (on.ccz !== false) { get('/data/ccz.geojson'); get('/data/bank-holidays.json'); }
 })();
 </script>
+<link rel="preconnect" href="https://api.mapbox.com">
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+<!-- The font is ours (fonts/, faces in style.css): no trip to Google's servers first. Not preloaded:
+     on a slow connection that held up style.css, which the first paint waits for. -->
+<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 </head>
 <body class="light">
 <div id="map"></div>
