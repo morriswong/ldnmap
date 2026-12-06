@@ -80,10 +80,16 @@ function nextChange(ruleKey, day, minutes, eventDay, bankHoliday) {
 }
 
 // A London date as 'YYYY-MM-DD'.
+// The formatters are made once: building an Intl.DateTimeFormat is slow (more so on a phone), and
+// the map colours every zone through these.
+var LONDON_DATE_FMT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+var LONDON_DAY_TIME_FMT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
 function londonDate(date) {
-  var parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(date);
+  var parts = LONDON_DATE_FMT.formatToParts(date);
   var get = function(type) { return parts.filter(function(p) { return p.type === type; })[0].value; };
   return get('year') + '-' + get('month') + '-' + get('day');
 }
@@ -98,9 +104,7 @@ function bankHolidayOn(date) {
 
 // The day and minutes after midnight in London for a Date.
 function londonDayTime(date) {
-  var parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-  }).formatToParts(date);
+  var parts = LONDON_DAY_TIME_FMT.formatToParts(date);
   var get = function(type) { return parts.filter(function(p) { return p.type === type; })[0].value; };
   var day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
   return { day: day, minutes: Number(get('hour')) * 60 + Number(get('minute')) };
