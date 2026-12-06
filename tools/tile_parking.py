@@ -5,13 +5,22 @@ Reads data/parking/<borough>/streets.geojson, kerb.geojson and machines.geojson 
 build_parking.py, which runs this at its end) and writes:
 
   data/parking/<borough>/t/<x>_<y>.json   one tile: {"s": streets, "k": kerb, "m": machines}
-  data/parking/tiles.json                 {"lng": TILE_LNG, "lat": TILE_LAT, "b": {borough: ["x_y", ...]}}
+  data/parking/zt/<x>_<y>.json            one chunk of zones.geojson: {"features": [...]}
+  data/parking/tiles.json                 {"lng": TILE_LNG, "lat": TILE_LAT, "b": {borough: ["x_y", ...]},
+                                           "z": {"x_y": [west, south, east, north], ...}}
 
 A tile is TILE_LNG x TILE_LAT degrees (about 1 km square in London); tile (x, y) covers
 lng [x * TILE_LNG, (x + 1) * TILE_LNG) and lat [y * TILE_LAT, (y + 1) * TILE_LAT). A feature goes into
 every tile its bounding box touches, with `n`, its index in the borough file, so the page can
 drop the copies when it loads neighbouring tiles. The whole-borough files are kept (and still
 deployed) as the page's fallback for a borough missing from tiles.json.
+
+The zones are cut too, so the map's first view fetches the few it shows instead of all of London
+(about 7% of zones.geojson at the starting view). Each zone is stored once, in the chunk of the
+ZONE_LNG x ZONE_LAT square (about 2 km) its label point (lx, ly; a borough outline's box centre) is
+in; `z` gives each chunk's box, the union of its zones' boxes, so the chunks a view needs are those
+whose box touches it. zones.geojson stays deployed: the page loads it whole when tiles.json has no
+`z`, or when a view (zoomed far out) needs many chunks.
 
   python3 tools/tile_parking.py                    tile every borough with street files
   python3 tools/tile_parking.py --simplify-zones   also simplify zones.geojson (once; see below)
@@ -32,6 +41,8 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'pa
 TILE_LNG = 0.015
 TILE_LAT = 0.01
 ZONE_TOLERANCE = 0.00003
+ZONE_LNG = 0.03
+ZONE_LAT = 0.02
 KINDS = (('s', 'streets'), ('k', 'kerb'), ('m', 'machines'))
 
 
@@ -126,16 +137,42 @@ def simplify_zones():
     print(f'zones.geojson: {before} points -> {after}')
 
 
+def chunk_zones():
+    data = json.load(open(os.path.join(OUT, 'zones.geojson')))
+    chunks, boxes = {}, {}
+    for f in data['features']:
+        cs = coords_of(f['geometry'])
+        bb = [min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)]
+        p = f['properties']
+        x = p['lx'] if 'lx' in p else (bb[0] + bb[2]) / 2
+        y = p['ly'] if 'ly' in p else (bb[1] + bb[3]) / 2
+        k = f'{math.floor(x / ZONE_LNG)}_{math.floor(y / ZONE_LAT)}'
+        chunks.setdefault(k, []).append(f)
+        b = boxes.setdefault(k, list(bb))
+        boxes[k] = [min(b[0], bb[0]), min(b[1], bb[1]), max(b[2], bb[2]), max(b[3], bb[3])]
+    zdir = os.path.join(OUT, 'zt')
+    if os.path.isdir(zdir):
+        shutil.rmtree(zdir)
+    os.makedirs(zdir)
+    for k, features in chunks.items():
+        with open(os.path.join(zdir, k + '.json'), 'w') as fh:
+            json.dump({'features': features}, fh, separators=(',', ':'), ensure_ascii=False)
+    # Rounded outwards, so a chunk's box never cuts off the edge of one of its zones.
+    return {k: [math.floor(b[0] * 1e5) / 1e5, math.floor(b[1] * 1e5) / 1e5,
+                math.ceil(b[2] * 1e5) / 1e5, math.ceil(b[3] * 1e5) / 1e5] for k, b in sorted(boxes.items())}
+
+
 def main(argv):
     if '--simplify-zones' in argv:
         simplify_zones()
+    zones = chunk_zones()
     index = {}
     for folder in sorted(glob.glob(os.path.join(OUT, '*', 'streets.geojson'))):
         bid = os.path.basename(os.path.dirname(folder))
         index[bid] = tile_borough(bid)
     with open(os.path.join(OUT, 'tiles.json'), 'w') as fh:
-        json.dump({'lng': TILE_LNG, 'lat': TILE_LAT, 'b': index}, fh, separators=(',', ':'))
-    print(f'{len(index)} boroughs, {sum(len(v) for v in index.values())} tiles')
+        json.dump({'lng': TILE_LNG, 'lat': TILE_LAT, 'b': index, 'z': zones}, fh, separators=(',', ':'))
+    print(f'{len(index)} boroughs, {sum(len(v) for v in index.values())} tiles, {len(zones)} zone chunks')
 
 
 if __name__ == '__main__':

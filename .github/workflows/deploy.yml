@@ -29,6 +29,7 @@ jobs:
           cp index.html style.css app.js parking-rules.js congestion.js site/
           cp favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest og.png _headers site/
           cp -r data site/data
+          cp -r fonts site/fonts
 
       # Versions in the URLs, so _headers can let browsers keep the files: the app's files by their
       # content, the data by the data folder's git hash (it only changes when the data does).

@@ -1,10 +1,11 @@
 # Parking data (London boroughs)
 
-Static files for the parking layer. The page fetches `rules.json` and `zones.geojson` as it starts
-(when the layer is on), and the street tiles (`<borough>/t/<x>_<y>.json`) covering the map's view at
+Static files for the parking layer. The page fetches `rules.json` and `tiles.json` as it starts
+(when the layer is on), the zone chunks (`zt/<x>_<y>.json`) its view touches (`zones.geojson` whole only
+as a fallback), and the street tiles (`<borough>/t/<x>_<y>.json`) covering the map's view at
 street level, or the walking distance around a place for Park near here. Everything is built by
 `tools/build_parking.py` from the sources listed in `tools/parking_sources.json`; it runs
-`tools/tile_parking.py` at its end to cut the tiles. The tiles and `tiles.json` are not kept in git:
+`tools/tile_parking.py` at its end to cut the tiles. The tiles, zone chunks and `tiles.json` are not kept in git:
 the deploy cuts them (no network, no packages, a few seconds); run `python3 tools/tile_parking.py` to have
 them locally. Every data URL carries `?v=<the data folder's git hash>`
 and is cached by browsers for a year, so a data change reaches people with the next deploy.
@@ -15,7 +16,8 @@ and is cached by browsers for a year, so a data change reaches people with the n
 | `zones.geojson` | Every zone polygon, simplified to about 2-3 m (`ZONE_TOLERANCE` in `tools/tile_parking.py`), so a place right on a boundary can fall in the zone next door. Properties: `b` (borough id), `zone`, `rule`, `lx`/`ly` (a point inside the zone for its label). Boroughs that publish no zone boundaries have one feature with `outline: 1` instead: their borough boundary (London Datastore, OGL) |
 | `<borough>/streets.geojson` | Street pieces inside that borough's zones. Properties: `name`, `zone`, `rule`, `tfl` (1 on TfL red routes, where zone rules don't apply), `cls` (1 = main road … 5 = service road) |
 | `<borough>/machines.geojson` | Ticket machines from OpenStreetMap: `id`, `zone`, `type` (`Card only`, `Card & cash`, `Unknown`), `pdf` |
-| `tiles.json` | The tile grid (`lng`, `lat`: a tile's size in degrees, 0.015 x 0.01, about 1 km square) and, per borough (`b`), the tiles that have data, as `"<x>_<y>"`: tile x, y covers lng `[x*lng, (x+1)*lng)`, lat `[y*lat, (y+1)*lat)` |
+| `tiles.json` | The tile grid (`lng`, `lat`: a tile's size in degrees, 0.015 x 0.01, about 1 km square) and, per borough (`b`), the tiles that have data, as `"<x>_<y>"`: tile x, y covers lng `[x*lng, (x+1)*lng)`, lat `[y*lat, (y+1)*lat)`; and `z`, per zone chunk `"<x>_<y>"`, its box `[west, south, east, north]` (its zones' boxes together, rounded outwards) |
+| `zt/<x>_<y>.json` | One chunk of `zones.geojson` (`{"features": [...]}`): each zone once, in the chunk of the 0.03 x 0.02 degree square (about 2 km) its label point (`lx`, `ly`; an outline's box centre) is in. The page loads the chunks its view touches; `zones.geojson` is the fallback (no `z`, or zoomed far out) |
 | `<borough>/t/<x>_<y>.json` | One tile of a borough's street data: `s` streets, `k` kerb, `m` machines, as in the files below, each with `n` (its index in the borough file). A piece is in every tile its bounding box touches; the page adds it once, by `n`. The page uses tiles; the whole-borough files are its fallback for a borough missing from `tiles.json` |
 | `<borough>/kerb.geojson` | Bays and yellow lines where OpenStreetMap has them: `kind` (`bay`, `single_yellow`, `double_yellow`), `side` (`left`, `right`, `both`, relative to the street's drawing direction), `zone` |
 

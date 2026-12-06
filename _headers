@@ -4,6 +4,8 @@
 # index.html has no rule here: it's checked on every visit, and it names the current versions.
 /data/*
   Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 /app.js
   Cache-Control: public, max-age=31536000, immutable
 /style.css

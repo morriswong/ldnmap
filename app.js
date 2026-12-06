@@ -1521,23 +1521,99 @@ function parkingGet(name) {
   });
 }
 
+// The rules and the zones in view (all of them when tiles.json has no zone chunks). Resolves with
+// parkingData, whose zones grow as the map moves (loadParkingZones()).
 function loadParkingData() {
   if (parkingData) return Promise.resolve(parkingData);
   if (parkingLoading) return parkingLoading;
-  parkingLoading = Promise.all([parkingGet('rules.json'), parkingGet('zones.geojson')])
+  parkingLoading = Promise.all([parkingGet('rules.json'), loadParkingTileIndex()])
     .then(function(d) {
       setParkingRules(d[0]);
-      parkingData = {
-        zones: d[1],
-        labels: { type: 'FeatureCollection', features: d[1].features.filter(function(f) { return !f.properties.outline; }).map(function(f) {
-          return { type: 'Feature', properties: { zone: f.properties.zone, rule: f.properties.rule },
-            geometry: { type: 'Point', coordinates: [f.properties.lx, f.properties.ly] } };
-        }) }
-      };
+      parkingZoneStore.ix = d[1] && d[1].z ? d[1].z : null;
+      return loadParkingZones(parkingViewBox());
+    })
+    .then(function() {
+      parkingData = { zones: parkingZoneStore.zones, labels: parkingZoneStore.labels };
       return parkingData;
     })
     .catch(function(e) { parkingLoading = null; throw e; });
   return parkingLoading;
+}
+
+/* Zones come in chunks (tools/tile_parking.py): each zone once, in the chunk of the ~2 km square its
+   label is in; tiles.json's `z` gives each chunk's box (its zones' boxes together), so the chunks a
+   view needs are the ones whose box touches it. The first view needs a few percent of zones.geojson.
+   Without `z`, or when a view (zoomed far out) needs more than ZONE_CHUNKS_MAX chunks still to come,
+   zones.geojson is loaded whole instead. The zones and their labels gather in parkingZoneStore;
+   `v` counts the changes, for parkZones()' index. */
+var ZONE_CHUNKS_MAX = 40;
+var parkingZoneStore = { ix: null, chunks: {}, whole: false, v: 0,
+  zones: { type: 'FeatureCollection', features: [] }, labels: { type: 'FeatureCollection', features: [] } };
+
+// The map's view and 200 m round it, [west, south, east, north].
+function parkingViewBox() {
+  var v = map.getBounds(), c = v.getCenter ? v.getCenter() : { lat: (v.getNorth() + v.getSouth()) / 2 };
+  var pad = parkingPad(c.lat, PARKING_VIEW_PAD_M);
+  return [v.getWest() - pad[0], v.getSouth() - pad[1], v.getEast() + pad[0], v.getNorth() + pad[1]];
+}
+
+function parkingAddZones(features) {
+  var st = parkingZoneStore;
+  features.forEach(function(f) {
+    st.zones.features.push(f);
+    if (f.properties.outline) return;
+    st.labels.features.push({ type: 'Feature', properties: { zone: f.properties.zone, rule: f.properties.rule },
+      geometry: { type: 'Point', coordinates: [f.properties.lx, f.properties.ly] } });
+  });
+  st.v++;
+}
+
+function parkingZonesArrived() {
+  var z = map.getSource('parking-zones'), l = map.getSource('parking-zone-labels');
+  if (z) z.setData(parkingZoneStore.zones);
+  if (l) l.setData(parkingZoneStore.labels);
+}
+
+// Every zone touching `box` ([west, south, east, north]): the chunks not loaded yet are fetched
+// (callers share a chunk in flight; a failed one is tried again next time). Rejects if any failed.
+function loadParkingZones(box) {
+  var st = parkingZoneStore;
+  if (st.whole === true) return Promise.resolve();
+  if (st.whole) return st.whole;
+  var keys = st.ix && Object.keys(st.ix).filter(function(k) {
+    var b = st.ix[k];
+    return b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1];
+  });
+  if (!keys || keys.filter(function(k) { return !st.chunks[k]; }).length > ZONE_CHUNKS_MAX) return loadParkingZonesWhole();
+  var loads = keys.map(function(k) {
+    if (st.chunks[k] === true) return null;
+    if (st.chunks[k]) return st.chunks[k];
+    return (st.chunks[k] = parkingGet('zt/' + k + '.json').then(function(body) {
+      if (st.whole === true) return;     // the whole file came first and has this chunk's zones
+      st.chunks[k] = true;
+      parkingAddZones(body.features);
+    }, function(e) {
+      delete st.chunks[k];
+      throw e;
+    }));
+  }).filter(Boolean);
+  if (!loads.length) return Promise.resolve();
+  return Promise.all(loads).then(parkingZonesArrived, function(e) { parkingZonesArrived(); throw e; });
+}
+
+function loadParkingZonesWhole() {
+  var st = parkingZoneStore;
+  if (st.whole) return st.whole === true ? Promise.resolve() : st.whole;
+  return (st.whole = parkingGet('zones.geojson').then(function(d) {
+    st.whole = true;
+    st.zones.features = [];
+    st.labels.features = [];
+    parkingAddZones(d.features);
+    parkingZonesArrived();
+  }, function(e) {
+    st.whole = false;
+    throw e;
+  }));
 }
 
 // Boroughs whose zones overlap the current view.
@@ -1554,10 +1630,10 @@ function parkingBoroughsInView() {
 // within 150 m of a tap) once the map is at street level.
 var PARKING_VIEW_PAD_M = 200;
 function loadParkingDetail() {
-  if (!parkingOn || !parkingRules || map.getZoom() < PARKING_DETAIL_ZOOM) return;
-  var v = map.getBounds(), c = v.getCenter ? v.getCenter() : { lat: (v.getNorth() + v.getSouth()) / 2 };
-  var pad = parkingPad(c.lat, PARKING_VIEW_PAD_M);
-  var box = [v.getWest() - pad[0], v.getSouth() - pad[1], v.getEast() + pad[0], v.getNorth() + pad[1]];
+  if (!parkingOn || !parkingRules) return;
+  if (parkingData) loadParkingZones(parkingViewBox()).catch(function() {});
+  if (map.getZoom() < PARKING_DETAIL_ZOOM) return;
+  var box = parkingViewBox();
   parkingBoroughsInView().forEach(function(id) {
     if (!parkingRules.boroughs[id].detail) return;
     loadParkingArea(id, box).catch(function() {});
@@ -2457,7 +2533,7 @@ var parkData = null;           // the park-results GeoJSON on the map, or null
 var parkZoneData = null;       // the park-zones GeoJSON (the listed zones' outlines), or null
 var parkPrevParking = null;    // the parking layer's own day and time, when it was on before
 var parkOwnsParking = false;   // true when this view turned the parking layer on
-var parkZoneIndex = null;      // zone features with their bounding boxes, built once per load
+var parkZoneIndex = null;      // zone features with their bounding boxes, rebuilt when more zones load
 
 var parkPanel = document.getElementById('park-panel');
 var parkBody = document.getElementById('park-body');
@@ -2584,7 +2660,7 @@ function parkInGeometry(pt, g) {
   });
 }
 function parkZones() {
-  if (parkZoneIndex && parkZoneIndex.src === parkingData) return parkZoneIndex.list;
+  if (parkZoneIndex && parkZoneIndex.v === parkingZoneStore.v) return parkZoneIndex.list;
   var list = parkingData.zones.features.map(function(f) {
     var bb = [Infinity, Infinity, -Infinity, -Infinity];
     parkPolygons(f.geometry).forEach(function(p) {
@@ -2597,7 +2673,7 @@ function parkZones() {
   });
   var byRule = {};
   list.forEach(function(z) { if (!z.f.properties.outline) byRule[z.f.properties.rule] = z; });
-  parkZoneIndex = { src: parkingData, list: list, byRule: byRule };
+  parkZoneIndex = { v: parkingZoneStore.v, list: list, byRule: byRule };
   return list;
 }
 // A zone's polygon and bounding box ({ f, bb }) by its rule key, or null when it has no outline.
@@ -3227,7 +3303,11 @@ function parkFind() {
   clearParkResults();
   parkRender();
   // Without the charge zone the list still works, just without the charge.
-  return Promise.all([loadParkingData(), loadCczData().catch(function() { return null; })]).then(function() {
+  // The zones within the furthest reach (the charge zone's), so parkArea() sees every one in reach.
+  var zonesNear = loadParkingData().then(function() {
+    return loadParkingZones(parkingBoxAround(place.lng, place.lat, Math.max(PARK_REACH_M, PARK_CCZ_REACH_M)));
+  });
+  return Promise.all([zonesNear, loadCczData().catch(function() { return null; })]).then(function() {
     if (seq !== parkSeq) return null;
     parkSyncParkingTime();
     arrival = parkArrival();

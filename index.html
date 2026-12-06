@@ -32,20 +32,33 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://freeparkldn.pages.dev/">
 <link rel="preconnect" href="https://api.mapbox.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
-<!-- The font in parallel with style.css (an @import inside it waited for style.css first). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap">
+<!-- The font is ours (fonts/, faces in style.css): no trip to Google's servers first. Not preloaded:
+     on a slow connection that held up style.css, which the first paint waits for. -->
 <link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 <script>
 // Start the map's data downloads now, while the map library and app.js are still on their way:
 // earlyFetch() in app.js picks these up. Only for the layers that are on (the Layers sheet's choice).
+// tiles.json says which zone chunks the first view needs (zones.geojson is only the fallback).
 (function() {
   var v = '__DATA_VERSION__', on = {}, early = window.__early = {};
   try { on = JSON.parse(localStorage.getItem('freepark:layers') || '{}') || {}; } catch (e) {}
   function get(path) { early[path] = fetch(path + '?v=' + v); }
-  if (on.parking !== false) { get('/data/parking/rules.json'); get('/data/parking/zones.geojson'); }
+  if (on.parking !== false) {
+    get('/data/parking/rules.json'); get('/data/parking/tiles.json');
+    // And, once tiles.json says which, the zone chunks of the first view: app.js's start (Big Ben,
+    // zoom 13; keep these in step) and 200 m round it. A shared link (#p=) starts elsewhere.
+    early['/data/parking/tiles.json'].then(function(r) { return r.ok && r.clone().json(); }).then(function(ix) {
+      if (!ix || !ix.z || location.hash) return;
+      var lng = -0.1246, lat = 51.5007, zoom = 13, k = Math.cos(lat * Math.PI / 180);
+      var mpp = 78271.517 * k / Math.pow(2, zoom);   // metres a pixel (512 px tiles)
+      var dx = (innerWidth * mpp / 2 + 200) / (111320 * k), dy = (innerHeight * mpp / 2 + 200) / 110540;
+      Object.keys(ix.z).forEach(function(c) {
+        var b = ix.z[c];
+        if (b[0] <= lng + dx && b[2] >= lng - dx && b[1] <= lat + dy && b[3] >= lat - dy) get('/data/parking/zt/' + c + '.json');
+      });
+    }).catch(function() {});
+  }
   if (on.ccz !== false) { get('/data/ccz.geojson'); get('/data/bank-holidays.json'); }
 })();
 </script>
