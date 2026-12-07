@@ -43,7 +43,7 @@ jobs:
           echo "app $APP_VERSION, data $DATA_VERSION"
 
       - name: Inject Mapbox token
-        run: sed -i 's/__MAPBOX_TOKEN__/${{ secrets.MAPBOX_TOKEN }}/g' site/app.js
+        run: sed -i 's/__MAPBOX_TOKEN__/${{ secrets.MAPBOX_TOKEN }}/g' site/app.js site/index.html
 
       # The fuel lookup's server URL and key live in repo secrets and are copied into the
       # Pages project's environment for this branch (dev -> Preview, main -> Production).

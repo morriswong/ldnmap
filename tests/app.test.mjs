@@ -445,6 +445,31 @@ test('speed: versioned files the browser can keep, data started early, the font 
   assert.match(headers, /^\/fonts\/\*\n  Cache-Control: public, max-age=31536000, immutable/m);
 });
 
+test('speed: a picture of the opening view shows first, then makes way for the map', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = read('index.html'), deploy = read('.github/workflows/deploy.yml');
+  // The same view app.js starts on, started before the stylesheets, never for a shared link.
+  const start = read('app.js').match(/center: \[(-?[\d.]+), (-?[\d.]+)\],\n  zoom: (\d+),/);
+  const url = html.indexOf('/styles/v1/mapbox/streets-v12/static/' + start[1] + ',' + start[2] + ',' + start[3] + ',0/');
+  assert.ok(url !== -1, 'the picture is of the start view, in the light style the page starts in');
+  assert.match(read('app.js'), /style: buildStyleUrl\(false\),/);
+  assert.ok(url < html.indexOf('rel="stylesheet"'), 'its download starts before the stylesheets');
+  assert.match(html.slice(html.lastIndexOf('(function', url), url), /if \(location\.hash\) return;/);
+  assert.match(html, /access_token=__MAPBOX_TOKEN__/);
+  assert.match(deploy, /sed -i 's\/__MAPBOX_TOKEN__\/\$\{\{ secrets\.MAPBOX_TOKEN \}\}\/g' site\/app\.js site\/index\.html/);
+  // Mapbox's logo and credit go with it, since the picture has none.
+  assert.match(html, /<div id="map-still"[^>]*>\s*<div class="mapboxgl-ctrl-bottom-left">[\s\S]*?mapboxgl-ctrl-logo[\s\S]*?&copy; Mapbox &copy; OpenStreetMap/);
+  // Gone once the map has drawn, or when the theme changes.
+  let app = loadApp();
+  const still = app.el('map-still');
+  assert.ok(!still.classList.contains('is-gone'));
+  app.map.fire('load');
+  assert.ok(still.classList.contains('is-gone'));
+  app = loadApp();
+  app.toggleTheme();
+  assert.ok(app.el('map-still').classList.contains('is-gone'));
+});
+
 test('speed: a data file the head already asked for is used once, and fetched again if it failed', async () => {
   const app = loadApp({ routes: [[/rules\.json/, () => reply({ boroughs: {}, rules: {} })]] });
   const early = Promise.resolve(reply({ from: 'early' }));

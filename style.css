@@ -49,6 +49,12 @@
   /* Pinch and double-tap zoom only the map (Mapbox handles its own touches); the page itself never zooms. */
   body { font-family: 'DotFix', 'Overpass', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text-soft); height: var(--app-h, 100dvh); transition: background 0.3s, color 0.3s; }
   #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; }
+  /* The opening view's picture, over the map until it has drawn (app.js: mapStillGone()). Centred at
+     its own size, like the map's centre; it never takes a tap. */
+  #map-still { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; transition: opacity .3s; }
+  #map-still[hidden] { display: none; }
+  #map-still img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: none; }
+  #map-still.is-gone { opacity: 0; }
   #search-pill {
     position: absolute; top: 16px; left: 16px; z-index: 1000;
     display: flex; align-items: center; gap: 8px;

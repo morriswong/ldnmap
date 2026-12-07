@@ -92,6 +92,20 @@ var map = new mapboxgl.Map({
 map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
 map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
 
+// The opening view's picture (index.html, #map-still) goes once the map has drawn its first view.
+// A new theme or a new width (a phone turned) no longer matches it, so it goes then too; not a new
+// height, which iOS's toolbar changes as it pleases (that only moves it a few pixels).
+var mapStill = document.getElementById('map-still'), mapStillWidth = window.innerWidth;
+function mapStillGone() {
+  if (!mapStill) return;
+  var el = mapStill;
+  mapStill = null;
+  el.classList.add('is-gone');
+  setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+}
+map.once('load', mapStillGone);
+window.addEventListener('resize', function() { if (window.innerWidth !== mapStillWidth) mapStillGone(); });
+
 var isDark = false;
 
 var prevState = null;
@@ -161,6 +175,7 @@ setState('idle');
 
 // The button shows the theme a tap switches to: a moon in light mode, a sun in dark mode.
 function toggleTheme() {
+  mapStillGone();
   isDark = !isDark;
   document.body.classList.toggle('light', !isDark);
   syncParkingColors();   // [parking] before setStyle, so rehydrateLayers() draws with the new theme's set

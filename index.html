@@ -58,6 +58,17 @@
   }
   if (on.ccz !== false) { get('/data/ccz.geojson'); get('/data/bank-holidays.json'); }
 })();
+// A picture of the opening view (Mapbox Static Images, same centre and zoom as app.js's start), shown
+// in the first second while the map library loads; app.js fades it out once the map has drawn. Sized
+// up to the next 100 px so phones share pictures Mapbox has already made; centred, so it lines up.
+// No logo or credit in it: the page shows Mapbox's own under it (#map-still). Not for a shared link.
+(function() {
+  if (location.hash) return;
+  var w = Math.min(1280, Math.ceil(innerWidth / 100) * 100), h = Math.min(1280, Math.ceil(innerHeight / 100) * 100);
+  var still = window.__still = new Image();
+  still.src = 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/-0.1246,51.5007,13,0/' + w + 'x' + h +
+    '?attribution=false&logo=false&access_token=__MAPBOX_TOKEN__';
+})();
 </script>
 <link rel="preconnect" href="https://api.mapbox.com">
 <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
@@ -67,6 +78,18 @@
 </head>
 <body class="light">
 <div id="map"></div>
+<div id="map-still" aria-hidden="true" hidden>
+  <div class="mapboxgl-ctrl-bottom-left"><div class="mapboxgl-ctrl"><a class="mapboxgl-ctrl-logo" href="https://www.mapbox.com/" tabindex="-1"></a></div></div>
+  <div class="mapboxgl-ctrl-bottom-right"><div class="mapboxgl-ctrl mapboxgl-ctrl-attrib"><div class="mapboxgl-ctrl-attrib-inner">&copy; Mapbox &copy; OpenStreetMap</div></div></div>
+</div>
+<script>
+(function() {
+  var still = window.__still, box = document.getElementById('map-still');
+  if (!still) return;
+  function show() { if (box.isConnected) { box.insertBefore(still, box.firstChild); box.hidden = false; } }
+  if (still.complete && still.naturalWidth) show(); else still.onload = show;
+})();
+</script>
 <button id="search-pill" onclick="openSearchOverlay()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>
