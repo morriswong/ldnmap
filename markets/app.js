@@ -13,19 +13,20 @@ var WHAT = [
   { id: 'makers', label: 'Makers & gifts', any: ['makers', 'fashion', 'jewellery', 'fabric', 'christmas'] },
   { id: 'vintage', label: 'Vintage & books', any: ['vintage', 'antiques', 'flea', 'books', 'music', 'records'] },
   { id: 'plants', label: 'Plants', any: ['plants'] },
+  { id: 'cultural', label: 'Cultural fairs', any: ['cultural'] },
   { id: 'carboot', label: 'Car boots', any: ['carboot'] },
 ];
 var KIND_WORD = [
   ['Food', ['streetfood', 'produce', 'farmers', 'specialty']], ['makers', ['makers', 'fashion', 'jewellery', 'fabric']],
   ['vintage', ['vintage', 'antiques', 'flea']], ['books & records', ['books', 'music', 'records']], ['plants', ['plants']],
-  ['car boot', ['carboot']], ['Christmas', ['christmas']],
+  ['car boot', ['carboot']], ['Christmas', ['christmas']], ['cultural fair', ['cultural']],
 ];
 var TAG_NAMES = {
   produce: 'Fresh produce', farmers: "Farmers' market", streetfood: 'Street food', specialty: 'Speciality food',
   general: 'General goods', fashion: 'Clothes', jewellery: 'Jewellery', vintage: 'Vintage', antiques: 'Antiques',
   books: 'Books', music: 'Records & music', fabric: 'Fabric', night: 'Evenings', plants: 'Plants & flowers',
   makers: 'Makers & crafts', flea: 'Flea market', records: 'Records', carboot: 'Car boot sale',
-  christmas: 'Christmas market', community: 'Community market', other: 'Market',
+  christmas: 'Christmas market', cultural: 'Cultural fair', community: 'Community market', other: 'Market',
 };
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -35,7 +36,7 @@ var markets = [], byId = {};
 var view = 'now', pickDay = 1, what = 'all';
 var onAll = [];            // markets on in the view, all London: [{ m, line }]
 var inView = [];           // of those, the ones on the map now, nearest first: [{ m, line, d }]
-var selId = null, detailsId = null;
+var selId = null, detailsId = null, cardHidden = false;   // cardHidden: the phone's card is folded away to see the map
 var me = null, meMarker = null;
 
 var $ = function(id) { return document.getElementById(id); };
@@ -234,15 +235,26 @@ function renderCard() {
   card.hidden = !!detailsId;
   if (detailsId) { $('nearby').hidden = true; return; }
   var i = inView.findIndex(function(r) { return r.m.id === selId; });
+  var peek = $('peek');
+  peek.hidden = true;
+  if (cardHidden && isPhone()) {
+    card.hidden = true;
+    peek.hidden = false;
+    peek.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>' +
+      esc(i < 0 ? 'Show card' : inView[i].m.name) + '</span>';
+    return;
+  }
+  var hideBtn = '<button type="button" class="hide-card" id="hide-card" aria-label="Hide the card"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>';
   if (i < 0) {
     var anywhere = onAll.length;
     card.className = 'card empty-card';
-    card.innerHTML = '<h2>' + (anywhere ? 'Nothing ' + (view === 'now' ? 'open' : 'on') + ' in this part of the map' : 'Nothing ' + (view === 'now' ? 'open right now' : 'on then') + (what !== 'all' ? ' for this type' : '')) + '</h2>' +
+    card.innerHTML = '<div class="card-top card-top--end">' + hideBtn + '</div><h2>' + (anywhere ? 'Nothing ' + (view === 'now' ? 'open' : 'on') + ' in this part of the map' : 'Nothing ' + (view === 'now' ? 'open right now' : 'on then') + (what !== 'all' ? ' for this type' : '')) + '</h2>' +
       '<p>' + (anywhere ? anywhere + ' ' + (anywhere === 1 ? 'is' : 'are') + ' on elsewhere in London.' : 'Try another day, or everything.') + '</p>' +
       '<div class="btns">' + (anywhere ? '<button class="btn btn--main" type="button" id="zoom-out">Show them</button>' : '') +
       '<button class="btn" type="button" id="empty-change">Change</button></div>';
     if (anywhere) $('zoom-out').onclick = fitAll;
     $('empty-change').onclick = openSheet;
+    wireHide(card);
     $('nearby').hidden = true;
     return;
   }
@@ -253,6 +265,7 @@ function renderCard() {
       (n > 1 ? '<div class="stepper"><button type="button" id="prev" aria-label="Previous market"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
         '<span>' + (i + 1) + ' of ' + n + '</span>' +
         '<button type="button" id="next" aria-label="Next market"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>' : '') +
+      hideBtn +
     '</div>' +
     '<h2>' + esc(m.name) + '</h2>' +
     '<p class="line">' + esc(r.line) + '</p>' +
@@ -264,14 +277,28 @@ function renderCard() {
     $('next').onclick = function() { step(1); };
   }
   $('more').onclick = function() { openDetails(m.id); };
+  wireHide(card);
   renderNearby(i);
 }
+// Fold the card away (the chevron, or a swipe down on it) to see more of the map; the peek tab or a pin brings it back.
+function setCardHidden(h, kb) { cardHidden = h; renderCard(); if (!kb) return; if (!h) { var b = $('hide-card'); if (b) b.focus({ preventScroll: true }); } else $('peek').focus({ preventScroll: true }); }
+function wireHide(card) {
+  $('hide-card').onclick = function(e) { setCardHidden(true, e.detail === 0); };   // keyboard: keep focus on the toggle
+  var y0 = null;
+  card.ontouchstart = function(e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; };
+  card.ontouchend = function(e) {
+    if (y0 !== null && e.changedTouches[0].clientY - y0 > 50 && isPhone()) setCardHidden(true);
+    y0 = null;
+  };
+}
+$('peek').onclick = function(e) { setCardHidden(false, e.detail === 0); };
 function step(dir) {
   var i = inView.findIndex(function(r) { return r.m.id === selId; }), n = inView.length;
   select(inView[(i + dir + n) % n].m.id, true);
 }
 function select(id, pan) {
   selId = id;
+  cardHidden = false;
   syncSel();
   renderCard();
   var m = byId[id];

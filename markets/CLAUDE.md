@@ -12,7 +12,8 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   the view get pins (`onAll`, from `onLine(m)`; view `now` / `today` / `weekend` / `day` + `pickDay`, filter `what`);
   the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
   else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
-  selected pin opens details. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
+  selected pin opens details. On a phone the card folds away (its chevron or a swipe down: `cardHidden`) into the
+  `#peek` tab; the tab or a pin tap brings it back. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
   (a sheet over the map on a phone, the left column on a computer). A computer also gets a floating column (count,
   the three time buttons, the card, the nearby list) and map padding on the left so "nearest" is what you see.
   Rules from the canvas: never more than ~10 named pins; one control on the map; tomato means on; fairs & pop-ups
@@ -26,7 +27,8 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   (null or 1-12), `sure`. **Never guess hours:** wording the build can't read ("See website", "Monthly",
   "every 2nd Saturday", or no times) is `sure: false`, shown as "Hours unclear · check the website".
 - `data/found.json`: independent and organiser-run markets and fairs (makers, plants, vintage, car boots, Christmas…)
-  found by web research on 2026-12-08, kept by hand; the raw research with every source is in `data/research/`. Same
+  found by web research on 2026-12-08 (a second sweep the same day added pop-up, cultural and diaspora fairs like Urban
+  Garden Fair's, cat `cultural`, the "Cultural fairs" filter), kept by hand; the raw research with every source is in `data/research/`. Same
   fields plus `dates` (`{"YYYY-MM-DD": [open, close]}`, `[]` = that day, times not listed), `range` (`[from, to]`
   for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
   that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings

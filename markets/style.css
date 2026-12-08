@@ -85,6 +85,18 @@ a { color: inherit; }
 .card h2 { margin: 6px 0 0; font-size: 27px; line-height: 1.02; letter-spacing: -.025em; font-weight: 800; }
 .card .line { margin: 9px 0 0; font-size: 17px; font-weight: 700; color: var(--on-ink); }
 .card .meta { margin: 3px 0 0; font-size: 14px; color: var(--ink-2); }
+.card-top--end { justify-content: flex-end; margin: -4px -6px -6px 0; }
+.hide-card { flex: none; width: 36px; height: 36px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center; }
+.hide-card svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hide-card:hover svg { stroke: var(--ink); }
+.empty-card .card-top--end { float: right; margin: -6px -10px 0 6px; }
+.peek {
+  display: flex; align-items: center; gap: 6px; max-width: 78%; margin: 0 auto; padding: 10px 16px 10px 12px;
+  background: var(--plate); border-radius: 999px; box-shadow: var(--shadow); font-size: 15px; font-weight: 800;
+  animation: rise .25s var(--ease) both;
+}
+.peek span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .btns { display: flex; gap: 8px; margin-top: 14px; }
 .btn {
   flex: 1; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px;
@@ -209,6 +221,7 @@ a { color: inherit; }
   }
   .side::-webkit-scrollbar { display: none; }
   .card { flex: none; border: 2px solid var(--ink); box-shadow: var(--shadow); }
+  .hide-card, .empty-card .card-top--end, .peek { display: none !important; }
   .nearby { flex: none; background: var(--plate); border-radius: 20px; padding: 6px 18px 8px; box-shadow: var(--shadow); }
   .nearby .near-row:last-child { border-bottom: 0; }
   .fab { top: auto; bottom: 30px; right: 20px; }

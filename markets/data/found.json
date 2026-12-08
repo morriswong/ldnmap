@@ -7888,6 +7888,2035 @@
 "approx": true,
 "placed": "venue",
 "checked": "2026-12-08"
+},
+{
+"id": "f215",
+"name": "London Lunar New Year Fair (Urban Garden Fair)",
+"pc": "SE18 6HD",
+"ll": [
+0.069095,
+51.494451
+],
+"hours": "Sat-Sun 16-17 Jan 2027 12:00-18:00 (2026 edition Sat-Sun 7-8 Feb 2026 12PM-6PM)",
+"web": "https://urbangardenfair.com/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://urbangardenfair.com/events/london-lunar-new-year-fair-2027-44f2bc13",
+"seen": "2027-01-16",
+"venue": "Woolwich Works, The Fireworks Factory",
+"dates": {
+"2026-02-07": [
+720,
+1080
+],
+"2026-02-08": [
+720,
+1080
+],
+"2027-01-16": [
+720,
+1080
+],
+"2027-01-17": [
+720,
+1080
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f216",
+"name": "London Mid-Autumn Fair (Urban Garden Fair)",
+"pc": "SE14 6NW",
+"ll": [
+-0.035375,
+51.474144
+],
+"hours": "Sat-Sun 27-28 Sep 2025 11:00 AM-5:00 PM; 2026 edition '5-6 September (Sat & Sun) 11:00 AM-5:00 PM'",
+"web": "https://urbangardenfair.com/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/urbangardenfair/2335193",
+"seen": "2026-09",
+"venue": "Goldsmiths, University of London",
+"dates": {
+"2025-09-27": [
+660,
+1020
+],
+"2025-09-28": [
+660,
+1020
+],
+"2026-09-05": [
+660,
+1020
+],
+"2026-09-06": [
+660,
+1020
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f217",
+"name": "The Kensington Botanical Market",
+"pc": "W8 7RG",
+"ll": [
+-0.197017,
+51.500005
+],
+"hours": "Monthly on a Saturday, 10am-4:30pm (2026 season: 4 Apr, 2 May, 6 Jun, 4 Jul, 1 Aug, 5 Sep)",
+"web": "https://www.eventbrite.co.uk/o/120767491972",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/the-kensington-botanical-market-last-date-of-2026-tickets-1991205092032",
+"seen": "2026-09-05",
+"venue": "Phillimore Walk",
+"dates": {
+"2026-04-04": [
+600,
+990
+],
+"2026-05-02": [
+600,
+990
+],
+"2026-06-06": [
+600,
+990
+],
+"2026-07-04": [
+600,
+990
+],
+"2026-08-01": [
+600,
+990
+],
+"2026-09-05": [
+600,
+990
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f218",
+"name": "Garden Museum Harvest Festival",
+"pc": "SE1 7LB",
+"ll": [
+-0.120196,
+51.495049
+],
+"hours": "Sun 18 Oct 2026 11am-4pm",
+"web": "https://www.gardenmuseum.org.uk/",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.gardenmuseum.org.uk/?p=10306",
+"seen": "2026-10-18",
+"venue": "Garden Museum",
+"dates": {
+"2026-10-18": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f219",
+"name": "London Permaculture Festival",
+"pc": "NW1 7AY",
+"ll": [
+-0.149338,
+51.538102
+],
+"hours": "Sunday 26th July 2026, 11am-6pm",
+"web": "https://londonpermaculturefestival.com/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londonpermaculturefestival.com/",
+"seen": "2026-07-26",
+"venue": "Cecil Sharp House",
+"dates": {
+"2026-07-26": [
+660,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f220",
+"name": "Selvedge Winter Fair",
+"pc": "SW1P 2PE",
+"ll": [
+-0.134544,
+51.494361
+],
+"hours": "Sunday 22 November 2026, 11am-5pm",
+"web": "https://www.selvedge.org/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ticketspotapp.com/e/fq31l",
+"seen": "2026-11-22",
+"venue": "Royal Horticultural Halls, The Lindley Hall",
+"dates": {
+"2026-11-22": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f221",
+"name": "Good Housekeeping Live with Country Living Christmas Market",
+"pc": "N1 0QH",
+"ll": [
+-0.10532,
+51.535511
+],
+"hours": "Four days, 11-14 November 2026 (hours not confirmed on the venue page read)",
+"web": "https://www.businessdesigncentre.co.uk/event/good-housekeeping-live-with-country-living-christmas-market/",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.businessdesigncentre.co.uk/event/good-housekeeping-live-with-country-living-christmas-market/",
+"seen": "2026-11-14",
+"venue": "Business Design Centre",
+"dates": {
+"2026-11-11": [],
+"2026-11-12": [],
+"2026-11-13": [],
+"2026-11-14": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f222",
+"name": "Spirit of Christmas Fair",
+"pc": "W14 8UX",
+"ll": [
+-0.210242,
+51.494691
+],
+"hours": "2-8 November 2026, 10:00-18:00",
+"web": "https://www.artrabbit.com/events/spirit-of-christmas-fair-2026",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/spirit-of-christmas-fair-2026",
+"seen": "2026-11-08",
+"venue": "Olympia London",
+"dates": {
+"2026-11-02": [],
+"2026-11-03": [
+600,
+1080
+],
+"2026-11-04": [
+600,
+1080
+],
+"2026-11-05": [
+600,
+1080
+],
+"2026-11-06": [
+600,
+1080
+],
+"2026-11-07": [
+600,
+1080
+],
+"2026-11-08": [
+600,
+1080
+]
+},
+"placed": "area",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f223",
+"name": "East Asian Community Pop-Up (Ealing)",
+"pc": "W5 5AH",
+"ll": [
+-0.306742,
+51.512584
+],
+"hours": "Saturday 17 October 2026, 10:00-16:00",
+"web": "https://www.novaesea.com/events/east-asian-community-pop-up",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.novaesea.com/events/east-asian-community-pop-up",
+"seen": "2026-10-17",
+"venue": "Filmworks Ealing",
+"dates": {
+"2026-10-17": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f224",
+"name": "Mid-Autumn Market in Colindale",
+"pc": "NW9 5PE",
+"ll": [
+-0.240936,
+51.600831
+],
+"hours": "Sunday 13 September 2026, 11:00am-5:00pm",
+"web": "https://ukhker.org/en/event/mid-autumn_market2026/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ukhker.org/en/event/mid-autumn_market2026/",
+"seen": "2026-09-13",
+"venue": "Staff Car Park, St James Catholic High School",
+"dates": {
+"2026-09-13": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f225",
+"name": "Thriftmas (Hackney Flea Market)",
+"pc": "N16 0AS",
+"ll": [
+-0.078175,
+51.562065
+],
+"hours": "Sat-Sun 20-21 Dec 2025 10am-5pm; 2026 edition 19-20 Dec",
+"web": "https://www.eventbrite.co.uk/e/thriftmas-tickets-1405572397879",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.elledecoration.co.uk/lifestyle-culture/a74397080/christmas-popups-and-festive-markets-2026/",
+"seen": "2026-12-19",
+"venue": "Abney Public Hall",
+"dates": {
+"2025-12-20": [
+600,
+1020
+],
+"2025-12-21": [
+600,
+1020
+],
+"2026-12-19": [],
+"2026-12-20": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f226",
+"name": "The Mix Christmas Makers Market",
+"pc": "E2 9DQ",
+"ll": [
+-0.055189,
+51.534717
+],
+"hours": "5 December 2026, 10:00-18:00",
+"web": "https://www.artrabbit.com/events/christmas-makers-market-2026",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/christmas-makers-market-2026",
+"seen": "2026-12-05",
+"venue": "The Mix by Bert & May",
+"dates": {
+"2026-12-05": [
+600,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f227",
+"name": "Japan Matsuri",
+"pc": "WC2N 5DN",
+"ll": [
+-0.127658,
+51.509098
+],
+"hours": "Sun 4 Oct 2026, 10am-8pm (2025: Sun 21 Sep, 10am-8pm)",
+"web": "https://www.japanmatsuri.com/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://secretldn.com/japan-matsuri-trafalgar-square-2026/",
+"seen": "2026-10-04",
+"venue": "Trafalgar Square",
+"dates": {
+"2025-09-21": [
+600,
+1200
+],
+"2026-10-04": [
+600,
+1200
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f228",
+"name": "Chinese New Year festival, Trafalgar Square and Chinatown",
+"pc": "WC2N 5DN",
+"ll": [
+-0.127658,
+51.509098
+],
+"hours": "2026: Sat 21 Feb (lion dances in Chinatown) and Sun 22 Feb 2026 (parade from 10am; Trafalgar Square stage, stalls and Chinatown food 12pm-6pm)",
+"web": "https://www.london.gov.uk/events/lunar-new-year-festival-spring-2026",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.london.gov.uk/events/lunar-new-year-festival-spring-2026",
+"seen": "2026-02-22",
+"venue": "Trafalgar Square and Chinatown (Gerrard St, Dean St, Leicester Square)",
+"dates": {
+"2026-02-21": [],
+"2026-02-22": [
+720,
+1080
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f229",
+"name": "Thai Festival: Thailand Showcase",
+"pc": "",
+"ll": [
+-0.078408,
+51.504178
+],
+"hours": "Fri 17 Jul 2026 1pm-8pm, Sat 18 Jul 10am-8pm, Sun 19 Jul 10am-6pm",
+"web": "https://london.thaiembassy.org/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://secretldn.com/thailand-showcase-2026/",
+"seen": "2026-07-19",
+"venue": "Potters Fields Park, by Tower Bridge",
+"dates": {
+"2026-07-17": [
+780,
+1200
+],
+"2026-07-18": [
+600,
+1200
+],
+"2026-07-19": [
+600,
+1080
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f230",
+"name": "Magic of Thailand Festival",
+"pc": "W5 3HN",
+"ll": [
+-0.290668,
+51.51156
+],
+"hours": "Sat 5 & Sun 6 Sep 2026, 10am-7pm",
+"web": "https://magicofthailand.co.uk/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.skiddle.com/e/42083712",
+"seen": "2026-09-06",
+"venue": "Ealing Common",
+"dates": {
+"2026-09-05": [
+600,
+1140
+],
+"2026-09-06": [
+600,
+1140
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f231",
+"name": "HYPER JAPAN Festival",
+"pc": "W14 8UX",
+"ll": [
+-0.210242,
+51.494691
+],
+"hours": "Fri 24 Jul 2026 12pm-8pm, Sat 25 Jul 10am-8pm, Sun 26 Jul 10am-5pm",
+"web": "https://hyperjapan.co.uk/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.olympia.co.uk/events/hyper-japan",
+"seen": "2026-07-26",
+"venue": "Olympia London (Grand Hall)",
+"dates": {
+"2026-07-24": [
+720,
+1200
+],
+"2026-07-25": [
+600,
+1200
+],
+"2026-07-26": [
+600,
+1020
+]
+},
+"placed": "area",
+"checked": "2026-12-08"
+},
+{
+"id": "f232",
+"name": "Jung Festival (Korean food festival)",
+"pc": "N1C 4BH",
+"ll": [
+-0.124378,
+51.535269
+],
+"hours": "Fri 1 May 2026 12pm-8pm; Sat 2 - Mon 4 May 2026 11am-6pm",
+"web": "https://kccuk.org.uk/en/programmes/jung-festival/jung-festival/",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/londons-first-ever-korean-food-festival-is-coming-to-kings-cross-next-month-040126",
+"seen": "2026-05-04",
+"venue": "Canopy Market, West Handyside Canopy, King's Cross",
+"dates": {
+"2026-05-01": [
+720,
+1200
+],
+"2026-05-02": [
+660,
+1080
+],
+"2026-05-03": [
+660,
+1080
+],
+"2026-05-04": [
+660,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f233",
+"name": "Filipino Christmas Market in London",
+"pc": "HA3 5BD",
+"ll": [
+-0.327418,
+51.592526
+],
+"hours": "Sat 5 Dec 2026, 11am-8pm",
+"web": "https://www.tickettailor.com/events/filipinothrive/2340314",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/filipinothrive/2340314",
+"seen": "2026-12-05",
+"venue": "Byron Hall, Harrow Leisure Centre",
+"dates": {
+"2026-12-05": [
+660,
+1200
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f234",
+"name": "Sakura Fair (Sakura Matsuri)",
+"pc": "N3 1UE",
+"ll": [
+-0.203081,
+51.599565
+],
+"hours": "Sat 2 May 2026, 12:30pm-4pm",
+"web": "https://nakayoshikai.co.uk/sakura-matsuri",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/nakayoshikai/1934038",
+"seen": "2026-05-02",
+"venue": "Eikoku Maeda Gakuen Finchley",
+"dates": {
+"2025-05-03": [],
+"2026-05-02": [
+750,
+960
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f235",
+"name": "Outland Publishing Fair",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Fri 17 Apr 2026 2pm-7pm; Sat 18 & Sun 19 Apr 2026 11am-6pm",
+"web": "https://outsavvy.com/organiser/outland",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://buttondown.com/artbookfairs/archive/u1f33f-weekly-art-markets-april-13-2026/",
+"seen": "2026-04-19",
+"venue": "Copeland Gallery",
+"dates": {
+"2026-04-17": [
+840,
+1140
+],
+"2026-04-18": [
+660,
+1080
+],
+"2026-04-19": [
+660,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f236",
+"name": "Seol Festival (Korean Lunar New Year)",
+"pc": "SE15 1NL",
+"ll": [
+-0.053828,
+51.478741
+],
+"hours": "Sat 14 Feb 2026, 12pm-5pm",
+"web": "https://londonkoreanlinks.net/2026/01/13/2026-seol-festival-celebrating-korean-lunar-new-year/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londonkoreanlinks.net/2026/01/13/2026-seol-festival-celebrating-korean-lunar-new-year/",
+"seen": "2026-02-14",
+"venue": "AMP Studios",
+"dates": {
+"2026-02-14": [
+720,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f237",
+"name": "Lunar New Year Fair (EasyStepUK, Lewisham)",
+"pc": "SE13 5JH",
+"ll": [
+-0.010751,
+51.46291
+],
+"hours": "Sat 7 Feb 2026, 11am-2pm",
+"web": "https://www.wearelewisham.com/organisations/easystepuk/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.wearelewisham.com/events/lunarnewyearfair2026yearofthehorse/",
+"seen": "2026-02-07",
+"venue": "Zhulin Hidden Village (second floor, no step-free access)",
+"dates": {
+"2026-02-07": [
+660,
+840
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f238",
+"name": "KERB Goes East (makers market by Urban Garden Fair), Corner Corner",
+"pc": "SE16 7LL",
+"ll": [
+-0.046937,
+51.495399
+],
+"hours": "Sat 8 & Sun 9 Aug 2026, midday-6pm",
+"web": "https://www.kerbfood.com/kerbgoeseast",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.theupcoming.co.uk/2026/07/14/kerb-goes-east-a-brand-new-asian-street-food-festival-is-coming-to-canada-water-this-august/",
+"seen": "2026-08-09",
+"venue": "Corner Corner, Canada Water",
+"dates": {
+"2026-08-08": [
+720,
+1080
+],
+"2026-08-09": [
+720,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f239",
+"name": "Market Root (Korean creatives market) at Copeland Park",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Vol.7 Sat 8 & Sun 9 Aug 2026, 11:00-18:00; Vol.5 was Sat 13 - Sun 14 Sep 2025",
+"web": "https://fienta.com/marketrootvol5",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ma.to/event/market-root-vol-7-peckham-08-aug-2026",
+"seen": "2026-08-09",
+"venue": "UNIT/08, Copeland Park",
+"dates": {
+"2026-08-08": [
+660,
+1080
+],
+"2026-08-09": [
+660,
+1080
+],
+"2025-09-13": [],
+"2025-09-14": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f240",
+"name": "Black Eats Christmas Market",
+"pc": "",
+"ll": [
+-0.093516,
+51.37499
+],
+"hours": "Sat 5 & Sun 6 Dec 2026, 11:00-16:00",
+"web": "https://ma.to/event/black-eats-christmas-market-05-dec-2026",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ma.to/event/black-eats-christmas-market-05-dec-2026",
+"seen": "2026-12-06",
+"venue": "BOXPARK Croydon",
+"dates": {
+"2026-12-05": [
+660,
+960
+],
+"2026-12-06": [
+660,
+960
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f241",
+"name": "LGBTQ+ Winter Market, London LGBTQ+ Community Centre",
+"pc": "SE1 9JH",
+"ll": [
+-0.102027,
+51.508264
+],
+"hours": "Sun 20 Dec 2026, 1pm-7pm",
+"web": "https://londonlgbtqcentre.org/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ma.to/event/lgbtq-winter-market-20-dec-2026",
+"seen": "2026-12-20",
+"venue": "London LGBTQ+ Community Centre",
+"dates": {
+"2026-12-20": [
+780,
+1140
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f242",
+"name": "Sid's & Friends Christmas Market, Old Nun's Head",
+"pc": "SE15 3QQ",
+"ll": [
+-0.059566,
+51.465024
+],
+"hours": "Sat 12 Dec 2026, 1pm-5pm",
+"web": "https://www.timeout.com/london/things-to-do/sids-friends-christmas-market",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/things-to-do/sids-friends-christmas-market",
+"seen": "2026-12-12",
+"venue": "The Old Nun's Head",
+"dates": {
+"2026-12-12": [
+780,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f243",
+"name": "Made by Us Market (Black History Month), Kensington Central Library",
+"pc": "",
+"ll": [
+-0.194264,
+51.501438
+],
+"hours": "Sat 17 Oct 2026, 10am-4:30pm (2025 edition Sat 4 Oct 2025)",
+"web": "https://happeningnext.com/event/made-by-us-market-eid1ef0l6nbg1jr",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://happeningnext.com/event/made-by-us-market-eid1ef0l6nbg1jr",
+"seen": "2026-10-17",
+"venue": "Kensington Central Library",
+"dates": {
+"2026-10-17": [
+600,
+990
+],
+"2025-10-04": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f244",
+"name": "Pop Up Africa at Spitalfields",
+"pc": "E1 6AA",
+"ll": [
+-0.075901,
+51.519178
+],
+"hours": "Bank Holiday Mon 25 May 2026, 11am-5pm",
+"web": "https://popupafrica.com/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.blackhistorymonth.org.uk/?p=74577",
+"seen": "2026-05-25",
+"venue": "Old Spitalfields Market",
+"dates": {
+"2026-05-25": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f245",
+"name": "African Showcase Market, Barking",
+"pc": "IG11 8DQ",
+"ll": [
+0.093884,
+51.534438
+],
+"hours": "Wed 12 Aug 2026, 10:00-18:00",
+"web": "https://www.tickettailor.com/events/popupfindercouk/2206227",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/popupfindercouk/2206227",
+"seen": "2026-08-12",
+"venue": "Barking Town Centre",
+"dates": {
+"2026-08-12": [
+600,
+1080
+]
+},
+"placed": "area",
+"checked": "2026-12-08"
+},
+{
+"id": "f246",
+"name": "Go Africa Black Owned Business Market, Chapel Market",
+"pc": "N1 9EN",
+"ll": [
+-0.107977,
+51.533674
+],
+"hours": "Sat 26 Sep 2026, 11:00-17:00; spring 2026 residency of pop-ups March-May",
+"web": "https://www.tickettailor.com/events/popupfindercouk/2391931",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/popupfindercouk/2391931",
+"seen": "2026-09-26",
+"venue": "Chapel Market, Islington",
+"dates": {
+"2026-09-26": [
+660,
+1020
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f247",
+"name": "Latin American Market @ Liverpool Grove (Elephant Passage)",
+"pc": "SE17 2TG",
+"ll": [
+-0.094708,
+51.487165
+],
+"hours": "Every Saturday, 10am-4pm",
+"web": "https://www.southwark.gov.uk/southwark-presents/latin-american-market-liverpool-grove",
+"cats": [
+"cultural"
+],
+"days": {
+"6": [
+600,
+960
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.southwark.gov.uk/southwark-presents/latin-american-market-liverpool-grove",
+"seen": "2026-12-12",
+"venue": "Liverpool Grove, Walworth",
+"checked": "2026-12-08"
+},
+{
+"id": "f248",
+"name": "Saturday Souq, Palestine House",
+"pc": "WC1V 6JJ",
+"ll": [
+-0.119572,
+51.517881
+],
+"hours": "Every Saturday, 12pm-6pm",
+"web": "https://www.tickettailor.com/events/palestinehouse/2341641",
+"cats": [
+"cultural"
+],
+"days": {
+"6": [
+720,
+1080
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/palestinehouse/2341641",
+"seen": "2026-09-05",
+"venue": "Palestine House",
+"checked": "2026-12-08"
+},
+{
+"id": "f249",
+"name": "Women Will Create Makers Market, Abney Public Hall",
+"pc": "N16 0AS",
+"ll": [
+-0.078175,
+51.562065
+],
+"hours": "Weekend markets several times a year (Sat 6 & Sun 7 Jun 2026; Sat 11 & Sun 12 Jul 2026; more planned Oct, Nov, Dec)",
+"web": "https://londontheinside.com/support-small-businesses-and-female-creatives-at-this-market/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londontheinside.com/support-small-businesses-and-female-creatives-at-this-market/",
+"seen": "2026-07-12",
+"venue": "Abney Public Hall",
+"dates": {
+"2026-06-06": [],
+"2026-06-07": [],
+"2026-07-11": [],
+"2026-07-12": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f250",
+"name": "Diwali Bazaar, National Maritime Museum",
+"pc": "",
+"ll": [
+-0.005123,
+51.480776
+],
+"hours": "Sat 7 Nov 2026, 11:00-16:00 (other listings give 10:30-17:00)",
+"web": "https://www.rmg.co.uk/whats-on/national-maritime-museum/diwali",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.rmg.co.uk/press-release/diwali-celebration-returns-national-maritime-museum-new-bazaar-community-programme",
+"seen": "2026-11-07",
+"venue": "Ocean Court, National Maritime Museum, Greenwich",
+"dates": {
+"2026-11-07": [
+660,
+960
+]
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f251",
+"name": "Market Root (Korean creatives market) at Hoxton Docks",
+"pc": "E2 8BD",
+"ll": [
+-0.070619,
+51.5357
+],
+"hours": "Sat 5 - Sun 6 Dec 2026 (Vol.9)",
+"web": "https://londontheinside.com/londons-biggest-korean-creatives-market-returns/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londontheinside.com/londons-biggest-korean-creatives-market-returns/",
+"seen": "2026-12-05",
+"venue": "Hoxton Docks",
+"dates": {
+"2026-12-05": [],
+"2026-12-06": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f252",
+"name": "Market Root (Korean creatives market) at Corner Corner, Canada Water",
+"pc": "SE16 7LL",
+"ll": [
+-0.046937,
+51.495399
+],
+"hours": "Sat 5 - Sun 6 Sep 2026 (Vol.8)",
+"web": "https://londontheinside.com/londons-biggest-korean-creatives-market-returns/",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londontheinside.com/londons-biggest-korean-creatives-market-returns/",
+"seen": "2026-09-05",
+"venue": "Corner Corner",
+"dates": {
+"2026-09-05": [],
+"2026-09-06": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f253",
+"name": "Monocle Christmas Market London",
+"pc": "",
+"ll": [
+-0.155444,
+51.519589
+],
+"hours": "Sat 12 - Sun 13 Dec 2026, 10:00-18:00",
+"web": "https://monocle.com/events/the-monocle-christmas-market-london-saturday-12-sunday-13-december/",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://monocle.com/events/the-monocle-christmas-market-london-saturday-12-sunday-13-december/",
+"seen": "2026-12-12",
+"venue": "Midori House courtyard",
+"dates": {
+"2026-12-12": [
+600,
+1080
+],
+"2026-12-13": [
+600,
+1080
+]
+},
+"placed": "area",
+"checked": "2026-12-08"
+},
+{
+"id": "f254",
+"name": "Beautiful & Useful Craft Fair",
+"pc": "SE1 7LB",
+"ll": [
+-0.120196,
+51.495049
+],
+"hours": "Sun 6 Dec 2026, 10am-4pm",
+"web": "https://gardenmuseum.org.uk/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.gardenmuseum.org.uk/?p=11089",
+"seen": "2026-12-06",
+"venue": "Garden Museum",
+"dates": {
+"2026-12-06": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f255",
+"name": "Ceramic Art London",
+"pc": "",
+"ll": [
+-0.21058,
+51.496288
+],
+"hours": "Thu 6 May 2027 (private view), Fri 7 - Sat 8 May 10am-6pm, Sun 9 May 10am-5pm",
+"web": "https://www.olympia.co.uk/events/ceramic-art-london",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.olympia.co.uk/events/ceramic-art-london",
+"seen": "2027-05",
+"venue": "Olympia London, West Hall",
+"dates": {
+"2027-05-07": [
+600,
+1080
+],
+"2027-05-08": [
+600,
+1080
+],
+"2027-05-09": [
+600,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f256",
+"name": "Ceramics in the City",
+"pc": "E2 8EA",
+"ll": [
+-0.076244,
+51.531557
+],
+"hours": "Sat 3 - Sun 4 Oct 2026",
+"web": "https://www.ianvisits.co.uk/calendar/ceramics-in-the-city-2026-433620/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/ceramics-in-the-city-2026-433620/",
+"seen": "2026-10-03",
+"venue": "Museum of the Home",
+"dates": {
+"2026-10-03": [],
+"2026-10-04": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f257",
+"name": "Independent Ceramics Market",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Valentine's edition Sun 15 Feb 2026 11am-5pm; Christmas edition 13 Dec 2026 11am-5pm",
+"web": "https://londontheinside.com/independent-ceramics-market/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/best-christmas-market-2026-independent-ceramics-market-111226",
+"seen": "2026-12-13",
+"venue": "Unit 8, Copeland Park",
+"dates": {
+"2026-02-15": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f258",
+"name": "London Original Print Fair",
+"pc": "",
+"ll": [
+-0.117442,
+51.511695
+],
+"hours": "14-17 May 2026",
+"web": "https://londonoriginalprintfair.com/exhibitions/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londonoriginalprintfair.com/exhibitions/24-lopf-2026-the-41st-edition-of-the-london-original-print/",
+"seen": "2026-05-14",
+"venue": "Somerset House",
+"dates": {
+"2026-05-14": [],
+"2026-05-15": [],
+"2026-05-16": [],
+"2026-05-17": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f259",
+"name": "Woolwich Contemporary Print Fair",
+"pc": "",
+"ll": [
+0.06999,
+51.49436
+],
+"hours": "10th edition 13-16 Nov 2025; Summer Edition 27-29 Jun 2025",
+"web": "https://www.visitgreenwich.org.uk/whats-on/woolwich-contemporary-print-fair-2025-edition-10-p2275791",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.visitgreenwich.org.uk/whats-on/woolwich-contemporary-print-fair-2025-edition-10-p2275791",
+"seen": "2025-11-13",
+"venue": "The Fireworks Factory, Royal Arsenal (Woolwich Works)",
+"dates": {
+"2025-06-27": [],
+"2025-06-28": [],
+"2025-06-29": [],
+"2025-11-13": [],
+"2025-11-14": [],
+"2025-11-15": [],
+"2025-11-16": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f260",
+"name": "Affordable Art Fair Battersea",
+"pc": "",
+"ll": [
+-0.157058,
+51.479213
+],
+"hours": "Spring 3-7 Mar 2027; Autumn 13-17 Oct 2027 (2026: Spring 4-8 Mar, Autumn 14-18 Oct)",
+"web": "https://affordableartfair.com/fairs/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://affordableartfair.com/fairs/",
+"seen": "2027-03",
+"venue": "Evolution London, Battersea Park",
+"dates": {
+"2026-03-04": [],
+"2026-03-05": [],
+"2026-03-06": [],
+"2026-03-07": [],
+"2026-03-08": [],
+"2026-10-14": [],
+"2026-10-15": [],
+"2026-10-16": [],
+"2026-10-17": [],
+"2026-10-18": [],
+"2027-03-03": [],
+"2027-03-04": [],
+"2027-03-05": [],
+"2027-03-06": [],
+"2027-03-07": [],
+"2027-10-13": [],
+"2027-10-14": [],
+"2027-10-15": [],
+"2027-10-16": [],
+"2027-10-17": []
+},
+"placed": "area",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f261",
+"name": "Affordable Art Fair Hampstead",
+"pc": "",
+"ll": [
+-0.179112,
+51.561015
+],
+"hours": "5-9 May 2027 (2026: 6-10 May)",
+"web": "https://affordableartfair.com/fairs/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://affordableartfair.com/fairs/",
+"seen": "2027-05",
+"venue": "Hampstead Heath",
+"dates": {
+"2026-05-06": [],
+"2026-05-07": [],
+"2026-05-08": [],
+"2026-05-09": [],
+"2026-05-10": [],
+"2027-05-05": [],
+"2027-05-06": [],
+"2027-05-07": [],
+"2027-05-08": [],
+"2027-05-09": []
+},
+"placed": "area",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f262",
+"name": "Independent Label Market London",
+"pc": "",
+"ll": [
+-0.126666,
+51.535798
+],
+"hours": "Sat 9 May 2026",
+"web": "https://www.thevinyldistrict.com/storefront/tvd-radar-independent-label-market-london-returns-to-coal-drops-yard-5-9/",
+"cats": [
+"records"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.thevinyldistrict.com/storefront/tvd-radar-independent-label-market-london-returns-to-coal-drops-yard-5-9/",
+"seen": "2026-05-09",
+"venue": "Coal Drops Yard",
+"dates": {
+"2026-05-09": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f263",
+"name": "Third Man Records Xmas Fair",
+"pc": "",
+"ll": [
+-0.075697,
+51.551045
+],
+"hours": "Sun 14 Dec 2025 11am-5pm; 6 Dec 2026 per Time Out",
+"web": "https://thirdmanstore.co.uk/blogs/news/third-man-records-xmas-fair",
+"cats": [
+"records"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/one-day-christmas-markets-full-list-2026-112726",
+"seen": "2026-12-06",
+"venue": "EartH (upstairs bar), Dalston",
+"dates": {
+"2025-12-14": [
+660,
+1020
+],
+"2026-12-06": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f264",
+"name": "Cafe OTO Winter Fair",
+"pc": "E8 3DL",
+"ll": [
+-0.074947,
+51.546913
+],
+"hours": "Sun 6 Dec 2026, 11am-6pm",
+"web": "https://www.cafeoto.co.uk/events/cafe-oto-winter-fair/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.cafeoto.co.uk/events/cafe-oto-winter-fair/",
+"seen": "2026-12-06",
+"venue": "Cafe OTO",
+"dates": {
+"2026-12-06": [
+660,
+1080
+]
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f265",
+"name": "GLUE Book Fair",
+"pc": "",
+"ll": [
+-0.130952,
+51.506158
+],
+"hours": "Sat 12 Sep 2026 11:00-20:00; Sun 13 Sep 2026",
+"web": "https://ma.to/event/glue-book-fair-12-sep-2026",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ma.to/event/glue-book-fair-12-sep-2026",
+"seen": "2026-09-12",
+"venue": "Institute of Contemporary Arts (ICA)",
+"dates": {
+"2026-09-12": [
+660,
+1200
+],
+"2026-09-13": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f266",
+"name": "Offprint London",
+"pc": "",
+"ll": [
+-0.115147,
+51.512429
+],
+"hours": "15-17 May 2026",
+"web": "https://fadmagazine.com/2026/05/05/offprint-london-2026-180-studios/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://fadmagazine.com/2026/05/05/offprint-london-2026-180-studios/",
+"seen": "2026-05-15",
+"venue": "180 Studios",
+"dates": {
+"2026-05-15": [],
+"2026-05-16": [],
+"2026-05-17": []
+},
+"placed": "venue",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f267",
+"name": "London Spanish Book & Zine Fair",
+"pc": "WC1R 4RL",
+"ll": [
+-0.118311,
+51.519794
+],
+"hours": "Sat 3 Oct 2026, 10:00-16:00",
+"web": "https://www.tickettailor.com/events/londonspanishbookfair/2381998",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/?p=434988",
+"seen": "2026-10-03",
+"venue": "Conway Hall",
+"dates": {
+"2026-10-03": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f268",
+"name": "inQ! Queer Comic Fair",
+"pc": "SE1 9JH",
+"ll": [
+-0.102027,
+51.508264
+],
+"hours": "Sat 26 - Sun 27 Sep 2026, 10:30am-5:30pm",
+"web": "https://www.brokenfrontier.com/inq-2026/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.brokenfrontier.com/inq-2026/",
+"seen": "2026-09-26",
+"venue": "London LGBTQ+ Community Centre",
+"dates": {
+"2026-09-26": [
+630,
+1050
+],
+"2026-09-27": [
+630,
+1050
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f269",
+"name": "Small Publishers Fair",
+"pc": "",
+"ll": [
+-0.118281,
+51.519761
+],
+"hours": "Fri 24 - Sat 25 Oct 2025, 11am-7pm",
+"web": "https://prototypepublishing.co.uk/2025/09/10/small-publishers-fair-2025/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://prototypepublishing.co.uk/2025/09/10/small-publishers-fair-2025/",
+"seen": "2025-10-24",
+"venue": "Conway Hall",
+"dates": {
+"2025-10-24": [
+660,
+1140
+],
+"2025-10-25": [
+660,
+1140
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f270",
+"name": "The Indie Press Fair (Alternative Book Fair London)",
+"pc": "",
+"ll": [
+-0.107163,
+51.549122
+],
+"hours": "Sat 11 Apr 2026, 10am-5pm",
+"web": "https://prototypepublishing.co.uk/2026/03/10/the-indie-press-fair-2026/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://prototypepublishing.co.uk/2026/03/10/the-indie-press-fair-2026/",
+"seen": "2026-04-11",
+"venue": "Islington Central Library",
+"dates": {
+"2026-04-11": [
+600,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f271",
+"name": "The Spotlight Market",
+"pc": "",
+"ll": [
+-0.045837,
+51.555629
+],
+"hours": "27-28 Feb 2026 (Friday evening with food and drinks)",
+"web": "https://theglassmagazine.com/?p=165544",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://theglassmagazine.com/?p=165544",
+"seen": "2026-02-27",
+"venue": "MKII, Clapton",
+"dates": {
+"2026-02-27": [],
+"2026-02-28": []
+},
+"placed": "area",
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f272",
+"name": "The Big Woof",
+"pc": "",
+"ll": [
+-0.126666,
+51.535798
+],
+"hours": "Sat 12 - Sun 13 Sep 2026, 11am-5pm",
+"web": "https://happeningnext.com/event/the-big-woof-2026-eid1ef0kxwad6xa",
+"cats": [],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://happeningnext.com/event/the-big-woof-2026-eid1ef0kxwad6xa",
+"seen": "2026-09-12",
+"venue": "Coal Drops Yard",
+"dates": {
+"2026-09-12": [
+660,
+1020
+],
+"2026-09-13": [
+660,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f273",
+"name": "The Hawk's Nest Christmas Market",
+"pc": "W12 8DF",
+"ll": [
+-0.226904,
+51.503222
+],
+"hours": "13 Dec 2026, closes 6pm (2025: Sun 14 Dec, 1pm-6pm)",
+"web": "https://www.timeout.com/london/things-to-do/the-hawks-nest-christmas-market",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/shopping/christmas-markets-and-fairs-in-london",
+"seen": "2026-12-13",
+"venue": "The Hawk's Nest",
+"dates": {
+"2025-12-14": [
+780,
+1080
+],
+"2026-12-13": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f274",
+"name": "Wick Wonderland at Barge East",
+"pc": "E9 5EN",
+"ll": [
+-0.023109,
+51.542958
+],
+"hours": "Weekends 5-20 Dec 2026 (2025: weekends 6-21 Dec, 12-6pm)",
+"web": "https://www.timeout.com/london/things-to-do/wick-wonderland-at-barge-east",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/shopping/christmas-markets-and-fairs-in-london",
+"seen": "2026-12-05",
+"venue": "Barge East Gardens, Hackney Wick",
+"dates": {
+"2025-12-06": [
+720,
+1080
+],
+"2025-12-07": [
+720,
+1080
+],
+"2025-12-13": [
+720,
+1080
+],
+"2025-12-14": [
+720,
+1080
+],
+"2025-12-20": [
+720,
+1080
+],
+"2025-12-21": [
+720,
+1080
+],
+"2026-12-05": [],
+"2026-12-06": [],
+"2026-12-12": [],
+"2026-12-13": [],
+"2026-12-19": [],
+"2026-12-20": []
+},
+"checked": "2026-12-08",
+"approx": true
+},
+{
+"id": "f275",
+"name": "A TOAST Festive Market",
+"pc": "EC1V 9LP",
+"ll": [
+-0.07831,
+51.527365
+],
+"hours": "10-13 Dec 2026 per Time Out (2025: Fri 5 - Sun 7 Dec)",
+"web": "https://www.toa.st/pages/festive-market",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/shopping/christmas-markets-and-fairs-in-london",
+"seen": "2026-12-10",
+"venue": "Kachette, Shoreditch",
+"dates": {
+"2025-12-05": [],
+"2025-12-06": [],
+"2025-12-07": [],
+"2026-12-10": [],
+"2026-12-11": [],
+"2026-12-12": [],
+"2026-12-13": []
+},
+"checked": "2026-12-08",
+"approx": true
 }
 ]
 }
