@@ -2,6 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Maps in this repo
+
+This repo holds several maps of London, each its own Cloudflare Pages site with its own deploy:
+
+- **FreePark LDN** (parking, the Congestion Charge, travel times, fuel prices; it grew out of the original ldnmap travel-time map): the repo root. Everything below this section is about it. Deploy `deploy.yml` → `freeparkldn.pages.dev`.
+- **LDN Markets** (London's street markets, coloured by whether they're open): `markets/`, with its own notes in `markets/CLAUDE.md`. Deploy `deploy-markets.yml` → `ldnmarkets.pages.dev`, only for changes under `markets/`.
+
+A new map goes in its own folder with its own workflow (copy `deploy-markets.yml`: its own `paths`, Pages project and `paths-ignore` entry in `deploy.yml`), and shares the repo's secrets (`MAPBOX_TOKEN`, `CLOUDFLARE_API_TOKEN`). Root `npm test` runs every map's tests. The dev-first rule below applies to every map.
+
 ## Project Overview
 
 `ldnmap` is a static web app that visualises travel-time isochrones ("how far can you go?") on a Mapbox GL JS map. The page has no build step and no bundler. The one server-side piece is the fuel price lookup's Cloudflare Pages Function (`functions/api/fuel.js`), which has no npm dependencies. `functions/` is never uploaded as static assets.

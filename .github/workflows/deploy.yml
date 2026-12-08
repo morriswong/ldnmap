@@ -3,6 +3,8 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main, dev]
+    # The other maps in this repo deploy on their own (deploy-markets.yml).
+    paths-ignore: ['markets/**', '.github/workflows/deploy-markets.yml']
 
 jobs:
   deploy:
