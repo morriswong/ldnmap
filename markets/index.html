@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LDN Markets · London's markets, and which are open</title>
-<meta name="description" content="Every street market in London on one map: which are open now, this weekend, or on the day you pick.">
-<meta name="theme-color" content="#f4efe4">
+<title>LDN Markets · what's on at London's markets</title>
+<meta name="description" content="London's street markets, makers' fairs, car boots and more: what's on now, today and this weekend.">
+<meta name="theme-color" content="#f3ece0">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>
 // The market list doesn't need the map: start it now, before the stylesheets (an inline script only
@@ -19,42 +19,43 @@ window.__markets = fetch('/data/markets.json?v=__DATA_VERSION__');
 <body>
 <div id="map"></div>
 
-<header class="brand" aria-label="LDN Markets">
-  <span class="brand-awning" aria-hidden="true"></span>
-  <span class="brand-name">LDN <b>Markets</b></span>
-</header>
-
-<aside id="panel" class="panel" aria-label="Markets">
+<aside id="panel" class="panel" aria-label="What's on">
   <button class="sheet-handle" id="sheet-handle" type="button" aria-label="Show more"><span></span></button>
 
-  <div id="list-view">
-    <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" placeholder="Search markets or postcodes" autocomplete="off" aria-label="Search markets or postcodes">
+  <header class="mast">
+    <span class="awning" aria-hidden="true"></span>
+    <div class="mast-row">
+      <span class="brand">LDN <b>Markets</b></span>
+      <button class="icon-btn" id="search-btn" type="button" aria-label="Search markets" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="list-view" class="list-view">
+    <div class="search" id="search" hidden>
+      <input id="q" type="search" placeholder="Market name or postcode" autocomplete="off" aria-label="Search markets by name or postcode">
     </div>
 
-    <div class="when" role="group" aria-label="When">
-      <div class="chips" id="day-chips"></div>
-      <label class="time" id="time-wrap" hidden>
-        <span id="time-label">at</span>
-        <select id="time" aria-label="Time"></select>
-      </label>
+    <nav class="when" id="when" aria-label="When"></nav>
+    <div class="days" id="days" hidden></div>
+
+    <div class="head">
+      <h1 id="headline" aria-live="polite"><span class="n">–</span> on now</h1>
+      <p id="subline" class="subline"></p>
     </div>
 
-    <div class="chips cats" id="cat-chips" role="group" aria-label="What's sold"></div>
+    <nav class="what" id="what" aria-label="What"></nav>
 
-    <div class="list-head">
-      <span id="count" aria-live="polite"></span>
-      <label class="switch"><input type="checkbox" id="open-only"> <span>Open only</span></label>
-    </div>
-    <ul id="list" class="list"></ul>
+    <ol id="list" class="list"></ol>
+    <div id="rest" class="rest"></div>
   </div>
 
   <article id="card" class="card" hidden></article>
 </aside>
 
-<button id="locate" class="fab" type="button" aria-label="Show markets near me">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+<button id="locate" class="fab" type="button" aria-label="Markets near me">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 18-7.5-4-7.5 4z" transform="rotate(45 12 12)"/></svg>
 </button>
 
 <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>

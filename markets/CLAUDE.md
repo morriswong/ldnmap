@@ -7,8 +7,11 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
 (`__MAPBOX_TOKEN__` in `app.js`, filled in by the deploy); Mapbox GL JS v2.15.0.
 
 - `index.html`, `style.css`, `app.js`: the page. No build step, plain scripts. index.html's head starts the
-  `data/markets.json` download before the stylesheets (`window.__markets`). Phone: the panel is a bottom sheet
-  (`setSheet('low' | 'mid' | 'full')`); computer: a panel on the left.
+  `data/markets.json` download before the stylesheets (`window.__markets`). **One question: what's on?** The view is
+  `now` / `today` / `weekend` / `day` (Pick a day, `pickDay` days ahead); `slot(m)` says whether a market is on in it
+  (`now`, `soon` = later today, `day`, or false) and its time line. Only markets that are on are drawn and listed;
+  the rest come back with "Show them too" (`showAll`, grey). Six "what" tabs (`WHAT`; Christmas only in Nov–Dec).
+  Phone: the panel is a bottom sheet (`setSheet('low' | 'mid' | 'full')`); computer: a column on the left.
 - `markets-rules.js`: the opening logic, London time, no DOM (`marketStatus()` → `open` / `later` / `closed` /
   `unknown`, `nextOpening()`, `statusLine()`, `weekRows()`, `patternNote()`). Tested by `tests/markets.test.mjs`
   (`npm test` here or at the root). `markets/package.json` has no `"type": "module"`, so the tests can `require` it.
@@ -23,6 +26,7 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
   that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings
   (`f1`… for found, the GLA's object ids for the rest). Dated fairs go stale: re-check them every few months.
-- Colours are the state: open green, opens later amber, closed grey, unclear a hollow ring. The awning red is the
-  brand only.
+- Look: a printed market programme. Paper and ink, one accent, tomato (`--on`): a solid dot is on, a tomato ring
+  is on later today, small grey dots are what isn't on (only with Show them too). The awning stripe across the top
+  is the brand. Type: Bricolage Grotesque, served from `fonts/` (latin and latin-ext woff2, OFL; never a font CDN).
 - The GLA layer dates from about 2020 and states no licence: the card credits it and says to check the website.

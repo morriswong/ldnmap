@@ -27,6 +27,7 @@ jobs:
           mkdir site
           cp index.html style.css app.js markets-rules.js favicon.svg _headers site/
           cp -r data site/data
+          cp -r fonts site/fonts
 
       # Versions in the URLs, so _headers can let browsers keep the files. A placeholder left
       # behind would be cached for good, so the deploy stops instead.
