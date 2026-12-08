@@ -2,5 +2,5 @@
   "name": "ldnmarkets",
   "private": true,
   "description": "LDN Markets: London's street markets on a map. Plain scripts (not ES modules), so the tests can require markets-rules.js.",
-  "scripts": { "test": "node --test tests/" }
+  "scripts": { "test": "node --test tests/*.test.mjs" }
 }
