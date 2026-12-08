@@ -1,0 +1,36 @@
+# LDN Markets (markets/)
+
+Every London street market on one map, coloured by whether it's open now or at a day and time picked.
+Its own Cloudflare Pages site (`ldnmarkets`: `main` → ldnmarkets.pages.dev, `dev` → dev.ldnmarkets.pages.dev),
+deployed by `.github/workflows/deploy-markets.yml` for changes under `markets/`. The repo-wide rules in the root
+CLAUDE.md hold here too: dev first, the user confirms on a real phone before main; never commit a real Mapbox token
+(`__MAPBOX_TOKEN__` in `app.js`, filled in by the deploy); Mapbox GL JS v2.15.0.
+
+- `index.html`, `style.css`, `app.js`: the page, built from concept A of the design canvas
+  (claude.ai/artifact/Wq5ZsRAmwakaPTrqBTDAcJ, page "A, developed"). No build step, plain scripts. index.html's head
+  starts `data/markets.json` before the stylesheets (`window.__markets`). **The map is the page.** Only markets on in
+  the view get pins (`onAll`, from `onLine(m)`; view `now` / `today` / `weekend` / `day` + `pickDay`, filter `what`);
+  the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
+  else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
+  selected pin opens details. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
+  (a sheet over the map on a phone, the left column on a computer). A computer also gets a floating column (count,
+  the three time buttons, the card, the nearby list) and map padding on the left so "nearest" is what you see.
+  Rules from the canvas: never more than ~10 named pins; one control on the map; tomato means on; fairs & pop-ups
+  carry an ink ring and their kind on the card.
+- `markets-rules.js`: the opening logic, London time, no DOM (`marketStatus()` → `open` / `later` / `closed` /
+  `unknown`, `nextOpening()`, `statusLine()`, `weekRows()`, `patternNote()`). Tested by `tests/markets.test.mjs`
+  (`npm test` here or at the root). `markets/package.json` has no `"type": "module"`, so the tests can `require` it.
+- `data/markets.json`: built by `python3 tools/build_markets.py` from the Greater London Authority's street
+  markets layer (the data behind maps.london.gov.uk/street-markets). Each market: `days` (`"0"` Sunday … `"6"`,
+  `[open, close]` minutes), `weeks` (null, or weeks of the month: 1-4, -1 last, -2 second to last), `months`
+  (null or 1-12), `sure`. **Never guess hours:** wording the build can't read ("See website", "Monthly",
+  "every 2nd Saturday", or no times) is `sure: false`, shown as "Hours unclear · check the website".
+- `data/found.json`: independent and organiser-run markets and fairs (makers, plants, vintage, car boots, Christmas…)
+  found by web research on 2026-12-08, kept by hand; the raw research with every source is in `data/research/`. Same
+  fields plus `dates` (`{"YYYY-MM-DD": [open, close]}`, `[]` = that day, times not listed), `range` (`[from, to]`
+  for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
+  that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings
+  (`f1`… for found, the GLA's object ids for the rest). Dated fairs go stale: re-check them every few months.
+- Look: paper and ink with one accent, tomato (`--on`): a pin is on; fairs & pop-ups have an ink ring. The awning
+  stripe is the brand mark. Type: Bricolage Grotesque, served from `fonts/` (latin and latin-ext woff2, OFL; never a font CDN).
+- The GLA layer dates from about 2020 and states no licence: the card credits it and says to check the website.

@@ -1,0 +1,7893 @@
+{
+"note": "Independent and organiser-run markets found by web research on 2026-12-08 (sources in each entry). Edit by hand; build_markets.py merges this into markets.json.",
+"markets": [
+{
+"id": "f1",
+"name": "A Taste of KERB on the South Bank (National Theatre)",
+"pc": "",
+"ll": [
+-0.11453,
+51.507039
+],
+"hours": "Seasonal, from Thu 16 April 2026: Mon-Tue 4pm-10pm, Wed-Sat 12pm-10pm, Sun 12pm-8pm",
+"web": "https://www.nationaltheatre.org.uk/your-visit/eat-and-drink/kerb-food-market-on-the-south-bank",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+960,
+1320
+],
+"2": [
+960,
+1320
+],
+"3": [
+720,
+1320
+],
+"4": [
+720,
+1320
+],
+"5": [
+720,
+1320
+],
+"6": [
+720,
+1320
+],
+"0": [
+720,
+1200
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.skiddle.com/news/all/New-riverside-food-market-opens-next-to-Londons-National-Theatre-/61576/",
+"seen": "2026-04-16",
+"venue": "Riverside next to the National Theatre, South Bank",
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f2",
+"name": "ABA Chelsea Rare Book Fair",
+"pc": "SW3 5EE",
+"ll": [
+-0.168171,
+51.487472
+],
+"hours": "30 Oct 2026 2pm-7pm; 31 Oct 2026 11am-5pm",
+"web": "https://www.chelseabookfair.com/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://aba.org.uk/aba-bookfairs/chelsea-rare-book-fair-2",
+"seen": "2026-10-31",
+"venue": "Chelsea Old Town Hall",
+"dates": {
+"2026-10-30": [
+840,
+1140
+],
+"2026-10-31": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f3",
+"name": "Adams Antiques Fair",
+"pc": "SW1P 2PB",
+"ll": [
+-0.134544,
+51.494361
+],
+"hours": "One Sunday a month, 10am-4:30pm",
+"web": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-13",
+"venue": "Royal Horticultural Halls, Lindley Hall",
+"dates": {
+"2026-09-13": [
+600,
+990
+],
+"2026-10-04": [
+600,
+990
+],
+"2026-11-01": [
+600,
+990
+],
+"2026-12-13": [
+600,
+990
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f4",
+"name": "Albany Park Bazaar",
+"pc": "",
+"ll": [
+-0.040273,
+51.663785
+],
+"hours": "Last Sunday of every month, 11am-4pm (first on 26 April 2026)",
+"web": "https://enfielddispatch.co.uk/new-monthly-bazaar-launching-this-weekend-in-enfield-wash/",
+"cats": [
+"community"
+],
+"days": {
+"0": [
+660,
+960
+]
+},
+"weeks": [
+-1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://enfielddispatch.co.uk/new-monthly-bazaar-launching-this-weekend-in-enfield-wash/",
+"seen": "2026-04-26",
+"venue": "Albany Park, Enfield Wash",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f5",
+"name": "Angel Christmas Fair (Candid Arts Trust)",
+"pc": "EC1V 1NQ",
+"ll": [
+-0.105053,
+51.532224
+],
+"hours": "Opening Fri 11 Dec 2026 17:00-21:00; Sat 12 and Sun 13 Dec 2026 11:00-18:00",
+"web": "https://www.candidarts.com",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/angel-christmas-fair-2026",
+"seen": "2026-12-13",
+"venue": "Candid Galleries (Candid Arts Centre)",
+"dates": {
+"2026-12-11": [
+1020,
+1260
+],
+"2026-12-12": [
+660,
+1080
+],
+"2026-12-13": [
+660,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f6",
+"name": "Artisans at Headstone Museum (Duck Pond Market Harrow)",
+"pc": "HA2 6PX",
+"ll": [
+-0.352699,
+51.593693
+],
+"hours": "Occasional dates: 25 October 2026; 13 December 2026 10am-3pm",
+"web": "https://duckpondmarket.squarespace.com/harrow",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://duckpondmarket.squarespace.com/harrow",
+"seen": "2026-12-13",
+"venue": "The Great Barn, Headstone Manor & Museum",
+"dates": {
+"2026-08-31": [],
+"2026-10-25": [],
+"2026-12-13": [
+600,
+900
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f7",
+"name": "Beckenham Place Park Food and Farmers' Market",
+"pc": "BR3 1SY",
+"ll": [
+-0.017304,
+51.420314
+],
+"hours": "Every Sunday 10am-3pm",
+"web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"cats": [
+"farmers"
+],
+"days": {
+"0": [
+600,
+900
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"seen": "2026-09",
+"venue": "Beckenham Place Park (by the Mansion)",
+"checked": "2026-12-08"
+},
+{
+"id": "f8",
+"name": "Bexley Antiques & Collectors Fair",
+"pc": "DA5 1AA",
+"ll": [
+0.150017,
+51.44178
+],
+"hours": "Sundays 10am-2:30pm (early bird 9:30am): 27 Sep, 18 Oct, 22 Nov 2026",
+"web": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"seen": "2026-11-22",
+"venue": "Freemantle Hall",
+"dates": {
+"2026-09-27": [
+600,
+870
+],
+"2026-10-18": [
+600,
+870
+],
+"2026-11-22": [
+600,
+870
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f9",
+"name": "Birchmere Park Boot Sale",
+"pc": "SE28 8EZ",
+"ll": [
+0.113641,
+51.501615
+],
+"hours": "Every Saturday all year (not bank holidays), from 7am, closes around 2pm",
+"web": "https://www.facebook.com/p/Birchmere-Park-Bootsale-100089818700980/",
+"cats": [
+"carboot"
+],
+"days": {
+"6": [
+420,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/birchmere-park-boot-sale/",
+"seen": "2026-11-30",
+"venue": "Birchmere Park, Southwood Road, Thamesmead",
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f10",
+"name": "Black Culture Market (Spring edition)",
+"pc": "SW9 8FR",
+"ll": [
+-0.115722,
+51.464114
+],
+"hours": "Saturday 28 February and Sunday 1 March 2026, 11am-5pm",
+"web": "https://blackculturemarket.co.uk/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londontheinside.com/black-culture-market-returns/",
+"seen": "2026-03-01",
+"venue": "Downstairs at The Department Store, Brixton",
+"dates": {
+"2026-02-28": [
+660,
+1020
+],
+"2026-03-01": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f11",
+"name": "Black Culture Market (Summer Market)",
+"pc": "SW2 1RW",
+"ll": [
+-0.116872,
+51.460662
+],
+"hours": "Sat 11 and Sun 12 July 2026, 12:00-17:00",
+"web": "https://blackculturemarket.co.uk/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.designmynight.com/london/whats-on/pop-up/black-culture-market-summer-market-july",
+"seen": "2026-07-12",
+"venue": "Assembly Hall, Lambeth Town Hall",
+"dates": {
+"2026-07-11": [
+720,
+1020
+],
+"2026-07-12": [
+720,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f12",
+"name": "Bloomsbury Book Fair",
+"pc": "WC1N 1HT",
+"ll": [
+-0.125069,
+51.523724
+],
+"hours": "Monthly Sundays 9:30am-3pm: 13 Dec 2026 (Christmas fair); 2027: 17 Jan, 14 Feb, 14 Mar, 11 Apr, 9 May, 13 Jun, 11 Jul, 19 Sep, 10 Oct",
+"web": "https://etcfairs.com/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://etcfairs.com/ephemera-fairs",
+"seen": "2027-10-10",
+"venue": "Holiday Inn Bloomsbury",
+"dates": {
+"2026-12-13": [
+570,
+900
+],
+"2027-01-17": [
+570,
+900
+],
+"2027-02-14": [
+570,
+900
+],
+"2027-03-14": [
+570,
+900
+],
+"2027-04-11": [
+570,
+900
+],
+"2027-05-09": [
+570,
+900
+],
+"2027-06-13": [
+570,
+900
+],
+"2027-07-11": [
+570,
+900
+],
+"2027-09-19": [
+570,
+900
+],
+"2027-10-10": [
+570,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f13",
+"name": "Bootyfull Car Boot (Kentish Town)",
+"pc": "NW5",
+"ll": [
+-0.150527,
+51.558982
+],
+"hours": "Sundays; vendors 10am, public 11am-2pm; winter break after 13 December 2026, reopens 7 February 2027",
+"web": "https://www.bootyfullcarboot.com",
+"cats": [
+"carboot"
+],
+"days": {
+"0": [
+660,
+840
+]
+},
+"weeks": null,
+"months": [
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"sure": true,
+"src": "found",
+"source": "https://www.bootyfullcarboot.com",
+"seen": "2026-12-13",
+"venue": "William Ellis School, Highgate Road (entrance opposite Croftdown Road)",
+"dates": {
+"2026-12-13": [
+660,
+840
+],
+"2027-02-07": [
+660,
+840
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f14",
+"name": "Brockley Market",
+"pc": "SE4 1UT",
+"ll": [
+-0.025911,
+51.46822
+],
+"hours": "Saturdays 10am-2pm",
+"web": "https://www.brockleymarket.com/",
+"cats": [
+"streetfood"
+],
+"days": {
+"6": [
+600,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"seen": "2026-09",
+"venue": "Lewisham College car park",
+"checked": "2026-12-08"
+},
+{
+"id": "f15",
+"name": "Brockwell Park Community Greenhouses Spring Community Celebration (plant sale)",
+"pc": "SE24 9BN",
+"ll": [
+-0.108826,
+51.449498
+],
+"hours": "Sunday 3 May 2026, 1pm-4pm (plant sale with community stalls)",
+"web": "https://www.brockwellgreenhouses.org.uk/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.brockwellgreenhouses.org.uk/?p=73672",
+"seen": "2026-05-03",
+"venue": "Brockwell Park Community Greenhouses",
+"dates": {
+"2026-05-03": [
+780,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f16",
+"name": "Capital Antique Market Pimlico",
+"pc": "SW1V 3AT",
+"ll": [
+-0.137173,
+51.48818
+],
+"hours": "First and third Saturday of each month, buyers 10am-3pm (free entry)",
+"web": "https://capitalantiquemarket.com/",
+"cats": [
+"antiques"
+],
+"days": {
+"6": [
+600,
+900
+]
+},
+"weeks": [
+1,
+3
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-05",
+"venue": "The Pimlico Academy (Chichester St entrance)",
+"dates": {
+"2026-09-05": [
+600,
+900
+],
+"2026-09-19": [
+600,
+900
+],
+"2026-10-03": [
+600,
+900
+],
+"2026-10-17": [
+600,
+900
+],
+"2026-11-07": [
+600,
+900
+],
+"2026-11-21": [
+600,
+900
+],
+"2026-12-05": [
+600,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f17",
+"name": "Capital Car Boot Sale",
+"pc": "SW1V 3AT",
+"ll": [
+-0.137173,
+51.48818
+],
+"hours": "Every Sunday all year, plus the first two Saturdays of each month; buyers from 10am (sellers' indoor unloading 9:15-9:40am), until about 2:30pm. Not on Easter, Christmas, New Year or the last August bank holiday",
+"web": "https://www.capitalcarboot.com/",
+"cats": [
+"carboot"
+],
+"days": {
+"0": [
+600,
+870
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.capitalcarboot.com/",
+"seen": "2026-12",
+"venue": "The Pimlico Academy, Chichester Street entrance, Lupus Street, Pimlico",
+"dates": {
+"2026-12-05": [
+600,
+870
+],
+"2026-12-12": [
+600,
+870
+],
+"2027-01-02": [
+600,
+870
+],
+"2027-01-09": [
+600,
+870
+],
+"2027-02-06": [
+600,
+870
+],
+"2027-02-13": [
+600,
+870
+],
+"2027-03-06": [
+600,
+870
+],
+"2027-03-13": [
+600,
+870
+],
+"2027-04-03": [
+600,
+870
+],
+"2027-04-10": [
+600,
+870
+],
+"2027-05-01": [
+600,
+870
+],
+"2027-05-08": [
+600,
+870
+],
+"2027-06-05": [
+600,
+870
+],
+"2027-06-12": [
+600,
+870
+],
+"2027-07-03": [
+600,
+870
+],
+"2027-07-10": [
+600,
+870
+],
+"2027-08-07": [
+600,
+870
+],
+"2027-08-14": [
+600,
+870
+],
+"2027-09-04": [
+600,
+870
+],
+"2027-09-11": [
+600,
+870
+],
+"2027-10-02": [
+600,
+870
+],
+"2027-10-09": [
+600,
+870
+],
+"2027-11-06": [
+600,
+870
+],
+"2027-11-13": [
+600,
+870
+],
+"2027-12-04": [
+600,
+870
+],
+"2027-12-11": [
+600,
+870
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f18",
+"name": "Catford Food Market",
+"pc": "SE6 4FD",
+"ll": [
+-0.025648,
+51.444637
+],
+"hours": "Last Sunday of the month, 10am-4pm",
+"web": "https://lewisham.gov.uk/articles/news/south-east-london-markets-you-need-to-check-out-this-summer",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+600,
+960
+]
+},
+"weeks": [
+-1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://lewisham.gov.uk/articles/news/south-east-london-markets-you-need-to-check-out-this-summer",
+"seen": "2026-07-30",
+"venue": "Adenmore Road, by Catford Bridge station",
+"dates": {
+"2026-12-27": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f19",
+"name": "celebrASIA",
+"pc": "",
+"ll": [
+-0.144582,
+51.481774
+],
+"hours": "Fri 11 - Sun 13 September 2026",
+"web": "https://batterseapowerstation.co.uk/celebrasia/",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://batterseapowerstation.co.uk/news/celebrasia-returns-to-bps-this-september-for-its-biggest-celebration-yet/",
+"seen": "2026-09-13",
+"venue": "Battersea Power Station",
+"dates": {
+"2026-09-11": [],
+"2026-09-12": [],
+"2026-09-13": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f20",
+"name": "Chelsea Art Market",
+"pc": "SW3 4LY",
+"ll": [
+-0.159461,
+51.491293
+],
+"hours": "Sundays several times a year, 11am-4pm (2026: 26 Apr, 14 Jun, 22 Nov)",
+"web": "https://openartspaces.substack.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kingsroad.co.uk/?p=8065",
+"seen": "2026-11-22",
+"venue": "Duke of York Square",
+"dates": {
+"2026-04-26": [
+660,
+960
+],
+"2026-06-14": [
+660,
+960
+],
+"2026-11-22": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f21",
+"name": "Chelsea Physic Garden Plant Festival",
+"pc": "SW3 4HS",
+"ll": [
+-0.163343,
+51.484303
+],
+"hours": "Saturday 2 May 2026, 10am-5pm",
+"web": "https://www.chelseaphysicgarden.co.uk/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.gardenerscompany.org.uk/news/chelsea-physic-garden-plant-festival-2026/",
+"seen": "2026-05-02",
+"venue": "Chelsea Physic Garden",
+"dates": {
+"2026-05-02": [
+600,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f22",
+"name": "Chiswick Car Boot Sale",
+"pc": "W4 3UN",
+"ll": [
+-0.259805,
+51.481907
+],
+"hours": "First Sunday of every month except January, 6:30am-12:30pm",
+"web": "https://chiswickcarbootsale.com",
+"cats": [
+"carboot"
+],
+"days": {
+"0": [
+390,
+750
+]
+},
+"weeks": [
+1
+],
+"months": [
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"sure": true,
+"src": "found",
+"source": "https://chiswickcarbootsale.com",
+"seen": "2027-08-01",
+"venue": "Chiswick School (walk-in sellers via the Burlington Lane entrance)",
+"dates": {
+"2027-02-07": [
+390,
+750
+],
+"2027-03-07": [
+390,
+750
+],
+"2027-04-04": [
+390,
+750
+],
+"2027-05-02": [
+390,
+750
+],
+"2027-06-06": [
+390,
+750
+],
+"2027-07-04": [
+390,
+750
+],
+"2027-08-01": [
+390,
+750
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f23",
+"name": "Chiswick Cheese Market",
+"pc": "W4 2DR",
+"ll": [
+-0.257176,
+51.492291
+],
+"hours": "Every third Sunday of the month 9.30am-3pm",
+"web": "https://chiswickcheesemarket.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+570,
+900
+]
+},
+"weeks": [
+3
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://chiswickcheesemarket.uk/visit-us/",
+"seen": "2026-12",
+"venue": "The Old Market Place",
+"dates": {
+"2026-12-20": [
+570,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f24",
+"name": "Chiswick Duck Pond Market",
+"pc": "W4 2RP",
+"ll": [
+-0.257355,
+51.486097
+],
+"hours": "1st Sunday of every month, 10am-4pm; Christmas market 19-24 December 2026",
+"web": "https://duckpondmarket.squarespace.com/chiswick",
+"cats": [
+"makers"
+],
+"days": {
+"0": [
+600,
+960
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://duckpondmarket.squarespace.com/chiswick",
+"seen": "2026-12",
+"venue": "Chiswick House & Gardens, Burlington Lane, Chiswick",
+"dates": {
+"2026-12-19": [],
+"2026-12-20": [],
+"2026-12-21": [],
+"2026-12-22": [],
+"2026-12-23": [],
+"2026-12-24": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f25",
+"name": "Chiswick Flower Market",
+"pc": "W4 2DR",
+"ll": [
+-0.257176,
+51.492291
+],
+"hours": "First Sunday of each month, February to December (no January market); 9am-4pm May-Sep, 9am-3:30pm Oct-Apr",
+"web": "https://www.chiswickflowermarket.com/",
+"cats": [
+"plants"
+],
+"days": {
+"0": [
+540,
+960
+]
+},
+"weeks": [
+1
+],
+"months": [
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"sure": true,
+"src": "found",
+"source": "https://www.chiswickflowermarket.com/",
+"seen": "2027-02-07",
+"venue": "Old Market Place, Chiswick High Road",
+"dates": {
+"2027-02-07": [
+540,
+930
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f26",
+"name": "Christmas in Leicester Square",
+"pc": "",
+"ll": [
+-0.128969,
+51.510174
+],
+"hours": "31 Oct 2026 to 3 Jan 2027, 10am-10pm",
+"web": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+600,
+1320
+],
+"1": [
+600,
+1320
+],
+"2": [
+600,
+1320
+],
+"3": [
+600,
+1320
+],
+"4": [
+600,
+1320
+],
+"5": [
+600,
+1320
+],
+"6": [
+600,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-10-31",
+"venue": "Leicester Square, around the Skate Leicester Square ice rink",
+"range": [
+"2026-10-31",
+"2027-01-03"
+],
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f27",
+"name": "Christmas Independent Jewellers' Market, Walthamstow",
+"pc": "E17 6AL",
+"ll": [
+-0.041521,
+51.590109
+],
+"hours": "Sun 29 Nov 2026",
+"web": "https://thewrittencorner.substack.com/p/free-christmas-markets-and-creative",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://thewrittencorner.substack.com/p/free-christmas-markets-and-creative",
+"seen": "2026-11-29",
+"venue": "Big Penny Social",
+"dates": {
+"2026-11-29": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f28",
+"name": "Cockpit Winter Open Studios, Bloomsbury",
+"pc": "WC1N 2NP",
+"ll": [
+-0.116456,
+51.521437
+],
+"hours": "26-29 Nov 2026 (Thu preview; Fri 12-8pm, Sat-Sun 12-6pm)",
+"web": "https://cockpitstudios.org",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://cockpitstudios.org/open-studios-faq-2024/",
+"seen": "2026-11-29",
+"venue": "Cockpit Bloomsbury",
+"dates": {
+"2026-11-26": [],
+"2026-11-27": [
+720,
+1200
+],
+"2026-11-28": [
+720,
+1080
+],
+"2026-11-29": [
+720,
+1080
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f29",
+"name": "Cockpit Winter Open Studios, Deptford",
+"pc": "SE8",
+"ll": [
+-0.020706,
+51.478539
+],
+"hours": "4-6 Dec 2026 (IanVisits gives Sat 5-Sun 6 Dec, 12-6pm)",
+"web": "https://cockpitstudios.org",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://cockpitstudios.org/open-studios-faq-2024/",
+"seen": "2026-12-06",
+"venue": "Cockpit Deptford",
+"dates": {
+"2026-12-04": [],
+"2026-12-05": [
+720,
+1080
+],
+"2026-12-06": [
+720,
+1080
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f30",
+"name": "Corner Corner (KERB street food)",
+"pc": "SE16 7LL",
+"ll": [
+-0.046937,
+51.495399
+],
+"hours": "Open every day from 8am: Sun-Thu 8am-8pm, Fri-Sat 8am-10pm",
+"web": "https://cornercorner.com/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+480,
+1200
+],
+"1": [
+480,
+1200
+],
+"2": [
+480,
+1200
+],
+"3": [
+480,
+1200
+],
+"4": [
+480,
+1200
+],
+"5": [
+480,
+1320
+],
+"6": [
+480,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://cornercorner.com/",
+"seen": "2026-08",
+"venue": "Corner Corner, Canada Water",
+"checked": "2026-12-08"
+},
+{
+"id": "f31",
+"name": "Courtyard Market",
+"pc": "N6 5QG",
+"ll": [
+-0.138901,
+51.573359
+],
+"hours": "Sundays 11am-4pm, roughly monthly (e.g. 16 Nov and 14 Dec 2025, 15 Mar 2026 Spring Makers' Market, 12 Apr 2026 Vintage and Upcycled Market)",
+"web": "https://iloven2.co.uk/category/events/dirthouse",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://iloven2.co.uk/vintage-and-upcycled-market/",
+"seen": "2026-04-12",
+"venue": "Community Collective Space, St Augustine's Church Hall",
+"dates": {
+"2025-11-16": [
+660,
+960
+],
+"2025-12-14": [
+660,
+960
+],
+"2026-03-15": [
+660,
+960
+],
+"2026-04-12": [
+660,
+960
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f32",
+"name": "Covent Garden Christmas Market",
+"pc": "",
+"ll": [
+-0.121807,
+51.512008
+],
+"hours": "12 Nov 2026 to 2 Jan 2027; Mon-Sat 10am-9pm, Sun from 12 to 5pm (Time Out writes \"12am-5pm\")",
+"web": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+720,
+1020
+],
+"1": [
+600,
+1260
+],
+"2": [
+600,
+1260
+],
+"3": [
+600,
+1260
+],
+"4": [
+600,
+1260
+],
+"5": [
+600,
+1260
+],
+"6": [
+600,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-12",
+"venue": "Covent Garden Piazza",
+"range": [
+"2026-11-12",
+"2027-01-02"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f33",
+"name": "Crafts Council Makers Market",
+"pc": "N1 9BY",
+"ll": [
+-0.108518,
+51.5321
+],
+"hours": "21-22 Nov 2026, 11am-5pm",
+"web": "https://www.craftscouncil.org.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.craftscouncil.org.uk/whats-on/crafts-council-makers-market-nov-2026",
+"seen": "2026-11-22",
+"venue": "Crafts Council Gallery",
+"dates": {
+"2026-11-21": [
+660,
+1020
+],
+"2026-11-22": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f34",
+"name": "Crafty Fox Christmas Market at RSA House",
+"pc": "WC2N 6EZ",
+"ll": [
+-0.122718,
+51.509397
+],
+"hours": "Sat 5 Dec 2026 11:00-17:00",
+"web": "https://www.craftyfoxmarket.co.uk",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.craftyfoxmarket.co.uk/market-dates",
+"seen": "2026-12-05",
+"venue": "RSA House",
+"dates": {
+"2026-12-05": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f35",
+"name": "Crafty Fox Market at The British Library",
+"pc": "NW1 2DB",
+"ll": [
+-0.126989,
+51.529987
+],
+"hours": "Sat 9-Sun 10 May 2026 11:00-17:00; Sat 14-Sun 15 Nov 2026 10:00-16:00",
+"web": "https://www.craftyfoxmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.craftyfoxmarket.co.uk/market-dates",
+"seen": "2026-11-15",
+"venue": "The British Library",
+"dates": {
+"2026-05-09": [
+660,
+1020
+],
+"2026-05-10": [
+660,
+1020
+],
+"2026-11-14": [
+600,
+960
+],
+"2026-11-15": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f36",
+"name": "Crafty Fox Market, King's Cross",
+"pc": "N1C 4AA",
+"ll": [
+-0.124919,
+51.536141
+],
+"hours": "Seasonal weekends 11:00-17:00: Spring 11-12 Apr, Summer 19 Jul, Christmas 6 Dec and 12-13 Dec 2026",
+"web": "https://www.craftyfoxmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.craftyfoxmarket.co.uk/market-dates",
+"seen": "2026-12-13",
+"venue": "The Crossing, Granary Square, King's Cross",
+"dates": {
+"2026-04-11": [
+660,
+1020
+],
+"2026-04-12": [
+660,
+1020
+],
+"2026-07-19": [
+660,
+1020
+],
+"2026-12-06": [
+660,
+1020
+],
+"2026-12-12": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f37",
+"name": "Crafty Fox Samples & Seconds Sale at the National Theatre",
+"pc": "SE1 9PX",
+"ll": [
+-0.11406,
+51.506866
+],
+"hours": "Sun 16 Aug 2026 10:00-16:00",
+"web": "https://www.craftyfoxmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.craftyfoxmarket.co.uk/market-dates",
+"seen": "2026-08-16",
+"venue": "National Theatre",
+"dates": {
+"2026-08-16": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f38",
+"name": "CRATE St James Street Sunday Makers Market",
+"pc": "E17",
+"ll": [
+-0.032392,
+51.580622
+],
+"hours": "First Sunday of each month, 11am-4pm (from 5 April 2026)",
+"web": "https://walthamforestecho.co.uk/2026/03/27/monthly-sunday-artisan-market-to-launch-at-crate-st-james-street/",
+"cats": [
+"makers"
+],
+"days": {
+"0": [
+660,
+960
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://walthamforestecho.co.uk/2026/03/27/monthly-sunday-artisan-market-to-launch-at-crate-st-james-street/",
+"seen": "2026-04-05",
+"venue": "CRATE St James Street, Walthamstow",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f39",
+"name": "Crook Log Leisure Centre Antiques & Collectors Fair",
+"pc": "DA7 4HH",
+"ll": [
+0.124527,
+51.460249
+],
+"hours": "Sundays: 4 Oct 2026, 10 Jan 2027",
+"web": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"seen": "2027-01-10",
+"venue": "Crook Log Leisure Centre",
+"dates": {
+"2026-10-04": [],
+"2027-01-10": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f40",
+"name": "Crystal Palace Car Boot Sale",
+"pc": "SE19 2GA",
+"ll": [
+-0.070997,
+51.420617
+],
+"hours": "Every Wednesday, 7am-12pm (winter season; reopened from 4 November 2026)",
+"web": "https://www.crystalpalaceboot.co.uk/",
+"cats": [
+"carboot"
+],
+"days": {
+"3": [
+420,
+720
+]
+},
+"weeks": null,
+"months": [
+11,
+12,
+1,
+2,
+3,
+4,
+5,
+6
+],
+"sure": true,
+"src": "found",
+"source": "https://www.crystalpalaceboot.co.uk/",
+"seen": "2026-11-04",
+"venue": "Crystal Palace Coach Park, off Anerley Hill, Crystal Palace Park",
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f41",
+"name": "Curated Makers Christmas Market, Battersea Power Station",
+"pc": "",
+"ll": [
+-0.144582,
+51.481774
+],
+"hours": "Sat 5 Dec to Tue 22 Dec 2026; Mon-Sat 11am-8pm, Sun 11am-6pm",
+"web": "https://batterseapowerstation.co.uk/christmas",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1080
+],
+"1": [
+660,
+1200
+],
+"2": [
+660,
+1200
+],
+"3": [
+660,
+1200
+],
+"4": [
+660,
+1200
+],
+"5": [
+660,
+1200
+],
+"6": [
+660,
+1200
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://batterseapowerstation.co.uk/events/curated-makers-christmas-market/",
+"seen": "2026-12-05",
+"venue": "Battersea Power Station, inside the Riverside Walk entrance, Ground and Upper Ground floors",
+"range": [
+"2026-12-05",
+"2026-12-22"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f42",
+"name": "Cutty Sark Street Food Market",
+"pc": "SE10 9HT",
+"ll": [
+-0.009594,
+51.483529
+],
+"hours": "Friday to Sunday throughout the year, 10am-6pm (closes for some major events on the Gardens)",
+"web": "https://greenwichmarket.london",
+"cats": [
+"streetfood"
+],
+"days": {
+"5": [
+600,
+1080
+],
+"6": [
+600,
+1080
+],
+"0": [
+600,
+1080
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.visitgreenwich.org.uk/whats-on/cutty-sark-street-food-market-p2505481",
+"seen": "2026",
+"venue": "Cutty Sark Gardens, Greenwich",
+"checked": "2026-12-08"
+},
+{
+"id": "f43",
+"name": "Devonshire Square Markets, Palmers Green",
+"pc": "N13",
+"ll": [
+-0.108578,
+51.619377
+],
+"hours": "2026 programme: 11 Apr (Spring Awakening), 9 May (Bank Holiday Market), 13 Jun (Fresh Produce), 12 Sep (Artisan), 31 Oct (Halloween), 12 Dec (Christmas Market)",
+"web": "https://www.pgweb.uk/planning-all-subjects/pg-town-centre-improvements/4325-events-agency-to-take-over-running-devonshire-square-markets",
+"cats": [
+"community"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.pgweb.uk/planning-all-subjects/pg-town-centre-improvements/4325-events-agency-to-take-over-running-devonshire-square-markets",
+"seen": "2026-12-12",
+"venue": "Devonshire Square, Palmers Green town centre",
+"dates": {
+"2026-04-11": [],
+"2026-05-09": [],
+"2026-06-13": [],
+"2026-09-12": [],
+"2026-10-31": [],
+"2026-12-12": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f44",
+"name": "Duck Pond Market Artisans at Headstone Manor",
+"pc": "HA2 6PX",
+"ll": [
+-0.352699,
+51.593693
+],
+"hours": "Sun 13 Dec 2026, 10:00-15:00",
+"web": "https://www.duckpondmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://mrktmap.uk/event/headstone-manor-christmas-market-2026",
+"seen": "2026-12-13",
+"venue": "Headstone Manor & Museum",
+"dates": {
+"2026-12-13": [
+600,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f45",
+"name": "Duck Pond Market at Chiswick House & Gardens",
+"pc": "W4 2RP",
+"ll": [
+-0.257355,
+51.486097
+],
+"hours": "First Sunday of each month 10:00-16:00; Festive Market Sat 5, Sun 6, and Sat 19-Thu 24 Dec 2026, 10am-4pm",
+"web": "https://www.duckpondmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {
+"0": [
+600,
+960
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.inhounslow.com/events/event/49/duck-pond-market-at-chiswick-house-gardens",
+"seen": "2026-12-24",
+"venue": "Chiswick House & Gardens (forecourt)",
+"dates": {
+"2026-12-05": [
+600,
+960
+],
+"2026-12-06": [
+600,
+960
+],
+"2026-12-19": [
+600,
+960
+],
+"2026-12-20": [
+600,
+960
+],
+"2026-12-21": [
+600,
+960
+],
+"2026-12-22": [
+600,
+960
+],
+"2026-12-23": [
+600,
+960
+],
+"2026-12-24": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f46",
+"name": "Duck Pond Market at Pitzhanger Manor",
+"pc": "W5 5EQ",
+"ll": [
+-0.307092,
+51.510908
+],
+"hours": "Sun 26 Apr 2026, 10am-4pm (special spring edition)",
+"web": "https://www.duckpondmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.pitzhanger.org.uk/whatson/duck-pond-market/",
+"seen": "2026-04-26",
+"venue": "Pitzhanger Manor & Gallery (front garden and walled kitchen garden)",
+"dates": {
+"2026-04-26": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f47",
+"name": "Duck Pond Market Christmas in Gunnersbury Park",
+"pc": "",
+"ll": [
+-0.29012,
+51.496361
+],
+"hours": "13 December 2026, 10am-4pm",
+"web": "https://duckpondmarket.squarespace.com/",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://duckpondmarket.squarespace.com/",
+"seen": "2026-12-13",
+"venue": "Gunnersbury Park",
+"dates": {
+"2026-12-13": [
+600,
+960
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f48",
+"name": "Duck Pond Market Highgate Extraordinary Artisans",
+"pc": "N6",
+"ll": [
+-0.149807,
+51.57008
+],
+"hours": "Winter edition Sat 12-Sun 13 Dec 2026, 11:00-17:00",
+"web": "https://www.duckpondmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://mrktmap.uk/event/highgate-extraordinary-artisans-winter-2026",
+"seen": "2026-12-13",
+"venue": "Highgate Village",
+"dates": {
+"2026-12-12": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f49",
+"name": "Dulwich Picture Gallery Farmers' Market",
+"pc": "",
+"ll": [
+-0.087793,
+51.444383
+],
+"hours": "Last Sunday of the month (seasonal run 26 Oct 2025 - 26 Apr 2026)",
+"web": "https://www.dulwichpicturegallery.org.uk/visit-us/farmers-market",
+"cats": [
+"farmers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.dulwichpicturegallery.org.uk/whats-on/in-the-gardens/dulwich-picture-gallery-farmers-market/dulwich-picture-gallery-farmers-market",
+"seen": "2026-04",
+"venue": "Dulwich Picture Gallery gardens",
+"dates": {
+"2026-12-27": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f50",
+"name": "East London Car Boot Sale, Goodmayes",
+"pc": "IG3 9PW",
+"ll": [
+0.108408,
+51.555883
+],
+"hours": "Every Friday, from 6am, closes around 12:30pm; not on bank holidays",
+"web": "https://carbootdirectory.co.uk/listings/east-london-car-boot-sale-goodmayes/",
+"cats": [
+"carboot"
+],
+"days": {
+"5": [
+360,
+750
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/east-london-car-boot-sale-goodmayes/",
+"seen": "2026-09-10",
+"venue": "Orchard Playing Fields, Goodmayes Lane",
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f51",
+"name": "Festive Tottenham Flea & Designers Fair",
+"pc": "N17 8NU",
+"ll": [
+-0.075441,
+51.59915
+],
+"hours": "Sat 28 Nov 2026 (10:30am-4:30pm per search listing)",
+"web": "https://www.brucecastle.org",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/?p=437008",
+"seen": "2026-11-28",
+"venue": "Bruce Castle Museum",
+"dates": {
+"2026-11-28": [
+630,
+990
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f52",
+"name": "Finnish Church Christmas Fair (Joulumyyjäiset)",
+"pc": "SE16 7HZ",
+"ll": [
+-0.053092,
+51.499728
+],
+"hours": "27 Nov - 6 Dec 2026, weekends 27-29 Nov and 4-6 Dec; Fri 12pm-8pm, Sat 12pm-6pm, Sun 12pm-6pm",
+"web": "https://britannia.merimieskirkko.fi/en/tapahtuma/joulumyyjaiset-2025/",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://britannia.merimieskirkko.fi/en/tapahtuma/joulumyyjaiset-2025/",
+"seen": "2026-12-06",
+"venue": "Finnish Church in London (Lontoon merimieskirkko)",
+"dates": {
+"2026-11-27": [
+720,
+1200
+],
+"2026-11-28": [
+720,
+1080
+],
+"2026-11-29": [
+720,
+1080
+],
+"2026-12-04": [
+720,
+1200
+],
+"2026-12-05": [
+720,
+1080
+],
+"2026-12-06": [
+720,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f53",
+"name": "Firsts: London's Rare Book Fair",
+"pc": "SW3 4RY",
+"ll": [
+-0.158777,
+51.490733
+],
+"hours": "14-17 May 2026",
+"web": "https://aba.org.uk/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://aba.org.uk/aba-bookfairs/firsts-london-2026",
+"seen": "2026-05-17",
+"venue": "Saatchi Gallery",
+"dates": {
+"2026-05-14": [],
+"2026-05-15": [],
+"2026-05-16": [],
+"2026-05-17": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f54",
+"name": "Flea at Hackney Bridge",
+"pc": "E15 2SJ",
+"ll": [
+-0.021406,
+51.544647
+],
+"hours": "Weekends 11am-5pm in season (2026 listings run Apr-Jul, e.g. Sun 26 Jul 2026)",
+"web": "https://ma.to/event/flea-at-hackney-bridge-26-jul-2026",
+"cats": [
+"flea"
+],
+"days": {
+"6": [
+660,
+1020
+],
+"0": [
+660,
+1020
+]
+},
+"weeks": null,
+"months": [
+4,
+5,
+6,
+7
+],
+"sure": true,
+"src": "found",
+"source": "https://ma.to/event/flea-at-hackney-bridge-26-jul-2026",
+"seen": "2026-07-26",
+"venue": "Hackney Bridge",
+"dates": {
+"2026-07-26": [
+660,
+1020
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f55",
+"name": "Flea London at Hackney Bridge",
+"pc": "",
+"ll": [
+-0.022768,
+51.544001
+],
+"hours": "Every Saturday and Sunday, 1 Nov 2026-28 Mar 2027; Christmas markets 5-6, 12-13, 19-20 Dec (11:00-17:00 per listings)",
+"web": "https://flealondon.com",
+"cats": [
+"vintage"
+],
+"days": {
+"0": [
+660,
+1020
+],
+"6": [
+660,
+1020
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.queenelizabetholympicpark.co.uk/node/3986",
+"seen": "2026-12-20",
+"venue": "Hackney Bridge, Queen Elizabeth Olympic Park",
+"dates": {
+"2026-12-05": [
+660,
+1020
+],
+"2026-12-06": [
+660,
+1020
+],
+"2026-12-12": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+],
+"2026-12-19": [
+660,
+1020
+],
+"2026-12-20": [
+660,
+1020
+]
+},
+"range": [
+"2026-11-01",
+"2027-03-28"
+],
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f56",
+"name": "Forty Hall Christmas Fayre",
+"pc": "EN2",
+"ll": [
+-0.068247,
+51.669641
+],
+"hours": "29-30 November 2025",
+"web": "https://www.mynorthlondon.com/p/your-complete-guide-to-north-london-s-winter-markets-fairs",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.mynorthlondon.com/p/your-complete-guide-to-north-london-s-winter-markets-fairs",
+"seen": "2025-11-30",
+"venue": "Forty Hall, Enfield",
+"dates": {
+"2025-11-29": [],
+"2025-11-30": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f57",
+"name": "Forty Hall Farmers' Market",
+"pc": "EN2 9HA",
+"ll": [
+-0.068542,
+51.66979
+],
+"hours": "Second Sunday of the month 10am-3pm",
+"web": "https://foodgatherer.squarespace.com/forty-hall-farmers-market",
+"cats": [
+"farmers"
+],
+"days": {
+"0": [
+600,
+900
+]
+},
+"weeks": [
+2
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://foodgatherer.squarespace.com/new-events",
+"seen": "2026-12",
+"venue": "Forty Hall Farm",
+"dates": {
+"2026-12-13": [
+600,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f58",
+"name": "Friends of Brockwell Park Car Boot Sale",
+"pc": "SE24 0PA",
+"ll": [
+-0.109042,
+51.454376
+],
+"hours": "Second Sunday of the month, April to September; buyers 9am-1pm",
+"web": "https://www.friendsofbrockwellpark.org/events",
+"cats": [
+"carboot"
+],
+"days": {
+"0": [
+540,
+780
+]
+},
+"weeks": [
+2
+],
+"months": [
+4,
+5,
+6,
+7,
+8,
+9
+],
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/brockwell-park-car-boot-sale/",
+"seen": "2026-09-13",
+"venue": "Brockwell Lido car park, Brockwell Park",
+"checked": "2026-12-08"
+},
+{
+"id": "f59",
+"name": "Frock Me! Vintage Fashion Fair, Chelsea",
+"pc": "SW3 5EE",
+"ll": [
+-0.168171,
+51.487472
+],
+"hours": "Sundays 11am-5:30pm: 6 Dec 2026, 7 Feb 2027, 11 Apr 2027, 9 May 2027",
+"web": "https://www.frockmevintagefashion.com/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.frockmevintagefashion.com/fair-dates",
+"seen": "2027-05-09",
+"venue": "Chelsea Old Town Hall",
+"dates": {
+"2026-12-06": [
+660,
+1050
+],
+"2027-02-07": [
+660,
+1050
+],
+"2027-04-11": [
+660,
+1050
+],
+"2027-05-09": [
+660,
+1050
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f60",
+"name": "Frock Me! Vintage Fashion Fair, Kensington",
+"pc": "W8 7NX",
+"ll": [
+-0.195266,
+51.502388
+],
+"hours": "Sundays 11am-5:30pm: 18 Oct 2026, 14 Mar 2027",
+"web": "https://www.frockmevintagefashion.com/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.frockmevintagefashion.com/fair-dates",
+"seen": "2027-03-14",
+"venue": "Kensington Town Hall",
+"dates": {
+"2026-10-18": [
+660,
+1050
+],
+"2027-03-14": [
+660,
+1050
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f61",
+"name": "Frock Me! Vintage Fashion Fair, Victoria",
+"pc": "SW1",
+"ll": [
+-0.13465,
+51.494548
+],
+"hours": "Sundays 11am-5:30pm: 15 Nov 2026, 6 Jun 2027",
+"web": "https://www.frockmevintagefashion.com/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.frockmevintagefashion.com/fair-dates",
+"seen": "2027-06-06",
+"venue": "The Royal Horticultural Halls, Lindley Hall",
+"dates": {
+"2026-11-15": [
+660,
+1050
+],
+"2027-06-06": [
+660,
+1050
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f62",
+"name": "Garden Museum Spring Plant Fair",
+"pc": "SE1 7LB",
+"ll": [
+-0.120196,
+51.495049
+],
+"hours": "Annual, one Sunday in April, 10am-4pm (2026: Sun 19 Apr; 2027: Sun 11 Apr)",
+"web": "https://www.gardenmuseum.org.uk/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.plantheritage.org.uk/events/london/garden-museum-spring-plant-fair",
+"seen": "2027-04-11",
+"venue": "Garden Museum",
+"dates": {
+"2026-04-19": [
+600,
+960
+],
+"2027-04-11": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f63",
+"name": "Gingham Goose Craft Market",
+"pc": "BR2 7LE",
+"ll": [
+0.018313,
+51.379896
+],
+"hours": "Monthly craft market and tea room; e.g. Saturday 2 May 2026, 10am-3:30pm",
+"web": "https://www.communitylinksbromley.org.uk/calendar/item/60316262",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.communitylinksbromley.org.uk/calendar/item/60316262",
+"seen": "2026-05-02",
+"venue": "Hayes Village Hall",
+"dates": {
+"2026-05-02": [
+600,
+930
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f64",
+"name": "Go East Vintage Flea at Doodle Bar Bermondsey",
+"pc": "SE1 2EZ",
+"ll": [
+-0.076151,
+51.500594
+],
+"hours": "Sat 19 - Sun 20 Sep 2026, 10am-5pm",
+"web": "https://www.antiques-atlas.com/dbevents/september_2026_fairs",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/september_2026_fairs",
+"seen": "2026-09-20",
+"venue": "Doodle Bar (the arches)",
+"dates": {
+"2026-09-19": [
+600,
+1020
+],
+"2026-09-20": [
+600,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f65",
+"name": "Go East Vintage Flea at Wapping Power Station",
+"pc": "E1W 3SF",
+"ll": [
+-0.051909,
+51.507181
+],
+"hours": "Sat 5 - Sun 6 Dec 2026, 10am-5pm (also 5-6 Sep 2026)",
+"web": "https://antiques-atlas.com/antique_fair/go_east_vintage/or14331",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://antiques-atlas.com/antique_fair/go_east_vintage/or14331",
+"seen": "2026-12-06",
+"venue": "Wapping Power Station",
+"dates": {
+"2026-09-05": [
+600,
+1020
+],
+"2026-09-06": [
+600,
+1020
+],
+"2026-12-05": [
+600,
+1020
+],
+"2026-12-06": [
+600,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f66",
+"name": "Growing Communities Plant Sale, Springfield Park",
+"pc": "",
+"ll": [
+-0.059341,
+51.570729
+],
+"hours": "Sunday 10 May 2026, 12pm-2pm",
+"web": "https://growingcommunities.org/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://growingcommunities.org/tags/growing",
+"seen": "2026-05-10",
+"venue": "Springfield Park (by Growing Communities' market garden)",
+"dates": {
+"2026-05-10": [
+720,
+840
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f67",
+"name": "Hall Place Bexley Saturday Farmers Market",
+"pc": "DA5 1PQ",
+"ll": [
+0.159302,
+51.447968
+],
+"hours": "Third Saturday of each month 10am-2pm",
+"web": "https://www.myfarmersmarket.co.uk/bexley/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+600,
+840
+]
+},
+"weeks": [
+3
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.myfarmersmarket.co.uk/bexley/",
+"seen": "2026-12",
+"venue": "Hall Place (the Courtyard outside the Visitors Centre)",
+"dates": {
+"2026-12-19": [
+600,
+840
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f68",
+"name": "Hampstead Antique and Collectors Fair",
+"pc": "NW3 1RE",
+"ll": [
+-0.176386,
+51.555522
+],
+"hours": "Sundays: 6 Sep, 4 Oct, 1 Nov, 6 Dec 2026 (first Sunday of the month in these listings)",
+"web": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-06",
+"venue": "Hampstead Community Centre",
+"dates": {
+"2026-09-06": [],
+"2026-10-04": [],
+"2026-11-01": [],
+"2026-12-06": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f69",
+"name": "Handmade in Highgate",
+"pc": "N6 6BS",
+"ll": [
+-0.148216,
+51.57035
+],
+"hours": "Winter Designer/Maker Fair 27-29 Nov 2026 (Fri 17:00-20:00, Sat 10:00-18:00, Sun 11:00-17:00); spring fair also held (2025)",
+"web": "https://hand-made-in-highgate.com/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/handmade-in-highgate-the-winter-designermaker-fair-2026",
+"seen": "2026-11-29",
+"venue": "Highgate Literary and Scientific Institution",
+"dates": {
+"2026-11-27": [
+1020,
+1200
+],
+"2026-11-28": [
+600,
+1080
+],
+"2026-11-29": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f70",
+"name": "Handmade Palace Art & Craft Market",
+"pc": "SE19 2BA",
+"ll": [
+-0.074492,
+51.418561
+],
+"hours": "Spring markets in May (Sun 17 May 2026, 10:00-17:00) and festive markets in November (21-22 Nov 2026 per Written Corner)",
+"web": "https://www.crystalpalaceparktrust.org",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.communitylinksbromley.org.uk/calendar/item/60274456",
+"seen": "2026-05-17",
+"venue": "Crystal Palace Subway",
+"dates": {
+"2026-05-17": [
+600,
+1020
+],
+"2026-11-21": [],
+"2026-11-22": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f71",
+"name": "High Street Kensington Farmers' Market",
+"pc": "W8 7RX",
+"ll": [
+-0.194411,
+51.501413
+],
+"hours": "Every Sunday 10am-2pm",
+"web": "https://www.lfm.org.uk/markets/high-street-kensington/",
+"cats": [
+"farmers"
+],
+"days": {
+"0": [
+600,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.lfm.org.uk/markets/high-street-kensington/",
+"seen": "2026-12",
+"venue": "Phillimore Walk",
+"checked": "2026-12-08"
+},
+{
+"id": "f72",
+"name": "Highbury Fields Farmers' Market",
+"pc": "N5 1RR",
+"ll": [
+-0.105798,
+51.548999
+],
+"hours": "Every Sunday 10am-2pm (closed only between Christmas and New Year)",
+"web": "https://www.lfm.org.uk/markets/highbury-fields/",
+"cats": [
+"farmers"
+],
+"days": {
+"0": [
+600,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.lfm.org.uk/markets/highbury-fields/",
+"seen": "2026-07",
+"venue": "Highbury Fields",
+"checked": "2026-12-08"
+},
+{
+"id": "f73",
+"name": "Highgate Makers Market (Courtyard Market)",
+"pc": "N6 5QG",
+"ll": [
+-0.138901,
+51.573359
+],
+"hours": "Seasonal Sunday markets, 11am-4pm (Spring Makers' Market 15 Mar 2026; also 16 Nov and 14 Dec 2025)",
+"web": "https://iloven2.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://iloven2.co.uk/?p=4984",
+"seen": "2026-03-15",
+"venue": "Community Collective Space, St Augustine's Church Hall",
+"dates": {
+"2025-11-16": [
+660,
+960
+],
+"2025-12-14": [
+660,
+960
+],
+"2026-03-15": [
+660,
+960
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f74",
+"name": "Highgate Village Farmers Market",
+"pc": "N6",
+"ll": [
+-0.149807,
+51.57008
+],
+"hours": "Weekly on Saturdays 10am-2pm",
+"web": "https://highgatesociety.com/update-on-the-former-271-bus-stand/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+600,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://highgatesociety.com/update-on-the-former-271-bus-stand/",
+"seen": "2026-09",
+"venue": "Former 271 bus stand, Highgate Village",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f75",
+"name": "Hillingdon Indoor Car Boot Sale",
+"pc": "UB10 9HT",
+"ll": [
+-0.443934,
+51.540274
+],
+"hours": "Every Saturday all year (not bank holidays); buyers from 7:30am",
+"web": "http://www.calversfairs.co.uk",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/hillingdon-indoor-car-boot-sale/",
+"seen": "2026-11-30",
+"venue": "Oak Wood School",
+"checked": "2026-12-08"
+},
+{
+"id": "f76",
+"name": "Holloway Car Boot Sale (N7 Car Boot)",
+"pc": "N7 6HY",
+"ll": [
+-0.120042,
+51.558607
+],
+"hours": "Every Saturday and Sunday all year; buyers from 8am (the description also gives Sunday 10am-2:30pm)",
+"web": "https://carbootdirectory.co.uk/listings/holloway-car-boot-sale-n7-car-boot/",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/holloway-car-boot-sale-n7-car-boot/",
+"seen": "2026-09-08",
+"venue": "Bowman's Place, off Holloway Road (opposite the Odeon, entrance behind McDonald's)",
+"checked": "2026-12-08"
+},
+{
+"id": "f77",
+"name": "Horniman Plant Fair",
+"pc": "SE23 3PQ",
+"ll": [
+-0.060737,
+51.441131
+],
+"hours": "Spring and autumn Saturdays, 11am-4pm (2026: Sat 4 Apr and Sat 5 Sep)",
+"web": "https://www.horniman.ac.uk/event/horniman-plant-fair",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.horniman.ac.uk/event/horniman-plant-fair",
+"seen": "2026-09-05",
+"venue": "The Gardens, Horniman Museum and Gardens",
+"dates": {
+"2026-04-04": [
+660,
+960
+],
+"2026-09-05": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f78",
+"name": "Hyde Park Winter Wonderland",
+"pc": "W2 2UH",
+"ll": [
+-0.166252,
+51.507999
+],
+"hours": "19 Nov 2026 to 3 Jan 2027, daily except Christmas Day; typically 10am/11am-10pm, gate times vary",
+"web": "https://hydeparkwinterwonderland.com/",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+600,
+1320
+],
+"1": [
+600,
+1320
+],
+"2": [
+600,
+1320
+],
+"3": [
+600,
+1320
+],
+"4": [
+600,
+1320
+],
+"5": [
+600,
+1320
+],
+"6": [
+600,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://hydeparkwinterwonderland.com/",
+"seen": "2026-11-19",
+"venue": "Hyde Park",
+"range": [
+"2026-11-19",
+"2027-01-03"
+],
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f79",
+"name": "Illustrators' Festive Fair",
+"pc": "N1C 4DQ",
+"ll": [
+-0.126942,
+51.536047
+],
+"hours": "Sat 5 Dec 2026",
+"web": "https://www.kingscross.co.uk/event/illustrators-festive-fair",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/illustrators-festive-fair-411271/",
+"seen": "2026-12-05",
+"venue": "Coal Drops Yard, King's Cross",
+"dates": {
+"2026-12-05": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f80",
+"name": "Independent Jewellers' Market, Peckham",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Sat 12 Sep 2026, 11:00-17:00",
+"web": "https://www.artrabbit.com/events/independent-jewellers-market",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/independent-jewellers-market",
+"seen": "2026-09-12",
+"venue": "Copeland Park (Unit 8)",
+"dates": {
+"2026-09-12": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f81",
+"name": "Inner Temple Garden Plant Fair (Plant Fairs Roadshow)",
+"pc": "EC4Y 7HL",
+"ll": [
+-0.109672,
+51.512965
+],
+"hours": "Sunday 31 May 2026, 11am-4pm, with a garden open day",
+"web": "https://www.innertemple.org.uk/estate-garden/the-inner-temple-garden/open-days/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.innertemple.org.uk/estate-garden/the-inner-temple-garden/open-days/",
+"seen": "2026-05-31",
+"venue": "The Inner Temple Garden",
+"dates": {
+"2026-05-31": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f82",
+"name": "John Innes Society Spring Plant Sale",
+"pc": "",
+"ll": [
+-0.203854,
+51.411798
+],
+"hours": "Annual, Saturday in May, 10am-12pm (2026: Sat 16 May)",
+"web": "https://www.johninnessociety.org.uk/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.johninnessociety.org.uk//spring-plant-sale",
+"seen": "2026-05-16",
+"venue": "5A Sheridan Road, Merton Park",
+"dates": {
+"2026-05-16": [
+600,
+720
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f83",
+"name": "Judy's Battersea Market",
+"pc": "",
+"ll": [
+-0.160785,
+51.46496
+],
+"hours": "Sun 14 Feb 2027 from 10:30am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-02-14",
+"venue": "Battersea Arts Centre",
+"dates": {
+"2027-02-14": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f84",
+"name": "Judy's Blackheath Market",
+"pc": "",
+"ll": [
+0.009709,
+51.464456
+],
+"hours": "Sat 13 Feb 2027 from 11am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-02-13",
+"venue": "Blackheath Halls",
+"dates": {
+"2027-02-13": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f85",
+"name": "Judy's Chelsea Market",
+"pc": "SW3 5EE",
+"ll": [
+-0.168171,
+51.487472
+],
+"hours": "Sun 21 Feb 2027 from 11am (also 13 Sep 2026)",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-02-21",
+"venue": "Chelsea Old Town Hall",
+"dates": {
+"2027-02-21": [],
+"2026-09-13": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f86",
+"name": "Judy's Crouch End Market",
+"pc": "",
+"ll": [
+-0.122339,
+51.578804
+],
+"hours": "Sun 31 Jan 2027 from 10:30am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-01-31",
+"venue": "Hornsey Town Hall",
+"dates": {
+"2027-01-31": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f87",
+"name": "Judy's East London Market",
+"pc": "",
+"ll": [
+-0.038007,
+51.526716
+],
+"hours": "Sun 17 Jan 2027 from 11am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-01-17",
+"venue": "The Art Pavilion, Mile End Park",
+"dates": {
+"2027-01-17": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f88",
+"name": "Judy's Hampstead Market",
+"pc": "",
+"ll": [
+-0.189866,
+51.580146
+],
+"hours": "Sat 23 Jan 2027 from 10:30am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-01-23",
+"venue": "St Jude on the Hill",
+"dates": {
+"2027-01-23": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f89",
+"name": "Judy's Hyde Park Market",
+"pc": "W2 2QD",
+"ll": [
+-0.168112,
+51.51551
+],
+"hours": "Fri 29 Jan 2027 twilight market from 6pm; Sat 30 Jan 2027 from 10:30am",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-01-30",
+"venue": "St John's Church, Hyde Park",
+"dates": {
+"2027-01-29": [],
+"2027-01-30": [],
+"2026-09-05": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f90",
+"name": "Judy's Marylebone Market",
+"pc": "NW1 6AX",
+"ll": [
+-0.16003,
+51.52435
+],
+"hours": "Sat 16 Jan 2027 from 10:30am (also 12 Sep 2026)",
+"web": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/o/judys-65314311023",
+"seen": "2027-01-16",
+"venue": "St Cyprian's, Clarence Gate",
+"dates": {
+"2027-01-16": [],
+"2026-09-12": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f91",
+"name": "Kensington Antiques Fair",
+"pc": "W8 7NX",
+"ll": [
+-0.195266,
+51.502388
+],
+"hours": "Sun 11 Oct 2026",
+"web": "https://www.antiques-atlas.com/dbevents/october_2026_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/october_2026_fairs",
+"seen": "2026-10-11",
+"venue": "Kensington Town Hall",
+"dates": {
+"2026-10-11": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f92",
+"name": "KERB Cowcross Yards",
+"pc": "",
+"ll": [
+-0.102976,
+51.520495
+],
+"hours": "Every Wednesday & Thursday 11:30am-2:30pm",
+"web": "https://www.kerbfood.com/markets/",
+"cats": [
+"streetfood"
+],
+"days": {
+"3": [
+690,
+870
+],
+"4": [
+690,
+870
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "Cowcross Yards, Farringdon",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f93",
+"name": "KERB Fleet Place",
+"pc": "",
+"ll": [
+-0.103554,
+51.516581
+],
+"hours": "Every Tuesday, Wednesday + Thursday 11:30am-2:30pm",
+"web": "https://www.kerbfood.com/markets/",
+"cats": [
+"streetfood"
+],
+"days": {
+"2": [
+690,
+870
+],
+"3": [
+690,
+870
+],
+"4": [
+690,
+870
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "Fleet Place, Blackfriars",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f94",
+"name": "KERB Francis Road",
+"pc": "E10",
+"ll": [
+-0.006672,
+51.564205
+],
+"hours": "Every Saturday 10am-4pm",
+"web": "https://www.kerbfood.com/markets/",
+"cats": [
+"streetfood"
+],
+"days": {
+"6": [
+600,
+960
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "Francis Road, Leyton",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f95",
+"name": "KERB Gherkin",
+"pc": "EC3A 8AP",
+"ll": [
+-0.080319,
+51.514907
+],
+"hours": "Every Thursday 11:30am-2pm",
+"web": "https://www.kerbfood.com/markets/gherkin",
+"cats": [
+"streetfood"
+],
+"days": {
+"4": [
+690,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "Base of the Gherkin, 30 St Mary Axe",
+"checked": "2026-12-08"
+},
+{
+"id": "f96",
+"name": "KERB New Acres",
+"pc": "SW18",
+"ll": [
+-0.190574,
+51.461704
+],
+"hours": "Every Sunday 10am-4pm",
+"web": "https://www.kerbfood.com/markets/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+600,
+960
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "New Acres, Wandsworth",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f97",
+"name": "KERB White City",
+"pc": "W12 7FQ",
+"ll": [
+-0.227099,
+51.514142
+],
+"hours": "Summer only, 11:30am-2:30pm",
+"web": "https://www.kerbfood.com/markets/",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://www.kerbfood.com/markets/",
+"seen": "2026-12",
+"venue": "White City Place",
+"checked": "2026-12-08"
+},
+{
+"id": "f98",
+"name": "Keston Antiques Fair",
+"pc": "BR2 6BF",
+"ll": [
+0.031988,
+51.356377
+],
+"hours": "Sun 3 Jan 2027",
+"web": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"seen": "2027-01-03",
+"venue": "Keston Village Hall",
+"dates": {
+"2027-01-03": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f99",
+"name": "Kidbrooke Village Street Food Pop Ups",
+"pc": "SE3 9FW",
+"ll": [
+0.027023,
+51.461868
+],
+"hours": "Every day two street food traders at Pegler Square by the station; listed 12pm-8pm Mon 7-Thu 10 Dec 2026",
+"web": "https://www.royalgreenwich.gov.uk/events/kidbrooke-village-street-food-pop-ups",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.royalgreenwich.gov.uk/events/kidbrooke-village-street-food-pop-ups",
+"seen": "2026-12-10",
+"venue": "Pegler Square, Kidbrooke Village",
+"dates": {
+"2026-12-07": [
+720,
+1200
+],
+"2026-12-08": [
+720,
+1200
+],
+"2026-12-09": [
+720,
+1200
+],
+"2026-12-10": [
+720,
+1200
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f100",
+"name": "Kidbrooke Village Sunday Market",
+"pc": "SE3 9FW",
+"ll": [
+0.027023,
+51.461868
+],
+"hours": "Sundays 10am-3pm (4th Sunday of the month per listings)",
+"web": "https://www.royalgreenwich.gov.uk/events/kidbrooke-village-sunday-market",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+600,
+900
+]
+},
+"weeks": [
+4
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.royalgreenwich.gov.uk/events/kidbrooke-village-sunday-market",
+"seen": "2026-12",
+"venue": "Pegler Square",
+"dates": {
+"2026-12-27": [
+600,
+900
+],
+"2027-01-24": [
+600,
+900
+],
+"2027-02-28": [
+600,
+900
+],
+"2027-03-28": [
+600,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f101",
+"name": "King's Cross Winter Market",
+"pc": "",
+"ll": [
+-0.124715,
+51.534907
+],
+"hours": "26 Nov 2026 to 2 or 3 Jan 2027 (Time Out gives both); Sun-Thu 11am-10pm, Fri-Sat 11am-11pm",
+"web": "https://www.kingscross.co.uk/",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1320
+],
+"1": [
+660,
+1320
+],
+"2": [
+660,
+1320
+],
+"3": [
+660,
+1320
+],
+"4": [
+660,
+1320
+],
+"5": [
+660,
+1380
+],
+"6": [
+660,
+1380
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-26",
+"venue": "Granary Square, King's Cross",
+"range": [
+"2026-11-26",
+"2027-01-02"
+],
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f102",
+"name": "Kingsmead School Car Boot Sale",
+"pc": "EN1 1YQ",
+"ll": [
+-0.06088,
+51.650087
+],
+"hours": "Every Saturday morning throughout the year except Christmas week; sellers enter 5:30-8:30am; reopened as normal from 17 October 2026",
+"web": "https://www.kingsmeadschool.org/Information/Car-Boot-Sale/",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://www.kingsmeadschool.org/Information/Car-Boot-Sale/",
+"seen": "2026-10-17",
+"venue": "Kingsmead School",
+"checked": "2026-12-08"
+},
+{
+"id": "f103",
+"name": "Kingston Christmas Market",
+"pc": "",
+"ll": [
+-0.306394,
+51.409672
+],
+"hours": "12 Nov 2026 to 3 Jan 2027; Sun-Wed 10am-6pm, Thu-Sat 10am-8pm",
+"web": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+600,
+1080
+],
+"1": [
+600,
+1080
+],
+"2": [
+600,
+1080
+],
+"3": [
+600,
+1080
+],
+"4": [
+600,
+1200
+],
+"5": [
+600,
+1200
+],
+"6": [
+600,
+1200
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-12",
+"venue": "Ancient Market Place, Kingston upon Thames",
+"range": [
+"2026-11-12",
+"2027-01-03"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f104",
+"name": "Laoxa's Creative Ground at Gipsy Hill Taproom",
+"pc": "SE27 9SF",
+"ll": [
+-0.088714,
+51.428263
+],
+"hours": "Saturdays, e.g. 28 Feb, 25 Apr, 28 Nov 2026; Christmas Makers Market Sat 12 Dec 2026 13:30-16:30",
+"web": "https://laoxa.designmynight.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.designmynight.com/london/pubs/crystal-palace/gipsy-hill-taproom/laoxas-creative-ground-at-gipsy-hill-taproom-christmas-makers-market",
+"seen": "2026-12-12",
+"venue": "Gipsy Hill Brewery Taproom",
+"dates": {
+"2026-02-28": [],
+"2026-04-25": [],
+"2026-11-28": [],
+"2026-12-12": [
+810,
+990
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f105",
+"name": "Laoxa's Creative Ground Makers Market at Exale Brewery",
+"pc": "E17",
+"ll": [
+-0.018819,
+51.58447
+],
+"hours": "Sat 9 May 2026 11am-3pm; Sun 22 Nov 2026 12-5pm; Christmas Makers Market Sun 6 Dec 2026 12-5pm",
+"web": "https://laoxa.designmynight.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.designmynight.com/london/bars/walthamstow/exale-brewery/laoxas-creative-ground-christmas-makers-market-at-exale-brewery",
+"seen": "2026-12-06",
+"venue": "Exale Brewing Taproom",
+"dates": {
+"2026-05-09": [
+660,
+900
+],
+"2026-11-22": [
+720,
+1020
+],
+"2026-12-06": [
+720,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f106",
+"name": "Lewisham Food Market",
+"pc": "",
+"ll": [
+-0.014119,
+51.463314
+],
+"hours": "First Sunday of each month 10am-3pm",
+"web": "https://lewisham.gov.uk/articles/news/lewisham-food-market-is-back",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+600,
+900
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://lewisham.gov.uk/articles/news/lewisham-food-market-is-back",
+"seen": "2025-04",
+"venue": "Cornmill Gardens",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f107",
+"name": "Lloyd Park Saturday Market",
+"pc": "E17 4PP",
+"ll": [
+-0.018517,
+51.590586
+],
+"hours": "Every Saturday, 10am-4pm",
+"web": "https://walthamforest.gov.uk/node/702",
+"cats": [
+"streetfood"
+],
+"days": {
+"6": [
+600,
+960
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://walthamforest.gov.uk/node/702",
+"seen": "2026-12-12",
+"venue": "Lloyd Park",
+"dates": {
+"2026-12-12": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f108",
+"name": "Local Makers Market Wanstead",
+"pc": "E11 2SW",
+"ll": [
+0.023214,
+51.578102
+],
+"hours": "Festive market 5 Dec 2026 (the listing also mentions a spring market)",
+"web": "https://localmakers.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://pedddle.com/market/local-makers-market-wanstead/",
+"seen": "2026-12-05",
+"venue": "Christchurch Hall",
+"dates": {
+"2026-12-05": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f109",
+"name": "London Antique & Vintage Textile Fair",
+"pc": "SW3 5EE",
+"ll": [
+-0.168171,
+51.487472
+],
+"hours": "Sun 17 Oct 2027, 10am-4:30pm (general entry from 11:30am); 2026 edition Sun 11 Oct 2026",
+"web": "https://www.textilesociety.org.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.textilesociety.org.uk/event/london-antique-vintage-textile-fair-2",
+"seen": "2027-10-17",
+"venue": "Chelsea Old Town Hall",
+"dates": {
+"2026-10-11": [],
+"2027-10-17": [
+600,
+990
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f110",
+"name": "London Comic Mart",
+"pc": "WC1H 0DG",
+"ll": [
+-0.127164,
+51.523254
+],
+"hours": "Sundays 11am-4pm, about every two months (e.g. 16 Aug 2026)",
+"web": "https://localpage.uk/event/london-comic-mart-august-2026",
+"cats": [
+"other"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://localpage.uk/event/london-comic-mart-august-2026",
+"seen": "2026-08-16",
+"venue": "Royal National Hotel",
+"dates": {
+"2026-08-16": [
+660,
+960
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f111",
+"name": "London Rare & Antiquarian Book Fair (PBFA)",
+"pc": "SW6 1UD",
+"ll": [
+-0.202011,
+51.485505
+],
+"hours": "Sat 16 May 2026 1pm-7pm; Sun 17 May 2026 10am-4pm",
+"web": "https://www.pbfa.org/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.pbfa.org/fairs/london-rare-and-antiquarian-book-fair-may-2026",
+"seen": "2026-05-17",
+"venue": "ILEC Conference Centre, IBIS London Earls Court",
+"dates": {
+"2026-05-16": [
+780,
+1140
+],
+"2026-05-17": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f112",
+"name": "London Victoria Record Fair (London's Biggest Record Fair)",
+"pc": "SW1P 2PB",
+"ll": [
+-0.134544,
+51.494361
+],
+"hours": "Saturdays 10am-4:30pm (e.g. Sat 24 Jan 2026; aggregators list Sat 28 Nov 2026)",
+"web": "https://www.eventbrite.co.uk/e/londons-biggest-record-fair-fast-track-tickets-tickets-1976588687974",
+"cats": [
+"records"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/londons-biggest-record-fair-fast-track-tickets-tickets-1976588687974",
+"seen": "2026-01-24",
+"venue": "The Royal Horticultural Halls, Lindley Hall and Lawrence Hall",
+"dates": {
+"2026-01-24": [
+600,
+990
+],
+"2026-11-28": [
+600,
+990
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f113",
+"name": "Lymington Avenue Market",
+"pc": "N22",
+"ll": [
+-0.106655,
+51.593645
+],
+"hours": "Every Saturday, 11am-5pm",
+"web": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"cats": [
+"community"
+],
+"days": {
+"6": [
+660,
+1020
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"seen": "2026",
+"venue": "Lymington Avenue, Wood Green",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f114",
+"name": "Malden Community Farmers' Market",
+"pc": "KT3 4EU",
+"ll": [
+-0.25547,
+51.400702
+],
+"hours": "First Saturday of the month 9am-2pm",
+"web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+540,
+840
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"seen": "2026-09",
+"venue": "New Malden High Street",
+"dates": {
+"2027-01-02": [
+540,
+840
+],
+"2027-02-06": [
+540,
+840
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f115",
+"name": "Maple Road Market",
+"pc": "SE20",
+"ll": [
+-0.052219,
+51.413315
+],
+"hours": "Last Saturday of each month",
+"web": "https://www.mapleroadmarket.co.uk/",
+"cats": [
+"community"
+],
+"days": {
+"6": [
+600,
+840
+]
+},
+"weeks": [
+-1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.mapleroadmarket.co.uk/",
+"seen": "2026-11-28",
+"venue": "St John's School playing fields, Penge",
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f116",
+"name": "Market Halls Canary Wharf",
+"pc": "E14 5HD",
+"ll": [
+-0.020083,
+51.505703
+],
+"hours": "Daily: Mon-Tue 7:30am-10pm, Wed 7:30am-11pm, Thu-Fri 7:30am-midnight, Sat 8am-11pm, Sun 8am-9pm",
+"web": "https://markethalls.co.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+450,
+1320
+],
+"2": [
+450,
+1320
+],
+"3": [
+450,
+1380
+],
+"4": [
+450,
+1440
+],
+"5": [
+450,
+1440
+],
+"6": [
+480,
+1380
+],
+"0": [
+480,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://markethalls.co.uk/",
+"seen": "2026-11-27",
+"venue": "Market Halls Canary Wharf (Cargo)",
+"checked": "2026-12-08"
+},
+{
+"id": "f117",
+"name": "Market Halls Oxford Street",
+"pc": "W1G 0BD",
+"ll": [
+-0.144384,
+51.515605
+],
+"hours": "Mon 11am-10pm, Tue-Sat 11am-11pm, Sun 12pm-9pm",
+"web": "https://markethalls.co.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+660,
+1320
+],
+"2": [
+660,
+1380
+],
+"3": [
+660,
+1380
+],
+"4": [
+660,
+1380
+],
+"5": [
+660,
+1380
+],
+"6": [
+660,
+1380
+],
+"0": [
+720,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://markethalls.co.uk/",
+"seen": "2026-11-27",
+"venue": "Market Halls Oxford Street",
+"checked": "2026-12-08"
+},
+{
+"id": "f118",
+"name": "Market Halls Paddington",
+"pc": "W2 1DL",
+"ll": [
+-0.175095,
+51.51642
+],
+"hours": "Mon-Tue 8am-10pm, Wed-Sat 8am-11pm, Sun 9am-9pm",
+"web": "https://markethalls.co.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+480,
+1320
+],
+"2": [
+480,
+1320
+],
+"3": [
+480,
+1380
+],
+"4": [
+480,
+1380
+],
+"5": [
+480,
+1380
+],
+"6": [
+480,
+1380
+],
+"0": [
+540,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://markethalls.co.uk/",
+"seen": "2026-11-27",
+"venue": "Market Halls Paddington",
+"checked": "2026-12-08"
+},
+{
+"id": "f119",
+"name": "Market Halls Victoria",
+"pc": "SW1E 5NE",
+"ll": [
+-0.144138,
+51.496492
+],
+"hours": "Daily: Mon-Tue 8am-10pm, Wed-Sat 8am-11pm, Sun 8am-9pm",
+"web": "https://markethalls.co.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+480,
+1320
+],
+"2": [
+480,
+1320
+],
+"3": [
+480,
+1380
+],
+"4": [
+480,
+1380
+],
+"5": [
+480,
+1380
+],
+"6": [
+480,
+1380
+],
+"0": [
+480,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://markethalls.co.uk/",
+"seen": "2026-11-27",
+"venue": "Market Halls Victoria",
+"checked": "2026-12-08"
+},
+{
+"id": "f120",
+"name": "Market Place Leicester Square",
+"pc": "WC2H 7JX",
+"ll": [
+-0.129276,
+51.51077
+],
+"hours": "",
+"web": "https://marketplacefoodhall.com/locations/leicester-square",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://marketplacefoodhall.com/locations/leicester-square",
+"seen": "2025-12-16",
+"venue": "Market Place Food Hall Leicester Square",
+"checked": "2026-12-08"
+},
+{
+"id": "f121",
+"name": "Mercato Mayfair",
+"pc": "W1K 6ZA",
+"ll": [
+-0.153166,
+51.513001
+],
+"hours": "Daily: Mon-Thu 9am-11pm, Fri-Sat 9am-midnight, Sun 9am-10:30pm",
+"web": "https://mercatometropolitano.com/locations/mayfair/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+540,
+1380
+],
+"2": [
+540,
+1380
+],
+"3": [
+540,
+1380
+],
+"4": [
+540,
+1380
+],
+"5": [
+540,
+1440
+],
+"6": [
+540,
+1440
+],
+"0": [
+540,
+1350
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://mercatometropolitano.com/locations/mayfair/",
+"seen": "2026-12",
+"venue": "St Mark's Church, North Audley Street",
+"checked": "2026-12-08"
+},
+{
+"id": "f122",
+"name": "Mercato Metropolitano Wood Wharf",
+"pc": "E14 9QG",
+"ll": [
+-0.013362,
+51.502181
+],
+"hours": "Daily: Sun-Wed 11am-11pm, Thu-Sat 11am-midnight",
+"web": "https://mercatometropolitano.com/locations/wood-wharf/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+660,
+1380
+],
+"1": [
+660,
+1380
+],
+"2": [
+660,
+1380
+],
+"3": [
+660,
+1380
+],
+"4": [
+660,
+1440
+],
+"5": [
+660,
+1440
+],
+"6": [
+660,
+1440
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://mercatometropolitano.com/locations/wood-wharf/",
+"seen": "2026-12",
+"venue": "Wood Wharf, Canary Wharf",
+"checked": "2026-12-08"
+},
+{
+"id": "f123",
+"name": "Midcentury Modern",
+"pc": "SE21 7LD",
+"ll": [
+-0.084591,
+51.439842
+],
+"hours": "Twice a year, Sundays 10am-4pm: 15 Nov 2026, 28 Mar 2027",
+"web": "https://www.modernshows.com/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.fleamapket.com/event/midcentury-modern/2027-03-28/",
+"seen": "2027-03-28",
+"venue": "Christison Hall, Dulwich College",
+"dates": {
+"2026-11-15": [
+600,
+960
+],
+"2027-03-28": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f124",
+"name": "Mooch Queer Market (The Divine)",
+"pc": "N16 8BJ",
+"ll": [
+-0.07538,
+51.551713
+],
+"hours": "Sunday 6 December 2026, 11:30am-4:30pm (festive edition)",
+"web": "https://thedivine.co.uk/marketmoochamantopet/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://thedivine.co.uk/marketmoochamantopet/",
+"seen": "2026-12-06",
+"venue": "The Divine",
+"dates": {
+"2026-12-06": [
+690,
+990
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f125",
+"name": "Mountsfield Park Market",
+"pc": "",
+"ll": [
+-0.009233,
+51.447645
+],
+"hours": "Every Sunday except the last Sunday of the month, 10am-3pm",
+"web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+600,
+900
+]
+},
+"weeks": [
+1,
+2,
+3,
+-2
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"seen": "2026-09",
+"venue": "Mountsfield Park",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f126",
+"name": "Muswell Hill Creatives Make and Mend Festival",
+"pc": "N8",
+"ll": [
+-0.122339,
+51.578804
+],
+"hours": "Twice a year (March and October); Sat 17 Oct 2026 11am-5pm",
+"web": "https://harringayonline.com/events/muswell-hill-creatives-make-and-mend-festival-7",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://harringayonline.com/events/muswell-hill-creatives-make-and-mend-festival-7",
+"seen": "2026-10-17",
+"venue": "Hornsey Town Hall (2026)",
+"dates": {
+"2026-10-17": [
+660,
+1020
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f127",
+"name": "Muswell Hill Creatives Makers Fair",
+"pc": "N8",
+"ll": [
+-0.122339,
+51.578804
+],
+"hours": "Quarterly fairs; Winter Makers Market Saturday 5 December 2026 11:30am-5pm; Make and Mend Festival 17 Oct 2026",
+"web": "https://www.muswellhillcreatives.com/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.muswellhillcreatives.com/",
+"seen": "2026-12-05",
+"venue": "Hornsey Town Hall, Crouch End (also outside Planet Organic/Everyman, Muswell Hill)",
+"dates": {
+"2026-10-17": [],
+"2026-12-05": [
+690,
+1020
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f128",
+"name": "Myddleton Road Market",
+"pc": "N22",
+"ll": [
+-0.115668,
+51.606384
+],
+"hours": "First Sunday of every month, 11am-4pm",
+"web": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"cats": [
+"community"
+],
+"days": {
+"0": [
+660,
+960
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"seen": "2025-12-07",
+"venue": "Myddleton Road, Bowes Park",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f129",
+"name": "N4 Makers' Market at Abney Hall",
+"pc": "N16 0AS",
+"ll": [
+-0.078175,
+51.562065
+],
+"hours": "Themed weekend markets about every 1-2 months, 11am-5pm: Art + Design Market, Ceramicists' Mart, Illustration + Print Show, Indie Jewellers' Market, Slow Fashion + Knitwear Fair, February samples sales. 2026: 14-15 Feb, 28 Feb-1 Mar, 25-26 Apr, 27-28 Jun, 4-5 Jul, 26-27 Sep, 3-4 Oct, 21-22 Nov, 12-13 Dec",
+"web": "https://n4makersmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://n4makersmarket.co.uk/events",
+"seen": "2026-12-13",
+"venue": "Abney Hall (Abney Public Hall)",
+"dates": {
+"2026-02-14": [
+660,
+1020
+],
+"2026-02-15": [
+660,
+1020
+],
+"2026-02-28": [
+660,
+1020
+],
+"2026-03-01": [
+660,
+1020
+],
+"2026-04-25": [
+660,
+1020
+],
+"2026-04-26": [
+660,
+1020
+],
+"2026-06-27": [
+660,
+1020
+],
+"2026-06-28": [
+660,
+1020
+],
+"2026-07-04": [
+660,
+1020
+],
+"2026-07-05": [
+660,
+1020
+],
+"2026-09-26": [
+660,
+1020
+],
+"2026-09-27": [
+660,
+1020
+],
+"2026-10-03": [
+660,
+1020
+],
+"2026-10-04": [
+660,
+1020
+],
+"2026-11-21": [
+660,
+1020
+],
+"2026-11-22": [
+660,
+1020
+],
+"2026-12-12": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f130",
+"name": "N4 Makers' Market Indie Jewellers' Market at Coal Drops Yard",
+"pc": "N1C 4LW",
+"ll": [
+-0.123943,
+51.535684
+],
+"hours": "Early May bank holiday: Thu 30 Apr-Mon 4 May 2026, 11am-6pm; also Slow Fashion Festival 16-17 May 2026 and Xmas Market 22 Nov 2025",
+"web": "https://n4makersmarket.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://n4makersmarket.co.uk/events",
+"seen": "2026-05-17",
+"venue": "Coal Drops Yard (Lower Stable Street / Main Yard)",
+"dates": {
+"2026-04-30": [
+660,
+1080
+],
+"2026-05-01": [
+660,
+1080
+],
+"2026-05-02": [
+660,
+1080
+],
+"2026-05-03": [
+660,
+1080
+],
+"2026-05-04": [
+660,
+1080
+],
+"2026-05-16": [],
+"2026-05-17": [],
+"2025-11-22": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f131",
+"name": "Needful Things Antique & Collectors Fair",
+"pc": "BR2 8HA",
+"ll": [
+0.039187,
+51.383644
+],
+"hours": "Sundays: 4 Oct 2026, 22 Nov 2026, 10 Jan 2027",
+"web": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/january_2027_fairs",
+"seen": "2027-01-10",
+"venue": "The Banqueting Suite, Oakley House",
+"dates": {
+"2026-10-04": [],
+"2026-11-22": [],
+"2027-01-10": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f132",
+"name": "New Covent Garden Flower Market",
+"pc": "SW8 5BH",
+"ll": [
+-0.138741,
+51.480453
+],
+"hours": "Monday to Friday 4am-10am, Saturday 4am-9am, Sunday closed",
+"web": "https://newcoventgardenmarket.com/",
+"cats": [
+"plants"
+],
+"days": {
+"1": [
+240,
+600
+],
+"2": [
+240,
+600
+],
+"3": [
+240,
+600
+],
+"4": [
+240,
+600
+],
+"5": [
+240,
+600
+],
+"6": [
+240,
+540
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://newcoventgardenmarket.com/visit-the-market/",
+"seen": "2026-07",
+"venue": "New Covent Garden Market, Flower Market",
+"checked": "2026-12-08"
+},
+{
+"id": "f133",
+"name": "No Car Boot Sale (West Green)",
+"pc": "N15",
+"ll": [
+-0.093107,
+51.585505
+],
+"hours": "Sundays, planned to run quarterly across 2026 (22 March 2026; 14 June 2026 9:30am-12:30pm)",
+"web": "https://haringeycommunitypress.co.uk/2026/04/04/new-tottenham-second-hand-market-deemed-big-success/",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://haringeycommunitypress.co.uk/2026/04/04/new-tottenham-second-hand-market-deemed-big-success/",
+"seen": "2026-06-14",
+"venue": "West Green Primary School",
+"dates": {
+"2026-03-22": [],
+"2026-06-14": [
+570,
+750
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f134",
+"name": "Open Art Market Portobello (Tavistock Piazza)",
+"pc": "W11 1AR",
+"ll": [
+-0.20553,
+51.518391
+],
+"hours": "Saturdays several times a year (2026: 7 Nov, 5 Dec; also 27 Jun per KCAW)",
+"web": "https://openartspaces.substack.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/open-art-market-2026",
+"seen": "2026-12-05",
+"venue": "Tavistock Piazza",
+"dates": {
+"2026-06-27": [],
+"2026-11-07": [],
+"2026-12-05": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f135",
+"name": "PageMasters Zine Fair",
+"pc": "SE5 8UH",
+"ll": [
+-0.081087,
+51.474002
+],
+"hours": "Sat 29-Sun 30 Aug 2026, 12:00-18:00",
+"web": "https://www.pagemasters.co/events/south-london-gallery-zine-fair",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/pagemasters-zine-fair-2026-south-london-gallery",
+"seen": "2026-08-30",
+"venue": "South London Gallery",
+"dates": {
+"2026-08-29": [
+720,
+1080
+],
+"2026-08-30": [
+720,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f136",
+"name": "Peckham Carboot",
+"pc": "SE15 5DZ",
+"ll": [
+-0.073788,
+51.472938
+],
+"hours": "Every other Sunday, mid-February to December, 10am-2pm",
+"web": "https://www.peckhamcarboot.com/",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.peckhamcarboot.com/",
+"seen": "2026-12",
+"venue": "Harris Academy Peckham (entrance on Bellenden Road)",
+"dates": {
+"2027-02-14": [
+600,
+840
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f137",
+"name": "Petts Wood Antiques Fair",
+"pc": "BR5 1LA",
+"ll": [
+0.07394,
+51.390084
+],
+"hours": "Sun 15 Nov 2026",
+"web": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"seen": "2026-11-15",
+"venue": "Petts Wood Memorial Hall",
+"dates": {
+"2026-11-15": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f138",
+"name": "Plant Heritage London Plant Fair, Highgate",
+"pc": "N6 4BG",
+"ll": [
+-0.150716,
+51.573474
+],
+"hours": "Spring (April) and autumn (September) Saturdays, 9:30am-2pm; next Sat 24 Apr 2027 (autumn 2026 was Sat 5 Sep)",
+"web": "https://www.plantheritage.org.uk/events/london/april-plant-fair-in-highgate-london/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.plantheritage.org.uk/events/london/april-plant-fair-in-highgate-london/",
+"seen": "2027-04-24",
+"venue": "St Michael's C of E Primary School, North Road, Highgate",
+"dates": {
+"2026-09-05": [
+570,
+840
+],
+"2027-04-24": [
+570,
+840
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f139",
+"name": "Plant Sale for Wildlife",
+"pc": "TW1 1PN",
+"ll": [
+-0.323832,
+51.461572
+],
+"hours": "Annual spring Sunday sale, 10am-2pm (2026: Sun 10 May; 2025: 11 May)",
+"web": "https://habitatsandheritage.org.uk/events/plant-sale-for-wildlife/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://richmond.gov.uk/news/news_march_2026/plant_sale_for_wildlife",
+"seen": "2026-05-10",
+"venue": "Kilmorey Mausoleum",
+"dates": {
+"2025-05-11": [
+600,
+840
+],
+"2026-05-10": [
+600,
+840
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f140",
+"name": "Plumstead Community Market",
+"pc": "SE18",
+"ll": [
+0.08573,
+51.481402
+],
+"hours": "Monthly on Saturdays, 11am-4pm (e.g. 21 Mar, 20 Jun, 18 Jul 2026)",
+"web": "https://www.facebook.com/people/Plumstead-Community-Market/100090714120722/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.royalgreenwich.gov.uk/events/plumstead-community-market-4",
+"seen": "2026-07-18",
+"venue": "St Mark's church hall, Plumstead Common",
+"dates": {
+"2026-03-21": [
+660,
+960
+],
+"2026-06-20": [
+660,
+960
+],
+"2026-07-18": [
+660,
+960
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f141",
+"name": "Primrose Hill Designer Sale",
+"pc": "NW3 3DJ",
+"ll": [
+-0.163545,
+51.541949
+],
+"hours": "Sat 5 Dec 2026, 10am-5pm",
+"web": "https://www.stmarysprimrosehill.com/designer-fair",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.stmarysprimrosehill.com/designer-fair",
+"seen": "2026-12-05",
+"venue": "St Mary's, Primrose Hill",
+"dates": {
+"2026-12-05": [
+600,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f142",
+"name": "Princess May Car Boot Sale",
+"pc": "N16 8DF",
+"ll": [
+-0.077412,
+51.552781
+],
+"hours": "Saturdays and Sundays, 7:30am-2pm; moves indoors when it rains",
+"web": "https://www.londoncarboot.com/",
+"cats": [
+"carboot"
+],
+"days": {
+"6": [
+450,
+840
+],
+"0": [
+450,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/princess-may-carboot-sale/",
+"seen": "2026-11-26",
+"venue": "Princess May School, Barretts Grove, Stoke Newington",
+"checked": "2026-12-08"
+},
+{
+"id": "f143",
+"name": "Purley Bazaar",
+"pc": "CR8 2AF",
+"ll": [
+-0.115652,
+51.338493
+],
+"hours": "Second and last Saturday of each month, 10am-4pm",
+"web": "https://purleybid.co.uk/?p=5404",
+"cats": [
+"community"
+],
+"days": {
+"6": [
+600,
+960
+]
+},
+"weeks": [
+2,
+-1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://purleybid.co.uk/?p=5404",
+"seen": "2026-03-30",
+"venue": "50 High Street, Purley",
+"checked": "2026-12-08"
+},
+{
+"id": "f144",
+"name": "Queeriosities Art and Makers Fair",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Fri 2 Oct 2026 6pm-9pm (ticketed preview), Sat 3 Oct 11am-6pm, Sun 4 Oct 11am-5pm",
+"web": "https://outsavvy.com/event/38435/queeriosities-art-and-makers-fair",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.artrabbit.com/events/queeriosities-art-and-makers-fair",
+"seen": "2026-10-04",
+"venue": "Copeland Gallery",
+"dates": {
+"2026-10-02": [
+1080,
+1260
+],
+"2026-10-03": [
+660,
+1080
+],
+"2026-10-04": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f145",
+"name": "RHS Chelsea Flower Show",
+"pc": "",
+"ll": [
+-0.157394,
+51.487384
+],
+"hours": "Tue 18 - Sat 22 May 2027 (the first two days are for RHS members only)",
+"web": "https://www.rhs.org.uk/shows-events/rhs-chelsea-flower-show",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.rhs.org.uk/shows-events/news/rhs-shows-2026-2027",
+"seen": "2027-05-22",
+"venue": "Royal Hospital Chelsea",
+"dates": {
+"2026-05-19": [],
+"2026-05-20": [],
+"2026-05-21": [],
+"2026-05-22": [],
+"2026-05-23": [],
+"2027-05-18": [],
+"2027-05-19": [],
+"2027-05-20": [],
+"2027-05-21": [],
+"2027-05-22": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f146",
+"name": "Richmond Duck Pond Market",
+"pc": "TW9 1EP",
+"ll": [
+-0.30652,
+51.45832
+],
+"hours": "All weekend, every weekend, 10:30am-4pm",
+"web": "https://duckpondmarket.squarespace.com/richmond",
+"cats": [
+"makers"
+],
+"days": {
+"0": [
+630,
+960
+],
+"6": [
+630,
+960
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://duckpondmarket.squarespace.com/richmond",
+"seen": "2026-12-20",
+"venue": "Heron Square, Richmond upon Thames",
+"checked": "2026-12-08"
+},
+{
+"id": "f147",
+"name": "River Walk Market, Battersea Power Station",
+"pc": "",
+"ll": [
+-0.144582,
+51.481774
+],
+"hours": "Every Sunday from spring until the end of August (2026). The 2025 run was Sundays 22 Jun-31 Aug, 10am-4pm.",
+"web": "https://batterseapowerstation.co.uk/",
+"cats": [
+"streetfood"
+],
+"days": {
+"0": [
+660,
+1020
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.skiddle.com/news/all/Batterseas-Riverside-Market-returns/61527/",
+"seen": "2026-04-01",
+"venue": "Riverside walk, Battersea Power Station",
+"range": [
+"2026-03-29",
+"2026-08-30"
+],
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f148",
+"name": "Rochester Square Ceramics Market",
+"pc": "NW1 9SD",
+"ll": [
+-0.134768,
+51.543186
+],
+"hours": "Summer ceramic market and open garden Sat 4 Jul 2026 11am-5pm; Christmas Ceramics Market Sat 5 Dec 2026",
+"web": "https://www.rochestersquare.co.uk/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/?p=436539",
+"seen": "2026-12-05",
+"venue": "Rochester Square CLAY/GARDEN/FOOD",
+"dates": {
+"2026-07-04": [
+660,
+1020
+],
+"2026-12-05": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f149",
+"name": "Royal Arsenal Produce Market",
+"pc": "SE18 4DX",
+"ll": [
+0.069095,
+51.494451
+],
+"hours": "2nd and last Saturday of the month 10am-3pm",
+"web": "https://www.royalgreenwich.gov.uk/events/royal-arsenal-produce-market",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+600,
+900
+]
+},
+"weeks": [
+2,
+-1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.royalgreenwich.gov.uk/events/royal-arsenal-produce-market",
+"seen": "2026-12",
+"venue": "Artillery Square, Royal Arsenal",
+"dates": {
+"2026-12-12": [
+600,
+900
+],
+"2026-12-26": [
+600,
+900
+],
+"2027-01-09": [
+600,
+900
+],
+"2027-01-23": [
+600,
+900
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f150",
+"name": "Satanic Flea Market - AntiChristmas Fayre",
+"pc": "EC2A 3PJ",
+"ll": [
+-0.08007,
+51.525955
+],
+"hours": "Sunday 13 December 2026, 12pm-6pm",
+"web": "https://www.satanicfleamarket.com/",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.satanicfleamarket.com/",
+"seen": "2026-12-13",
+"venue": "UNLOCKED Shoreditch",
+"dates": {
+"2026-12-13": [
+720,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f151",
+"name": "Seven Dials Market",
+"pc": "WC2H 9LX",
+"ll": [
+-0.125883,
+51.514079
+],
+"hours": "Daily: Mon-Tue 11am-10pm, Wed-Sat 11am-11pm, Sun 11am-9pm (festive hours differ)",
+"web": "https://www.sevendialsmarket.com/",
+"cats": [
+"streetfood"
+],
+"days": {
+"1": [
+660,
+1320
+],
+"2": [
+660,
+1320
+],
+"3": [
+660,
+1380
+],
+"4": [
+660,
+1380
+],
+"5": [
+660,
+1380
+],
+"6": [
+660,
+1380
+],
+"0": [
+660,
+1260
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.sevendialsmarket.com/",
+"seen": "2026-12",
+"venue": "Seven Dials Market (covered food hall)",
+"checked": "2026-12-08"
+},
+{
+"id": "f152",
+"name": "Shotengai Pan-Asian Market",
+"pc": "N1C 4LW",
+"ll": [
+-0.123943,
+51.535684
+],
+"hours": "Thursday to Sunday, once a month. 2026 dates included 17-20 Sep, 15-18 Oct and 19-22 Nov.",
+"web": "https://www.kingscross.co.uk/events",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.designmynight.com/index.php/london/blog/pan-asian-market-kings-cross-london",
+"seen": "2026-11-22",
+"venue": "Lower Stable Street, King's Cross",
+"dates": {
+"2026-09-17": [],
+"2026-09-18": [],
+"2026-09-19": [],
+"2026-09-20": [],
+"2026-10-15": [],
+"2026-10-16": [],
+"2026-10-17": [],
+"2026-10-18": [],
+"2026-11-19": [],
+"2026-11-20": [],
+"2026-11-21": [],
+"2026-11-22": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f153",
+"name": "Small Press Fest",
+"pc": "SW5 0SW",
+"ll": [
+-0.195346,
+51.494899
+],
+"hours": "6-7 Jun 2026 (Sat 11am-6pm, Sun 12-5pm)",
+"web": "https://mosaicrooms.org/pp-small-press-fest",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://mosaicrooms.org/pp-small-press-fest",
+"seen": "2026-06-07",
+"venue": "Mosaic Rooms",
+"dates": {
+"2026-06-06": [
+660,
+1080
+],
+"2026-06-07": [
+720,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f154",
+"name": "So Last Century's Beckenham Vintage Market at the Mansion",
+"pc": "BR3 1SY",
+"ll": [
+-0.017304,
+51.420314
+],
+"hours": "Bank holidays and seasonal dates, 10am-5pm; Winter market Sat 12 - Sun 13 Dec 2026, 10am-4pm",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-12-13",
+"venue": "Beckenham Place Mansion, Beckenham Place Park",
+"dates": {
+"2026-04-06": [
+600,
+1020
+],
+"2026-05-04": [
+600,
+1020
+],
+"2026-05-25": [
+600,
+1020
+],
+"2026-07-19": [
+600,
+1020
+],
+"2026-08-31": [
+600,
+1020
+],
+"2026-12-12": [
+600,
+960
+],
+"2026-12-13": [
+600,
+960
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f155",
+"name": "So Last Century's Catford Weekend Vintage Fair",
+"pc": "SE6 4TY",
+"ll": [
+-0.028719,
+51.443816
+],
+"hours": "Sat 24 - Sun 25 Oct 2026, 11am-4pm",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-10-25",
+"venue": "St Dunstan's College",
+"dates": {
+"2026-10-24": [
+660,
+960
+],
+"2026-10-25": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f156",
+"name": "So Last Century's Deptford Creekside Christmas Flea Market",
+"pc": "",
+"ll": [
+-0.021516,
+51.475845
+],
+"hours": "Sat 19 Dec 2026, 10am-5pm",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-12-19",
+"venue": "Found Works",
+"dates": {
+"2026-12-19": [
+600,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f157",
+"name": "So Last Century's Dulwich Vintage Market at the Gallery",
+"pc": "",
+"ll": [
+-0.086325,
+51.44596
+],
+"hours": "Summer market Sun 7 Jun 2026; Christmas market Sat 5 - Sun 6 Dec 2026, 10am-5pm",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-12-06",
+"venue": "Dulwich Picture Gallery",
+"dates": {
+"2026-06-07": [],
+"2026-12-05": [
+600,
+1020
+],
+"2026-12-06": [
+600,
+1020
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f158",
+"name": "So Last Century's New Cross Vintage Fair",
+"pc": "SE14 6NW",
+"ll": [
+-0.035375,
+51.474144
+],
+"hours": "Sundays 10:30am-4pm: 1 Mar 2026, 29 Nov 2026",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-11-29",
+"venue": "Goldsmiths, University of London",
+"dates": {
+"2026-03-01": [
+630,
+960
+],
+"2026-11-29": [
+630,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f159",
+"name": "So Last Century's Wimbledon Vintage Market at Abbey Mills",
+"pc": "SW19 2RD",
+"ll": [
+-0.183184,
+51.413021
+],
+"hours": "Saturdays 10am-4pm: 18 Apr, 16 May, 20 Jun 2026",
+"web": "https://www.solastcenturyfair.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solastcenturyfair.co.uk/next-events",
+"seen": "2026-06-20",
+"venue": "Merton Abbey Mills",
+"dates": {
+"2026-04-18": [
+600,
+960
+],
+"2026-05-16": [
+600,
+960
+],
+"2026-06-20": [
+600,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f160",
+"name": "SoLo City of London Christmas Market",
+"pc": "EC3M 8AF",
+"ll": [
+-0.083778,
+51.511141
+],
+"hours": "Daily 23 Nov to 6 Dec 2026, 11am-6pm",
+"web": "https://www.solocraftfair.com/",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1080
+],
+"1": [
+660,
+1080
+],
+"2": [
+660,
+1080
+],
+"3": [
+660,
+1080
+],
+"4": [
+660,
+1080
+],
+"5": [
+660,
+1080
+],
+"6": [
+660,
+1080
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solocraftfair.com/upcomingevents",
+"seen": "2026-12-06",
+"venue": "Fenchurch Street, outside the Walkie Talkie building (1 Sky Garden Walk)",
+"range": [
+"2026-11-23",
+"2026-12-06"
+],
+"checked": "2026-12-08"
+},
+{
+"id": "f161",
+"name": "SoLo Craft Fair at Leadenhall Market",
+"pc": "EC3V 1LT",
+"ll": [
+-0.083596,
+51.51237
+],
+"hours": "Second Saturday of each month, April to December, 12:00-17:00 (2026: 11 Apr, 9 May, 13 Jun, 11 Jul, 8 Aug, 12 Sep, 10 Oct, 14 Nov, 12 Dec)",
+"web": "https://solocraftfair.com",
+"cats": [
+"makers"
+],
+"days": {
+"6": [
+720,
+1020
+]
+},
+"weeks": [
+2
+],
+"months": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"sure": true,
+"src": "found",
+"source": "https://solocraftfair.com/upcomingevents",
+"seen": "2026-12-12",
+"venue": "Leadenhall Market (Beehive Passage)",
+"checked": "2026-12-08"
+},
+{
+"id": "f162",
+"name": "SoLo Craft Fair Canada Water Broadwalk Market",
+"pc": "SE16 7AR",
+"ll": [
+-0.049154,
+51.49781
+],
+"hours": "Sat 15 and Sun 16 Aug 2026, 11:00-17:00",
+"web": "https://solocraftfair.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://solocraftfair.com/upcomingevents",
+"seen": "2026-08-16",
+"venue": "Canada Water Broadwalk",
+"dates": {
+"2026-08-15": [
+660,
+1020
+],
+"2026-08-16": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f163",
+"name": "SoLo Craft Fair City of London Christmas Market (Sky Garden)",
+"pc": "EC3M 8AF",
+"ll": [
+-0.083778,
+51.511141
+],
+"hours": "Daily 23 Nov to 6 Dec 2026, 11:00-18:00",
+"web": "https://solocraftfair.com",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1080
+],
+"1": [
+660,
+1080
+],
+"2": [
+660,
+1080
+],
+"3": [
+660,
+1080
+],
+"4": [
+660,
+1080
+],
+"5": [
+660,
+1080
+],
+"6": [
+660,
+1080
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://solocraftfair.com/upcomingevents",
+"seen": "2026-12-06",
+"venue": "Outside the Walkie Talkie, Fenchurch Street",
+"range": [
+"2026-11-23",
+"2026-12-06"
+],
+"checked": "2026-12-08"
+},
+{
+"id": "f164",
+"name": "SoLo Craft Fair St Martin-in-the-Fields Christmas Market",
+"pc": "WC2N 4JJ",
+"ll": [
+-0.126747,
+51.509174
+],
+"hours": "Sat 21, Sun 22, Sat 28, Sun 29 Nov 2026, 11:00-17:00",
+"web": "https://solocraftfair.com",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://solocraftfair.com/upcomingevents",
+"seen": "2026-11-29",
+"venue": "St Martin-in-the-Fields",
+"dates": {
+"2026-11-21": [
+660,
+1020
+],
+"2026-11-22": [
+660,
+1020
+],
+"2026-11-28": [
+660,
+1020
+],
+"2026-11-29": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f165",
+"name": "SoLo Craft Fair, South Bank (Between the Bridges)",
+"pc": "SE1",
+"ll": [
+-0.118258,
+51.505124
+],
+"hours": "Summer market first Sunday of the month Jun-Sep (7 Jun, 5 Jul, 2 Aug, 6 Sep 2026); Halloween market Sun 25 Oct; Christmas market Sundays 15, 22, 29 Nov and 6, 13, 20 Dec 2026; 12:00-17:00",
+"web": "https://solocraftfair.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://solocraftfair.com/upcomingevents",
+"seen": "2026-12-20",
+"venue": "Between the Bridges, The Queen's Walk, South Bank",
+"dates": {
+"2026-06-07": [
+720,
+1020
+],
+"2026-07-05": [
+720,
+1020
+],
+"2026-08-02": [
+720,
+1020
+],
+"2026-09-06": [
+720,
+1020
+],
+"2026-10-25": [
+720,
+1020
+],
+"2026-11-15": [
+720,
+1020
+],
+"2026-11-22": [
+720,
+1020
+],
+"2026-11-29": [
+720,
+1020
+],
+"2026-12-06": [
+720,
+1020
+],
+"2026-12-13": [
+720,
+1020
+],
+"2026-12-20": [
+720,
+1020
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f166",
+"name": "South London Comics and Zine Fair",
+"pc": "SE25 6AB",
+"ll": [
+-0.076348,
+51.400732
+],
+"hours": "Sun 19 Jul 2026 (12:00-18:00 per search listing)",
+"web": "https://stanleyarts.org/event/south-london-comics-and-zine-fair/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/?p=431958",
+"seen": "2026-07-19",
+"venue": "Stanley Arts (Stanley Halls)",
+"dates": {
+"2026-07-19": [
+720,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f167",
+"name": "Southbank Centre Winter Market",
+"pc": "SE1 8XX",
+"ll": [
+-0.1168,
+51.505768
+],
+"hours": "2 Nov 2026 to 3 Jan 2027; stalls 11am-10pm, bars 11am-11pm",
+"web": "https://www.southbankcentre.co.uk/",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1320
+],
+"1": [
+660,
+1320
+],
+"2": [
+660,
+1320
+],
+"3": [
+660,
+1320
+],
+"4": [
+660,
+1320
+],
+"5": [
+660,
+1320
+],
+"6": [
+660,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-02",
+"venue": "Queen's Walk, beneath Hungerford Bridge",
+"range": [
+"2026-11-02",
+"2027-01-03"
+],
+"checked": "2026-12-08"
+},
+{
+"id": "f168",
+"name": "St Augustine's School Car Boot Sale",
+"pc": "NW6 5SN",
+"ll": [
+-0.192418,
+51.534277
+],
+"hours": "Every Saturday, 7:30am-2pm, indoors and outdoors",
+"web": "https://www.londoncarboot.com/",
+"cats": [
+"carboot"
+],
+"days": {
+"6": [
+450,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/st-augustines-school-car-boot-sale-london-car-boot-co/",
+"seen": "2026-11-26",
+"venue": "St Augustine's CE High School, Kilburn",
+"checked": "2026-12-08"
+},
+{
+"id": "f169",
+"name": "St Jude's Designer Market, Hampstead Garden Suburb",
+"pc": "NW11 7AH",
+"ll": [
+-0.189283,
+51.580208
+],
+"hours": "Spring, Summer and Christmas designer markets (2026: Sat 13 Jun 09:00-16:00; Christmas Sun 13 Dec from 14:00)",
+"web": "https://www.stjudeonthehill.com/events",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.stjudeonthehill.com/event-details/summer-designer-market-2026",
+"seen": "2026-12-13",
+"venue": "St Jude's on the Hill",
+"dates": {
+"2026-06-13": [
+540,
+960
+],
+"2026-12-13": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f170",
+"name": "St Martin's Christmas Market",
+"pc": "WC2N 4JJ",
+"ll": [
+-0.126747,
+51.509174
+],
+"hours": "Sat 21 & Sun 22 Nov, Sat 28 & Sun 29 Nov 2026, 11am-5pm",
+"web": "https://www.solocraftfair.com/",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.solocraftfair.com/upcomingevents",
+"seen": "2026-11-29",
+"venue": "St Martin-in-the-Fields, Trafalgar Square",
+"dates": {
+"2026-11-21": [
+660,
+1020
+],
+"2026-11-22": [
+660,
+1020
+],
+"2026-11-28": [
+660,
+1020
+],
+"2026-11-29": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f171",
+"name": "Stardust Vintage & Antique Fair, Regent's Park",
+"pc": "NW1 7TN",
+"ll": [
+-0.15226,
+51.537869
+],
+"hours": "Sat 11 Jul 2026, 10am-5pm",
+"web": "https://www.skiddle.com/whats-on/London/St-Marks-Church-%2C-Regents-Park/Stardust-Vintage--Antique-Fair-Regents-Park-London/42580970",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.skiddle.com/whats-on/London/St-Marks-Church-%2C-Regents-Park/Stardust-Vintage--Antique-Fair-Regents-Park-London/42580970",
+"seen": "2026-07-11",
+"venue": "St Mark's Church, Regent's Park",
+"dates": {
+"2026-07-11": [
+600,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f172",
+"name": "Stardust Vintage Hampstead Antique & Vintage Fair",
+"pc": "NW3 2PP",
+"ll": [
+-0.167444,
+51.552963
+],
+"hours": "Sundays: 25 Oct 2026, 6 Dec 2026",
+"web": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-06",
+"venue": "St Stephen's Church",
+"dates": {
+"2026-10-25": [],
+"2026-12-06": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f173",
+"name": "Surbiton Farmers' Market",
+"pc": "KT6 4DT",
+"ll": [
+-0.30778,
+51.392692
+],
+"hours": "Third Saturday of the month 9am-1pm (not January)",
+"web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+540,
+780
+]
+},
+"weeks": [
+3
+],
+"months": [
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"sure": true,
+"src": "found",
+"source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+"seen": "2026-09",
+"venue": "Maple Road",
+"checked": "2026-12-08"
+},
+{
+"id": "f174",
+"name": "Sutton Car Boot Sale",
+"pc": "SM5 1AA",
+"ll": [
+-0.183708,
+51.380188
+],
+"hours": "Wednesdays in the summer season; the site says it \"REOPENS JUNE 2027\"",
+"web": "https://www.suttonboot.co.uk/",
+"cats": [
+"carboot"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://www.suttonboot.co.uk/",
+"seen": "2026-12",
+"venue": "Opposite St Helier Hospital, Wrythe Lane (entrance at Wrythe Lane / Robertsbridge Road)",
+"checked": "2026-12-08"
+},
+{
+"id": "f175",
+"name": "Sydenham Night Market",
+"pc": "",
+"ll": [
+-0.05456,
+51.426834
+],
+"hours": "Fridays until 18 September, 5-10pm (2026 season: every Friday from 17 July)",
+"web": "https://lewisham.gov.uk/articles/news/south-east-london-markets-you-need-to-check-out-this-summer",
+"cats": [
+"night"
+],
+"days": {
+"5": [
+1020,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://lewisham.gov.uk/articles/news/south-east-london-markets-you-need-to-check-out-this-summer",
+"seen": "2026-07-30",
+"venue": "Sydenham Station Approach (closed to cars)",
+"range": [
+"2026-07-17",
+"2026-09-18"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f176",
+"name": "Ted's Market",
+"pc": "",
+"ll": [
+-0.334037,
+51.426722
+],
+"hours": "Last Saturday of each month",
+"web": "https://ma.to/event/teds-market-28-nov-2026",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://ma.to/event/teds-market-28-nov-2026",
+"seen": "2026-11",
+"venue": "The King's Head car park",
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f177",
+"name": "Telegraph Hill Market",
+"pc": "SE14 5LS",
+"ll": [
+-0.049845,
+51.469808
+],
+"hours": "Every Saturday 10am-3pm",
+"web": "https://www.weareccfm.com/our-markets/telegraph-hill/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+600,
+900
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.weareccfm.com/our-markets/telegraph-hill/",
+"seen": "2026-09",
+"venue": "Telegraph Hill (lower) Park",
+"checked": "2026-12-08"
+},
+{
+"id": "f178",
+"name": "Thames-Side Studios Makers' Market",
+"pc": "SE18 5NR",
+"ll": [
+0.043085,
+51.494961
+],
+"hours": "Sat 21 and Sun 22 Nov 2026, 11:00-16:00",
+"web": "https://thames-sidestudios.co.uk",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://thames-sidestudios.co.uk/news/exhibitions/2026/-makers-market-2026",
+"seen": "2026-11-22",
+"venue": "Thames-Side Studios Gallery (Main Gallery)",
+"dates": {
+"2026-11-21": [
+660,
+960
+],
+"2026-11-22": [
+660,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f179",
+"name": "The Affordable Record Fair",
+"pc": "E17 5QJ",
+"ll": [
+-0.042085,
+51.592789
+],
+"hours": "Sat 26 Sep 2026 from midday (also June 2026)",
+"web": "https://londontheinside.com/the-affordable-record-fair-returns-to-walthamstow/",
+"cats": [
+"records"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://londontheinside.com/the-affordable-record-fair-returns-to-walthamstow/",
+"seen": "2026-09-26",
+"venue": "Borough Wines Tap Room",
+"dates": {
+"2026-09-26": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f180",
+"name": "The Artists' Fair, Somerset House",
+"pc": "",
+"ll": [
+-0.117442,
+51.511695
+],
+"hours": "Sat 6 Jun 2026, 12-6pm",
+"web": "https://www.somersethouse.org.uk/whats-on/the-artists-fair-2026",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.somersethouse.org.uk/whats-on/the-artists-fair-2026",
+"seen": "2026-06-06",
+"venue": "Somerset House, New Wing",
+"dates": {
+"2026-06-06": [
+720,
+1080
+]
+},
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f181",
+"name": "The Big London Flea (Hackney)",
+"pc": "N16",
+"ll": [
+-0.075697,
+51.551045
+],
+"hours": "Sun 22 Nov 2026, 11am/12pm-5pm",
+"web": "https://www.hackneyfleamarket.com/",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://happeningnext.com/event/the-big-london-flea-eid3a0d7aroc1",
+"seen": "2026-11-22",
+"venue": "EartH (Evolutionary Arts Hackney)",
+"dates": {
+"2026-11-22": []
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f182",
+"name": "The Big South London Flea Market",
+"pc": "SE15 4UJ",
+"ll": [
+-0.066405,
+51.469435
+],
+"hours": "Sat 6 Jun 2026, 10am-5pm; 'select Sundays throughout the year'",
+"web": "https://www.hackneyfleamarket.com/",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.fleamapket.com/event/the-big-london-flea/2026-06-06/",
+"seen": "2026-06-06",
+"venue": "Copeland Park",
+"dates": {
+"2026-06-06": [
+600,
+1020
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f183",
+"name": "The Bottle Factory Flea",
+"pc": "",
+"ll": [
+-0.022768,
+51.544001
+],
+"hours": "Occasional Sundays (8 Nov 2026; 13 Dec 2026 10am-5pm)",
+"web": "https://ma.to/venue/bottlefactoryflea",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://ma.to/venue/bottlefactoryflea",
+"seen": "2026-12-13",
+"venue": "Hackney Bridge",
+"dates": {
+"2026-11-08": [],
+"2026-12-13": [
+600,
+1020
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f184",
+"name": "The Classic Car Boot Sale",
+"pc": "N1C 4AA",
+"ll": [
+-0.124919,
+51.536141
+],
+"hours": "Weekends 10am-6pm: 18-19 Apr 2026, 27 Sep 2026; returns 24-25 Apr 2027",
+"web": "https://www.classiccarbootsale.co.uk/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.octane-magazine.com/news/the-2026-classic-car-boot-sale-is-bringing-vintage-style-to-kings-cross-this-spring/",
+"seen": "2027-04-25",
+"venue": "Granary Square, Lewis Cubitt Square and Coal Drops Yard",
+"dates": {
+"2026-04-18": [
+600,
+1080
+],
+"2026-04-19": [
+600,
+1080
+],
+"2026-09-27": [
+600,
+1080
+],
+"2027-04-24": [
+600,
+1080
+],
+"2027-04-25": [
+600,
+1080
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f185",
+"name": "The Decorative Antiques & Textiles Fair (The Decorative Fair)",
+"pc": "SW11 4NJ",
+"ll": [
+-0.164064,
+51.480699
+],
+"hours": "Winter 2027: Tue 19 - Sun 24 Jan 2027 (fairs in winter, spring and autumn)",
+"web": "https://www.decorativefair.com/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/thedecorativeantiquestextilesfair",
+"seen": "2027-01-24",
+"venue": "Evolution London, Battersea Park",
+"dates": {
+"2026-09-29": [],
+"2026-09-30": [],
+"2026-10-01": [],
+"2026-10-02": [],
+"2026-10-03": [],
+"2026-10-04": [],
+"2027-01-19": [],
+"2027-01-20": [],
+"2027-01-21": [],
+"2027-01-22": [],
+"2027-01-23": [],
+"2027-01-24": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f186",
+"name": "The Great Enfield Vintage and Collectibles Fair",
+"pc": "EN1 2BA",
+"ll": [
+-0.07925,
+51.642287
+],
+"hours": "Saturdays 9am-3pm: 26 Sep, 31 Oct, 28 Nov 2026",
+"web": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"seen": "2026-11-28",
+"venue": "St Stephens Church Hall",
+"dates": {
+"2026-09-26": [
+540,
+900
+],
+"2026-10-31": [
+540,
+900
+],
+"2026-11-28": [
+540,
+900
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f187",
+"name": "The Lazy Flea at Chiswick House and Gardens",
+"pc": "W4 2RP",
+"ll": [
+-0.257355,
+51.486097
+],
+"hours": "Christmas market Sat 12 - Sun 13 Dec 2026, 10:30am-4pm; Sunday editions through 2026",
+"web": "https://www.english-heritage.org.uk/visit/whats-on/chiswick-house-the-lazy-flea-christmas-market/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.english-heritage.org.uk/visit/whats-on/chiswick-house-the-lazy-flea-christmas-market/",
+"seen": "2026-12-13",
+"venue": "Chiswick House and Gardens",
+"dates": {
+"2026-12-12": [
+630,
+960
+],
+"2026-12-13": [
+630,
+960
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f188",
+"name": "The Lazy Flea at Chiswick Town Hall",
+"pc": "",
+"ll": [
+-0.265437,
+51.491105
+],
+"hours": "Sundays 10:30am-4pm (e.g. Sun 1 Mar 2026)",
+"web": "https://www.eventbrite.co.uk/e/the-lazy-flea-march-tickets-1982624542377",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/the-lazy-flea-march-tickets-1982624542377",
+"seen": "2026-03-01",
+"venue": "Chiswick Town Hall",
+"dates": {
+"2026-03-01": [
+630,
+960
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f189",
+"name": "The Lazy Flea Christmas Market, Chiswick House",
+"pc": "W4 2RP",
+"ll": [
+-0.257355,
+51.486097
+],
+"hours": "Sat 12 and Sun 13 Dec 2026, 10:30am-4pm",
+"web": "https://chiswickhouseandgardens.org.uk/event/the-lazy-flea/",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.english-heritage.org.uk/visit/whats-on/chiswick-house-the-lazy-flea-christmas-market/",
+"seen": "2026-12-13",
+"venue": "Chiswick House and Gardens",
+"dates": {
+"2026-12-12": [
+630,
+960
+],
+"2026-12-13": [
+630,
+960
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f190",
+"name": "The London Coin Fair",
+"pc": "W6 8DR",
+"ll": [
+-0.220675,
+51.491878
+],
+"hours": "Saturdays 10am-3pm: 2027 dates 6 Feb, 3 Apr, 5 Jun, 4 Sep, 6 Nov",
+"web": "https://www.coinfairs.co.uk/london-coin-fair/",
+"cats": [
+"other"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.coinfairs.co.uk/london-coin-fair/",
+"seen": "2027-11-06",
+"venue": "Novotel London West (Convention Centre)",
+"dates": {
+"2027-02-06": [
+600,
+900
+],
+"2027-04-03": [
+600,
+900
+],
+"2027-06-05": [
+600,
+900
+],
+"2027-09-04": [
+600,
+900
+],
+"2027-11-06": [
+600,
+900
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f191",
+"name": "The London International Antique Doll, Bear & Toy Fair",
+"pc": "W8 7NX",
+"ll": [
+-0.195266,
+51.502388
+],
+"hours": "Sun 11 Oct 2026, 10:30am-3:30pm",
+"web": "https://www.thecollectorscompanion.co.uk/event/the-london-international-antique-doll-bear-toy-fair-kensington-11-10-2026/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.thecollectorscompanion.co.uk/event/the-london-international-antique-doll-bear-toy-fair-kensington-11-10-2026/",
+"seen": "2026-10-11",
+"venue": "Kensington Town Hall",
+"dates": {
+"2026-10-11": [
+630,
+930
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f192",
+"name": "The Other Art Fair London",
+"pc": "E1 6QL",
+"ll": [
+-0.072197,
+51.520888
+],
+"hours": "Twice a year; 8-11 Oct 2026 (Thu 5-10pm, Fri 4-10pm, Sat 11am-7pm, Sun 11am-6pm); a spring edition was listed for 5-8 Mar 2026",
+"web": "https://www.theotherartfair.com/london",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.theotherartfair.com/london/visiting/visiting-info",
+"seen": "2026-10-11",
+"venue": "The Truman Brewery",
+"dates": {
+"2026-03-05": [],
+"2026-03-06": [],
+"2026-03-07": [],
+"2026-03-08": [],
+"2026-10-08": [
+1020,
+1320
+],
+"2026-10-09": [
+960,
+1320
+],
+"2026-10-10": [
+660,
+1140
+],
+"2026-10-11": [
+660,
+1080
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f193",
+"name": "The Sunday Makers Market at CRATE St James Street",
+"pc": "E17",
+"ll": [
+-0.032392,
+51.580622
+],
+"hours": "First Sunday of every month, 11am-4pm (launched Sun 5 Apr 2026)",
+"web": "https://walthamforestecho.co.uk/2026/03/27/monthly-sunday-artisan-market-to-launch-at-crate-st-james-street/",
+"cats": [
+"makers"
+],
+"days": {
+"0": [
+660,
+960
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://walthamforestecho.co.uk/2026/03/27/monthly-sunday-artisan-market-to-launch-at-crate-st-james-street/",
+"seen": "2026-04-05",
+"venue": "CRATE St James Street",
+"dates": {
+"2026-04-05": [
+660,
+960
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f194",
+"name": "The Surrey Vintage Book, Ephemera & Postcard Winter Fair",
+"pc": "KT6 7LQ",
+"ll": [
+-0.296077,
+51.375724
+],
+"hours": "Tue 29 Dec 2026",
+"web": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"cats": [
+"books"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-29",
+"venue": "Tolworth Recreation Centre",
+"dates": {
+"2026-12-29": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f195",
+"name": "The Vintage Home Show - London (Primrose Hill)",
+"pc": "NW3 3DJ",
+"ll": [
+-0.163545,
+51.541949
+],
+"hours": "Sat 19 Sep 2026; Sat 20 Feb 2027 10am-3:30pm (early bird 10am, standard entry 11am)",
+"web": "https://www.tickettailor.com/events/gingerbiscuitevents/2421396",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.tickettailor.com/events/gingerbiscuitevents/2421396",
+"seen": "2027-02-20",
+"venue": "St Mary's Church, Primrose Hill",
+"dates": {
+"2026-09-19": [],
+"2027-02-20": [
+600,
+930
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f196",
+"name": "Tilbury Yard (Leyton night market)",
+"pc": "E10",
+"ll": [
+-0.009624,
+51.570483
+],
+"hours": "Fridays 5pm-10pm and Saturdays 3pm-10pm, from Fri 8 May 2026, every weekend until autumn",
+"web": "https://www.leytonstoner.london/2026/05/08/tilbury-yard-to-open-at-leyton-midand-every-weekend-all-summer/",
+"cats": [
+"night"
+],
+"days": {
+"5": [
+1020,
+1320
+],
+"6": [
+900,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.leytonstoner.london/2026/05/08/tilbury-yard-to-open-at-leyton-midand-every-weekend-all-summer/",
+"seen": "2026-05-08",
+"venue": "Car park in front of the Tilbury Road railway arches, Leyton Midland",
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f197",
+"name": "Tottenham Car Boot Sale",
+"pc": "N17 8AD",
+"ll": [
+-0.068199,
+51.600704
+],
+"hours": "Every Thursday all year (not between Christmas and New Year); buyers free from 7am, closes 1pm",
+"web": "https://www.countrysidepromotions.co.uk/car-boots/tottenham-car-boot",
+"cats": [
+"carboot"
+],
+"days": {
+"4": [
+420,
+780
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.countrysidepromotions.co.uk/car-boots/tottenham-car-boot",
+"seen": "2026-11-26",
+"venue": "Tottenham Community Sports Centre",
+"checked": "2026-12-08"
+},
+{
+"id": "f198",
+"name": "Trafalgar Square Christmas Market",
+"pc": "",
+"ll": [
+-0.128886,
+51.507275
+],
+"hours": "6 Nov 2026 to 3 Jan 2027, 10am-10pm",
+"web": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+600,
+1320
+],
+"1": [
+600,
+1320
+],
+"2": [
+600,
+1320
+],
+"3": [
+600,
+1320
+],
+"4": [
+600,
+1320
+],
+"5": [
+600,
+1320
+],
+"6": [
+600,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-06",
+"venue": "Trafalgar Square, in front of the National Gallery, around the Norway tree",
+"range": [
+"2026-11-06",
+"2027-01-03"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f199",
+"name": "Tufnell Park Market",
+"pc": "N19 4RR",
+"ll": [
+-0.131596,
+51.56006
+],
+"hours": "Every Saturday 10am-2pm",
+"web": "https://tufnellparkmarket.com/",
+"cats": [
+"farmers"
+],
+"days": {
+"6": [
+600,
+840
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://tufnellparkmarket.com/",
+"seen": "2026-12",
+"venue": "Yerbury Primary School",
+"checked": "2026-12-08"
+},
+{
+"id": "f200",
+"name": "Turning Earth Highgate Winter Ceramics Market",
+"pc": "N6 5UH",
+"ll": [
+-0.145732,
+51.579986
+],
+"hours": "Sat 5 and Sun 6 Dec 2026, 11am-5pm",
+"web": "https://www.turningearth.org/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.turningearth.org/",
+"seen": "2026-12-06",
+"venue": "Turning Earth Highgate",
+"dates": {
+"2026-12-05": [
+660,
+1020
+],
+"2026-12-06": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f201",
+"name": "Ultimate Snowdrop Sale, Myddelton House Gardens",
+"pc": "EN2 9HG",
+"ll": [
+-0.060986,
+51.675043
+],
+"hours": "Annual winter sale (2026 edition held; search listings give 31 Jan 2026)",
+"web": "https://www.visitleevalley.org.uk/",
+"cats": [
+"plants"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.visitessex.com/whats-on/ultimate-snowdrop-sale-p2481731",
+"seen": "2026-01",
+"venue": "Myddelton House Gardens",
+"dates": {
+"2026-01-31": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f202",
+"name": "Urban Makers Christmas Market",
+"pc": "E3 5RP",
+"ll": [
+-0.038932,
+51.529149
+],
+"hours": "Sat-Sun 28-29 Nov and 12-13 Dec 2026, 11am-5pm",
+"web": "https://www.urbanmakers.co.uk",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/urban-makers-christmas-market-436933/",
+"seen": "2026-12-13",
+"venue": "The Ecology Pavilion, Mile End Park",
+"dates": {
+"2026-11-28": [
+660,
+1020
+],
+"2026-11-29": [
+660,
+1020
+],
+"2026-12-12": [
+660,
+1020
+],
+"2026-12-13": [
+660,
+1020
+]
+},
+"checked": "2026-12-08"
+},
+{
+"id": "f203",
+"name": "Uxbridge Car Boot Sale",
+"pc": "UB8 1NT",
+"ll": [
+-0.470034,
+51.55791
+],
+"hours": "Sundays, April to October; buyers 7am-1pm",
+"web": "http://www.calversfairs.co.uk",
+"cats": [
+"carboot"
+],
+"days": {
+"0": [
+420,
+780
+]
+},
+"weeks": null,
+"months": [
+4,
+5,
+6,
+7,
+8,
+9,
+10
+],
+"sure": true,
+"src": "found",
+"source": "https://carbootdirectory.co.uk/listings/uxbridge-car-boot-sale/",
+"seen": "2026-09-10",
+"venue": "Park Road, Uxbridge",
+"checked": "2026-12-08"
+},
+{
+"id": "f204",
+"name": "Walthamstow Flea Market",
+"pc": "E17 6AL",
+"ll": [
+-0.041521,
+51.590109
+],
+"hours": "Select Sundays, 11am-5pm (e.g. Sun 8 Nov 2026)",
+"web": "https://www.hackneyfleamarket.com/",
+"cats": [
+"flea"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.fleamapket.com/event/walthamstow-flea-market/2026-11-08/",
+"seen": "2026-11-08",
+"venue": "Truman's Social Club",
+"dates": {
+"2026-11-08": [
+660,
+1020
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f205",
+"name": "Wanstead Vintage",
+"pc": "E11 2HD",
+"ll": [
+0.027726,
+51.579922
+],
+"hours": "Sat 19 Dec 2026",
+"web": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/december_2026_fairs/",
+"seen": "2026-12-19",
+"venue": "Wanstead United Reformed Church",
+"dates": {
+"2026-12-19": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f206",
+"name": "Wembley Park Antiques & Vintage Market",
+"pc": "HA9 0QA",
+"ll": [
+-0.277454,
+51.557354
+],
+"hours": "Sun 29 Nov 2026",
+"web": "https://wembleypark.com/",
+"cats": [
+"antiques"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.antiques-atlas.com/dbevents/november_2026_fairs",
+"seen": "2026-11-29",
+"venue": "Atlantic Crescent / Canada Lane (off First Way)",
+"dates": {
+"2026-11-29": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f207",
+"name": "Wembley Park Festive Market",
+"pc": "HA9",
+"ll": [
+-0.280495,
+51.559019
+],
+"hours": "Weekends in December, 10am-7pm (6-7, 13-14, 20-21 Dec 2025)",
+"web": "https://www.mynorthlondon.com/p/your-complete-guide-to-north-london-s-winter-markets-fairs",
+"cats": [
+"christmas"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.mynorthlondon.com/p/your-complete-guide-to-north-london-s-winter-markets-fairs",
+"seen": "2025-12-21",
+"venue": "Market Square, Wembley Park",
+"dates": {
+"2025-12-06": [
+600,
+1140
+],
+"2025-12-07": [
+600,
+1140
+],
+"2025-12-13": [
+600,
+1140
+],
+"2025-12-14": [
+600,
+1140
+],
+"2025-12-20": [
+600,
+1140
+],
+"2025-12-21": [
+600,
+1140
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f208",
+"name": "Wembley Park Market",
+"pc": "HA9 0NP",
+"ll": [
+-0.279195,
+51.5613
+],
+"hours": "Selected weekends, 11am-7pm. 2026 dates: Sundays in June and July; Sat/Sun in August and September. Market days scheduled to December 2026.",
+"web": "https://wembleypark.com/wembley-park-farmers-market",
+"cats": [
+"farmers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": false,
+"src": "found",
+"source": "https://wembleypark.com/wembley-park-market/",
+"seen": "2026-10-25",
+"venue": "Market Square, Wembley Park",
+"checked": "2026-12-08"
+},
+{
+"id": "f209",
+"name": "West Green Market",
+"pc": "N15 4AB",
+"ll": [
+-0.085729,
+51.587646
+],
+"hours": "First Saturday of every month, 10:30am-2pm",
+"web": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"cats": [
+"community"
+],
+"days": {
+"6": [
+630,
+840
+]
+},
+"weeks": [
+1
+],
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+"seen": "2026",
+"venue": "Harris Primary School, Philip Lane, Tottenham",
+"checked": "2026-12-08"
+},
+{
+"id": "f210",
+"name": "Wimbledon Art Fair",
+"pc": "SW17 0BB",
+"ll": [
+-0.188261,
+51.432641
+],
+"hours": "Twice a year, May and November (2026: 14-17 May; 5-8 Nov, Thu 2-9pm, Fri-Sun 11am-6pm)",
+"web": "https://wimbledonartfair.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://happeningnext.com/event/wimbledon-art-fair-5-8-november-2026-free-entry-eid1ef0l1seucva",
+"seen": "2026-11-08",
+"venue": "Wimbledon Art Studios",
+"dates": {
+"2026-05-14": [],
+"2026-05-15": [],
+"2026-05-16": [],
+"2026-05-17": [],
+"2026-11-05": [
+840,
+1260
+],
+"2026-11-06": [
+660,
+1080
+],
+"2026-11-07": [
+660,
+1080
+],
+"2026-11-08": [
+660,
+1080
+]
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f211",
+"name": "Winter by the River",
+"pc": "",
+"ll": [
+-0.083787,
+51.505895
+],
+"hours": "10 Nov 2026 to 3 Jan 2027, 11am-10pm",
+"web": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"cats": [
+"christmas"
+],
+"days": {
+"0": [
+660,
+1320
+],
+"1": [
+660,
+1320
+],
+"2": [
+660,
+1320
+],
+"3": [
+660,
+1320
+],
+"4": [
+660,
+1320
+],
+"5": [
+660,
+1320
+],
+"6": [
+660,
+1320
+]
+},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.timeout.com/london/news/london-christmas-markets-opening-dates-2026-102826",
+"seen": "2026-11-10",
+"venue": "London Bridge City (Riverside, near Hay's Galleria)",
+"range": [
+"2026-11-10",
+"2027-01-03"
+],
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f212",
+"name": "Yokimono Japanese Market",
+"pc": "E8 2DA",
+"ll": [
+-0.073337,
+51.55123
+],
+"hours": "Weekend markets several times a year (2026: summer 27-28 Jun; Christmas 5-6 Dec)",
+"web": "https://www.eventbrite.co.uk/o/furuki-yo-kimono-vintage-18146989908",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ianvisits.co.uk/calendar/yokimono-japanese-xmas-market-2-412051/",
+"seen": "2026-12-06",
+"venue": "The Factory",
+"dates": {
+"2026-06-27": [],
+"2026-06-28": [],
+"2026-12-05": [],
+"2026-12-06": []
+},
+"approx": true,
+"checked": "2026-12-08"
+},
+{
+"id": "f213",
+"name": "Your Acton BID Makers Market",
+"pc": "W3",
+"ll": [
+-0.268999,
+51.508439
+],
+"hours": "Four markets a year; 20 Jun 2026 10am-4.30pm was the second of 2026",
+"web": "https://www.actonw3.com",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ealing.news/business/acton-makers-market-returns-with-50-traders/",
+"seen": "2026-06-20",
+"venue": "Churchfield Road (closed to traffic between Alfred Road and Burlington Gardens)",
+"dates": {
+"2026-06-20": [
+600,
+990
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+},
+{
+"id": "f214",
+"name": "Your Acton Maker's Market",
+"pc": "W3",
+"ll": [
+-0.268914,
+51.508407
+],
+"hours": "Four events a year; e.g. 20 June 2026, 10am-4:30pm",
+"web": "https://www.ealing.news/business/acton-makers-market-returns-with-50-traders/",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.ealing.news/business/acton-makers-market-returns-with-50-traders/",
+"seen": "2026-06-20",
+"venue": "Churchfield Road, Acton",
+"dates": {
+"2026-06-20": [
+600,
+990
+]
+},
+"approx": true,
+"placed": "venue",
+"checked": "2026-12-08"
+}
+]
+}

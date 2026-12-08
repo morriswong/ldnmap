@@ -1,0 +1,11 @@
+# Versioned by the deploy (?v=), so browsers may keep them. index.html has no rule: checked on every visit.
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/style.css
+  Cache-Control: public, max-age=31536000, immutable
+/markets-rules.js
+  Cache-Control: public, max-age=31536000, immutable
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

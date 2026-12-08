@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LDN Markets · what's on near you</title>
+<meta name="description" content="London's street markets, makers' fairs, car boots and more: what's open near you now, today and this weekend.">
+<meta name="theme-color" content="#f3ece0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+// The market list doesn't need the map: start it now, before the stylesheets (an inline script only
+// runs once the stylesheets above it have arrived). app.js picks it up.
+window.__markets = fetch('/data/markets.json?v=__DATA_VERSION__');
+</script>
+<link rel="preconnect" href="https://api.mapbox.com">
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css">
+<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Phone: one pill on the map. Computer: the head of the side column. -->
+<header class="top" id="top">
+  <span class="awning-mark" aria-hidden="true"></span>
+  <span class="brand">LDN Markets</span>
+  <h1 id="count" class="count" aria-live="polite">Loading markets…</h1>
+  <button id="when-btn" class="when-btn" type="button" aria-haspopup="dialog">
+    <span id="when-label">On now</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <nav class="when-row" id="when-row" aria-label="When"></nav>
+</header>
+
+<aside class="side" id="side">
+  <article id="card" class="card" hidden></article>
+  <section id="nearby" class="nearby" hidden></section>
+</aside>
+
+<button id="locate" class="fab" type="button" aria-label="Markets near me">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 18-7.5-4-7.5 4z" transform="rotate(45 12 12)"/></svg>
+</button>
+
+<!-- When / what / search -->
+<div id="sheet" class="sheet" hidden>
+  <button class="scrim" type="button" aria-label="Close" id="sheet-scrim"></button>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h2 id="sheet-title" class="sr-only">Choose when and what</h2>
+    <div class="find"><input id="q" type="search" placeholder="Find a market or postcode" autocomplete="off" aria-label="Find a market or postcode"></div>
+    <ul id="found" class="found" hidden></ul>
+    <div id="choose">
+      <p class="label">When</p>
+      <div class="whens" id="whens"></div>
+      <div class="days" id="days"></div>
+      <p class="label">What</p>
+      <div class="whats" id="whats"></div>
+    </div>
+    <button type="button" class="show-btn" id="show-btn">Show markets</button>
+  </div>
+</div>
+
+<!-- A market's details -->
+<div id="details" class="details" hidden>
+  <div class="details-panel" id="details-panel"></div>
+</div>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<script src="markets-rules.js?v=__APP_VERSION__"></script>
+<script src="app.js?v=__APP_VERSION__"></script>
+</body>
+</html>

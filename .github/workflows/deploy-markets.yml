@@ -1,0 +1,59 @@
+name: Deploy LDN Markets
+
+# The markets map (markets/) is its own Cloudflare Pages site: ldnmarkets.pages.dev.
+# Only a change under markets/ (or to this file) deploys it.
+on:
+  push:
+    branches: [main, dev]
+    paths: ['markets/**', '.github/workflows/deploy-markets.yml']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    defaults:
+      run:
+        working-directory: markets
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: npm test
+
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp index.html style.css app.js markets-rules.js favicon.svg _headers site/
+          cp -r data site/data
+          cp -r fonts site/fonts
+
+      # Versions in the URLs, so _headers can let browsers keep the files. A placeholder left
+      # behind would be cached for good, so the deploy stops instead.
+      - name: Version the files
+        run: |
+          APP_VERSION=$(cat index.html style.css app.js markets-rules.js | sha256sum | cut -c1-12)
+          DATA_VERSION=$(git rev-parse --short=12 HEAD:markets/data)
+          sed -i "s/__APP_VERSION__/$APP_VERSION/g; s/__DATA_VERSION__/$DATA_VERSION/g" site/index.html site/app.js
+          if grep -l -e __APP_VERSION__ -e __DATA_VERSION__ site/index.html site/app.js; then echo "version placeholder left"; exit 1; fi
+
+      - name: Inject Mapbox token
+        run: sed -i 's/__MAPBOX_TOKEN__/${{ secrets.MAPBOX_TOKEN }}/g' site/app.js
+
+      # The Pages project is made on the first deploy; after that the create step just fails quietly.
+      - name: Make the Pages project
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: a30a1eec7f8eb1e19439a3bc00d47beb
+          command: pages project create ldnmarkets --production-branch=main
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: a30a1eec7f8eb1e19439a3bc00d47beb
+          workingDirectory: markets
+          command: pages deploy site --project-name=ldnmarkets --branch=${{ github.ref_name }}
