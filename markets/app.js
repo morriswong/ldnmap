@@ -164,8 +164,10 @@ function buildChips() {
   });
   $('time-wrap').hidden = !when;
   if (when) $('time-label').textContent = (when.day === 0 ? 'Today' : when.day === 1 ? 'Tomorrow' : DAY_NAMES_LONG[addDays(t, when.day).dow]) + ' at';
-  var on = dc.querySelector('[aria-pressed="true"]');
-  if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  [dc, cc].forEach(function(row) {
+    var on = row.querySelector('[aria-pressed="true"]');
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 }
 
 function buildTimes() {
@@ -210,7 +212,8 @@ function renderList() {
   });
   var nOpen = rows.filter(function(r) { return r.st.state === 'open'; }).length;
   if (openOnly) rows = rows.filter(function(r) { return r.st.state === 'open'; });
-  rows.sort(function(a, b) { return (STATE_RANK[a.st.state] - STATE_RANK[b.st.state]) || (a.d - b.d); });
+  var dateless = function(r) { return r.st.state === 'closed' && !r.st.next ? 1 : 0; };   // nothing announced: last
+  rows.sort(function(a, b) { return (STATE_RANK[a.st.state] - STATE_RANK[b.st.state]) || (dateless(a) - dateless(b)) || (a.d - b.d); });
   var total = markets.filter(matches).length;
   $('count').textContent = nOpen + ' of ' + total + ' open ' + (when ? 'then' : 'now');
 
