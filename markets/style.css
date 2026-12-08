@@ -131,7 +131,7 @@ h1 .n { color: var(--on); font-variant-numeric: tabular-nums; }
 }
 .row:hover, .row:focus-visible { background: rgba(255, 255, 255, .45); outline: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-.row-time { font-size: 14px; font-weight: 700; color: var(--on-ink); line-height: 1.25; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.row-time { grid-row: span 2; font-size: 14px; font-weight: 700; color: var(--on-ink); line-height: 1.25; padding-top: 2px; font-variant-numeric: tabular-nums; }
 .row-time small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .row--soon .row-time { color: var(--ink-2); }
 .row--off .row-time { color: var(--muted); font-weight: 500; }
