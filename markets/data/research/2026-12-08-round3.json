@@ -1,0 +1,4326 @@
+{
+"markets": [
+{
+"name": "East Asian Market by Urban Garden Fair, Borough",
+"kind": "cultural",
+"website": "https://urbangardenfair.com/",
+"venue": "Borough High Street (2 min walk from Borough Station)",
+"address": "215, 221 Borough High St, London",
+"postcode": "SE1 1JA",
+"schedule": "Sat 28 - Sun 29 June 2025, 12pm-6pm",
+"recurrence": "unclear",
+"evidence_date": "2025-06-28",
+"source_url": "https://www.southwark.gov.uk/southwark-presents/east-asian-market-urban-garden-fair",
+"organiser": "Urban Garden Fair",
+"notes": "Summer weekend East Asian food and craft pop-up, more than 20 stalls a day. Southwark lists it as a publicly contributed event, not a council event. No 2026 date found. Not the same as the Lunar New Year, Mid-Autumn or KERB Goes East fairs already in the data.",
+"upcoming": [
+"2025-06-28",
+"2025-06-29"
+],
+"_from": "east-asian",
+"i": 0
+},
+{
+"name": "East Asian Food & Craft Market at Canary Wharf (Urban Garden Fair)",
+"kind": "cultural",
+"website": "https://urbangardenfair.com/",
+"venue": "77 Marsh Wall",
+"address": "77 Marsh Wall, London",
+"postcode": "E14 9SH",
+"schedule": "Sat 24 - Sun 25 May 2025, 12-6pm",
+"recurrence": "unclear",
+"evidence_date": "2025-05-24",
+"source_url": "https://eventbrite.co.uk/e/east-asian-food-craft-market-at-canary-wharf-urban-garden-fair-tickets-1323572764769",
+"organiser": "Urban Garden Fair",
+"notes": "The Eventbrite page says 'Multiple dates', 'Event ended' and gives the address 77 Marsh Wall. The dates, times and the E14 9SH postcode come from the same listing's description as a search showed it. The listing says the fair 'returned' to a refreshed venue, so earlier editions ran there. Free entry. No 2026 date found.",
+"upcoming": [
+"2025-05-24",
+"2025-05-25"
+],
+"_from": "east-asian",
+"i": 1
+},
+{
+"name": "Wembley Park Market: East Asia Edition (Wembley Park Asian Market)",
+"kind": "cultural",
+"website": "https://wembleypark.com/whats-on/wembley-park-asian-market-oct-26/",
+"venue": "Market Square, Wembley Park (next to Brent Civic Centre)",
+"address": "Market Square, Wembley Park",
+"postcode": "",
+"schedule": "Sat 24 - Sun 25 Oct 2026, 9am-6pm",
+"recurrence": "one-off",
+"evidence_date": "2026-10-25",
+"source_url": "https://wembleypark.com/whats-on/wembley-park-asian-market-oct-26/",
+"organiser": "Wembley Park (market run with popupstalls.co.uk)",
+"notes": "A themed weekend, separate from the regular Wembley Park Market already in the data: 25-29 independent traders with Hong Kong street food, Japanese and Korean bakes, bubble tea, Taiwanese and Malaysian food, and jewellery. Free entry. The page itself only shows its title now. The dates and times come from Wembley Park's own listing as shown in search results. No sign yet that it will be repeated.",
+"upcoming": [
+"2026-10-24",
+"2026-10-25"
+],
+"_from": "east-asian",
+"i": 2
+},
+{
+"name": "Market Root (Korean creatives market) at Hackney Depot",
+"kind": "cultural",
+"website": "https://fienta.com/marketrootvol6",
+"venue": "Hackney Depot",
+"address": "Hackney Depot, 5 Sheep Lane, London",
+"postcode": "E8 4QS",
+"schedule": "Vol.6 (Christmas edition): Sat 6 - Sun 7 Dec 2025, 10am-5pm",
+"recurrence": "several-a-year",
+"evidence_date": "2025-12-07",
+"source_url": "https://fienta.com/marketrootvol6",
+"organiser": "Market Root",
+"notes": "A venue not yet in the data (Market Root at Copeland Park, Corner Corner and Hoxton Docks are already in). Vol.4 was also held at Hackney Depot. Over 60 Korean and international creators; £3 entry, under-16s free. The fienta event pages now show 'no events'; the details come from their listing text as search showed it. No 2026 edition found at this venue (Vol.7 was at Copeland Park in Aug 2026).",
+"upcoming": [
+"2025-12-06",
+"2025-12-07"
+],
+"_from": "east-asian",
+"i": 3
+},
+{
+"name": "Lunar New Year Asian Makers Market, Old Spitalfields Market",
+"kind": "cultural",
+"website": "https://oldspitalfieldsmarket.com/events/lunar-new-year-celebrtion",
+"venue": "Old Spitalfields Market (market floor)",
+"address": "Old Spitalfields Market, Brushfield Street, London",
+"postcode": "",
+"schedule": "Sat 21 - Sun 22 Feb 2026, Asian makers market 10am-4pm each day",
+"recurrence": "seasonal",
+"evidence_date": "2026-02-22",
+"source_url": "https://oldspitalfieldsmarket.com/events/lunar-new-year-celebrtion",
+"organiser": "Old Spitalfields Market",
+"notes": "'A pop up Asian makers market' for Lunar New Year 2026, with lion dance and free calligraphy and lantern workshops. Makers included WAI WAI, Onigiri Kome, Alison Hui, Kamipaper, Yamahighway, Asian Girls Club, Toss Brew and ZSLondon. The page doesn't mention earlier years, so a 2027 return is not confirmed.",
+"upcoming": [
+"2026-02-21",
+"2026-02-22"
+],
+"_from": "east-asian",
+"i": 4
+},
+{
+"name": "Jolly Hobbies Japanese Christmas Market",
+"kind": "christmas",
+"website": "https://harringayonline.com/events/jolly-hobbies-japanese-christmas-market-3",
+"venue": "Hornsey Parish Church Hall",
+"address": "140 Cranley Gardens, Muswell Hill",
+"postcode": "",
+"schedule": "Sat 13 Dec 2025, 12pm-4pm",
+"recurrence": "seasonal",
+"evidence_date": "2025-12-13",
+"source_url": "https://harringayonline.com/events/jolly-hobbies-japanese-christmas-market-3",
+"organiser": "Jolly Hobbies",
+"notes": "A yearly Japanese Christmas market: handmade crafts, accessories, bags, small goods and pottery, plus Japanese food (dumplings, sushi, tofu) and a cafe. 'The Japanese Christmas Market is back again this year!' A 2023 Harringay Online listing, seen only in search results, called it the 13th year. Time Out (2019) had placed it in Crouch End. No 2026 date found.",
+"upcoming": [
+"2025-12-13"
+],
+"_from": "east-asian",
+"i": 5
+},
+{
+"name": "Songkran Festival (Thai New Year) at Buddhapadipa Temple",
+"kind": "cultural",
+"website": "https://www.zeffy.com/en-GB/ticketing/songkram-festival--2026",
+"venue": "Buddhapadipa Temple",
+"address": "14 Calonne Road, Wimbledon, London",
+"postcode": "SW19 5HJ",
+"schedule": "Sat 11 - Sun 12 April 2026; Sunday 1pm-8pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-04-12",
+"source_url": "https://www.meetup.com/we-love-asia/events/314119929",
+"organiser": "The Buddhapadipa Temple Trust",
+"notes": "The temple's yearly Thai New Year festival, with 'authentic Thai food stalls' and trader tickets sold for the Sunday, plus water blessings and music and dance. The 2026 edition also marked the temple's 60th anniversary. The Saturday is a VIP/general admission day per the temple's Zeffy pages, which refused access, so those details come from search results. Earlier guides describe stalls run by Thai restaurants and Thai grocery and craft shops.",
+"upcoming": [
+"2026-04-11",
+"2026-04-12"
+],
+"_from": "east-asian",
+"i": 6
+},
+{
+"name": "Kimjang Festival and Korean Christmas Market, New Malden",
+"kind": "cultural",
+"website": "https://londonkoreanlinks.net/2025/10/19/7th-kimjang-festival-make-kimchi-experience-kimjang/",
+"venue": "New Malden Methodist Church",
+"address": "49 High Street, New Malden",
+"postcode": "KT3 4BY",
+"schedule": "Sat 22 Nov 2025, 11am-4pm",
+"recurrence": "seasonal",
+"evidence_date": "2025-11-22",
+"source_url": "https://londonkoreanlinks.net/2025/10/19/7th-kimjang-festival-make-kimchi-experience-kimjang/",
+"organiser": "Justina Jang (Kimjang Project / Korean British Cultural Exchange)",
+"notes": "7th annual Kimjang Festival (first held 2019), with a Korean Christmas Market, Korean food, kimchi-making sessions, hanbok and K-pop workshops. Runs each November. No 2026 (8th) edition found.",
+"upcoming": [
+"2025-11-22"
+],
+"_from": "east-asian",
+"i": 7
+},
+{
+"name": "VietFest (Vietnamese Tet fair)",
+"kind": "cultural",
+"website": "https://vietnamnews.vn/life-style/1765645/vietfest-2026-brings-vibrancy-of-vietnamese-tet-to-heart-of-london.html",
+"venue": "University College London campus",
+"address": "UCL, Bloomsbury",
+"postcode": "",
+"schedule": "Sat 7 Feb 2026, from early afternoon",
+"recurrence": "unclear",
+"evidence_date": "2026-02-07",
+"source_url": "https://vietnamnews.vn/life-style/1765645/vietfest-2026-brings-vibrancy-of-vietnamese-tet-to-heart-of-london.html",
+"organiser": "UCL Vietnamese Students' Society (UCL Vietsoc)",
+"notes": "A Lunar New Year (Tet) cultural fair with food stalls from Vietnamese businesses (Cay Tre, UTEA) and student societies, plus performances, calligraphy and fortune drawing. It came back in 2026 after a six-year break, so it may or may not run every year.",
+"upcoming": [
+"2026-02-07"
+],
+"_from": "east-asian",
+"i": 8
+},
+{
+"name": "Doujin Con London",
+"kind": "cultural",
+"website": "https://doujinconlondon.com",
+"venue": "Novotel London West, Hammersmith",
+"address": "Novotel London West, Hammersmith",
+"postcode": "",
+"schedule": "Sat 28 Nov 2026, 10:30am-5:30pm; 2025 edition Sat 2 - Sun 3 Aug 2025, 10am-5pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-11-28",
+"source_url": "https://bleedingcool.com/comics/things-to-do-in-london-if-you-like-comics-for-november-2026/",
+"organiser": "Doujin Con London",
+"notes": "A doujinshi and fan-made works market with circles from London and Japan, and an artist alley across several zones. The August 2025 dates come from the Japanese Embassy's listing as search showed it (the page refused access). The organiser's own site hasn't been checked.",
+"upcoming": [
+"2025-08-02",
+"2025-08-03",
+"2026-11-28"
+],
+"_from": "east-asian",
+"i": 9
+},
+{
+"name": "Nowruz Bazaar, Lauderdale House",
+"kind": "cultural",
+"website": "https://www.lauderdalehouse.org.uk/whats-on/nowruz-festival",
+"venue": "Lauderdale House, Waterlow Park, Highgate Hill",
+"address": "Lauderdale House, Waterlow Park, Highgate Hill, London N6 5HG",
+"postcode": "N6 5HG",
+"schedule": "Sat 14 and Sun 15 March 2026, 11am-5pm (part of the Nowruz Festival, 11 Mar-6 Apr 2026)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-03",
+"source_url": "https://www.lauderdalehouse.org.uk/whats-on/nowruz-bazaar-26",
+"upcoming": [
+"2025-03-15",
+"2025-03-16",
+"2026-03-14",
+"2026-03-15"
+],
+"organiser": "Lauderdale House",
+"notes": "Annual Persian New Year bazaar (2024, 2025 and 2026 editions) on the weekend before Nowruz: Persian, Afghan and Central Asian makers (pottery, Haftsin sets, jewellery, prints, Persian books, sweets). Free. Recurrence is once a year; 'several-a-year' only because it runs two days.",
+"_from": "south-asian-mena",
+"i": 10
+},
+{
+"name": "London Muslim Shopping Festival",
+"kind": "cultural",
+"website": "https://www.tickettailor.com/events/algebraconsulting/2084744",
+"venue": "ExCeL London",
+"address": "ExCeL London, Royal Victoria Dock, 1 Western Gateway, London E16 1XL",
+"postcode": "E16 1XL",
+"schedule": "Sat 30 Jan 2027 10am-7pm, Sun 31 Jan 2027 10am-6pm",
+"recurrence": "several-a-year",
+"evidence_date": "2027-01",
+"source_url": "https://www.tickettailor.com/events/algebraconsulting/2084744",
+"upcoming": [
+"2026-02-07",
+"2026-02-08",
+"2027-01-30",
+"2027-01-31"
+],
+"organiser": "Algebra Festivals",
+"notes": "Annual pre-Ramadan shopping festival with over 200 shopping stalls, a bazaar and a halal food court (with the Muslim Travel Show and Halal Dining Show). It ran 7-8 Feb 2026 at ExCeL, according to ExCeL's listing and press. Ticketed. Runs once a year over two days.",
+"_from": "south-asian-mena",
+"i": 11
+},
+{
+"name": "The Even Bigger Halal Pop-Up",
+"kind": "cultural",
+"website": "https://happeningnext.com/event/the-even-bigger-halal-pop-up-eid1ar5tv94fa",
+"venue": "Unit 8, Copeland Park",
+"address": "133 Copeland Road, Peckham, London SE15 3SN",
+"postcode": "SE15 3SN",
+"schedule": "Sat 29 and Sun 30 August 2026, 12pm-7pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-08",
+"source_url": "https://happeningnext.com/event/the-even-bigger-halal-pop-up-eid1ar5tv94fa",
+"upcoming": [
+"2025-08-24",
+"2026-08-29",
+"2026-08-30"
+],
+"organiser": "The Market Place Events & Samia's Treasures (@halal_pop_up)",
+"notes": "Indoor market of about 100 independent businesses, halal food traders, Islamic artists and creatives, with modest fashion. A 2025 edition ('The BIG Halal Pop-Up') ran at Copeland Park on 24 Aug 2025. It looks yearly, in late August.",
+"_from": "south-asian-mena",
+"i": 12
+},
+{
+"name": "Ramadan Souk Tour (Five Pillar Events), East London Mosque",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975199049528",
+"venue": "East London Mosque & London Muslim Centre",
+"address": "82-92 Whitechapel Road, London E1 1JQ",
+"postcode": "E1 1JQ",
+"schedule": "Sun 8 Feb 2026, 12pm-7pm",
+"recurrence": "one-off",
+"evidence_date": "2026-02-08",
+"source_url": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975199049528",
+"upcoming": [
+"2026-02-08"
+],
+"organiser": "Five Pillar Events",
+"notes": "Pre-Ramadan souk with community stalls, traditional food and crafts. One of a touring series at several mosques. The address comes from a Zedwell guide; Eventbrite gives no address. A news snippet said it runs in the month before Ramadan each year, but I couldn't read that page, so the yearly repeat is unconfirmed.",
+"_from": "south-asian-mena",
+"i": 13
+},
+{
+"name": "Ramadan Souk Tour (Five Pillar Events), Edmonton Islamic Centre",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975577857553",
+"venue": "Edmonton Islamic Centre",
+"address": "",
+"postcode": "",
+"schedule": "Sat 14 Feb 2026, 12pm-7pm",
+"recurrence": "one-off",
+"evidence_date": "2026-02-14",
+"source_url": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975577857553",
+"upcoming": [
+"2026-02-14"
+],
+"organiser": "Five Pillar Events",
+"notes": "A stop of the Ramadan Souk Tour (pre-Ramadan stalls, food, crafts). The listing gives no address.",
+"_from": "south-asian-mena",
+"i": 14
+},
+{
+"name": "Ramadan Souk Tour (Five Pillar Events), Hounslow Jamia Masjid",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975577942808",
+"venue": "Hounslow Jamia Masjid & Islamic Centre",
+"address": "",
+"postcode": "",
+"schedule": "Sun 15 February, 12pm-7pm (year not on the page; 2026 per a Zedwell guide)",
+"recurrence": "one-off",
+"evidence_date": "2026-02-15",
+"source_url": "https://www.eventbrite.co.uk/e/ramadan-souk-tour-tickets-1975577942808",
+"upcoming": [
+"2026-02-15"
+],
+"organiser": "Five Pillar Events",
+"notes": "A stop of the Ramadan Souk Tour. The listing gives no address.",
+"_from": "south-asian-mena",
+"i": 15
+},
+{
+"name": "London Eid Fest, Leyton Jubilee Park",
+"kind": "cultural",
+"website": "https://www.timeout.com/london/things-to-do/london-eid-fest",
+"venue": "Leyton Jubilee Park",
+"address": "Seymour Road, Leyton, London E10",
+"postcode": "E10",
+"schedule": "12pm-7pm/8pm; Sat 21 Mar 2026 (Eid al-Fitr) and Sat 6 Jun 2026 (Eid al-Adha)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-06-06",
+"source_url": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"upcoming": [
+"2026-03-21",
+"2026-06-06"
+],
+"organiser": "Five Pillar Events",
+"notes": "Eid festival in the park with stalls of gifts and halal food (the organiser bills 'a marketplace of local and artisan brands'), plus a funfair. Free to book or £1 on the door. Both dates come from Fact Magazines; Time Out confirms Leyton and Byron Park, 12-7pm.",
+"_from": "south-asian-mena",
+"i": 16
+},
+{
+"name": "London Eid Fest, Byron Park Harrow",
+"kind": "cultural",
+"website": "https://www.timeout.com/london/things-to-do/london-eid-fest",
+"venue": "Byron Park (Byron Recreation Ground), Harrow",
+"address": "",
+"postcode": "",
+"schedule": "12pm-7pm/8pm; Sun 22 Mar 2026 (Eid al-Fitr) and Sun 14 Jun 2026 (Eid al-Adha)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-06-14",
+"source_url": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"upcoming": [
+"2026-03-22",
+"2026-06-14"
+],
+"organiser": "Five Pillar Events",
+"notes": "The same Eid fest as Leyton: stalls, halal food and a funfair.",
+"_from": "south-asian-mena",
+"i": 17
+},
+{
+"name": "London Eid Fest, Osterley Park",
+"kind": "cultural",
+"website": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"venue": "Osterley Park and House (National Trust)",
+"address": "",
+"postcode": "",
+"schedule": "Sun 7 Jun 2026, 12pm-7pm",
+"recurrence": "unclear",
+"evidence_date": "2026-06-07",
+"source_url": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"upcoming": [
+"2026-06-07"
+],
+"organiser": "Five Pillar Events",
+"notes": "Eid al-Adha edition of London Eid Fest with stalls. The National Trust event page has gone (HTTP 410).",
+"_from": "south-asian-mena",
+"i": 18
+},
+{
+"name": "1Eid Festival (Eid in the Park), Goodmayes Park",
+"kind": "cultural",
+"website": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"venue": "Goodmayes Park, Ilford",
+"address": "690-694 Green Lane, London IG3 9RT",
+"postcode": "IG3 9RT",
+"schedule": "Eid al-Fitr 20-22 Mar 2026 from 8am; Eid al-Adha Wed 27-Fri 29 May 2026, 8:30am-10pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-05",
+"source_url": "https://www.factmagazines.com/london/things-to-do/how-to-celebrate-eid-al-adha-in-london",
+"upcoming": [
+"2026-03-20",
+"2026-03-21",
+"2026-03-22",
+"2026-05-27",
+"2026-05-28",
+"2026-05-29"
+],
+"organiser": "1Eid (volunteer-run organisation of British Muslims)",
+"notes": "Eid festival with international food stalls and fashion stalls, fireworks and a funfair. Ticketed. Runs at both Eids each year (a 2024 listing also exists).",
+"_from": "south-asian-mena",
+"i": 19
+},
+{
+"name": "Eid on the Square",
+"kind": "cultural",
+"website": "https://www.london.gov.uk/events/eid",
+"venue": "Trafalgar Square",
+"address": "Trafalgar Square, Westminster, London WC2N 5DN",
+"postcode": "WC2N 5DN",
+"schedule": "Sat 22 May 2027, 12pm-6pm",
+"recurrence": "one-off",
+"evidence_date": "2027-05-22",
+"source_url": "https://www.london.gov.uk/events/eid",
+"upcoming": [
+"2026-05-30",
+"2027-05-22"
+],
+"organiser": "Mayor of London (GLA)",
+"notes": "Yearly festival (20th year in 2026) with market stalls of community groups, charities and traders (jewellery, fragrance, mehndi, books) and food stalls. Free. This is an official Mayor of London event, so drop it if official events are excluded (the Chinese New Year festival is in the data already). Repeats each year (one day).",
+"_from": "south-asian-mena",
+"i": 20
+},
+{
+"name": "Vaisakhi on the Square",
+"kind": "cultural",
+"website": "https://www.london.gov.uk/events/vaisakhi-square-2027",
+"venue": "Trafalgar Square",
+"address": "Trafalgar Square, Westminster, London WC2N 5DN",
+"postcode": "WC2N 5DN",
+"schedule": "Sat 17 April 2027, 12pm-6pm",
+"recurrence": "one-off",
+"evidence_date": "2027-04-17",
+"source_url": "https://www.london.gov.uk/events/vaisakhi-square-2027",
+"upcoming": [
+"2026-04-18",
+"2027-04-17"
+],
+"organiser": "Mayor of London (GLA)",
+"notes": "Yearly Sikh New Year festival with trader and community stalls, caterers and langar tents. Free. Official Mayor of London event, so drop it if official events are excluded. Repeats each year (one day).",
+"_from": "south-asian-mena",
+"i": 21
+},
+{
+"name": "Turkish Cypriot Fest",
+"kind": "cultural",
+"website": "https://www.tickettailor.com/events/ctcauk/2218526",
+"venue": "Donkey Lane site, Enfield",
+"address": "Donkey Lane, Enfield EN1 3PL",
+"postcode": "EN1 3PL",
+"schedule": "Sun 5 July 2026, 11am-8pm",
+"recurrence": "one-off",
+"evidence_date": "2026-07-05",
+"source_url": "https://www.tickettailor.com/events/ctcauk/2218526",
+"upcoming": [
+"2026-07-05"
+],
+"organiser": "Council of Turkish Cypriot Associations (CTCA UK)",
+"notes": "Yearly festival with cultural stalls and a business expo: handmade goods, traditional and contemporary handicrafts (woven plates, baskets, charm bracelets). T-Vine calls it an annual fixture. One day each summer.",
+"_from": "south-asian-mena",
+"i": 22
+},
+{
+"name": "Camden Mela",
+"kind": "cultural",
+"website": "https://coramsfields.org/event/camden-mela-2026/",
+"venue": "Coram's Fields",
+"address": "93 Guilford Street, London WC1N 1DN",
+"postcode": "WC1N 1DN",
+"schedule": "Sun 12 July 2026, 12pm-6pm",
+"recurrence": "one-off",
+"evidence_date": "2026-07-12",
+"source_url": "https://coramsfields.org/event/camden-mela-2026/",
+"upcoming": [
+"2026-07-12"
+],
+"organiser": "Camden Mela committee (info@camdenmela.org)",
+"notes": "South Asian mela held every year since 1992 at venues across Camden: community stalls, food from many cultures, arts and crafts, funfair. Free. The venue changes year to year.",
+"_from": "south-asian-mena",
+"i": 23
+},
+{
+"name": "3EIB SWANA Pop-Up",
+"kind": "makers",
+"website": "https://www.factmagazines.com/london/3eib-swana-pop-up-shoreditch-london-june",
+"venue": "3EIB, 25 Woodseer Street",
+"address": "25 Woodseer Street, Shoreditch, London E1 5HA",
+"postcode": "E1 5HA",
+"schedule": "Sat 20 and Sun 21 June 2026, 12pm-6pm",
+"recurrence": "unclear",
+"evidence_date": "2026-06-21",
+"source_url": "https://www.factmagazines.com/london/3eib-swana-pop-up-shoreditch-london-june",
+"upcoming": [
+"2026-06-20",
+"2026-06-21"
+],
+"organiser": "3EIB (Dania Arafeh), community-led SWANA creative platform",
+"notes": "Returning pop-up market of about 20 independent fashion and design brands from Palestine, Lebanon, Morocco, Tunisia and the wider SWANA region, with a No Borders crafts takeover in the garden. Ticket proceeds go to Palestine and Lebanon. Described as 'back in London', with no fixed schedule.",
+"_from": "south-asian-mena",
+"i": 24
+},
+{
+"name": "Steadfast Solidarity Market",
+"kind": "cultural",
+"website": "https://www.thehorsehospital.com/events/steadfast-solidarity-market",
+"venue": "The Horse Hospital",
+"address": "The Horse Hospital, Colonnade, Bloomsbury, London WC1N 1JD",
+"postcode": "WC1N 1JD",
+"schedule": "Sat 4 April 2026, market 2pm-11pm",
+"recurrence": "unclear",
+"evidence_date": "2026-04-04",
+"source_url": "https://www.thehorsehospital.com/events/steadfast-solidarity-market",
+"upcoming": [
+"2026-04-04"
+],
+"organiser": "The Horse Hospital",
+"notes": "Solidarity market for Gaza and south Lebanon: clothing, books, art, jewellery, homeware and Lebanese snacks, mostly pay-what-you-can. A repeat of an earlier solidarity market (Nov 2023), on no fixed schedule.",
+"_from": "south-asian-mena",
+"i": 25
+},
+{
+"name": "Douk 2: Come together for a taste of Lebanon",
+"kind": "food",
+"website": "https://www.designmynight.com/london/whats-on/food-drink-festival/douk-2-come-together-for-a-taste-of-lebanon",
+"venue": "Comptoir Libanais Gloucester Road",
+"address": "77A Gloucester Road, London SW7 4SS",
+"postcode": "SW7 4SS",
+"schedule": "Sun 19 April 2026, timed entry 1-3pm or 3-5pm",
+"recurrence": "unclear",
+"evidence_date": "2026-04-19",
+"source_url": "https://www.designmynight.com/london/whats-on/food-drink-festival/douk-2-come-together-for-a-taste-of-lebanon",
+"upcoming": [
+"2026-04-19"
+],
+"organiser": "Douk2 Committee (Lebanese volunteers in London)",
+"notes": "Fundraising Lebanese food and artisan products market for the charity Bedayati. £5 ticket. A second edition (an earlier 'Douk' is also listed on DesignMyNight). It is held inside a restaurant, though the stalls are independent retailers.",
+"_from": "south-asian-mena",
+"i": 26
+},
+{
+"name": "Chai Cancer Care Rosh Hashanah Gift Fair",
+"kind": "cultural",
+"website": "https://www.jewishnews.co.uk/keep-calm-and-shop-on-800-visitors-expected-as-annual-chai-gift-fair-returns/amp/",
+"venue": "Chai Cancer Care head office (Hendon centre), north London",
+"address": "",
+"postcode": "",
+"schedule": "Tue 16 September 2025 (yearly, a weekday before Jewish New Year)",
+"recurrence": "one-off",
+"evidence_date": "2025-09-16",
+"source_url": "https://www.jewishnews.co.uk/keep-calm-and-shop-on-800-visitors-expected-as-annual-chai-gift-fair-returns/amp/",
+"upcoming": [
+"2025-09-16"
+],
+"organiser": "Chai Cancer Care",
+"notes": "Yearly charity gift fair, held since 2012, with about 40 stalls of Judaica, jewellery, homeware, food and gifts, in marquees. About 800-1,000 visitors. I found no 2026 date. A charity sale with many independent stallholders.",
+"_from": "south-asian-mena",
+"i": 27
+},
+{
+"name": "World Halal Food Festival",
+"kind": "food",
+"website": "https://www.tickettailor.com/events/algebraconsulting/2283421",
+"venue": "London Stadium, Queen Elizabeth Olympic Park",
+"address": "London Stadium, Queen Elizabeth Olympic Park, London E20 2ST",
+"postcode": "E20 2ST",
+"schedule": "Sat 26 and Sun 27 September 2026, 11am-7pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-09",
+"source_url": "https://www.tickettailor.com/events/algebraconsulting/2283421",
+"upcoming": [
+"2026-09-26",
+"2026-09-27"
+],
+"organiser": "Algebra Festivals",
+"notes": "Yearly halal food festival (12th year in 2026) with over 150 exhibitors from 25+ countries, plus shopping. Ticketed. Mostly a food festival, so keep it only if food festivals count. Runs once a year over two days.",
+"_from": "south-asian-mena",
+"i": 28
+},
+{
+"name": "Wakuda African & Caribbean Christmas Market, Lewisham",
+"kind": "cultural",
+"website": "https://southwarknews.co.uk/news/community/african-and-caribbean-christmas-market-will-return-to-lewisham/",
+"venue": "Lewisham Shopping Centre, North Mall",
+"address": "Molesworth Street, London",
+"postcode": "SE13 7HB",
+"schedule": "Sat 28-Sun 29 Nov 2026 11am-5pm; Sat 5-Sun 6 Dec 2026 11am-6pm; Sat 19-Tue 22 Dec 2026 11am-6pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-09",
+"source_url": "https://southwarknews.co.uk/news/community/african-and-caribbean-christmas-market-will-return-to-lewisham/",
+"organiser": "Wakuda (Nathaniel Wade and Albert Larter)",
+"notes": "15+ Black-owned African and Caribbean brands: gifts, food, skincare, toys, books, art, jewellery. Free entry. The article says it is 'returning'. Wakuda also runs African & Caribbean pop-ups at Lewisham Shopping Centre and Southside Shopping Centre, Wandsworth, through the year (2025 Eventbrite listings). Oazis listing confirms 6 Dec 2026 11am-6pm.",
+"upcoming": [
+"2026-11-28",
+"2026-11-29",
+"2026-12-05",
+"2026-12-06",
+"2026-12-19",
+"2026-12-20",
+"2026-12-21",
+"2026-12-22"
+],
+"_from": "african-caribbean-latin",
+"i": 29
+},
+{
+"name": "Black Culture Market Christmas Market",
+"kind": "cultural",
+"website": "https://www.blackculturemarket.co.uk/",
+"venue": "Assembly Hall, Lambeth Town Hall, Brixton",
+"address": "1 Brixton Hill, London",
+"postcode": "SW2 1RW",
+"schedule": "Sat 5 & Sun 6 Dec 2026, 12pm-5pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-06",
+"source_url": "https://www.eventbrite.co.uk/e/black-culture-market-christmas-market-december-tickets-1999692208225",
+"organiser": "Black Culture Market",
+"notes": "Christmas edition of Black Culture Market (40+ Black-owned businesses, free entry). Known list has its Spring and Summer editions only; this is the separate December edition. Eventbrite gives Sat 5-Sun 6 Dec (no year, but weekdays match 2026); search results say the 2025 Christmas edition was 6-7 Dec 2025 at The Department Store, Brixton. Address/postcode from the organiser's October 2026 edition listing at the same hall.",
+"upcoming": [
+"2026-12-05",
+"2026-12-06"
+],
+"_from": "african-caribbean-latin",
+"i": 30
+},
+{
+"name": "Black Culture Market (Black History Month edition)",
+"kind": "cultural",
+"website": "https://www.blackculturemarket.co.uk/",
+"venue": "Assembly Hall, Lambeth Town Hall, Brixton",
+"address": "1 Brixton Hill, London",
+"postcode": "SW2 1RW",
+"schedule": "Sat 10 & Sun 11 Oct 2026, 12pm-5pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-10-11",
+"source_url": "https://londonforcheap.co.uk/agenda/black-culture-market-brixton-october-2026/",
+"organiser": "Black Culture Market",
+"notes": "October Black History Month edition; free. Separate from the Spring/Summer editions already known. Skip if those entries already carry these dates.",
+"upcoming": [
+"2026-10-10",
+"2026-10-11"
+],
+"_from": "african-caribbean-latin",
+"i": 31
+},
+{
+"name": "Big Christmas Popup at Black Marketplace, Camden Town",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/big-christmas-popup-at-black-marketplace-camden-town-tickets-2004697714830",
+"venue": "St Michael's Church, Camden Town",
+"address": "",
+"postcode": "",
+"schedule": "Sat 5 Dec 2026 (12pm-6pm per search listing)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-05",
+"source_url": "https://www.eventbrite.co.uk/e/big-christmas-popup-at-black-marketplace-camden-town-tickets-2004697714830",
+"organiser": "Black Marketplace UK",
+"notes": "Black-owned brands pop-up (50+ brands per listing summary). Same organiser and venue ran 'Black Marketplace Popup, Camden Town' on Sat 27 Sep 2025. Eventbrite page shows 'Saturday 5 December' without year; weekday matches 2026.",
+"upcoming": [
+"2025-09-27",
+"2026-12-05"
+],
+"_from": "african-caribbean-latin",
+"i": 32
+},
+{
+"name": "Black Eats Christmas Market @ BOXPARK Wembley",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/black-eats-christmas-market-boxpark-wembley-tickets-2004767965953",
+"venue": "BOXPARK Wembley",
+"address": "Olympic Way, Wembley Park, Wembley",
+"postcode": "HA9 0JT",
+"schedule": "Sun 20 Dec, entry slots 11:00-13:00, 13:00-15:00, 15:00-17:00",
+"recurrence": "seasonal",
+"evidence_date": "2026-12",
+"source_url": "https://www.eventbrite.co.uk/e/black-eats-christmas-market-boxpark-wembley-tickets-2004767965953",
+"organiser": "Black Eats LDN",
+"notes": "50+ Black-owned retail vendors, free entry. Known list has 'Black Eats Christmas Market' (BOXPARK Croydon, 5-6 Dec 2026); this is the Wembley venue. Page doesn't print the year; listing ID and 20 Dec falling on a Sunday point to 2026.",
+"upcoming": [
+"2026-12-20"
+],
+"_from": "african-caribbean-latin",
+"i": 33
+},
+{
+"name": "A Montserrat Christmas Market",
+"kind": "cultural",
+"website": "https://www.planomato.com/en/london/p/a-montserrat-christmas-market-2026",
+"venue": "Grace Organisation (former Haringey Irish Centre), Tottenham",
+"address": "Pretoria Road, London",
+"postcode": "N17 8DX",
+"schedule": "Sat 5 Dec 2026, 12pm-10pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-05",
+"source_url": "https://www.planomato.com/en/london/p/a-montserrat-christmas-market-2026",
+"organiser": "Montserrat Connection and Friends of Montserrat",
+"notes": "Caribbean Christmas market: Montserratian food (goat water, black cake), gifts, arts and crafts, live music, raffle. Entry under £10. Haringey Council also lists it. The page doesn't say whether it ran in earlier years.",
+"upcoming": [
+"2026-12-05"
+],
+"_from": "african-caribbean-latin",
+"i": 34
+},
+{
+"name": "The Great Big Festive Market (Africa Centre fundraiser)",
+"kind": "cultural",
+"website": "https://ma.to/event/the-great-big-festive-market-06-dec-2026",
+"venue": "Pop Brixton",
+"address": "49 Brixton Station Rd, London",
+"postcode": "SW9 8PQ",
+"schedule": "Sun 6 Dec 2026, 11:00-23:00",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-06",
+"source_url": "https://ma.to/event/the-great-big-festive-market-06-dec-2026",
+"organiser": "The Africa Centre",
+"notes": "Fundraiser for The Africa Centre: stalls selling clothing, accessories, hair and well-being products, art, cards, Kwanzaa presents, plus food vendors, DJs, talks. A search summary called it a 'two-weekend' event, but only 6 Dec was confirmed. The Africa Centre ran an African Christmas Market in earlier years (e.g. 5 Dec 2021, Union Yard Arches SE1).",
+"upcoming": [
+"2026-12-06"
+],
+"_from": "african-caribbean-latin",
+"i": 35
+},
+{
+"name": "Black Owned Market, Poplar Union",
+"kind": "cultural",
+"website": "https://www.towerhamlets.gov.uk/News_events/Events/2026/October/Black-Owned-Market.aspx",
+"venue": "Poplar Union",
+"address": "2 Cotall Street, Poplar, London",
+"postcode": "E14 6TL",
+"schedule": "Sat 24 Oct 2026, 10:00-17:00",
+"recurrence": "several-a-year",
+"evidence_date": "2026-10-24",
+"source_url": "https://www.towerhamlets.gov.uk/News_events/Events/2026/October/Black-Owned-Market.aspx",
+"organiser": "Poplar Union (supported by Tower Hamlets Council Black History Month programme)",
+"notes": "Black History Month market: crafts, food, live music, storytelling. No booking needed. Recurrence beyond 2026 not stated (annual BHM programme).",
+"upcoming": [
+"2026-10-24"
+],
+"_from": "african-caribbean-latin",
+"i": 36
+},
+{
+"name": "The Mini Big Market: Black Owned Businesses (Home Deptford)",
+"kind": "cultural",
+"website": "https://www.eventbrite.com/e/the-mini-big-market-black-owned-businesses-tickets-1998542185476",
+"venue": "Home Deptford",
+"address": "",
+"postcode": "",
+"schedule": "Sun 11 Oct, 1pm-7pm",
+"recurrence": "unclear",
+"evidence_date": "2026-10-11",
+"source_url": "https://www.eventbrite.com/e/the-mini-big-market-black-owned-businesses-tickets-1998542185476",
+"organiser": "Home Deptford",
+"notes": "Black-owned business market in Black History Month. The Eventbrite page has no year, but Sunday 11 October points to 2026. Venue address not shown on the page.",
+"upcoming": [
+"2026-10-11"
+],
+"_from": "african-caribbean-latin",
+"i": 37
+},
+{
+"name": "Music, Jerk 'n Tings (Caribbean food and craft market)",
+"kind": "cultural",
+"website": "https://horniman.ac.uk/?p=9623",
+"venue": "Horniman Museum and Gardens, Forest Hill",
+"address": "",
+"postcode": "",
+"schedule": "Sat 22 Aug 2026, 2pm-6pm",
+"recurrence": "unclear",
+"evidence_date": "2026-08-22",
+"source_url": "https://horniman.ac.uk/?p=9623",
+"organiser": "Horniman Museum and Gardens with Fairweather Productions",
+"notes": "Caribbean food and music day with an 'arts and crafts market with a host of independent traders and local producers' and jerk/vegan food stalls. Carnival-season event.",
+"upcoming": [
+"2026-08-22"
+],
+"_from": "african-caribbean-latin",
+"i": 38
+},
+{
+"name": "Day of the Dead Family Festival market (MexiBrit), Horniman",
+"kind": "cultural",
+"website": "https://www.horniman.ac.uk/event/day-of-the-dead-family-festival/",
+"venue": "Horniman Museum and Gardens (Bandstand Terrace), Forest Hill",
+"address": "",
+"postcode": "",
+"schedule": "Sat 31 Oct 2026, 11am-4pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-10-31",
+"source_url": "https://www.horniman.ac.uk/event/day-of-the-dead-family-festival/",
+"organiser": "MexiBrit with the Horniman Museum",
+"notes": "Curated market of independent Mexican and Latin American vendors: crafts, homeware, fashion, Mexican coffee, pan dulce, street food. Annual: Time Out lists the 2025 festival on 31 Oct 2025 11am-4pm. 2026 sold out. Recurrence is yearly (set to several-a-year as closest fit for an annual one-day event is unclear; treat as annual).",
+"upcoming": [
+"2025-10-31",
+"2026-10-31"
+],
+"_from": "african-caribbean-latin",
+"i": 39
+},
+{
+"name": "MexiBrit Market at The Tacover, Richmond",
+"kind": "cultural",
+"website": "https://ma.to/event/mexibrit-market-tacover-26-jul-2026",
+"venue": "The Tacover, Richmond Athletic Ground",
+"address": "Richmond Athletic Ground, London",
+"postcode": "",
+"schedule": "Sat 25 & Sun 26 Jul 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-07-26",
+"source_url": "https://ma.to/event/mexibrit-market-tacover-26-jul-2026",
+"organiser": "MexiBrit",
+"notes": "Curated market celebrating Mexican and Latino culture: independent makers (Market Tianguis, Frido Cacao, Mexikitsch), jewellery, textiles, chocolate, art, food stalls. 26 Jul page read; 25 Jul from a second ma.to listing seen in search. Times not given.",
+"upcoming": [
+"2026-07-25",
+"2026-07-26"
+],
+"_from": "african-caribbean-latin",
+"i": 40
+},
+{
+"name": "Bermondsey Latino at The Blue Market",
+"kind": "cultural",
+"website": "https://www.southwark.gov.uk/southwark-presents/bermondsey-latino",
+"venue": "The Blue Market, Bermondsey",
+"address": "Market Place, Bermondsey, London",
+"postcode": "SE16 3UQ",
+"schedule": "Sat 18 Apr 2026 11am-5pm (2025 edition Sat 26 Apr 2025 10am-5pm)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-04-18",
+"source_url": "https://www.southwark.gov.uk/southwark-presents/bermondsey-latino",
+"organiser": "Big Local Works (community-contributed listing)",
+"notes": "Outdoor Latin American market: food stalls from different countries, handmade crafts, live music and dance, piñata workshop. Free. Southwark listings also show 2025 summer editions (July, August, Halloween) but the monthly pattern is inconsistent (third vs last Saturday). Distinct from the known Latin American Market @ Liverpool Grove.",
+"upcoming": [
+"2025-04-26",
+"2026-04-18"
+],
+"_from": "african-caribbean-latin",
+"i": 41
+},
+{
+"name": "Viva Brazil, Woolwich Works",
+"kind": "cultural",
+"website": "https://www.woolwich.works/events/viva-brazil",
+"venue": "Courtyard, Woolwich Works",
+"address": "",
+"postcode": "",
+"schedule": "Sun 14 Sep 2025, stalls 10:30am-5:30pm",
+"recurrence": "unclear",
+"evidence_date": "2025-09-14",
+"source_url": "https://www.woolwich.works/events/viva-brazil",
+"organiser": "Mafagafonia",
+"notes": "Brazilian culture day with an 'Arts, Design and Crafts Market with Brazilian Makers' plus Brazilian food and drink; free with booking. 2025 was its 10th anniversary, so it recurs; no 2026 date found.",
+"upcoming": [
+"2025-09-14"
+],
+"_from": "african-caribbean-latin",
+"i": 42
+},
+{
+"name": "Latin Christmas (UK Latin Community)",
+"kind": "christmas",
+"website": "https://www.tickettailor.com/events/uklatincommunity/1955725",
+"venue": "Heathbrook Hall",
+"address": "117-119 Heath Road, London",
+"postcode": "SW8 3BB",
+"schedule": "Sat 13 Dec 2025, 12pm-5pm (description says 12-6pm)",
+"recurrence": "unclear",
+"evidence_date": "2025-12-13",
+"source_url": "https://www.tickettailor.com/events/uklatincommunity/1955725",
+"organiser": "UK Latin Community, supported by Lambeth Council",
+"notes": "Latin American Christmas celebration with Latin American food stalls, Santa's grotto, music and dance. More festival than market; no 2026 date found.",
+"upcoming": [
+"2025-12-13"
+],
+"_from": "african-caribbean-latin",
+"i": 43
+},
+{
+"name": "Big Caribbean Lunch, Windrush Square",
+"kind": "cultural",
+"website": "https://event.lambeth.gov.uk/events/big-caribbean-lunch",
+"venue": "Windrush Square, Brixton",
+"address": "",
+"postcode": "",
+"schedule": "28 Jun 2026, 12:00-19:00",
+"recurrence": "unclear",
+"evidence_date": "2026-06-28",
+"source_url": "https://event.lambeth.gov.uk/events/big-caribbean-lunch",
+"organiser": "Founder Ros Griffiths (Lambeth Venues / Lambeth Council logos)",
+"notes": "Windrush-season Caribbean food, music and culture day with market stalls. Marginal: a community festival with stalls more than a market.",
+"upcoming": [
+"2026-06-28"
+],
+"_from": "african-caribbean-latin",
+"i": 44
+},
+{
+"name": "DIY Art Market",
+"kind": "makers",
+"website": "https://diyartmarket.com/",
+"venue": "Unit 8 (UNIT/08), Copeland Park",
+"address": "133 Copeland Road, Peckham, London",
+"postcode": "SE15 3SN",
+"schedule": "Several one-day editions a year, 11am-5pm: Sat 12 Sep 2026; DIY Christmas Art Market Sat 12 Dec 2026; Valentines Edition Sat 13 Feb 2027",
+"recurrence": "several-a-year",
+"evidence_date": "2027-02-13",
+"source_url": "https://diyartmarket.com/",
+"organiser": "DIY Art Market (same team as Independent Ceramics Market, Independent Jewellers' Market, Thriftmas)",
+"notes": "Art, zines, prints, risograph, ceramics, patches; 150+ artists and publishers. £2 entry on the door. Not the same as the Independent Ceramics Market (already known), which runs the next day at the same venue.",
+"upcoming": [
+"2026-09-12",
+"2026-12-12",
+"2027-02-13"
+],
+"_from": "makers",
+"i": 45
+},
+{
+"name": "ARC Festival (ARC Contemporary Comics Festival) comics fair",
+"kind": "books",
+"website": "https://www.arc-london.uk/comicsfair/",
+"venue": "Unit 08, Copeland Park",
+"address": "133 Copeland Road, Peckham, London",
+"postcode": "SE15 3SN",
+"schedule": "Sat-Sun 11-12 Jul 2026, 10:00-18:00 (fair weekend of a four-day festival)",
+"recurrence": "one-off",
+"evidence_date": "2026-07-12",
+"source_url": "https://www.artrabbit.com/events/arc-festival",
+"organiser": "ARC (Tom Oldham, Decadence Comics, Miranda Smart, Otto Press)",
+"notes": "Free comics and small-press fair, 100+ exhibitors. Its first edition was in 2026; check whether it comes back in 2027.",
+"upcoming": [
+"2026-07-11",
+"2026-07-12"
+],
+"_from": "makers",
+"i": 46
+},
+{
+"name": "Make Joy (knit and crochet festival and marketplace)",
+"kind": "makers",
+"website": "https://www.woolwich.works/events/make-joy-2026",
+"venue": "Ropekeepers Studio, Woolwich Works",
+"address": "Woolwich Works, The Fireworks Factory, 11 No. 1 Street, Woolwich, London",
+"postcode": "SE18 6HD",
+"schedule": "Sat 7 Nov 2026, 10am-5pm",
+"recurrence": "one-off",
+"evidence_date": "2026-11-07",
+"source_url": "https://www.woolwich.works/events/make-joy-2026",
+"organiser": "Champagne & Qiviut",
+"notes": "Yarn festival with a curated marketplace of independent dyers, rare-breed yarns, project bags and notions, plus talks. The name carries a year, so it looks like an annual event. Ticketed.",
+"upcoming": [
+"2026-11-07"
+],
+"_from": "makers",
+"i": 47
+},
+{
+"name": "The Stitch Festival",
+"kind": "makers",
+"website": "https://www.businessdesigncentre.co.uk/event/the-stitch-festival",
+"venue": "Business Design Centre",
+"address": "52 Upper Street, Islington, London",
+"postcode": "N1 0QH",
+"schedule": "Thu-Sun 18-21 Mar 2027: Thu 10am-6pm, Fri 10am-5.30pm, Sat 10am-6pm, Sun 10am-3pm (2026 edition was 19-22 Mar 2026)",
+"recurrence": "several-a-year",
+"evidence_date": "2027-03-21",
+"source_url": "https://www.businessdesigncentre.co.uk/event/the-stitch-festival",
+"organiser": "Twisted Thread",
+"notes": "Annual every March. A contemporary textile craft show with 130+ craft exhibitors selling fabric, yarn and supplies, plus workshops and exhibitions. Ticketed. It is a craft-supplies show rather than a makers' market. The recurrence should really be annual: the schema has no such value, so I used several-a-year.",
+"upcoming": [
+"2026-03-19",
+"2026-03-20",
+"2026-03-21",
+"2026-03-22",
+"2027-03-18",
+"2027-03-19",
+"2027-03-20",
+"2027-03-21"
+],
+"_from": "makers",
+"i": 48
+},
+{
+"name": "Knit + Stitch (The Knitting & Stitching Show London)",
+"kind": "makers",
+"website": "https://www.alexandrapalace.com/whats-on/knit-stitch/",
+"venue": "Great Hall, Alexandra Palace",
+"address": "Alexandra Palace Way, London",
+"postcode": "N22",
+"schedule": "Thu-Sun 8-11 Oct 2026 (a search snippet gave 10:00-17:30, Sun to 16:30; the venue page lists no times)",
+"recurrence": "seasonal",
+"evidence_date": "2026-10-11",
+"source_url": "https://www.alexandrapalace.com/whats-on/knit-stitch/",
+"organiser": "Knit + Stitch (knitandstitchshow.co.uk)",
+"notes": "Annual every October. A large textile craft show with 300+ specialist craft suppliers, workshops and textile art galleries. Tickets from £15.50. A commercial show more than an independent makers' fair, so include it at your discretion.",
+"upcoming": [
+"2026-10-08",
+"2026-10-09",
+"2026-10-10",
+"2026-10-11"
+],
+"_from": "makers",
+"i": 49
+},
+{
+"name": "Handmade Chelsea: The Contemporary Craft and Design Fair",
+"kind": "makers",
+"website": "https://www.handmadeinbritain.co.uk/event/handmade-chelsea-the-contemporary-craft-and-design-fair/",
+"venue": "Chelsea Old Town Hall",
+"address": "King's Road, London",
+"postcode": "SW3 5EE",
+"schedule": "Public days 11am-6pm. 2027: preview Wed 10 Nov, public Thu 11-Sat 13 Nov 2027. 2026: preview Wed 11 Nov, public 12-14 Nov 2026",
+"recurrence": "seasonal",
+"evidence_date": "2027-11-13",
+"source_url": "https://www.handmadeinbritain.co.uk/event/handmade-chelsea-the-contemporary-craft-and-design-fair/",
+"organiser": "Handmade in Britain",
+"notes": "Annual every November, 19th year in 2026. 100+ designer-makers. The 2026 dates come from a search summary of the organiser's pages; the 2027 dates are from the organiser's page.",
+"upcoming": [
+"2026-11-12",
+"2026-11-13",
+"2026-11-14",
+"2027-11-11",
+"2027-11-12",
+"2027-11-13"
+],
+"_from": "makers",
+"i": 50
+},
+{
+"name": "Canada Water's Christmas Craft & Flea Market",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/o/craft-and-flea-41980227863",
+"venue": "Corner Corner, Canada Water",
+"address": "Canada Water, London",
+"postcode": "SE16",
+"schedule": "Sat 12 and Sun 13 Dec 2026, from 11am",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-13",
+"source_url": "https://www.eventbrite.co.uk/o/craft-and-flea-41980227863",
+"organiser": "Craft & Flea",
+"notes": "Free. A craft and vintage makers market from a UK-wide organiser. A search snippet also showed a Canada Water's Craft & Flea at the Dockside on Sat 25 July (year not shown; probably 2026).",
+"upcoming": [
+"2026-12-12",
+"2026-12-13"
+],
+"_from": "makers",
+"i": 51
+},
+{
+"name": "Walthamstow's Craft & Flea Market",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/o/craft-and-flea-41980227863",
+"venue": "Big Penny Social",
+"address": "1 Priestley Way, Walthamstow, London",
+"postcode": "E17 6AL",
+"schedule": "Sundays 11am-4pm, occasional: Sun 10 May 2026, Sun 20 Sep 2026",
+"recurrence": "several-a-year",
+"evidence_date": "2026-09-20",
+"source_url": "https://www.eventbrite.co.uk/e/walthamstows-craft-flea-market-tickets-1994543149251",
+"organiser": "Craft & Flea",
+"notes": "£3 tickets according to a happeningnext listing. The 10 May date comes from a search snippet. Big Penny Social's address is the one londonaire gives for the Independent Jewellers' Market there.",
+"upcoming": [
+"2026-05-10",
+"2026-09-20"
+],
+"_from": "makers",
+"i": 52
+},
+{
+"name": "Peckham Makers & Market Festival",
+"kind": "makers",
+"website": "https://www.eventbrite.com/e/peckham-makers-market-festival-2026-tickets-1999217907579",
+"venue": "Copeland Industrial Park",
+"address": "Copeland Road, Peckham, London",
+"postcode": "SE15",
+"schedule": "Fri 11-Sun 13 Sep 2026 (listing says 10 AM-6 AM, probably meaning 10am-6pm)",
+"recurrence": "one-off",
+"evidence_date": "2026-09-13",
+"source_url": "https://www.eventbrite.com/e/peckham-makers-market-festival-2026-tickets-1999217907579",
+"organiser": "",
+"notes": "The Eventbrite page names no organiser and gives no description. The 2026 in the name suggests it may come back.",
+"upcoming": [
+"2026-09-11",
+"2026-09-12",
+"2026-09-13"
+],
+"_from": "makers",
+"i": 53
+},
+{
+"name": "Pexmas",
+"kind": "christmas",
+"website": "https://pexmas.com/",
+"venue": "UNIT/08, Copeland Park and Bussey Building",
+"address": "133 Copeland Road, Peckham, London",
+"postcode": "SE15 3SN",
+"schedule": "Sat-Sun 5-6 Dec 2026, 11am-6pm (2025: 6-7 Dec)",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-06",
+"source_url": "https://londonaire.co.uk/best-independent-christmas-markets-london/",
+"organiser": "Pexmas",
+"notes": "Peckham's own annual Christmas market. Copeland Park's page says 100+ independent boutique stalls, plus street food and DJs. Free.",
+"upcoming": [
+"2025-12-06",
+"2025-12-07",
+"2026-12-05",
+"2026-12-06"
+],
+"_from": "makers",
+"i": 54
+},
+{
+"name": "Art Hub Xmas Market",
+"kind": "christmas",
+"website": "",
+"venue": "Art Hub Studios",
+"address": "Stanley Street, Deptford, London",
+"postcode": "SE8 4BL",
+"schedule": "Sat 5 Dec 2026, 11am-5pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-05",
+"source_url": "https://londonaire.co.uk/best-independent-christmas-markets-london/",
+"organiser": "Art Hub Studios CIC",
+"notes": "Christmas market at an artists' studio charity. Only one source (londonaire) confirms the 2026 date. An earlier Art Hub Studios Christmas Fair is listed in 2017.",
+"upcoming": [
+"2026-12-05"
+],
+"_from": "makers",
+"i": 55
+},
+{
+"name": "Rio Cinema Winter Fayre",
+"kind": "christmas",
+"website": "https://riocinema.org.uk",
+"venue": "Rio Cinema foyer",
+"address": "107 Kingsland High Street, Dalston, London",
+"postcode": "E8",
+"schedule": "Wed 25 Nov 2026 (no times stated)",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-25",
+"source_url": "https://www.timeout.com/london/things-to-do/rio-cinema-winter-fayre",
+"organiser": "Rio Cinema",
+"notes": "An annual fair of independent makers and sellers in the cinema foyer. Free.",
+"upcoming": [
+"2026-11-25"
+],
+"_from": "makers",
+"i": 56
+},
+{
+"name": "Angel Foundation Christmas Craft Fair",
+"kind": "christmas",
+"website": "https://www.tickettailor.com/events/popupfindercouk/2412684",
+"venue": "Harris Academy",
+"address": "Tottenham, London",
+"postcode": "N17 9LN",
+"schedule": "Sat 12 Dec 2026, 12pm-8pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.tickettailor.com/events/popupfindercouk/2412684",
+"organiser": "Angel Foundation (stalls booked through Popupfinder Ltd)",
+"notes": "Charity Christmas craft fair: handmade decorations, gifts, jewellery, plus music and food. Comes back each year: the 2025 edition was at Walthamstow Library, according to an Eventbrite listing title.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "makers",
+"i": 57
+},
+{
+"name": "Christmas Fair at Chelsea Physic Garden",
+"kind": "christmas",
+"website": "https://www.chelseaphysicgarden.co.uk/Event/christmas-fair",
+"venue": "Chelsea Physic Garden",
+"address": "66 Royal Hospital Road, Chelsea, London",
+"postcode": "SW3 4HS",
+"schedule": "Thu 26-Sun 29 Nov 2026: Thu-Sat 10am-5pm, Sun 10am-4pm (plus a VIP evening on Thu 26 Nov)",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-29",
+"source_url": "https://www.chelseaphysicgarden.co.uk/Event/christmas-fair",
+"organiser": "Chelsea Physic Garden",
+"notes": "Annual. 100+ curated stands: accessories, homewares, plants, food. Ticketed. The garden's Plant Festival is already in the data; this Christmas Fair is not.",
+"upcoming": [
+"2026-11-26",
+"2026-11-27",
+"2026-11-28",
+"2026-11-29"
+],
+"_from": "makers",
+"i": 58
+},
+{
+"name": "Norwegian Church Christmas Fair",
+"kind": "cultural",
+"website": "",
+"venue": "Norwegian Church (Sjømannskirken London)",
+"address": "1 St. Olav's Square, Albion Street, Rotherhithe, London",
+"postcode": "SE16 7JB",
+"schedule": "Londonist: Fri-Sun 20-22 Nov 2026 (Fri 12-7pm, Sat 11am-6pm, Sun 11am-5pm); ianvisits: Sun 22 Nov 2026",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-22",
+"source_url": "https://www.ianvisits.co.uk/calendar/norwegian-church-christmas-fair-435800/",
+"organiser": "Norwegian Church in London",
+"notes": "Annual Norwegian Christmas fair: food, Nordic design and gifts. Free. Next door to the Finnish Church fair, which is already in the data. The Friday-Saturday dates and the times come from Londonist as summarised by londonaire.",
+"upcoming": [
+"2026-11-20",
+"2026-11-21",
+"2026-11-22"
+],
+"_from": "makers",
+"i": 59
+},
+{
+"name": "Danish Christmas Bazaar (Danish YWCA Julebasar)",
+"kind": "cultural",
+"website": "https://kfuk.co.uk/julebasar",
+"venue": "Danish YWCA",
+"address": "43 Maresfield Gardens, Hampstead, London",
+"postcode": "NW3 5TF",
+"schedule": "Sat 28 Nov 2026 11am-5pm, Sun 29 Nov 2026 11am-4pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-29",
+"source_url": "https://www.ianvisits.co.uk/calendar/?p=410470",
+"organiser": "Danish YWCA in London (KFUK)",
+"notes": "Annual Danish Christmas market with stalls, Danish Christmas food and a lottery. £3 entry, under-6s free.",
+"upcoming": [
+"2026-11-28",
+"2026-11-29"
+],
+"_from": "makers",
+"i": 60
+},
+{
+"name": "Mexican Christmas Market, Coal Drops Yard",
+"kind": "cultural",
+"website": "",
+"venue": "Coal Drops Yard (by El Pastor), King's Cross",
+"address": "Coal Drops Yard, King's Cross, London",
+"postcode": "N1C 4DQ",
+"schedule": "Fri-Sun 27-29 Nov 2026, 11am-7pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-29",
+"source_url": "https://londonaire.co.uk/best-independent-christmas-markets-london/",
+"organiser": "King's Cross / El Pastor",
+"notes": "Held 28-30 Nov 2025 too (mynorthlondon guide), so it comes back each year. Free.",
+"upcoming": [
+"2025-11-28",
+"2025-11-29",
+"2025-11-30",
+"2026-11-27",
+"2026-11-28",
+"2026-11-29"
+],
+"_from": "makers",
+"i": 61
+},
+{
+"name": "Honey & Co. Studio Makers' Market",
+"kind": "makers",
+"website": "",
+"venue": "Honey & Co. Studio",
+"address": "47 Lamb's Conduit Street, Bloomsbury, London",
+"postcode": "WC1N 3NG",
+"schedule": "Fri 27-Sun 29 Nov 2026: Fri 5-8pm, Sat 11am-7pm, Sun 11am-5pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-11-29",
+"source_url": "https://londonaire.co.uk/best-independent-christmas-markets-london/",
+"organiser": "Honey & Co.",
+"notes": "A Christmas makers' market at a restaurant's studio. A search result gave the run as 27 Nov-18 Dec, which conflicts. A business hosting other makers, so check it isn't just a shop sale before adding it.",
+"upcoming": [
+"2026-11-27",
+"2026-11-28",
+"2026-11-29"
+],
+"_from": "makers",
+"i": 62
+},
+{
+"name": "Bird House Brewery Christmas Market",
+"kind": "christmas",
+"website": "",
+"venue": "Bird House Brewery",
+"address": "Arch 1127, Bath Factory Estate, 41 Norwood Road, Herne Hill, London",
+"postcode": "SE24",
+"schedule": "Sun 13 Dec 2026 from 12pm, carols from 7pm",
+"recurrence": "one-off",
+"evidence_date": "2026-12-13",
+"source_url": "https://www.londonxlondon.com/christmas-markets/",
+"organiser": "Bird House Brewery",
+"notes": "A Christmas market at a brewery. The source doesn't say what the stalls sell. Its sister bar Peckham Arches (Unit 6, Dovedale Business Centre, SE15) has a Christmas market on Sun 20 Dec 2026, 2pm-7pm.",
+"upcoming": [
+"2026-12-13"
+],
+"_from": "makers",
+"i": 63
+},
+{
+"name": "LDN Queer Mart (incl. Queermas) LGBTQIA+ Art Market",
+"kind": "makers",
+"website": "https://www.outsavvy.com/event/25977/ldn-queer-mart-lgbtqia-art-market",
+"venue": "Deptford Lounge",
+"address": "9 Giffin Street, Deptford, London",
+"postcode": "SE8 4RJ",
+"schedule": "Occasional Sundays 11am-6pm, e.g. Sun 1 Jun 2025; Christmas edition Queermas Sun 7 Dec 2025",
+"recurrence": "several-a-year",
+"evidence_date": "2025-12-07",
+"source_url": "https://www.outsavvy.com/event/25977/ldn-queer-mart-lgbtqia-art-market",
+"organiser": "London Queer Mart",
+"notes": "Queer art and makers market (130+ LGBTQIA+ artists: prints, ceramics, zines, textiles), running since 2022. Suggested £2 donation. No 2026 date found. A guide placed Queermas 2026 on 20 Dec at the London LGBTQ+ Community Centre, but that looks like the centre's own LGBTQ+ Winter Market, which is already in the data.",
+"upcoming": [
+"2025-06-01",
+"2025-12-07"
+],
+"_from": "makers",
+"i": 64
+},
+{
+"name": "Eltham Palace Spring, Summer and Autumn Fairs (craft and plant fairs)",
+"kind": "plants",
+"website": "https://www.english-heritage.org.uk/visit/places/eltham-palace-and-gardens/",
+"venue": "Eltham Palace and Gardens",
+"address": "Court Road, London",
+"postcode": "SE9 5NP",
+"schedule": "Spring Fair Sat 18 Apr 2026 (listed 9:30am-3pm on one page, 10:30am-4:30pm on another); Summer Fair Sat 20 Jun 2026 10:30am-4:30pm; Autumn Fair Sat 12 Sep 2026 10am-4pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-09-12",
+"source_url": "https://hoop.co.uk/english-heritage/6piFHy5-spring-fair-at-eltham-palace-and-gardens",
+"organiser": "English Heritage",
+"notes": "English Heritage's seasonal craft and plant fairs. At the spring fair, plant stallholders sell indoor and outdoor plants, garden accessories and advice outside the Art Deco mansion, with makers' stalls (jewellery, pottery, art) in the Great Hall. Entry comes with palace admission, and members go free. The summer fair has plant stalls on the Turning Circle and craft stalls in the Great Hall; that comes from a search snippet of the English Heritage page, which now returns 404. I could not confirm that the 12 Sep 2026 Autumn Fair had plant stalls. In 2025 it was a separate two-day Autumn Plant Fair (see the next entry). The two spring-fair listings give different times.",
+"upcoming": [
+"2026-04-18",
+"2026-06-20",
+"2026-09-12"
+],
+"_from": "plants",
+"i": 65
+},
+{
+"name": "Eltham Palace Autumn Plant Fair",
+"kind": "plants",
+"website": "https://www.english-heritage.org.uk/visit/places/eltham-palace-and-gardens/",
+"venue": "Eltham Palace and Gardens",
+"address": "Court Road, London",
+"postcode": "SE9 5NP",
+"schedule": "13-14 Sep 2025 (the listing read gives 14 Sep 2025, 9am-4pm)",
+"recurrence": "several-a-year",
+"evidence_date": "2025-09-14",
+"source_url": "https://hoop.co.uk/english-heritage/S69LED-eltham-palace-autumn-plant-fair/",
+"organiser": "English Heritage",
+"notes": "More than 20 stands of plants and garden exhibitors, plus free talks from 15 speakers in the Italian Drawing Room. Entry comes with palace admission. In 2026 it seems to have become the one-day 'Autumn Fair' (Sat 12 Sep 2026, see the previous entry), so it could be merged with that entry. The 13 Sep 2025 date comes from search results (Hardy's Plants and English Heritage page titles). The listing I read shows only 14 Sep.",
+"upcoming": [
+"2025-09-13",
+"2025-09-14"
+],
+"_from": "plants",
+"i": 66
+},
+{
+"name": "Pitzhanger Plant Sale",
+"kind": "plants",
+"website": "https://www.pitzhanger.org.uk/whatson/plant-sale-2026/",
+"venue": "Pitzhanger Manor & Gallery (front garden)",
+"address": "Ealing Green, London",
+"postcode": "W5 5EQ",
+"schedule": "Sun 7 Jun 2026 10am-2pm",
+"recurrence": "several-a-year",
+"evidence_date": "2026-06-07",
+"source_url": "https://www.pitzhanger.org.uk/whatson/plant-sale-2026/",
+"organiser": "Pitzhanger Manor & Gallery (plants grown by its gardening volunteers)",
+"notes": "The page calls it 'the annual Pitzhanger Plant Sale': herbs and plants grown by the volunteers, plus Pitzhanger honey. Free, drop-in. Held once a year; the closest recurrence value would be several-a-year, but it is really annual. It is separate from the Duck Pond Market at Pitzhanger Manor, which we already have.",
+"upcoming": [
+"2026-06-07"
+],
+"_from": "plants",
+"i": 67
+},
+{
+"name": "South London Botanical Institute Annual Plant Sale",
+"kind": "plants",
+"website": "https://www.slbi.org.uk/",
+"venue": "South London Botanical Institute",
+"address": "323 Norwood Road, London",
+"postcode": "SE24 9AQ",
+"schedule": "Sun 18 May 2025 11am-1pm (held in May each year)",
+"recurrence": "several-a-year",
+"evidence_date": "2025-05-18",
+"source_url": "https://www.slbi.org.uk/event/slbi-annual-plant-sale/",
+"organiser": "South London Botanical Institute",
+"notes": "The SLBI calls it its 'popular annual Plant Sale': reasonably priced plants, some grown from cuttings from its garden, with volunteers on hand to advise. Free, no registration. Held once a year. A search snippet of SLBI's Eventbrite page listed 'SLBI Plant Sale and Open Garden, Sun 17 May, 11:00' (no year, but it matches 2026). The organiser page I read no longer shows it, so 2026 is unconfirmed.",
+"upcoming": [
+"2025-05-18"
+],
+"_from": "plants",
+"i": 68
+},
+{
+"name": "Story Garden Plant Sale",
+"kind": "plants",
+"website": "https://www.globalgeneration.org.uk/",
+"venue": "Story Garden",
+"address": "Ossulston Street, London",
+"postcode": "NW1 1DF",
+"schedule": "Third Wednesday of each month (e.g. Wed 21 May 2025, 3-5pm) and the first Saturday of each month",
+"recurrence": "monthly",
+"evidence_date": "2025-05-21",
+"source_url": "https://www.globalgeneration.org.uk/events/sg-plant-sale-may2025",
+"organiser": "Global Generation",
+"notes": "A community garden plant sale near King's Cross and Somers Town: fruit, flowers, vegetables and herbs grown from seed, plus compost, pots and advice. Priced by pot size (9cm £3, 1L £6 and up). No booking. It runs twice a month (third Wednesday and first Saturday). The newest page I found is from May 2025, so it needs checking that it still runs.",
+"upcoming": [
+"2025-05-21"
+],
+"_from": "plants",
+"i": 69
+},
+{
+"name": "Islington Gardeners Annual Plant Sale",
+"kind": "plants",
+"website": "https://www.eventbrite.co.uk/e/islington-gardeners-annual-plant-sale-tickets-1276988389649",
+"venue": "Olden Community Garden, Islington",
+"address": "",
+"postcode": "",
+"schedule": "Sun 27 Apr 2025 2pm-4pm",
+"recurrence": "several-a-year",
+"evidence_date": "2025-04-27",
+"source_url": "https://www.eventbrite.co.uk/e/islington-gardeners-annual-plant-sale-tickets-1276988389649",
+"organiser": "Islington Gardeners",
+"notes": "The Eventbrite title calls it annual. The listing gives no address and no 2026 date, and it is marked ended. Held once a year.",
+"upcoming": [
+"2025-04-27"
+],
+"_from": "plants",
+"i": 70
+},
+{
+"name": "Pig's Ear East London Beer & Cider Festival",
+"kind": "food",
+"website": "https://www.pigsear.org.uk/",
+"venue": "The Round Chapel",
+"address": "1D Glenarm Rd, London",
+"postcode": "E5 0LY",
+"schedule": "Tue 1 - Sat 5 Dec 2026: Tue-Thu 12:00-22:30, Fri 12:00-23:00, Sat 12:00-21:00",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-01",
+"source_url": "https://camra.org.uk/event/pigs-ear-east-london-beer-cider-festival-84283",
+"organiser": "CAMRA East London & City branch",
+"upcoming": [
+"2026-12-01",
+"2026-12-02",
+"2026-12-03",
+"2026-12-04",
+"2026-12-05"
+],
+"notes": "Annual early-December CAMRA beer and cider festival (2026 was the 41st; a 40th edition page also exists). Beer bars rather than market stalls. Recurrence is really yearly; 'several-a-year' is the nearest option.",
+"_from": "food-drink",
+"i": 71
+},
+{
+"name": "London Vegan Fayre",
+"kind": "food",
+"website": "https://www.vegfest.co.uk/",
+"venue": "Kensington Town Hall",
+"address": "Hornton Street, London",
+"postcode": "W8 7NX",
+"schedule": "Sat 5 Dec 2026 (times not stated)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-05",
+"source_url": "https://www.ianvisits.co.uk/calendar/?p=409968",
+"organiser": "VegfestUK",
+"upcoming": [
+"2026-12-05"
+],
+"notes": "About 110 stalls selling vegan products, plus talks. £9 ticket. The VegfestUK site confirms the 5 Dec 2026 date but lists no London date for 2027 yet. Treated as a yearly December fair.",
+"_from": "food-drink",
+"i": 72
+},
+{
+"name": "The London Coffee Festival",
+"kind": "food",
+"website": "https://londoncoffeefestival.com/",
+"venue": "The Old Truman Brewery, Brick Lane",
+"address": "15 Hanbury Street, London (main entrance F Block G1, Ely's Yard)",
+"postcode": "E1 6QR",
+"schedule": "13-16 May 2027 (Thu-Fri industry days, Sat-Sun public); 2026: 14-17 May",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12",
+"source_url": "https://londoncoffeefestival.com/",
+"organiser": "",
+"upcoming": [
+"2026-05-14",
+"2026-05-15",
+"2026-05-16",
+"2026-05-17",
+"2027-05-13",
+"2027-05-14",
+"2027-05-15",
+"2027-05-16"
+],
+"notes": "Yearly coffee festival with exhibitor stands. The 2027 dates come from the organiser's site. The 2026 dates come from a Secret London listing (https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof). The 2027 daily hours are not published yet.",
+"_from": "food-drink",
+"i": 73
+},
+{
+"name": "Foodies Festival London",
+"kind": "food",
+"website": "https://www.foodiesfestival.com/london",
+"venue": "Syon Park",
+"address": "Syon Park, Brentford",
+"postcode": "",
+"schedule": "29-31 May 2027 (spring bank holiday weekend; times not stated)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12",
+"source_url": "https://www.foodiesfestival.com/london",
+"organiser": "Foodies Festival",
+"upcoming": [
+"2027-05-29",
+"2027-05-30",
+"2027-05-31"
+],
+"notes": "Yearly touring food festival with a London edition. The organiser page lists the 2027 dates but no 2026 London date.",
+"_from": "food-drink",
+"i": 74
+},
+{
+"name": "London Craft Beer Festival",
+"kind": "food",
+"website": "https://www.londoncraftbeerfestival.co.uk/",
+"venue": "Southwark Park",
+"address": "Southwark Park, London",
+"postcode": "SE16 2TX",
+"schedule": "16-17 July 2027 (subject to permissions and licence); 2026: 17-18 July",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12",
+"source_url": "https://www.londoncraftbeerfestival.co.uk/",
+"organiser": "",
+"upcoming": [
+"2026-07-17",
+"2026-07-18",
+"2027-07-16",
+"2027-07-17"
+],
+"notes": "Yearly. The 2027 dates come from the organiser's site. The 2026 dates and the postcode come from Secret London (https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof). Brewery bars with street food.",
+"_from": "food-drink",
+"i": 75
+},
+{
+"name": "Taste of London",
+"kind": "food",
+"website": "https://london.tastefestivals.com/",
+"venue": "The Regent's Park",
+"address": "The Regent's Park, London",
+"postcode": "",
+"schedule": "Five days each summer; 2026: 17-21 June",
+"recurrence": "several-a-year",
+"evidence_date": "2026-06-21",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "Taste Festivals",
+"upcoming": [
+"2026-06-17",
+"2026-06-18",
+"2026-06-19",
+"2026-06-20",
+"2026-06-21"
+],
+"notes": "The organiser site says the 2026 festival is over and that it returns in 2027, but gives no 2027 dates. A ticketed restaurant festival with producers' stalls.",
+"_from": "food-drink",
+"i": 76
+},
+{
+"name": "Meatopia",
+"kind": "food",
+"website": "",
+"venue": "Tobacco Dock",
+"address": "Tobacco Dock, Wapping",
+"postcode": "",
+"schedule": "3-6 September 2026",
+"recurrence": "several-a-year",
+"evidence_date": "2026-09-06",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "",
+"upcoming": [
+"2026-09-03",
+"2026-09-04",
+"2026-09-05",
+"2026-09-06"
+],
+"notes": "Yearly live-fire food festival. Only the Secret London listing was read; the organiser's site has not been checked.",
+"_from": "food-drink",
+"i": 77
+},
+{
+"name": "Hot Sauce Society Festival",
+"kind": "food",
+"website": "",
+"venue": "Copeland Park, Peckham",
+"address": "Copeland Park, Peckham",
+"postcode": "",
+"schedule": "9-10 May 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-05-10",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "Hot Sauce Society",
+"upcoming": [
+"2026-05-09",
+"2026-05-10"
+],
+"notes": "Hot sauce festival. Only the Secret London listing was read; the organiser's page was not found.",
+"_from": "food-drink",
+"i": 78
+},
+{
+"name": "Bloomtown Coffee Festival",
+"kind": "food",
+"website": "",
+"venue": "The Rose Lipman Building",
+"address": "Rose Lipman Building, De Beauvoir",
+"postcode": "N1 5SF",
+"schedule": "16 May 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-05-16",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "Bloomtown",
+"upcoming": [
+"2026-05-16"
+],
+"notes": "Independent coffee festival. Only the Secret London listing was read.",
+"_from": "food-drink",
+"i": 79
+},
+{
+"name": "St James's Food Fair (The Future of Food Festival)",
+"kind": "food",
+"website": "",
+"venue": "St James's Market",
+"address": "St James's Market, London",
+"postcode": "SW1Y 4AH",
+"schedule": "16 May 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-05-16",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "",
+"upcoming": [
+"2026-05-16"
+],
+"notes": "Food fair held as part of The Future of Food Festival. Only the Secret London listing was read, so whether it returns each year is unknown.",
+"_from": "food-drink",
+"i": 80
+},
+{
+"name": "Nourished Communities Food Festival",
+"kind": "food",
+"website": "",
+"venue": "Big Penny Social, Walthamstow",
+"address": "Big Penny Social, Blackhorse Lane area",
+"postcode": "E17 6AL",
+"schedule": "21 June 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-06-21",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "Nourished Communities",
+"upcoming": [
+"2026-06-21"
+],
+"notes": "Community food festival. Only the Secret London listing was read.",
+"_from": "food-drink",
+"i": 81
+},
+{
+"name": "London Vegan Beer Fest",
+"kind": "food",
+"website": "",
+"venue": "Mile End Stadium",
+"address": "Mile End Stadium, Mile End",
+"postcode": "",
+"schedule": "19 September 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-09-19",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "",
+"upcoming": [
+"2026-09-19"
+],
+"notes": "Vegan beer festival with vegan food. Only the Secret London listing was read; the organiser's site could not be reached.",
+"_from": "food-drink",
+"i": 82
+},
+{
+"name": "World Halal Food Festival",
+"kind": "food",
+"website": "",
+"venue": "London Stadium",
+"address": "London Stadium, Queen Elizabeth Olympic Park",
+"postcode": "",
+"schedule": "26-27 September 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-09-27",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "",
+"upcoming": [
+"2026-09-26",
+"2026-09-27"
+],
+"notes": "Halal food festival with traders. Only the Secret London listing was read; the organiser's site would not resolve.",
+"_from": "food-drink",
+"i": 83
+},
+{
+"name": "London Wing Fest",
+"kind": "food",
+"website": "",
+"venue": "London Stadium",
+"address": "London Stadium, Queen Elizabeth Olympic Park",
+"postcode": "",
+"schedule": "24-26 July 2026; 2027 starts Fri 23 July",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12",
+"source_url": "https://www.designmynight.com/london/whats-on/food-and-drinks-festivals-in-london",
+"organiser": "",
+"upcoming": [
+"2026-07-24",
+"2026-07-25",
+"2026-07-26",
+"2027-07-23"
+],
+"notes": "Yearly chicken wing festival with traders. The 2026 dates come from Secret London. DesignMyNight lists 2027 starting Friday 23 July but does not name the other days.",
+"_from": "food-drink",
+"i": 84
+},
+{
+"name": "Brick Lane Curry Festival",
+"kind": "food",
+"website": "",
+"venue": "Brick Lane",
+"address": "Brick Lane, London",
+"postcode": "",
+"schedule": "20 September 2026",
+"recurrence": "unclear",
+"evidence_date": "2026-09-20",
+"source_url": "https://secretldn.com/best-food-and-drink-festivals-london-2026-bbq-cof",
+"organiser": "",
+"upcoming": [
+"2026-09-20"
+],
+"notes": "Street curry festival. Only the Secret London listing was read, and the organiser is unknown. If it turns out to be a council event, leave it out.",
+"_from": "food-drink",
+"i": 85
+},
+{
+"name": "DIY Christmas Art Market (Hackney Flea Market), Copeland Park",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/e/diy-christmas-art-market-tickets-1963151466884",
+"venue": "Copeland Park",
+"address": "133 Copeland Road, London",
+"postcode": "SE15 3SN",
+"schedule": "Sat 12 Dec 11am-5pm (year not stated on page; 12 Dec is a Saturday in 2026)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.co.uk/e/diy-christmas-art-market-tickets-1963151466884",
+"organiser": "Hackney Flea Market",
+"notes": "150+ artists, illustrators, independent publishers: prints, zines, ceramics, books. £2 entry, card only. Same organiser runs a Valentine's edition (DIY Art Market) in Feb 2027.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 86
+},
+{
+"name": "DIY Art Market - Valentines Edition (Hackney Flea Market), Peckham",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/e/diy-art-market-valentines-edition-tickets-1997326648773",
+"venue": "Unit 8, Copeland Park, Peckham",
+"address": "133 Copeland Road, Copeland Park, Peckham",
+"postcode": "SE15 3SN",
+"schedule": "Sat 13 Feb 2027 11am-5pm",
+"recurrence": "several-a-year",
+"evidence_date": "2027-02-13",
+"source_url": "https://www.eventbrite.co.uk/e/diy-art-market-valentines-edition-tickets-1997326648773",
+"organiser": "Hackney Flea Market",
+"notes": "Same series and venue as the DIY Christmas Art Market; could be merged into one entry. Page says it 'returns to Unit 8'. £2 entry.",
+"upcoming": [
+"2027-02-13"
+],
+"_from": "listings",
+"i": 87
+},
+{
+"name": "Hackney Downs Christmas Market",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/hackney-downs-christmas-market-tickets-2005029472125",
+"venue": "Hackney Downs Studios",
+"address": "17 Amhurst Terrace, London",
+"postcode": "E8 2BT",
+"schedule": "Thu 10 Dec 5pm-9pm (year not stated; inferred 2026)",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-10",
+"source_url": "https://www.eventbrite.co.uk/e/hackney-downs-christmas-market-tickets-2005029472125",
+"organiser": "Eat Work Art",
+"notes": "Evening market of independent makers and artists, with food and drink. Page says it 'is back', so it has run before.",
+"upcoming": [
+"2026-12-10"
+],
+"_from": "listings",
+"i": 88
+},
+{
+"name": "Deptford Christmas Night Market at Studio 101",
+"kind": "night",
+"website": "https://www.eventbrite.co.uk/e/deptford-christmas-night-market-at-studio-101-tickets-1998507815675",
+"venue": "Studio 101",
+"address": "1 Resolution Way, London",
+"postcode": "SE8 4NT",
+"schedule": "Fridays 6pm-9pm 'throughout the festive season' (dates not listed)",
+"recurrence": "seasonal",
+"evidence_date": "2026-12",
+"source_url": "https://www.eventbrite.co.uk/e/deptford-christmas-night-market-at-studio-101-tickets-1998507815675",
+"organiser": "Studio 101",
+"notes": "Free entry. Independent makers, mulled wine, DJ. On Saturdays the same venue runs 'Off the High Street', an indoor creative market (see leads).",
+"upcoming": [],
+"_from": "listings",
+"i": 89
+},
+{
+"name": "Canada Water's Christmas Craft & Flea Market (Craft and Flea)",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/canada-waters-christmas-craft-flea-market-tickets-2003502408637",
+"venue": "Corner Corner, Canada Water",
+"address": "Corner Corner, Canada Water, London",
+"postcode": "SE16 7LL",
+"schedule": "Sat 12 & Sun 13 Dec 2026 11am-4pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-13",
+"source_url": "https://www.eventbrite.co.uk/e/canada-waters-christmas-craft-flea-market-tickets-2003502408637",
+"organiser": "Craft and Flea",
+"notes": "Up to 100 makers and vintage sellers each day, free entry. Page says 'we're back'. Not the same as KERB Goes East or Market Root at Corner Corner.",
+"upcoming": [
+"2026-12-12",
+"2026-12-13"
+],
+"_from": "listings",
+"i": 90
+},
+{
+"name": "The Queer X-mas Market, London Art Bar",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/the-queer-x-mas-market-tickets-2005702828151",
+"venue": "London Art Bar, Holborn",
+"address": "300 High Holborn, London",
+"postcode": "WC1V 7JH",
+"schedule": "Sun 13 Dec 2026, 11am (listing says 11am-1:30pm in one place, 11am-4pm in another)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-13",
+"source_url": "https://www.eventbrite.co.uk/e/the-queer-x-mas-market-tickets-2005702828151",
+"organiser": "PopUp Painting & The London Art Bar",
+"notes": "Independent queer makers and vendors. Titled '2026 Queer Christmas Market', which suggests a yearly edition, but that isn't confirmed. The end time conflicts.",
+"upcoming": [
+"2026-12-13"
+],
+"_from": "listings",
+"i": 91
+},
+{
+"name": "Grand Union Christmas Market, Wembley",
+"kind": "christmas",
+"website": "https://www.eventbrite.com/e/grand-union-christmas-market-wembley-tickets-2005770722224",
+"venue": "Grand Union",
+"address": "Beresford Avenue, Wembley",
+"postcode": "HA0 1NW",
+"schedule": "Sat 12 Dec 12pm-4pm (year inferred 2026)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.com/e/grand-union-christmas-market-wembley-tickets-2005770722224",
+"organiser": "Grand Union by Berkeley",
+"notes": "Free makers' market at a housing development, run by the developer. Not stated whether it recurs.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 92
+},
+{
+"name": "Guyana SPEAKS Bourda Bazaar Winter Market",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/guyana-speaks-bourda-bazaar-winter-market-tickets-2002410637119",
+"venue": "Longfield Hall",
+"address": "50 Knatchbull Road, London",
+"postcode": "SE5 9QY",
+"schedule": "Sat 12 Dec 11am-4pm (year inferred 2026)",
+"recurrence": "several-a-year",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.co.uk/e/guyana-speaks-bourda-bazaar-winter-market-tickets-2002410637119",
+"organiser": "Guyana SPEAKS",
+"notes": "Guyanese food, craft and music market. The organiser's Eventbrite name mentions a '2026 Stabroek Stalls Summer Market' too, so it seems to run more than once a year (summer dates not confirmed).",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 93
+},
+{
+"name": "The Great Big Festive Market (Africa Centre fundraiser), Pop Brixton",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/the-great-big-festive-market-fundraiser-for-the-africa-centre-tickets-2005226689006",
+"venue": "Pop Brixton",
+"address": "49 Brixton Station Road, London",
+"postcode": "SW9 8PQ",
+"schedule": "5-6 and 12-13 Dec 2026, 11am-11pm",
+"recurrence": "one-off",
+"evidence_date": "2026-12-13",
+"source_url": "https://www.eventbrite.co.uk/e/the-great-big-festive-market-fundraiser-for-the-africa-centre-tickets-2005226689006",
+"organiser": "The Africa Centre",
+"notes": "Handmade gifts, clothing, art, international food, talks and DJs. Not stated whether it recurs.",
+"upcoming": [
+"2026-12-05",
+"2026-12-06",
+"2026-12-12",
+"2026-12-13"
+],
+"_from": "listings",
+"i": 94
+},
+{
+"name": "Palestinian Sound Archive Xmas Party & Pop-up Market",
+"kind": "cultural",
+"website": "https://www.eventbrite.co.uk/e/palestinian-sound-archive-xmas-party-pop-up-market-tickets-2003651150528",
+"venue": "New River Studios",
+"address": "199 Eade Road, London",
+"postcode": "N4 1DN",
+"schedule": "Fri 18 Dec 3pm-1am (year inferred 2026)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-18",
+"source_url": "https://www.eventbrite.co.uk/e/palestinian-sound-archive-xmas-party-pop-up-market-tickets-2003651150528",
+"organiser": "Palestinian Sound Archive / Majazz Project",
+"notes": "An all-day party with a pop-up market of local and Palestinian artists. 18+. Mainly a party, so borderline.",
+"upcoming": [
+"2026-12-18"
+],
+"_from": "listings",
+"i": 95
+},
+{
+"name": "BTS XMAS Market",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/bts-xmas-market-tickets-2004283186966",
+"venue": "Buckle Street Studios by Locke, Aldgate",
+"address": "21 Buckle Street, London",
+"postcode": "E1 8DB",
+"schedule": "Sat 19 Dec 2026 1pm-6pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-19",
+"source_url": "https://www.eventbrite.co.uk/e/bts-xmas-market-tickets-2004283186966",
+"organiser": "UK BTS ARMATION",
+"notes": "K-pop fan market with fan-made goods from independent vendors. 'Back again for 2026', so it is annual.",
+"upcoming": [
+"2026-12-19"
+],
+"_from": "listings",
+"i": 96
+},
+{
+"name": "The Crafted Corner: Christmas Showcase",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/the-crafted-corner-christmas-showcase-tickets-2004760445459",
+"venue": "The Crafted Corner",
+"address": "27 Silvertown Way, Canning Town",
+"postcode": "E16 1DH",
+"schedule": "Sat 19 Dec 11am-4pm (year inferred 2026)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-19",
+"source_url": "https://www.eventbrite.co.uk/e/the-crafted-corner-christmas-showcase-tickets-2004760445459",
+"organiser": "The Crafted Corner",
+"notes": "A makers' market plus craft activities, held at a craft venue. Borderline, as the venue is a single business.",
+"upcoming": [
+"2026-12-19"
+],
+"_from": "listings",
+"i": 97
+},
+{
+"name": "Groundwork Flower Market (Truman Markets), Brick Lane",
+"kind": "plants",
+"website": "https://www.eventbrite.co.uk/e/groundwork-flower-market-tickets-2003593425872",
+"venue": "Dray Walk Gallery, Truman Brewery",
+"address": "Dray Walk, Brick Lane, London",
+"postcode": "E1 6QL",
+"schedule": "Sat 13 Feb 2027 11am-5pm; Sun 14 Feb 2027 10am-4pm",
+"recurrence": "several-a-year",
+"evidence_date": "2027-02-14",
+"source_url": "https://www.eventbrite.co.uk/e/groundwork-flower-market-tickets-2003593425872",
+"organiser": "Truman Markets",
+"notes": "Independent florists, plant sellers and ceramic makers over Valentine's weekend. Free. The page calls it the 'second edition'; when the first ran isn't stated.",
+"upcoming": [
+"2027-02-13",
+"2027-02-14"
+],
+"_from": "listings",
+"i": 98
+},
+{
+"name": "Rosetta Arts Winter Arts Fair",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/e/rosetta-arts-2026-winter-arts-fair-tickets-2004582644652",
+"venue": "Rosetta Arts",
+"address": "1 Hamilton Road, London",
+"postcode": "E15 3AE",
+"schedule": "Sat 12 Dec 2026 1pm-4pm",
+"recurrence": "one-off",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.co.uk/e/rosetta-arts-2026-winter-arts-fair-tickets-2004582644652",
+"organiser": "Rosetta Arts",
+"notes": "Free market of local artists' work. Titled '2026 Winter Arts Fair', which suggests a yearly fair; not confirmed.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 99
+},
+{
+"name": "Kingston School of Art Festive Market",
+"kind": "makers",
+"website": "https://www.eventbrite.co.uk/e/kingston-school-of-art-festive-market-2026-tickets-2003668791292",
+"venue": "Kingston School of Art",
+"address": "Grange Road, Kingston upon Thames",
+"postcode": "KT1 2QJ",
+"schedule": "Wed 16 & Thu 17 Dec 2026 10am-5pm",
+"recurrence": "seasonal",
+"evidence_date": "2026-12-17",
+"source_url": "https://www.eventbrite.co.uk/e/kingston-school-of-art-festive-market-2026-tickets-2003668791292",
+"organiser": "Kingston School of Art",
+"notes": "Students sell their own work. Free. Titled '2026', which suggests a yearly market; not confirmed.",
+"upcoming": [
+"2026-12-16",
+"2026-12-17"
+],
+"_from": "listings",
+"i": 100
+},
+{
+"name": "Christmas Market N1 (Hyelm)",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/christmas-market-n1-tickets-2005564259689",
+"venue": "Hyelm",
+"address": "41-53 New North Road, London",
+"postcode": "N1 6JB",
+"schedule": "Sat 19 & Sun 20 Dec 2026 12pm-5pm",
+"recurrence": "one-off",
+"evidence_date": "2026-12-20",
+"source_url": "https://www.eventbrite.co.uk/e/christmas-market-n1-tickets-2005564259689",
+"organiser": "ITAV",
+"notes": "Family festive market with gift stalls and food. Not stated whether it recurs.",
+"upcoming": [
+"2026-12-19",
+"2026-12-20"
+],
+"_from": "listings",
+"i": 101
+},
+{
+"name": "Black Owned Christmas Market, Beckenham",
+"kind": "christmas",
+"website": "https://www.eventbrite.com/e/black-owned-christmas-market-tickets-2005625241086",
+"venue": "Harris Girls' Academy Bromley",
+"address": "Lennard Road, Beckenham",
+"postcode": "BR3 1QP",
+"schedule": "Sat 12 Dec 1:30pm-4:30pm (year inferred 2026)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.com/e/black-owned-christmas-market-tickets-2005625241086",
+"organiser": "",
+"notes": "The listing names no organiser. A school venue.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 102
+},
+{
+"name": "Christmas Pop-Up Market, Harold Hill",
+"kind": "christmas",
+"website": "https://www.eventbrite.co.uk/e/christmas-pop-up-market-harold-hill-tickets-2003248823156",
+"venue": "Harold Hill Community Centre",
+"address": "Gooshays Drive, Romford",
+"postcode": "RM3 9LB",
+"schedule": "Sat 12 Dec 12:30pm-3:45pm (year inferred 2026)",
+"recurrence": "one-off",
+"evidence_date": "2026-12-12",
+"source_url": "https://www.eventbrite.co.uk/e/christmas-pop-up-market-harold-hill-tickets-2003248823156",
+"organiser": "Sophie Burgess - Crafted Treasures",
+"notes": "Small community market with Santa's grotto. Low priority.",
+"upcoming": [
+"2026-12-12"
+],
+"_from": "listings",
+"i": 103
+}
+],
+"items": [
+{
+"i": 0,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-06-28",
+"open": "12:00",
+"close": "18:00"
+},
+{
+"date": "2025-06-29",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Two dates with hours given (12pm-6pm). Both are past and no 2026 date was given."
+},
+{
+"i": 1,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-05-24",
+"open": "12:00",
+"close": "18:00"
+},
+{
+"date": "2025-05-25",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Two dates with hours given (12-6pm). Both are past."
+},
+{
+"i": 2,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-10-24",
+"open": "09:00",
+"close": "18:00"
+},
+{
+"date": "2026-10-25",
+"open": "09:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "A one-off weekend with hours given (9am-6pm). Both dates are past."
+},
+{
+"i": 3,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-12-06",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2025-12-07",
+"open": "10:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "The Vol.6 weekend at Hackney Depot, with hours given (10am-5pm). Past dates."
+},
+{
+"i": 4,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-21",
+"open": "10:00",
+"close": "16:00"
+},
+{
+"date": "2026-02-22",
+"open": "10:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "The makers market ran 10am-4pm each day of the weekend. A 2027 return is not confirmed."
+},
+{
+"i": 5,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-12-13",
+"open": "12:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (12pm-4pm). No 2026 date was given."
+},
+{
+"i": 6,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-04-11",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-04-12",
+"open": "13:00",
+"close": "20:00"
+}
+],
+"sure": false,
+"why": "Hours are given only for the Sunday (1pm-8pm). The Saturday's hours aren't stated, and it may not have had trader stalls."
+},
+{
+"i": 7,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-11-22",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (11am-4pm). No 2026 edition was given."
+},
+{
+"i": 8,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-07",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "The date is given, but 'from early afternoon' gives no exact opening or closing time."
+},
+{
+"i": 9,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-08-02",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2025-08-03",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-28",
+"open": "10:30",
+"close": "17:30"
+}
+],
+"sure": true,
+"why": "Both editions have their dates and hours stated: Aug 2025 10am-5pm, 28 Nov 2026 10:30am-5:30pm."
+},
+{
+"i": 10,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-03-14",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2026-03-15",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "The schedule gives the bazaar weekend of 14-15 Mar 2026, 11am-5pm. The 2025 dates appear only in the upcoming list with no hours in the text, so I left them out."
+},
+{
+"i": 11,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-07",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-02-08",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-01-30",
+"open": "10:00",
+"close": "19:00"
+},
+{
+"date": "2027-01-31",
+"open": "10:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "The 2027 dates and hours are stated: Sat 10am-7pm, Sun 10am-6pm. The notes give the Feb 2026 run without hours."
+},
+{
+"i": 12,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-08-24",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-08-29",
+"open": "12:00",
+"close": "19:00"
+},
+{
+"date": "2026-08-30",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "The Aug 2026 dates and hours are stated (12pm-7pm). The notes give the 24 Aug 2025 edition without hours."
+},
+{
+"i": 13,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-08",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (12pm-7pm)."
+},
+{
+"i": 14,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-14",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (12pm-7pm)."
+},
+{
+"i": 15,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-02-15",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": false,
+"why": "The listing has no year. 2026 comes from a third-party guide. 15 Feb 2026 is a Sunday, which matches the listing."
+},
+{
+"i": 16,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-03-21",
+"open": "12:00",
+"close": "19:00"
+},
+{
+"date": "2026-06-06",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": false,
+"why": "The closing time is given as '7pm/8pm'. I used 7pm, which Time Out confirms, but it may run to 8pm."
+},
+{
+"i": 17,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-03-22",
+"open": "12:00",
+"close": "19:00"
+},
+{
+"date": "2026-06-14",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": false,
+"why": "The closing time is given as '7pm/8pm'. I used 7pm, but it may run to 8pm."
+},
+{
+"i": 18,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-07",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (12pm-7pm)."
+},
+{
+"i": 19,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-03-20",
+"open": "08:00",
+"close": ""
+},
+{
+"date": "2026-03-21",
+"open": "08:00",
+"close": ""
+},
+{
+"date": "2026-03-22",
+"open": "08:00",
+"close": ""
+},
+{
+"date": "2026-05-27",
+"open": "08:30",
+"close": "22:00"
+},
+{
+"date": "2026-05-28",
+"open": "08:30",
+"close": "22:00"
+},
+{
+"date": "2026-05-29",
+"open": "08:30",
+"close": "22:00"
+}
+],
+"sure": false,
+"why": "The Eid al-Fitr dates say only 'from 8am', with no closing time. The Eid al-Adha dates have full hours (8:30am-10pm)."
+},
+{
+"i": 20,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-30",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-22",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "22 May 2027 is stated, 12pm-6pm. The 2026 date has no hours in the text. Note: this is an official Mayor of London event, and the user doesn't want official markets."
+},
+{
+"i": 21,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-04-18",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-04-17",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "17 Apr 2027 is stated, 12pm-6pm. The 2026 date has no hours in the text. Note: this is an official Mayor of London event, and the user doesn't want official markets."
+},
+{
+"i": 22,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-05",
+"open": "11:00",
+"close": "20:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (11am-8pm)."
+},
+{
+"i": 23,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-12",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "One date with hours given (12pm-6pm). The venue changes each year."
+},
+{
+"i": 24,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-20",
+"open": "12:00",
+"close": "18:00"
+},
+{
+"date": "2026-06-21",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Two dates with hours given (12pm-6pm)."
+},
+{
+"i": 25,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-04-04",
+"open": "14:00",
+"close": "23:00"
+}
+],
+"sure": true,
+"why": "One date; the market's hours are stated as 2pm-11pm."
+},
+{
+"i": 26,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-04-19",
+"open": "13:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "One date with timed entry slots, 1-3pm and 3-5pm, so the market ran 1pm-5pm."
+},
+{
+"i": 27,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-09-16",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "The date is given but no hours. No 2026 date was given."
+},
+{
+"i": 28,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-26",
+"open": "11:00",
+"close": "19:00"
+},
+{
+"date": "2026-09-27",
+"open": "11:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "Two dates with hours given (11am-7pm)."
+},
+{
+"i": 29,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-28",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-29",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2026-12-05",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-06",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-19",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-20",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-21",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-22",
+"open": "11:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Three runs, each with its hours stated: 28-29 Nov 11am-5pm, 5-6 Dec and 19-22 Dec 11am-6pm. The 19-22 Dec dates are still to come."
+},
+{
+"i": 30,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "12:00",
+"close": "17:00"
+},
+{
+"date": "2026-12-06",
+"open": "12:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Two dated days with stated hours."
+},
+{
+"i": 31,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-10-10",
+"open": "12:00",
+"close": "17:00"
+},
+{
+"date": "2026-10-11",
+"open": "12:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Two dated days with stated hours."
+},
+{
+"i": 32,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "12:00",
+"close": "18:00"
+}
+],
+"sure": false,
+"why": "The hours come from a search listing, not the event page. The page gives no year; Saturday 5 Dec matches 2026."
+},
+{
+"i": 33,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-20",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "The page has no year. Sunday 20 Dec matches 2026 only. The hours span the three entry slots."
+},
+{
+"i": 34,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "12:00",
+"close": "22:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 35,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-06",
+"open": "11:00",
+"close": "23:00"
+}
+],
+"sure": true,
+"why": "One confirmed day with stated hours. A second weekend was mentioned but not confirmed, so it is left out."
+},
+{
+"i": 36,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-10-24",
+"open": "10:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 37,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-10-11",
+"open": "13:00",
+"close": "19:00"
+}
+],
+"sure": false,
+"why": "The page has no year. Sunday 11 Oct matches 2026."
+},
+{
+"i": 38,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-08-22",
+"open": "14:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 39,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-10-31",
+"open": "11:00",
+"close": "16:00"
+},
+{
+"date": "2026-10-31",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Annual one-day event. The 2025 and 2026 dates both have stated hours."
+},
+{
+"i": 40,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-25",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-07-26",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times given. The 25 Jul date comes from a second listing."
+},
+{
+"i": 41,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-04-26",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-04-18",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Two dated editions with stated hours. The summer editions follow no clear pattern and are left out."
+},
+{
+"i": 42,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-09-14",
+"open": "10:30",
+"close": "17:30"
+}
+],
+"sure": true,
+"why": "One dated day with stated stall hours. No 2026 date was found."
+},
+{
+"i": 43,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-12-13",
+"open": "12:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "The close time conflicts: 5pm in the listing, 6pm in the description."
+},
+{
+"i": 44,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-28",
+"open": "12:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 45,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-12",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2027-02-13",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Three dated one-day editions, all 11am-5pm."
+},
+{
+"i": 46,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-11",
+"open": "10:00",
+"close": "18:00"
+},
+{
+"date": "2026-07-12",
+"open": "10:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Fair weekend with stated hours."
+},
+{
+"i": 47,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-07",
+"open": "10:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 48,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-03-19",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-03-20",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-03-21",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-03-22",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-03-18",
+"open": "10:00",
+"close": "18:00"
+},
+{
+"date": "2027-03-19",
+"open": "10:00",
+"close": "17:30"
+},
+{
+"date": "2027-03-20",
+"open": "10:00",
+"close": "18:00"
+},
+{
+"date": "2027-03-21",
+"open": "10:00",
+"close": "15:00"
+}
+],
+"sure": false,
+"why": "The 2027 days have exact hours. The 2026 edition's hours are not given, so they are empty."
+},
+{
+"i": 49,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-10-08",
+"open": "10:00",
+"close": "17:30"
+},
+{
+"date": "2026-10-09",
+"open": "10:00",
+"close": "17:30"
+},
+{
+"date": "2026-10-10",
+"open": "10:00",
+"close": "17:30"
+},
+{
+"date": "2026-10-11",
+"open": "10:00",
+"close": "16:30"
+}
+],
+"sure": false,
+"why": "The hours come from a search snippet only; the venue page lists none."
+},
+{
+"i": 50,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-12",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-11-13",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-11-14",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2027-11-11",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2027-11-12",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2027-11-13",
+"open": "11:00",
+"close": "18:00"
+}
+],
+"sure": false,
+"why": "Public days only; the preview days are left out. The 2026 dates come from a search summary."
+},
+{
+"i": 51,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": ""
+},
+{
+"date": "2026-12-13",
+"open": "11:00",
+"close": ""
+}
+],
+"sure": false,
+"why": "Only an opening time is given. The 25 July Dockside date is left out because its year is not shown."
+},
+{
+"i": 52,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-10",
+"open": "11:00",
+"close": "16:00"
+},
+{
+"date": "2026-09-20",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": false,
+"why": "Runs occasionally. The 10 May date comes from a search snippet."
+},
+{
+"i": 53,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-11",
+"open": "10:00",
+"close": "18:00"
+},
+{
+"date": "2026-09-12",
+"open": "10:00",
+"close": "18:00"
+},
+{
+"date": "2026-09-13",
+"open": "10:00",
+"close": "18:00"
+}
+],
+"sure": false,
+"why": "The listing says 10 AM-6 AM; the close is read as 6pm."
+},
+{
+"i": 54,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-12-06",
+"open": "",
+"close": ""
+},
+{
+"date": "2025-12-07",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-12-05",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-12-06",
+"open": "11:00",
+"close": "18:00"
+}
+],
+"sure": false,
+"why": "The 2026 days have stated hours. The 2025 days' hours are not given, so they are empty."
+},
+{
+"i": 55,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours (single source)."
+},
+{
+"i": 56,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-25",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times given."
+},
+{
+"i": 57,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "12:00",
+"close": "20:00"
+}
+],
+"sure": true,
+"why": "One dated day with stated hours."
+},
+{
+"i": 58,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-26",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-27",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-28",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-29",
+"open": "10:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Four dated days with hours for each. The VIP evening is left out."
+},
+{
+"i": 59,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-20",
+"open": "12:00",
+"close": "19:00"
+},
+{
+"date": "2026-11-21",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2026-11-22",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "The sources disagree: Londonist gives Fri-Sun, ianvisits only Sun 22 Nov."
+},
+{
+"i": 60,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-28",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2026-11-29",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Two dated days with hours stated for each."
+},
+{
+"i": 61,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-27",
+"open": "11:00",
+"close": "19:00"
+},
+{
+"date": "2026-11-28",
+"open": "11:00",
+"close": "19:00"
+},
+{
+"date": "2026-11-29",
+"open": "11:00",
+"close": "19:00"
+}
+],
+"sure": true,
+"why": "Fri-Sun 27-29 Nov 2026, 11am-7pm. The 2025 dates have no hours in the schedule, so they are left out."
+},
+{
+"i": 62,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-11-27",
+"open": "17:00",
+"close": "20:00"
+},
+{
+"date": "2026-11-28",
+"open": "11:00",
+"close": "19:00"
+},
+{
+"date": "2026-11-29",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "The hours are stated for each day, but the notes give a conflicting run of 27 Nov-18 Dec."
+},
+{
+"i": 63,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-13",
+"open": "12:00",
+"close": ""
+}
+],
+"sure": false,
+"why": "Opens 'from 12pm' with no closing time (carols from 7pm). The Peckham Arches market on 20 Dec is at another venue, so it is not included."
+},
+{
+"i": 64,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-06-01",
+"open": "11:00",
+"close": "18:00"
+},
+{
+"date": "2025-12-07",
+"open": "11:00",
+"close": "18:00"
+}
+],
+"sure": false,
+"why": "Runs on occasional Sundays and only past examples are given. The Queermas hours are assumed to be the series' usual 11am-6pm. No 2026 date was found."
+},
+{
+"i": 65,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-04-18",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-06-20",
+"open": "10:30",
+"close": "16:30"
+},
+{
+"date": "2026-09-12",
+"open": "10:00",
+"close": "16:00"
+}
+],
+"sure": false,
+"why": "Two pages give different spring fair times (9:30-15:00 and 10:30-16:30), so its hours are left blank. The summer fair source returns 404."
+},
+{
+"i": 66,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-09-13",
+"open": "",
+"close": ""
+},
+{
+"date": "2025-09-14",
+"open": "09:00",
+"close": "16:00"
+}
+],
+"sure": false,
+"why": "Only 14 Sep 2025 has hours from the listing. The 13 Sep date comes from search results, with no time."
+},
+{
+"i": 67,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-07",
+"open": "10:00",
+"close": "14:00"
+}
+],
+"sure": true,
+"why": "One date with hours stated."
+},
+{
+"i": 68,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-05-18",
+"open": "11:00",
+"close": "13:00"
+}
+],
+"sure": false,
+"why": "Only the 2025 date is confirmed. 'Sun 17 May' has no year stated, so it is left out. The schedule says it is held each May, but the month is not set as a season because it is a one-day sale."
+},
+{
+"i": 69,
+"weekly": [
+{
+"dow": 3,
+"open": "15:00",
+"close": "17:00"
+}
+],
+"weeks": [
+3
+],
+"months": [],
+"dates": [
+{
+"date": "2025-05-21",
+"open": "15:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "Third Wednesday 3-5pm, an example time only. The first-Saturday sale is left out: it has no hours, and a single weeks list can't hold both week 3 (Wed) and week 1 (Sat). The latest source is from May 2025."
+},
+{
+"i": 70,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2025-04-27",
+"open": "14:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "One past date with hours stated. No 2026 date."
+},
+{
+"i": 71,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-01",
+"open": "12:00",
+"close": "22:30"
+},
+{
+"date": "2026-12-02",
+"open": "12:00",
+"close": "22:30"
+},
+{
+"date": "2026-12-03",
+"open": "12:00",
+"close": "22:30"
+},
+{
+"date": "2026-12-04",
+"open": "12:00",
+"close": "23:00"
+},
+{
+"date": "2026-12-05",
+"open": "12:00",
+"close": "21:00"
+}
+],
+"sure": true,
+"why": "Each day's hours are stated."
+},
+{
+"i": 72,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "Times not stated."
+},
+{
+"i": 73,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-14",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-05-15",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-05-16",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-05-17",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-13",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-14",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-15",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-16",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No daily hours are given. Thu-Fri are industry days, not public."
+},
+{
+"i": 74,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2027-05-29",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-30",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-05-31",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "Times not stated."
+},
+{
+"i": 75,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-17",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-07-18",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-07-16",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-07-17",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. The 2027 dates are subject to permissions."
+},
+{
+"i": 76,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-17",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-06-18",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-06-19",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-06-20",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-06-21",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. The 2027 dates have not been given."
+},
+{
+"i": 77,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-03",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-09-04",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-09-05",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-09-06",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 78,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-09",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-05-10",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 79,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-16",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 80,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-05-16",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 81,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-06-21",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 82,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-19",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 83,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-26",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-09-27",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 84,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-07-24",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-07-25",
+"open": "",
+"close": ""
+},
+{
+"date": "2026-07-26",
+"open": "",
+"close": ""
+},
+{
+"date": "2027-07-23",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. The 2027 edition gives only its start day (Fri 23 Jul), so its other days are left out."
+},
+{
+"i": 85,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-09-20",
+"open": "",
+"close": ""
+}
+],
+"sure": false,
+"why": "No times. Only one source."
+},
+{
+"i": 86,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": false,
+"why": "The page states no year. 'Sat 12 Dec' matches 2026 (12 Dec 2026 is a Saturday, and the date is upcoming), so it is kept but marked unsure."
+},
+{
+"i": 87,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2027-02-13",
+"open": "11:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Date and hours stated."
+},
+{
+"i": 88,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-10",
+"open": "17:00",
+"close": "21:00"
+}
+],
+"sure": false,
+"why": "The page states no year. 'Thu 10 Dec' matches 2026 (10 Dec 2026 is a Thursday, and the date is upcoming), so it is kept but marked unsure."
+},
+{
+"i": 89,
+"weekly": [
+{
+"dow": 5,
+"open": "18:00",
+"close": "21:00"
+}
+],
+"weeks": [],
+"months": [
+12
+],
+"dates": [],
+"sure": false,
+"why": "Fridays 6-9pm 'throughout the festive season', with no dates listed. December is set as the season, but the real start and end aren't stated."
+},
+{
+"i": 90,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": "16:00"
+},
+{
+"date": "2026-12-13",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Two dates with the year given (Sat 12 and Sun 13 Dec 2026), 11am-4pm."
+},
+{
+"i": 91,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-13",
+"open": "11:00",
+"close": ""
+}
+],
+"sure": false,
+"why": "Sun 13 Dec 2026 opens at 11am. The listing gives two end times (1:30pm and 4pm), so the closing time is left blank."
+},
+{
+"i": 92,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "12:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Sat 12 Dec, 12-4pm. The year isn't written, but 12 Dec 2026 is a Saturday and is the next 12 Dec after today, so it's 2026."
+},
+{
+"i": 93,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Sat 12 Dec, 11am-4pm. 12 Dec 2026 is a Saturday, so the year is 2026. The summer edition has no dates, so it is left out."
+},
+{
+"i": 94,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-05",
+"open": "11:00",
+"close": "23:00"
+},
+{
+"date": "2026-12-06",
+"open": "11:00",
+"close": "23:00"
+},
+{
+"date": "2026-12-12",
+"open": "11:00",
+"close": "23:00"
+},
+{
+"date": "2026-12-13",
+"open": "11:00",
+"close": "23:00"
+}
+],
+"sure": true,
+"why": "Four dates stated with the year (5-6 and 12-13 Dec 2026), 11am-11pm. 5-6 Dec have already passed."
+},
+{
+"i": 95,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-18",
+"open": "15:00",
+"close": "01:00"
+}
+],
+"sure": true,
+"why": "Fri 18 Dec, 3pm to 1am, so it closes after midnight. 18 Dec 2026 is a Friday, so the year is 2026."
+},
+{
+"i": 96,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-19",
+"open": "13:00",
+"close": "18:00"
+}
+],
+"sure": true,
+"why": "Sat 19 Dec 2026, 1pm-6pm. Next year's edition has no dates yet."
+},
+{
+"i": 97,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-19",
+"open": "11:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Sat 19 Dec, 11am-4pm. 19 Dec 2026 is a Saturday, so the year is 2026."
+},
+{
+"i": 98,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2027-02-13",
+"open": "11:00",
+"close": "17:00"
+},
+{
+"date": "2027-02-14",
+"open": "10:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Two dates with the year given, each with its own hours: Sat 13 Feb 2027 11am-5pm, Sun 14 Feb 2027 10am-4pm."
+},
+{
+"i": 99,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "13:00",
+"close": "16:00"
+}
+],
+"sure": true,
+"why": "Sat 12 Dec 2026, 1pm-4pm."
+},
+{
+"i": 100,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-16",
+"open": "10:00",
+"close": "17:00"
+},
+{
+"date": "2026-12-17",
+"open": "10:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Wed 16 and Thu 17 Dec 2026, 10am-5pm."
+},
+{
+"i": 101,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-19",
+"open": "12:00",
+"close": "17:00"
+},
+{
+"date": "2026-12-20",
+"open": "12:00",
+"close": "17:00"
+}
+],
+"sure": true,
+"why": "Sat 19 and Sun 20 Dec 2026, 12pm-5pm."
+},
+{
+"i": 102,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "13:30",
+"close": "16:30"
+}
+],
+"sure": true,
+"why": "Sat 12 Dec, 1:30pm-4:30pm. 12 Dec 2026 is a Saturday, so the year is 2026."
+},
+{
+"i": 103,
+"weekly": [],
+"weeks": [],
+"months": [],
+"dates": [
+{
+"date": "2026-12-12",
+"open": "12:30",
+"close": "15:45"
+}
+],
+"sure": true,
+"why": "Sat 12 Dec, 12:30pm-3:45pm. 12 Dec 2026 is a Saturday, so the year is 2026."
+}
+],
+"leads": [
+"east-asian: Nishi Market, Arch 156 Shepherd's Bush Market, W12 8DF (Best Japanese, Sosaku Onigiri and Mi Piace): Japanese food and craft market, Sat 1 Aug 2026, 11am-6pm (japannakama.co.uk). Only one edition so far; the page says 'until the next one is announced'.",
+"east-asian: Pinoy Food Fest with Hey Jose! (Filipino Thrive UK), Heritage & Arts Centre, Bow, E3 5AA: Sat 26 July 2025, 11am-5pm. A Filipino food and makers day, but no sign it repeats. The same organiser's Christmas market is already in the data.",
+"east-asian: Hongkongers Magazine 'East Meet West' Treats & Gifts Fair, The Kingston Academy: Sat 15 Nov 2025, 11am-3pm (Kingston Chamber listing seen only in search; the page refused access). No sign of a 2026 edition.",
+"east-asian: London Hallyu Festival (LOHAF Ltd): K-goods market and K-food zone. The 2026 edition (4-5 July, Beverley Park, New Malden KT3 4LL; another listing said Down Lane Park N17 9AU) is marked POSTPONED by London Korean Links. The 2025 edition was at The Malden Centre on 27 Sep 2025, with no stalls mentioned.",
+"east-asian: Experience Taiwan / Taste of Taiwan food festival (Student Union ROC Taiwan in the UK and the UK Taiwanese Chamber of Commerce): yearly, with night-market-style stalls and games. Held 27 April 2024 at Lyric Square, Hammersmith, and in 2025 possibly at UCL (Nov 23 per a Taiwan Ministry of Education page). No confirmed 2025 or 2026 date or venue.",
+"east-asian: Tet festival at Deptford Lounge (Vietnamese Family Partnership): a Vietnamese arts, crafts and street food fair said to be in its sixth year. No date found.",
+"east-asian: Indonesian culinary MSME bazaar, Wisma Nusantara (Indonesian Embassy, KBRI London): 29 March 2026. Embassy-run; no address or times confirmed.",
+"east-asian: Chinese Food Festival, Potters Fields Park (a night-market theme): ran 2015-2019 (last 30 Aug - 1 Sep 2019). No later edition found.",
+"east-asian: Loy Krathong festival at Buddhapadipa Temple, Wimbledon: a 2 Nov 2025 listing on accrue.com (page not reachable). Whether it has stalls is not confirmed.",
+"east-asian: AnimeCon London, Olympia Grand Hall: 3-4 Oct 2026, a convention with an Artist Alley of independent illustrators and makers. More a convention than a market.",
+"east-asian: Hyper Japan Christmas Market: past editions in November (Time Out 2018). No recent dates found; HYPER JAPAN Festival is already in the data.",
+"east-asian: BAO Moon Market outside BAO Borough: 24 Sep 2026 (Hypebeast). A single business, so probably out of scope.",
+"east-asian: Danson Park Water Lantern Festival: inspired by Loy Krathong, with craft stalls (5 Sep 2026). A commercial lantern event, not Asian-run.",
+"south-asian-mena: Diwali on the Square (Mayor of London, Trafalgar Square WC2N 5DN): planned for Sun 25 Oct 2026, 1-7pm, with market and food stalls, but CANCELLED on 24 Oct 2026 because of storms (london.gov.uk/events/cancelled-diwali-square-2026). It is an official GLA event that runs every year.",
+"south-asian-mena: Wembley Park Diwali Market (Market Square, Wembley Park): search snippets say 7-8 Nov 2026, 10am-7pm, 40+ traders, but the page (wembleypark.com/whats-on/wembley-park-diwali-market-2026/) showed only the festive market when fetched. It may be a special edition of the Wembley Park Market already in the data.",
+"south-asian-mena: Shubbak Eid Souq (Lower Stable Street, Coal Drops Yard, N1C 4DQ): 7-8 Jun 2025, 11am-6pm, SWANA beauty, textiles and food stalls. Part of Shubbak Festival, which appears to be every two years. No 2026/2027 date found.",
+"south-asian-mena: Haflah at the Horniman (Horniman Museum, SE23 3PQ): 25 Jul 2026, Hekayyatna's SWANA summer party with a souq of makers (ceramics, olive oil, zines from Gaza). Not stated whether it recurs.",
+"south-asian-mena: Sumud Festival for Palestine (4 Mabledon Place, WC1H 9BB): 17 Jan 2026, from 10:30am, with a souk of Palestinian artisan stalls (tatreez etc.), run by the London NEU International Solidarity Network. Not stated whether it recurs.",
+"south-asian-mena: British-Ukrainian Aid Christmas Fair (St John the Baptist Church, Holland Road, W14 8AH): 7 December, 2-5pm, Ukrainian food court and handmade gifts. The year isn't stated on the page (uawines.co.uk blog).",
+"south-asian-mena: Ukrainian Christmas Fair, Twickenham (St Mary's Church Hall, 1 Church Street, TW1 3NJ): 29 Nov 2025, 12-6pm, handmade gifts from Ukrainian artisans. Only the 2025 edition was found, and no organiser is named (links ukrainiansocial.club).",
+"south-asian-mena: TOLOKA (Support Ukraine Fulham Hub): Ukrainian fundraiser market of Ukrainian-run small businesses, said to run every couple of months. Last confirmed date 6 Dec 2025 (SW Londoner). No address or 2026 date found.",
+"south-asian-mena: Ukraine Unwrapped: Ukrainian Institute London festive day (Mary Ward House, WC1H 9SN), 5 Dec 2026, 1:30-8pm. Ticketed £25-35 with a shop of Ukrainian decorations and crafts. First edition, and more a programme than a market.",
+"south-asian-mena: Vesna Fest Craft Fair (Woolwich Works, SE18 6HD): Ukrainian makers' fair, 4 May 2025. Inaugural festival; no 2026 edition found.",
+"south-asian-mena: Polish Heritage Festival 'Majówka w Londynie' (Hounslow Civic Centre): 16 May 2026, stalls of handmade crafts and Polish food. From search snippets only; the somo.social page was blocked (403), and the hours conflict (1-7pm or 2-8pm).",
+"south-asian-mena: Shab-e-Yalda Night Festival, West London (Ferdowsi Hall, Griffin Centre, Staines Road, Feltham TW14 0HS): 21 Dec 2025, with Persian cultural stalls, run by Persian Entertainment Worldwide. Not stated whether it is annual, and the times conflict.",
+"south-asian-mena: Camden Market South Asian Mela (Market Place, Camden Market Hawley Wharf): 25 Jul 2026, 12:30-6pm, artisan stalls and workshops. A special event inside the permanent Camden Market; the lovecamden page was blocked (403).",
+"south-asian-mena: London Eid Festival at Westfield London and Westfield Stratford City (Algebra Consulting): 6th year in 2025 (4-6 Apr Westfield London, 11-13 Apr Stratford). A shopping-centre Eid festival; 2026 dates not confirmed. Five Pillar Events also listed a London Eid Fest at Westfield White City on 29-31 May 2026 (Fact Magazines).",
+"south-asian-mena: Redbridge Boishakhi Mela (Mayfair Venue, 1078-1082 High Road, Romford RM6 4BD): 28 Jun 2026 from 2pm, Bangladeshi food stalls. A venue event; not clear it has market stalls or recurs.",
+"south-asian-mena: Dishoom Loves Market (Kachette, 347 Old St, EC1V 9LP): South Asian makers market, 21-23 and 28-30 Nov 2025. No 2026 edition found, and it is run by a single restaurant business.",
+"south-asian-mena: Polish Day in Perivale, Harvest & Heritage Festival (Ealing Central Sports Ground, UB6 8GP): 12 Sep 2026, 1-7pm. Has an exhibitors area and a food zone but no market as such.",
+"south-asian-mena: Ruled out: Tabernacle anti-Zionist Jewish makers market (it is in Oakland, CA, not London); Tower Hamlets Boishakhi Mela (council-run, not held since COVID); Lebanese Designers Exhibition (Mayfair, 1-4 Dec, year unknown). No Greek, Armenian, Polish (POSK) Christmas bazaar or Chanukah market found for 2026.",
+"african-caribbean-latin: Wakuda African and Caribbean Saturday market, Lewisham Shopping Centre: a search snippet (Enjoy Royal Greenwich) said Saturdays 16 May-5 Sep 2026 11:00-18:00, but the page now returns 404",
+"african-caribbean-latin: Wakuda at Jubilee Market, Covent Garden: the Southwark News article mentions ten Wakuda makers going there; no dates",
+"african-caribbean-latin: BFEG Africa Christmas Market, Woolwich Library (Black Female Entrepreneurs Greenwich): council page 403, no year confirmed",
+"african-caribbean-latin: A Very Serendipity Christmas Market (Black-led businesses): listing gives Sat 6 Dec, year unclear",
+"african-caribbean-latin: Black Pound Day markets: past London editions (Battersea Power Station 23-24 Jun 2023, Rathbone Market Newham 19 Oct 2024); no 2026 London market found",
+"african-caribbean-latin: Black Culture Pop-Up Market: Windrush Special, Impact Brixton, 22-23 June: year not confirmed",
+"african-caribbean-latin: Comida Fest / Sabor Latino Xmas Market (Latin American food and craft): only 2018-era listings found",
+"african-caribbean-latin: Plaza Latina Christmas Markets: only an old Time Out listing",
+"african-caribbean-latin: AFROPUNK London Spinthrift Market (Black makers market): no 2026 dates on the page",
+"african-caribbean-latin: Paraiso Latin American art fair, Ambika P3, until 18 Oct 2026: inaugural edition, recurrence not stated",
+"african-caribbean-latin: LatinoLife in the Park 2026 (Walpole Park, Ealing, 19 Jul 2026) with the SABOR Latin American food market and crafts: site would not load to confirm",
+"african-caribbean-latin: Radiate Windrush Festival, Beckton Park, 21 Jun 2026 (food, crafts): a ticketed festival, stalls not confirmed",
+"african-caribbean-latin: Boa Nova Brazilian festival, Leyton Jubilee Park, 22 May 2026: food stalls only, a music festival",
+"african-caribbean-latin: Columbia Road Day of the Dead, 31 Oct 2026: a festival on the market street, not a separate market",
+"african-caribbean-latin: Camden Market Dia de los Muertos festival with traders: only 2019/2025 coverage",
+"african-caribbean-latin: Irish: no London Irish craft fair or Irish Christmas market found for 2025-2026; the Trafalgar Square St Patrick's festival (15 Mar 2026) had food and craft stalls but is a Mayor of London event",
+"makers: Young V&A Winter Market (Town Square, Young V&A, Cambridge Heath Road, E2 9PA): ran Sat-Sun 29-30 Nov 2025, 10am-5pm, with independent makers of children's goods. A pilot; no 2026 edition found.",
+"makers: Courage Yard Artisan and Makers Market (Courage Yard, Shad Thames, SE1 2NJ): Sat 13 Sep 2025, 11am-4pm, run by Urban Garden Fair with MSD Markets. Southwark's page calls it a one-off; no repeat found.",
+"makers: Black Marketplace Popup (St Michael's Church, Camden Road, NW1 9LQ): Black-owned makers' pop-up. The Eventbrite listing for Sat 27 Sep 2025 is confirmed. Dates of 6 Jun, 1 Aug and 26 Sep 2026 came from search snippets only (the Love Camden page returned 403).",
+"makers: Creative Makers Market Walthamstow by The Creative Side of London (Waltham Forest Community Hub, 18A Orford Road, E17 9LN): Sat 18 Jul, Sat 7 Nov, Sat 5 Dec, 11am-5pm. The Pedddle page gives no year.",
+"makers: The Illustrators' Fair summer edition (The Crossing, Granary Square, N1C 4AA): mid-July 2026, according to the downthetubes listing. It may be the same organiser as the Illustrators' Festive Fair, which is already in the data. Not confirmed.",
+"makers: Yo! Comics (Stanley Arts, 12 South Norwood Hill, SE25 6AB): free family comics event, 'late March 2026' per downthetubes. Not confirmed elsewhere.",
+"makers: Craft Town Makers' Market (East Finchley Constitutional Club, N2): 22 Nov, billed as its first Christmas market, in a 2025 North London guide. No 2026 date.",
+"makers: Christmas Craft Market at Hocking Hall, Whittington Park (N19): 15 Nov 2025 per the mynorthlondon guide. No 2026 date.",
+"makers: Crouch End Christmas Fair (Hornsey Parish Church Hall): 22 Nov 2025, 11am-4.30pm, per the mynorthlondon guide. No 2026 date found; the organiser is not named.",
+"makers: MADE London: The Design & Craft Fair (One Marylebone, NW1 4AQ; Tutton & Young): ran Oct 2024 and 10-12 Oct 2025. The madelondon.org domain now redirects to an unrelated site, so the fair may have stopped.",
+"makers: Lady Lane Market (Wentworth Street, E1, and East London pop-ups): London's first female-led market. No 2026 dates found.",
+"makers: London Dyke Market (Kennington): FLINTA+ artists' and makers' market. The latest listing found is 2024.",
+"makers: WOW Marketplace (Southbank Centre): women- and non-binary-led businesses market during the WOW festival. The page returned 403; no 2026 date confirmed.",
+"makers: Travelling Artisan Popup (TAP), a women makers' collective, at the Piccadilly Artisanal Marketplace: 20 Dec 2026, 9am-6pm, from a ma.to snippet. It may just be part of the regular Piccadilly Market at St James's Church.",
+"makers: KANPAI KURAFUTO Japanese craft market (Bermondsey): londonaire lists it as 'awaiting 2026 confirmation'. Searches found only the Kanpai sake taproom at 48 Druid St, SE1 2EZ.",
+"makers: Made in Mexico Winter Pop-up (42 Brushfield Street, Spitalfields): 18-28 Nov, 10am-6pm. No year shown.",
+"makers: West Norwood Feast Christmas Market (West Norwood Library and Picturehouse, Norwood High Street, SE27): Sat 12 Dec 2026, 11am-3pm. A special edition of a monthly community market, so probably out of scope.",
+"makers: Pop Brixton's last Christmas market (Brixton Station Road, SW9): 5, 6, 12 and 13 Dec 2026, per londonxlondon. Run by the venue.",
+"makers: Cubitt Community Book & Zine Fair (13 Sep 2026), LGBTQ+ zine fair at Brixton Library (Sat 21 Feb 2026), Amazines Print Fair (UAL London College of Communication): names from search snippets only. Not checked, because the search budget ran out.",
+"makers: The Collective Makers Market at Hawker House: Time Out listing title only. Not checked.",
+"plants: Search ran out partway: the session's shared web-search limit (200) was used up, so I could not cover the outer boroughs, Kew, Myddelton House beyond the snowdrop sale, or any 2027 announcements. Worth another pass once the limit refills.",
+"plants: De Beauvoir's Grand Autumn Plant Fair (De Beauvoir Gardeners, Hackney): a search snippet of the ianvisits listing (https://www.ianvisits.co.uk/calendar/?p=423101) gave Sat 19 Sep 2026, 2-5pm, free, with stalls from Zaytoun and De Beauvoir WI and the Kingsgate Estate garden open. The page I fetched did not show the date or venue.",
+"plants: North London Organic Gardeners Annual Plant Sale: Garden Organic lists Sat 16 May 2026, with no venue or time. The 2025 and 2024 sales were at Carey Hall, Baptist Church, Compton Road, Winchmore Hill N21 3PA, 10am-12noon. The event page returned 404 when fetched.",
+"plants: RHS Hampton Court Palace Garden Festival (KT8, Richmond): not held in 2026 (the RHS ran RHS Badminton instead) and back in July 2027, dates TBC per search results. It is a big flower festival with plant stalls, like RHS Chelsea, which we already have. I did not read the RHS page myself.",
+"plants: Green Rooms Market (independent botanical market run by Annie and Jemma): past editions at Peckham (The Springs courtyard), Old Spitalfields Market, Brixton Village, Dulwich Picture Gallery (2019) and a Christmas edition. I found no current dates, and greenroomsmarket.com returned 404, so it may have stopped.",
+"plants: GROW London (garden fair on Hampstead Heath, 100+ exhibitors): only old listings (Time Out, 2016). It probably no longer runs.",
+"plants: Chiswick House Camellia Show/Festival (Chiswick House & Gardens Trust): runs Feb-Mar with camellia plants on sale in the festival shop. I found no 2026 or 2027 dates.",
+"plants: Telegraph Hill Centre Plant Fairs Roadshow (SE14): an Evening Standard 'Gardener's notebook' piece listed Sat 13 May, 1-4pm, with no year shown (13 May was a Saturday in 2023). Not confirmed.",
+"plants: Capel Manor Gardens, Enfield: Cactus and Succulent Annual Show 23-25 May 2026 and a Bonsai Annual Show on 23 May 2026 (both 10am-5pm), plus a British Gladiolus Society Southern Show on 22-23 Aug 2026. These are society shows, and I could not confirm plant sales because the pages returned 403.",
+"plants: Culpeper Community Garden (Islington): 'The Big Plant Sale!' on May 30, with no year shown, in its listings per a search snippet. The whats-on page I fetched did not list it.",
+"plants: Mudchute City Farm Farms & Gardens Festival: Sat 19 Sep 2026, 10am-5pm, listed on Culpeper's page. Whether it has plant stalls is unknown.",
+"plants: Harrow in Leaf Plant Sale ('annual community plant sale', harrow.gov.uk) and Plant Sale at Stewart Avenue Allotments (havering.gov.uk): both event pages returned 404, so I have no dates.",
+"plants: Already in our data: Garden Museum Spring Plant Fair's next date is Sun 11 Apr 2027, 10am-4pm, per Plant Heritage's events page. Plant Heritage London's Highgate autumn fair was Sat 5 Sep 2026, 9:30am-2pm, at St Michael's C of E Primary School, North Road N6 4BG. Inner Temple Garden Plant Fair was 31 May 2026, 11am-4pm. Horniman Plant Fair was Sat 5 Sep 2026, 11am-4pm.",
+"food-drink: Free From Festival London - Woolwich Works, 29-30 May 2027 per a search summary; the listing page (cantonfair.net) returned 403 and the organiser's site was not read",
+"food-drink: The Chocolate Show (Salon du Chocolat) - Olympia, held in October in past years (likely 17-19 Oct 2025); no 2026 or 2027 dates found, and the organiser's site shows none",
+"food-drink: Eat & Drink Festival - Olympia, 2-11 Apr 2027 per a listing site; it is part of the Ideal Home Show, not a standalone fair",
+"food-drink: Big Penny Beer Fest - Big Penny Social, Walthamstow, February 2026 per Time Out; no exact days, and beer only (no stalls mentioned)",
+"food-drink: Pour Choices - Hackney Bridge, 18 Apr 2026 per Secret London; format not checked",
+"food-drink: SicilyFEST London - Business Design Centre, 30 Apr-4 May 2026 per Secret London; not checked",
+"food-drink: Burger Fest (12-14 Jun 2026), Slice-O-Mania (24-26 Jul 2026), The Tacover (14-16 Aug 2026) - Richmond Athletic Ground, per Secret London; one organiser's series, not checked",
+"food-drink: FUME (11-14 Jun 2026) and Roost (21-23 Aug 2026) - Allianz Stadium, Twickenham, per Secret London; not checked",
+"food-drink: Ben & Jerry's Sundaes in the Park - Chiswick House and Gardens, June 2026; a single brand's event, probably excluded",
+"food-drink: Tequila & Mezcal Show (21-22 May 2027), Rum Show (16-17 Jul 2027), Cognac Show (16-17 Apr 2027) - Glaziers Hall per DesignMyNight; tasting shows rather than markets",
+"food-drink: London Reggae & Food Festival - Riverside East, 8 Aug 2026 per Secret London; not checked",
+"food-drink: Vegan Market Co - touring vegan markets; no London dates found (only Hitchin, St Albans, Brighton and others)",
+"food-drink: Web search budget ran out partway through, so bakery and pastry markets, cheese and wine fairs, night markets and Christmas food fairs were not searched",
+"listings: Off the High Street - Indoor Creative Market, Studio 101, 1 Resolution Way SE8 4NT: listing says 'Every Saturday' this season but gives no dates or times (https://www.eventbrite.co.uk/e/off-the-high-street-indoor-creative-market-deptford-tickets-1998508608045)",
+"listings: Calthorpe's Flea Market, Calthorpe Community Garden, 258-274 Grays Inn Rd WC1X 8LH: 3rd Sunday monthly 10am-2pm. A community second-hand sale, not a curated fair, so probably out of scope (https://www.eventbrite.co.uk/e/calthorpes-flea-market-tickets-2001876093284)",
+"listings: The Known Source Archive Christmas Market, Ambika P3: a fashion sale, probably by a single business; not read",
+"listings: Yikou Nights, 166 Cafe Bar: recurring Friday 'night' listing found under Eventbrite's night-market search; not read, nature unclear",
+"listings: Wassail & Way independent makers' Christmas pop-up, Spots Dry Cleaners, Thu 17 Dec: not read",
+"listings: Angel Foundation Christmas Craft Fair 2026, Harris Academy Tottenham Hale: charity school fair; not read",
+"listings: Hope Street Arts & Crafts Christmas Event, Trinity Art Studios: not read",
+"listings: Urban Garden Fair's own site lists only the London Lunar New Year Fair 2027 (16-17 Jan, Woolwich Works SE18 6HD), which we already have. The site says it has held six events since June 2024; the Past Events section wasn't readable.",
+"listings: Note: the web search budget ran out before this sweep began, so Time Out, Londonist, Secret London, ianvisits, Visit London and DesignMyNight couldn't be searched; reading their pages directly gave 404s or 403s. Only Eventbrite's London listing pages (page 1 of christmas-market, makers-market, night-market, pop-up-market, plant-market, craft-fair, art-market) were covered. Ticket Tailor, Instagram and the spring/summer 2027 listings were not covered."
+]
+}

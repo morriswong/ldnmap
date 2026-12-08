@@ -1,6 +1,8 @@
 # LDN Markets (markets/)
 
-Every London street market on one map, coloured by whether it's open now or at a day and time picked.
+London's independent fairs and pop-up markets (like Urban Garden Fair's) on one map: what's on now, today, this weekend
+or on a day picked. **No council street markets and no weekly markets** (the user's choice, 2026-12-08): only fairs,
+pop-ups and seasonal or monthly markets; the tests fail on anything else.
 Its own Cloudflare Pages site (`ldnmarkets`: `main` → ldnmarkets.pages.dev, `dev` → dev.ldnmarkets.pages.dev),
 deployed by `.github/workflows/deploy-markets.yml` for changes under `markets/`. The repo-wide rules in the root
 CLAUDE.md hold here too: dev first, the user confirms on a real phone before main; never commit a real Mapbox token
@@ -21,18 +23,19 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
 - `markets-rules.js`: the opening logic, London time, no DOM (`marketStatus()` → `open` / `later` / `closed` /
   `unknown`, `nextOpening()`, `statusLine()`, `weekRows()`, `patternNote()`). Tested by `tests/markets.test.mjs`
   (`npm test` here or at the root). `markets/package.json` has no `"type": "module"`, so the tests can `require` it.
-- `data/markets.json`: built by `python3 tools/build_markets.py` from the Greater London Authority's street
-  markets layer (the data behind maps.london.gov.uk/street-markets). Each market: `days` (`"0"` Sunday … `"6"`,
+- `data/markets.json`: built by `python3 tools/build_markets.py` from `data/found.json` alone. `--with-gla` would
+  merge in the Greater London Authority's street markets layer (the data behind maps.london.gov.uk/street-markets). Each market: `days` (`"0"` Sunday … `"6"`,
   `[open, close]` minutes), `weeks` (null, or weeks of the month: 1-4, -1 last, -2 second to last), `months`
   (null or 1-12), `sure`. **Never guess hours:** wording the build can't read ("See website", "Monthly",
   "every 2nd Saturday", or no times) is `sure: false`, shown as "Hours unclear · check the website".
 - `data/found.json`: independent and organiser-run markets and fairs (makers, plants, vintage, car boots, Christmas…)
-  found by web research on 2026-12-08 (a second sweep the same day added pop-up, cultural and diaspora fairs like Urban
-  Garden Fair's, cat `cultural`, the "Cultural fairs" filter), kept by hand; the raw research with every source is in `data/research/`. Same
+  found by web research on 2026-12-08 in three rounds (a second sweep the same day added pop-up, cultural and diaspora fairs like Urban
+  Garden Fair's, cat `cultural`, the "Cultural fairs" filter; a third by kind: Asian, South Asian and Middle Eastern, African,
+  Caribbean and Latin, makers, plants, food and drink, listings), kept by hand; weekly markets, farmers' markets and car
+  boots were set aside (`data/research/2026-12-08-dropped-weekly.json`); the raw research with every source is in `data/research/`. Same
   fields plus `dates` (`{"YYYY-MM-DD": [open, close]}`, `[]` = that day, times not listed), `range` (`[from, to]`
   for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
   that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings
   (`f1`… for found, the GLA's object ids for the rest). Dated fairs go stale: re-check them every few months.
 - Look: paper and ink with one accent, tomato (`--on`): a pin is on; fairs & pop-ups have an ink ring. The awning
   stripe is the brand mark. Type: Bricolage Grotesque, served from `fonts/` (latin and latin-ext woff2, OFL; never a font CDN).
-- The GLA layer dates from about 2020 and states no licence: the card credits it and says to check the website.

@@ -14,7 +14,6 @@ var WHAT = [
   { id: 'vintage', label: 'Vintage & books', any: ['vintage', 'antiques', 'flea', 'books', 'music', 'records'] },
   { id: 'plants', label: 'Plants', any: ['plants'] },
   { id: 'cultural', label: 'Cultural fairs', any: ['cultural'] },
-  { id: 'carboot', label: 'Car boots', any: ['carboot'] },
 ];
 var KIND_WORD = [
   ['Food', ['streetfood', 'produce', 'farmers', 'specialty']], ['makers', ['makers', 'fashion', 'jewellery', 'fabric']],
@@ -453,7 +452,7 @@ function sourceHtml(m) {
       (seen[2] ? ', checked ' + (+seen[2]) + ' ' + MONTHS[+seen[1] - 1] + ' ' + seen[0] : '') +
       (m.placed === 'venue' ? '. The pin is placed from the venue’s name, so it may be a little off' : '') + '. Dates change: check before a special trip.</p>';
   }
-  return '<p class="source">Times from the <a href="https://maps.london.gov.uk/street-markets/" target="_blank" rel="noopener">Greater London Authority’s market map</a>. Markets change: check the website before a special trip.</p>';
+  return '<p class="source">Dates change: check the website before a special trip.</p>';
 }
 function share(m, btn) {
   var url = location.origin + location.pathname + '#m=' + m.id;

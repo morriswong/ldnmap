@@ -1,0 +1,2063 @@
+[
+ {
+  "id": "f1",
+  "name": "A Taste of KERB on the South Bank (National Theatre)",
+  "pc": "",
+  "ll": [
+   -0.11453,
+   51.507039
+  ],
+  "hours": "Seasonal, from Thu 16 April 2026: Mon-Tue 4pm-10pm, Wed-Sat 12pm-10pm, Sun 12pm-8pm",
+  "web": "https://www.nationaltheatre.org.uk/your-visit/eat-and-drink/kerb-food-market-on-the-south-bank",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    720,
+    1200
+   ],
+   "1": [
+    960,
+    1320
+   ],
+   "2": [
+    960,
+    1320
+   ],
+   "3": [
+    720,
+    1320
+   ],
+   "4": [
+    720,
+    1320
+   ],
+   "5": [
+    720,
+    1320
+   ],
+   "6": [
+    720,
+    1320
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.skiddle.com/news/all/New-riverside-food-market-opens-next-to-Londons-National-Theatre-/61576/",
+  "seen": "2026-04-16",
+  "venue": "Riverside next to the National Theatre, South Bank",
+  "approx": true,
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f7",
+  "name": "Beckenham Place Park Food and Farmers' Market",
+  "pc": "BR3 1SY",
+  "ll": [
+   -0.017304,
+   51.420314
+  ],
+  "hours": "Every Sunday 10am-3pm",
+  "web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "0": [
+    600,
+    900
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "seen": "2026-09",
+  "venue": "Beckenham Place Park (by the Mansion)",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f9",
+  "name": "Birchmere Park Boot Sale",
+  "pc": "SE28 8EZ",
+  "ll": [
+   0.113641,
+   51.501615
+  ],
+  "hours": "Every Saturday all year (not bank holidays), from 7am, closes around 2pm",
+  "web": "https://www.facebook.com/p/Birchmere-Park-Bootsale-100089818700980/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "6": [
+    420,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/birchmere-park-boot-sale/",
+  "seen": "2026-11-30",
+  "venue": "Birchmere Park, Southwood Road, Thamesmead",
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f13",
+  "name": "Bootyfull Car Boot (Kentish Town)",
+  "pc": "NW5",
+  "ll": [
+   -0.150527,
+   51.558982
+  ],
+  "hours": "Sundays; vendors 10am, public 11am-2pm; winter break after 13 December 2026, reopens 7 February 2027",
+  "web": "https://www.bootyfullcarboot.com",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    660,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://www.bootyfullcarboot.com",
+  "seen": "2026-12-13",
+  "venue": "William Ellis School, Highgate Road (entrance opposite Croftdown Road)",
+  "dates": {
+   "2026-12-13": [
+    660,
+    840
+   ],
+   "2027-02-07": [
+    660,
+    840
+   ]
+  },
+  "approx": true,
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f14",
+  "name": "Brockley Market",
+  "pc": "SE4 1UT",
+  "ll": [
+   -0.025911,
+   51.46822
+  ],
+  "hours": "Saturdays 10am-2pm",
+  "web": "https://www.brockleymarket.com/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "6": [
+    600,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "seen": "2026-09",
+  "venue": "Lewisham College car park",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f17",
+  "name": "Capital Car Boot Sale",
+  "pc": "SW1V 3AT",
+  "ll": [
+   -0.137173,
+   51.48818
+  ],
+  "hours": "Every Sunday all year, plus the first two Saturdays of each month; buyers from 10am (sellers' indoor unloading 9:15-9:40am), until about 2:30pm. Not on Easter, Christmas, New Year or the last August bank holiday",
+  "web": "https://www.capitalcarboot.com/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    600,
+    870
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.capitalcarboot.com/",
+  "seen": "2026-12",
+  "venue": "The Pimlico Academy, Chichester Street entrance, Lupus Street, Pimlico",
+  "dates": {
+   "2026-12-05": [
+    600,
+    870
+   ],
+   "2026-12-12": [
+    600,
+    870
+   ],
+   "2027-01-02": [
+    600,
+    870
+   ],
+   "2027-01-09": [
+    600,
+    870
+   ],
+   "2027-02-06": [
+    600,
+    870
+   ],
+   "2027-02-13": [
+    600,
+    870
+   ],
+   "2027-03-06": [
+    600,
+    870
+   ],
+   "2027-03-13": [
+    600,
+    870
+   ],
+   "2027-04-03": [
+    600,
+    870
+   ],
+   "2027-04-10": [
+    600,
+    870
+   ],
+   "2027-05-01": [
+    600,
+    870
+   ],
+   "2027-05-08": [
+    600,
+    870
+   ],
+   "2027-06-05": [
+    600,
+    870
+   ],
+   "2027-06-12": [
+    600,
+    870
+   ],
+   "2027-07-03": [
+    600,
+    870
+   ],
+   "2027-07-10": [
+    600,
+    870
+   ],
+   "2027-08-07": [
+    600,
+    870
+   ],
+   "2027-08-14": [
+    600,
+    870
+   ],
+   "2027-09-04": [
+    600,
+    870
+   ],
+   "2027-09-11": [
+    600,
+    870
+   ],
+   "2027-10-02": [
+    600,
+    870
+   ],
+   "2027-10-09": [
+    600,
+    870
+   ],
+   "2027-11-06": [
+    600,
+    870
+   ],
+   "2027-11-13": [
+    600,
+    870
+   ],
+   "2027-12-04": [
+    600,
+    870
+   ],
+   "2027-12-11": [
+    600,
+    870
+   ]
+  },
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f22",
+  "name": "Chiswick Car Boot Sale",
+  "pc": "W4 3UN",
+  "ll": [
+   -0.259805,
+   51.481907
+  ],
+  "hours": "First Sunday of every month except January, 6:30am-12:30pm",
+  "web": "https://chiswickcarbootsale.com",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    390,
+    750
+   ]
+  },
+  "weeks": [
+   1
+  ],
+  "months": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://chiswickcarbootsale.com",
+  "seen": "2027-08-01",
+  "venue": "Chiswick School (walk-in sellers via the Burlington Lane entrance)",
+  "dates": {
+   "2027-02-07": [
+    390,
+    750
+   ],
+   "2027-03-07": [
+    390,
+    750
+   ],
+   "2027-04-04": [
+    390,
+    750
+   ],
+   "2027-05-02": [
+    390,
+    750
+   ],
+   "2027-06-06": [
+    390,
+    750
+   ],
+   "2027-07-04": [
+    390,
+    750
+   ],
+   "2027-08-01": [
+    390,
+    750
+   ]
+  },
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f30",
+  "name": "Corner Corner (KERB street food)",
+  "pc": "SE16 7LL",
+  "ll": [
+   -0.046937,
+   51.495399
+  ],
+  "hours": "Open every day from 8am: Sun-Thu 8am-8pm, Fri-Sat 8am-10pm",
+  "web": "https://cornercorner.com/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    480,
+    1200
+   ],
+   "1": [
+    480,
+    1200
+   ],
+   "2": [
+    480,
+    1200
+   ],
+   "3": [
+    480,
+    1200
+   ],
+   "4": [
+    480,
+    1200
+   ],
+   "5": [
+    480,
+    1320
+   ],
+   "6": [
+    480,
+    1320
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://cornercorner.com/",
+  "seen": "2026-08",
+  "venue": "Corner Corner, Canada Water",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f40",
+  "name": "Crystal Palace Car Boot Sale",
+  "pc": "SE19 2GA",
+  "ll": [
+   -0.070997,
+   51.420617
+  ],
+  "hours": "Every Wednesday, 7am-12pm (winter season; reopened from 4 November 2026)",
+  "web": "https://www.crystalpalaceboot.co.uk/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "3": [
+    420,
+    720
+   ]
+  },
+  "weeks": null,
+  "months": [
+   11,
+   12,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://www.crystalpalaceboot.co.uk/",
+  "seen": "2026-11-04",
+  "venue": "Crystal Palace Coach Park, off Anerley Hill, Crystal Palace Park",
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f42",
+  "name": "Cutty Sark Street Food Market",
+  "pc": "SE10 9HT",
+  "ll": [
+   -0.009594,
+   51.483529
+  ],
+  "hours": "Friday to Sunday throughout the year, 10am-6pm (closes for some major events on the Gardens)",
+  "web": "https://greenwichmarket.london",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    600,
+    1080
+   ],
+   "5": [
+    600,
+    1080
+   ],
+   "6": [
+    600,
+    1080
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.visitgreenwich.org.uk/whats-on/cutty-sark-street-food-market-p2505481",
+  "seen": "2026",
+  "venue": "Cutty Sark Gardens, Greenwich",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f49",
+  "name": "Dulwich Picture Gallery Farmers' Market",
+  "pc": "",
+  "ll": [
+   -0.087793,
+   51.444383
+  ],
+  "hours": "Last Sunday of the month (seasonal run 26 Oct 2025 - 26 Apr 2026)",
+  "web": "https://www.dulwichpicturegallery.org.uk/visit-us/farmers-market",
+  "cats": [
+   "farmers"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.dulwichpicturegallery.org.uk/whats-on/in-the-gardens/dulwich-picture-gallery-farmers-market/dulwich-picture-gallery-farmers-market",
+  "seen": "2026-04",
+  "venue": "Dulwich Picture Gallery gardens",
+  "dates": {
+   "2026-12-27": []
+  },
+  "approx": true,
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f50",
+  "name": "East London Car Boot Sale, Goodmayes",
+  "pc": "IG3 9PW",
+  "ll": [
+   0.108408,
+   51.555883
+  ],
+  "hours": "Every Friday, from 6am, closes around 12:30pm; not on bank holidays",
+  "web": "https://carbootdirectory.co.uk/listings/east-london-car-boot-sale-goodmayes/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "5": [
+    360,
+    750
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/east-london-car-boot-sale-goodmayes/",
+  "seen": "2026-09-10",
+  "venue": "Orchard Playing Fields, Goodmayes Lane",
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f54",
+  "name": "Flea at Hackney Bridge",
+  "pc": "E15 2SJ",
+  "ll": [
+   -0.021406,
+   51.544647
+  ],
+  "hours": "Weekends 11am-5pm in season (2026 listings run Apr-Jul, e.g. Sun 26 Jul 2026)",
+  "web": "https://ma.to/event/flea-at-hackney-bridge-26-jul-2026",
+  "cats": [
+   "flea"
+  ],
+  "days": {
+   "0": [
+    660,
+    1020
+   ],
+   "6": [
+    660,
+    1020
+   ]
+  },
+  "weeks": null,
+  "months": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://ma.to/event/flea-at-hackney-bridge-26-jul-2026",
+  "seen": "2026-07-26",
+  "venue": "Hackney Bridge",
+  "dates": {
+   "2026-07-26": [
+    660,
+    1020
+   ]
+  },
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f57",
+  "name": "Forty Hall Farmers' Market",
+  "pc": "EN2 9HA",
+  "ll": [
+   -0.068542,
+   51.66979
+  ],
+  "hours": "Second Sunday of the month 10am-3pm",
+  "web": "https://foodgatherer.squarespace.com/forty-hall-farmers-market",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "0": [
+    600,
+    900
+   ]
+  },
+  "weeks": [
+   2
+  ],
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://foodgatherer.squarespace.com/new-events",
+  "seen": "2026-12",
+  "venue": "Forty Hall Farm",
+  "dates": {
+   "2026-12-13": [
+    600,
+    900
+   ]
+  },
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f58",
+  "name": "Friends of Brockwell Park Car Boot Sale",
+  "pc": "SE24 0PA",
+  "ll": [
+   -0.109042,
+   51.454376
+  ],
+  "hours": "Second Sunday of the month, April to September; buyers 9am-1pm",
+  "web": "https://www.friendsofbrockwellpark.org/events",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    540,
+    780
+   ]
+  },
+  "weeks": [
+   2
+  ],
+  "months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/brockwell-park-car-boot-sale/",
+  "seen": "2026-09-13",
+  "venue": "Brockwell Lido car park, Brockwell Park",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f67",
+  "name": "Hall Place Bexley Saturday Farmers Market",
+  "pc": "DA5 1PQ",
+  "ll": [
+   0.159302,
+   51.447968
+  ],
+  "hours": "Third Saturday of each month 10am-2pm",
+  "web": "https://www.myfarmersmarket.co.uk/bexley/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    600,
+    840
+   ]
+  },
+  "weeks": [
+   3
+  ],
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.myfarmersmarket.co.uk/bexley/",
+  "seen": "2026-12",
+  "venue": "Hall Place (the Courtyard outside the Visitors Centre)",
+  "dates": {
+   "2026-12-19": [
+    600,
+    840
+   ]
+  },
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f71",
+  "name": "High Street Kensington Farmers' Market",
+  "pc": "W8 7RX",
+  "ll": [
+   -0.194411,
+   51.501413
+  ],
+  "hours": "Every Sunday 10am-2pm",
+  "web": "https://www.lfm.org.uk/markets/high-street-kensington/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "0": [
+    600,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.lfm.org.uk/markets/high-street-kensington/",
+  "seen": "2026-12",
+  "venue": "Phillimore Walk",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f72",
+  "name": "Highbury Fields Farmers' Market",
+  "pc": "N5 1RR",
+  "ll": [
+   -0.105798,
+   51.548999
+  ],
+  "hours": "Every Sunday 10am-2pm (closed only between Christmas and New Year)",
+  "web": "https://www.lfm.org.uk/markets/highbury-fields/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "0": [
+    600,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.lfm.org.uk/markets/highbury-fields/",
+  "seen": "2026-07",
+  "venue": "Highbury Fields",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f74",
+  "name": "Highgate Village Farmers Market",
+  "pc": "N6",
+  "ll": [
+   -0.149807,
+   51.57008
+  ],
+  "hours": "Weekly on Saturdays 10am-2pm",
+  "web": "https://highgatesociety.com/update-on-the-former-271-bus-stand/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    600,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://highgatesociety.com/update-on-the-former-271-bus-stand/",
+  "seen": "2026-09",
+  "venue": "Former 271 bus stand, Highgate Village",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f75",
+  "name": "Hillingdon Indoor Car Boot Sale",
+  "pc": "UB10 9HT",
+  "ll": [
+   -0.443934,
+   51.540274
+  ],
+  "hours": "Every Saturday all year (not bank holidays); buyers from 7:30am",
+  "web": "http://www.calversfairs.co.uk",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": false,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/hillingdon-indoor-car-boot-sale/",
+  "seen": "2026-11-30",
+  "venue": "Oak Wood School",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f76",
+  "name": "Holloway Car Boot Sale (N7 Car Boot)",
+  "pc": "N7 6HY",
+  "ll": [
+   -0.120042,
+   51.558607
+  ],
+  "hours": "Every Saturday and Sunday all year; buyers from 8am (the description also gives Sunday 10am-2:30pm)",
+  "web": "https://carbootdirectory.co.uk/listings/holloway-car-boot-sale-n7-car-boot/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": false,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/holloway-car-boot-sale-n7-car-boot/",
+  "seen": "2026-09-08",
+  "venue": "Bowman's Place, off Holloway Road (opposite the Odeon, entrance behind McDonald's)",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f92",
+  "name": "KERB Cowcross Yards",
+  "pc": "",
+  "ll": [
+   -0.102976,
+   51.520495
+  ],
+  "hours": "Every Wednesday & Thursday 11:30am-2:30pm",
+  "web": "https://www.kerbfood.com/markets/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "3": [
+    690,
+    870
+   ],
+   "4": [
+    690,
+    870
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.kerbfood.com/markets/",
+  "seen": "2026-12",
+  "venue": "Cowcross Yards, Farringdon",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f93",
+  "name": "KERB Fleet Place",
+  "pc": "",
+  "ll": [
+   -0.103554,
+   51.516581
+  ],
+  "hours": "Every Tuesday, Wednesday + Thursday 11:30am-2:30pm",
+  "web": "https://www.kerbfood.com/markets/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "2": [
+    690,
+    870
+   ],
+   "3": [
+    690,
+    870
+   ],
+   "4": [
+    690,
+    870
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.kerbfood.com/markets/",
+  "seen": "2026-12",
+  "venue": "Fleet Place, Blackfriars",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f94",
+  "name": "KERB Francis Road",
+  "pc": "E10",
+  "ll": [
+   -0.006672,
+   51.564205
+  ],
+  "hours": "Every Saturday 10am-4pm",
+  "web": "https://www.kerbfood.com/markets/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "6": [
+    600,
+    960
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.kerbfood.com/markets/",
+  "seen": "2026-12",
+  "venue": "Francis Road, Leyton",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f95",
+  "name": "KERB Gherkin",
+  "pc": "EC3A 8AP",
+  "ll": [
+   -0.080319,
+   51.514907
+  ],
+  "hours": "Every Thursday 11:30am-2pm",
+  "web": "https://www.kerbfood.com/markets/gherkin",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "4": [
+    690,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.kerbfood.com/markets/",
+  "seen": "2026-12",
+  "venue": "Base of the Gherkin, 30 St Mary Axe",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f96",
+  "name": "KERB New Acres",
+  "pc": "SW18",
+  "ll": [
+   -0.190574,
+   51.461704
+  ],
+  "hours": "Every Sunday 10am-4pm",
+  "web": "https://www.kerbfood.com/markets/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    600,
+    960
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.kerbfood.com/markets/",
+  "seen": "2026-12",
+  "venue": "New Acres, Wandsworth",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f102",
+  "name": "Kingsmead School Car Boot Sale",
+  "pc": "EN1 1YQ",
+  "ll": [
+   -0.06088,
+   51.650087
+  ],
+  "hours": "Every Saturday morning throughout the year except Christmas week; sellers enter 5:30-8:30am; reopened as normal from 17 October 2026",
+  "web": "https://www.kingsmeadschool.org/Information/Car-Boot-Sale/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": false,
+  "src": "found",
+  "source": "https://www.kingsmeadschool.org/Information/Car-Boot-Sale/",
+  "seen": "2026-10-17",
+  "venue": "Kingsmead School",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f107",
+  "name": "Lloyd Park Saturday Market",
+  "pc": "E17 4PP",
+  "ll": [
+   -0.018517,
+   51.590586
+  ],
+  "hours": "Every Saturday, 10am-4pm",
+  "web": "https://walthamforest.gov.uk/node/702",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "6": [
+    600,
+    960
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://walthamforest.gov.uk/node/702",
+  "seen": "2026-12-12",
+  "venue": "Lloyd Park",
+  "dates": {
+   "2026-12-12": [
+    600,
+    960
+   ]
+  },
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f113",
+  "name": "Lymington Avenue Market",
+  "pc": "N22",
+  "ll": [
+   -0.106655,
+   51.593645
+  ],
+  "hours": "Every Saturday, 11am-5pm",
+  "web": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+  "cats": [
+   "community"
+  ],
+  "days": {
+   "6": [
+    660,
+    1020
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://haringey.gov.uk/business/haringey-markets/markets-haringey",
+  "seen": "2026",
+  "venue": "Lymington Avenue, Wood Green",
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f114",
+  "name": "Malden Community Farmers' Market",
+  "pc": "KT3 4EU",
+  "ll": [
+   -0.25547,
+   51.400702
+  ],
+  "hours": "First Saturday of the month 9am-2pm",
+  "web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    540,
+    840
+   ]
+  },
+  "weeks": [
+   1
+  ],
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "seen": "2026-09",
+  "venue": "New Malden High Street",
+  "dates": {
+   "2027-01-02": [
+    540,
+    840
+   ],
+   "2027-02-06": [
+    540,
+    840
+   ]
+  },
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f116",
+  "name": "Market Halls Canary Wharf",
+  "pc": "E14 5HD",
+  "ll": [
+   -0.020083,
+   51.505703
+  ],
+  "hours": "Daily: Mon-Tue 7:30am-10pm, Wed 7:30am-11pm, Thu-Fri 7:30am-midnight, Sat 8am-11pm, Sun 8am-9pm",
+  "web": "https://markethalls.co.uk/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    480,
+    1260
+   ],
+   "1": [
+    450,
+    1320
+   ],
+   "2": [
+    450,
+    1320
+   ],
+   "3": [
+    450,
+    1380
+   ],
+   "4": [
+    450,
+    1440
+   ],
+   "5": [
+    450,
+    1440
+   ],
+   "6": [
+    480,
+    1380
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://markethalls.co.uk/",
+  "seen": "2026-11-27",
+  "venue": "Market Halls Canary Wharf (Cargo)",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f117",
+  "name": "Market Halls Oxford Street",
+  "pc": "W1G 0BD",
+  "ll": [
+   -0.144384,
+   51.515605
+  ],
+  "hours": "Mon 11am-10pm, Tue-Sat 11am-11pm, Sun 12pm-9pm",
+  "web": "https://markethalls.co.uk/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    720,
+    1260
+   ],
+   "1": [
+    660,
+    1320
+   ],
+   "2": [
+    660,
+    1380
+   ],
+   "3": [
+    660,
+    1380
+   ],
+   "4": [
+    660,
+    1380
+   ],
+   "5": [
+    660,
+    1380
+   ],
+   "6": [
+    660,
+    1380
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://markethalls.co.uk/",
+  "seen": "2026-11-27",
+  "venue": "Market Halls Oxford Street",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f118",
+  "name": "Market Halls Paddington",
+  "pc": "W2 1DL",
+  "ll": [
+   -0.175095,
+   51.51642
+  ],
+  "hours": "Mon-Tue 8am-10pm, Wed-Sat 8am-11pm, Sun 9am-9pm",
+  "web": "https://markethalls.co.uk/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    540,
+    1260
+   ],
+   "1": [
+    480,
+    1320
+   ],
+   "2": [
+    480,
+    1320
+   ],
+   "3": [
+    480,
+    1380
+   ],
+   "4": [
+    480,
+    1380
+   ],
+   "5": [
+    480,
+    1380
+   ],
+   "6": [
+    480,
+    1380
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://markethalls.co.uk/",
+  "seen": "2026-11-27",
+  "venue": "Market Halls Paddington",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f119",
+  "name": "Market Halls Victoria",
+  "pc": "SW1E 5NE",
+  "ll": [
+   -0.144138,
+   51.496492
+  ],
+  "hours": "Daily: Mon-Tue 8am-10pm, Wed-Sat 8am-11pm, Sun 8am-9pm",
+  "web": "https://markethalls.co.uk/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    480,
+    1260
+   ],
+   "1": [
+    480,
+    1320
+   ],
+   "2": [
+    480,
+    1320
+   ],
+   "3": [
+    480,
+    1380
+   ],
+   "4": [
+    480,
+    1380
+   ],
+   "5": [
+    480,
+    1380
+   ],
+   "6": [
+    480,
+    1380
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://markethalls.co.uk/",
+  "seen": "2026-11-27",
+  "venue": "Market Halls Victoria",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f121",
+  "name": "Mercato Mayfair",
+  "pc": "W1K 6ZA",
+  "ll": [
+   -0.153166,
+   51.513001
+  ],
+  "hours": "Daily: Mon-Thu 9am-11pm, Fri-Sat 9am-midnight, Sun 9am-10:30pm",
+  "web": "https://mercatometropolitano.com/locations/mayfair/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    540,
+    1350
+   ],
+   "1": [
+    540,
+    1380
+   ],
+   "2": [
+    540,
+    1380
+   ],
+   "3": [
+    540,
+    1380
+   ],
+   "4": [
+    540,
+    1380
+   ],
+   "5": [
+    540,
+    1440
+   ],
+   "6": [
+    540,
+    1440
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://mercatometropolitano.com/locations/mayfair/",
+  "seen": "2026-12",
+  "venue": "St Mark's Church, North Audley Street",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f122",
+  "name": "Mercato Metropolitano Wood Wharf",
+  "pc": "E14 9QG",
+  "ll": [
+   -0.013362,
+   51.502181
+  ],
+  "hours": "Daily: Sun-Wed 11am-11pm, Thu-Sat 11am-midnight",
+  "web": "https://mercatometropolitano.com/locations/wood-wharf/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    660,
+    1380
+   ],
+   "1": [
+    660,
+    1380
+   ],
+   "2": [
+    660,
+    1380
+   ],
+   "3": [
+    660,
+    1380
+   ],
+   "4": [
+    660,
+    1440
+   ],
+   "5": [
+    660,
+    1440
+   ],
+   "6": [
+    660,
+    1440
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://mercatometropolitano.com/locations/wood-wharf/",
+  "seen": "2026-12",
+  "venue": "Wood Wharf, Canary Wharf",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f132",
+  "name": "New Covent Garden Flower Market",
+  "pc": "SW8 5BH",
+  "ll": [
+   -0.138741,
+   51.480453
+  ],
+  "hours": "Monday to Friday 4am-10am, Saturday 4am-9am, Sunday closed",
+  "web": "https://newcoventgardenmarket.com/",
+  "cats": [
+   "plants"
+  ],
+  "days": {
+   "1": [
+    240,
+    600
+   ],
+   "2": [
+    240,
+    600
+   ],
+   "3": [
+    240,
+    600
+   ],
+   "4": [
+    240,
+    600
+   ],
+   "5": [
+    240,
+    600
+   ],
+   "6": [
+    240,
+    540
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://newcoventgardenmarket.com/visit-the-market/",
+  "seen": "2026-07",
+  "venue": "New Covent Garden Market, Flower Market",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f133",
+  "name": "No Car Boot Sale (West Green)",
+  "pc": "N15",
+  "ll": [
+   -0.093107,
+   51.585505
+  ],
+  "hours": "Sundays, planned to run quarterly across 2026 (22 March 2026; 14 June 2026 9:30am-12:30pm)",
+  "web": "https://haringeycommunitypress.co.uk/2026/04/04/new-tottenham-second-hand-market-deemed-big-success/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://haringeycommunitypress.co.uk/2026/04/04/new-tottenham-second-hand-market-deemed-big-success/",
+  "seen": "2026-06-14",
+  "venue": "West Green Primary School",
+  "dates": {
+   "2026-03-22": [],
+   "2026-06-14": [
+    570,
+    750
+   ]
+  },
+  "approx": true,
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f136",
+  "name": "Peckham Carboot",
+  "pc": "SE15 5DZ",
+  "ll": [
+   -0.073788,
+   51.472938
+  ],
+  "hours": "Every other Sunday, mid-February to December, 10am-2pm",
+  "web": "https://www.peckhamcarboot.com/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.peckhamcarboot.com/",
+  "seen": "2026-12",
+  "venue": "Harris Academy Peckham (entrance on Bellenden Road)",
+  "dates": {
+   "2027-02-14": [
+    600,
+    840
+   ]
+  },
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f142",
+  "name": "Princess May Car Boot Sale",
+  "pc": "N16 8DF",
+  "ll": [
+   -0.077412,
+   51.552781
+  ],
+  "hours": "Saturdays and Sundays, 7:30am-2pm; moves indoors when it rains",
+  "web": "https://www.londoncarboot.com/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    450,
+    840
+   ],
+   "6": [
+    450,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/princess-may-carboot-sale/",
+  "seen": "2026-11-26",
+  "venue": "Princess May School, Barretts Grove, Stoke Newington",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f146",
+  "name": "Richmond Duck Pond Market",
+  "pc": "TW9 1EP",
+  "ll": [
+   -0.30652,
+   51.45832
+  ],
+  "hours": "All weekend, every weekend, 10:30am-4pm",
+  "web": "https://duckpondmarket.squarespace.com/richmond",
+  "cats": [
+   "makers"
+  ],
+  "days": {
+   "0": [
+    630,
+    960
+   ],
+   "6": [
+    630,
+    960
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://duckpondmarket.squarespace.com/richmond",
+  "seen": "2026-12-20",
+  "venue": "Heron Square, Richmond upon Thames",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f149",
+  "name": "Royal Arsenal Produce Market",
+  "pc": "SE18 4DX",
+  "ll": [
+   0.069095,
+   51.494451
+  ],
+  "hours": "2nd and last Saturday of the month 10am-3pm",
+  "web": "https://www.royalgreenwich.gov.uk/events/royal-arsenal-produce-market",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    600,
+    900
+   ]
+  },
+  "weeks": [
+   2,
+   -1
+  ],
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.royalgreenwich.gov.uk/events/royal-arsenal-produce-market",
+  "seen": "2026-12",
+  "venue": "Artillery Square, Royal Arsenal",
+  "dates": {
+   "2026-12-12": [
+    600,
+    900
+   ],
+   "2026-12-26": [
+    600,
+    900
+   ],
+   "2027-01-09": [
+    600,
+    900
+   ],
+   "2027-01-23": [
+    600,
+    900
+   ]
+  },
+  "approx": true,
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f151",
+  "name": "Seven Dials Market",
+  "pc": "WC2H 9LX",
+  "ll": [
+   -0.125883,
+   51.514079
+  ],
+  "hours": "Daily: Mon-Tue 11am-10pm, Wed-Sat 11am-11pm, Sun 11am-9pm (festive hours differ)",
+  "web": "https://www.sevendialsmarket.com/",
+  "cats": [
+   "streetfood"
+  ],
+  "days": {
+   "0": [
+    660,
+    1260
+   ],
+   "1": [
+    660,
+    1320
+   ],
+   "2": [
+    660,
+    1320
+   ],
+   "3": [
+    660,
+    1380
+   ],
+   "4": [
+    660,
+    1380
+   ],
+   "5": [
+    660,
+    1380
+   ],
+   "6": [
+    660,
+    1380
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.sevendialsmarket.com/",
+  "seen": "2026-12",
+  "venue": "Seven Dials Market (covered food hall)",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f168",
+  "name": "St Augustine's School Car Boot Sale",
+  "pc": "NW6 5SN",
+  "ll": [
+   -0.192418,
+   51.534277
+  ],
+  "hours": "Every Saturday, 7:30am-2pm, indoors and outdoors",
+  "web": "https://www.londoncarboot.com/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "6": [
+    450,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/st-augustines-school-car-boot-sale-london-car-boot-co/",
+  "seen": "2026-11-26",
+  "venue": "St Augustine's CE High School, Kilburn",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f173",
+  "name": "Surbiton Farmers' Market",
+  "pc": "KT6 4DT",
+  "ll": [
+   -0.30778,
+   51.392692
+  ],
+  "hours": "Third Saturday of the month 9am-1pm (not January)",
+  "web": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    540,
+    780
+   ]
+  },
+  "weeks": [
+   3
+  ],
+  "months": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://saturdayandsunday.co.uk/farmers-markets-london/",
+  "seen": "2026-09",
+  "venue": "Maple Road",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f174",
+  "name": "Sutton Car Boot Sale",
+  "pc": "SM5 1AA",
+  "ll": [
+   -0.183708,
+   51.380188
+  ],
+  "hours": "Wednesdays in the summer season; the site says it \"REOPENS JUNE 2027\"",
+  "web": "https://www.suttonboot.co.uk/",
+  "cats": [
+   "carboot"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": false,
+  "src": "found",
+  "source": "https://www.suttonboot.co.uk/",
+  "seen": "2026-12",
+  "venue": "Opposite St Helier Hospital, Wrythe Lane (entrance at Wrythe Lane / Robertsbridge Road)",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f177",
+  "name": "Telegraph Hill Market",
+  "pc": "SE14 5LS",
+  "ll": [
+   -0.049845,
+   51.469808
+  ],
+  "hours": "Every Saturday 10am-3pm",
+  "web": "https://www.weareccfm.com/our-markets/telegraph-hill/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    600,
+    900
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.weareccfm.com/our-markets/telegraph-hill/",
+  "seen": "2026-09",
+  "venue": "Telegraph Hill (lower) Park",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f196",
+  "name": "Tilbury Yard (Leyton night market)",
+  "pc": "E10",
+  "ll": [
+   -0.009624,
+   51.570483
+  ],
+  "hours": "Fridays 5pm-10pm and Saturdays 3pm-10pm, from Fri 8 May 2026, every weekend until autumn",
+  "web": "https://www.leytonstoner.london/2026/05/08/tilbury-yard-to-open-at-leyton-midand-every-weekend-all-summer/",
+  "cats": [
+   "night"
+  ],
+  "days": {
+   "5": [
+    1020,
+    1320
+   ],
+   "6": [
+    900,
+    1320
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.leytonstoner.london/2026/05/08/tilbury-yard-to-open-at-leyton-midand-every-weekend-all-summer/",
+  "seen": "2026-05-08",
+  "venue": "Car park in front of the Tilbury Road railway arches, Leyton Midland",
+  "approx": true,
+  "placed": "venue",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f197",
+  "name": "Tottenham Car Boot Sale",
+  "pc": "N17 8AD",
+  "ll": [
+   -0.068199,
+   51.600704
+  ],
+  "hours": "Every Thursday all year (not between Christmas and New Year); buyers free from 7am, closes 1pm",
+  "web": "https://www.countrysidepromotions.co.uk/car-boots/tottenham-car-boot",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "4": [
+    420,
+    780
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.countrysidepromotions.co.uk/car-boots/tottenham-car-boot",
+  "seen": "2026-11-26",
+  "venue": "Tottenham Community Sports Centre",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f199",
+  "name": "Tufnell Park Market",
+  "pc": "N19 4RR",
+  "ll": [
+   -0.131596,
+   51.56006
+  ],
+  "hours": "Every Saturday 10am-2pm",
+  "web": "https://tufnellparkmarket.com/",
+  "cats": [
+   "farmers"
+  ],
+  "days": {
+   "6": [
+    600,
+    840
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://tufnellparkmarket.com/",
+  "seen": "2026-12",
+  "venue": "Yerbury Primary School",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f203",
+  "name": "Uxbridge Car Boot Sale",
+  "pc": "UB8 1NT",
+  "ll": [
+   -0.470034,
+   51.55791
+  ],
+  "hours": "Sundays, April to October; buyers 7am-1pm",
+  "web": "http://www.calversfairs.co.uk",
+  "cats": [
+   "carboot"
+  ],
+  "days": {
+   "0": [
+    420,
+    780
+   ]
+  },
+  "weeks": null,
+  "months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "sure": true,
+  "src": "found",
+  "source": "https://carbootdirectory.co.uk/listings/uxbridge-car-boot-sale/",
+  "seen": "2026-09-10",
+  "venue": "Park Road, Uxbridge",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f208",
+  "name": "Wembley Park Market",
+  "pc": "HA9 0NP",
+  "ll": [
+   -0.279195,
+   51.5613
+  ],
+  "hours": "Selected weekends, 11am-7pm. 2026 dates: Sundays in June and July; Sat/Sun in August and September. Market days scheduled to December 2026.",
+  "web": "https://wembleypark.com/wembley-park-farmers-market",
+  "cats": [
+   "farmers"
+  ],
+  "days": {},
+  "weeks": null,
+  "months": null,
+  "sure": false,
+  "src": "found",
+  "source": "https://wembleypark.com/wembley-park-market/",
+  "seen": "2026-10-25",
+  "venue": "Market Square, Wembley Park",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f247",
+  "name": "Latin American Market @ Liverpool Grove (Elephant Passage)",
+  "pc": "SE17 2TG",
+  "ll": [
+   -0.094708,
+   51.487165
+  ],
+  "hours": "Every Saturday, 10am-4pm",
+  "web": "https://www.southwark.gov.uk/southwark-presents/latin-american-market-liverpool-grove",
+  "cats": [
+   "cultural"
+  ],
+  "days": {
+   "6": [
+    600,
+    960
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.southwark.gov.uk/southwark-presents/latin-american-market-liverpool-grove",
+  "seen": "2026-12-12",
+  "venue": "Liverpool Grove, Walworth",
+  "checked": "2026-12-08"
+ },
+ {
+  "id": "f248",
+  "name": "Saturday Souq, Palestine House",
+  "pc": "WC1V 6JJ",
+  "ll": [
+   -0.119572,
+   51.517881
+  ],
+  "hours": "Every Saturday, 12pm-6pm",
+  "web": "https://www.tickettailor.com/events/palestinehouse/2341641",
+  "cats": [
+   "cultural"
+  ],
+  "days": {
+   "6": [
+    720,
+    1080
+   ]
+  },
+  "weeks": null,
+  "months": null,
+  "sure": true,
+  "src": "found",
+  "source": "https://www.tickettailor.com/events/palestinehouse/2341641",
+  "seen": "2026-09-05",
+  "venue": "Palestine House",
+  "checked": "2026-12-08"
+ }
+]
