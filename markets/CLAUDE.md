@@ -6,14 +6,17 @@ deployed by `.github/workflows/deploy-markets.yml` for changes under `markets/`.
 CLAUDE.md hold here too: dev first, the user confirms on a real phone before main; never commit a real Mapbox token
 (`__MAPBOX_TOKEN__` in `app.js`, filled in by the deploy); Mapbox GL JS v2.15.0.
 
-- `index.html`, `style.css`, `app.js`: the page. No build step, plain scripts. index.html's head starts the
-  `data/markets.json` download before the stylesheets (`window.__markets`). **One question: what's on?** The view is
-  `now` / `today` / `weekend` / `day` (Pick a day, `pickDay` days ahead); `slot(m)` says whether a market is on in it
-  (`now`, `soon` = later today, `day`, or false) and its time line. Only markets that are on are drawn and listed;
-  the rest come back with "Show them too" (`showAll`, grey). The list has two sections (`SECTIONS`), **Fairs &
-  pop-ups first, then Regular markets**, by `marketType()` in markets-rules.js (regular = a weekly pattern every
-  week; occasional = monthly, set dates or a seasonal range); on the map fairs & pop-ups have an ink ring. Six "what" tabs (`WHAT`; Christmas only in Nov–Dec).
-  Phone: the panel is a bottom sheet (`setSheet('low' | 'mid' | 'full')`); computer: a column on the left.
+- `index.html`, `style.css`, `app.js`: the page, built from concept A of the design canvas
+  (claude.ai/artifact/Wq5ZsRAmwakaPTrqBTDAcJ, page "A, developed"). No build step, plain scripts. index.html's head
+  starts `data/markets.json` before the stylesheets (`window.__markets`). **The map is the page.** Only markets on in
+  the view get pins (`onAll`, from `onLine(m)`; view `now` / `today` / `weekend` / `day` + `pickDay`, filter `what`);
+  the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
+  else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
+  selected pin opens details. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
+  (a sheet over the map on a phone, the left column on a computer). A computer also gets a floating column (count,
+  the three time buttons, the card, the nearby list) and map padding on the left so "nearest" is what you see.
+  Rules from the canvas: never more than ~10 named pins; one control on the map; tomato means on; fairs & pop-ups
+  carry an ink ring and their kind on the card.
 - `markets-rules.js`: the opening logic, London time, no DOM (`marketStatus()` → `open` / `later` / `closed` /
   `unknown`, `nextOpening()`, `statusLine()`, `weekRows()`, `patternNote()`). Tested by `tests/markets.test.mjs`
   (`npm test` here or at the root). `markets/package.json` has no `"type": "module"`, so the tests can `require` it.
@@ -28,7 +31,6 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
   that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings
   (`f1`… for found, the GLA's object ids for the rest). Dated fairs go stale: re-check them every few months.
-- Look: a printed market programme. Paper and ink, one accent, tomato (`--on`): a solid dot is on, a tomato ring
-  is on later today, small grey dots are what isn't on (only with Show them too). The awning stripe across the top
-  is the brand. Type: Bricolage Grotesque, served from `fonts/` (latin and latin-ext woff2, OFL; never a font CDN).
+- Look: paper and ink with one accent, tomato (`--on`): a pin is on; fairs & pop-ups have an ink ring. The awning
+  stripe is the brand mark. Type: Bricolage Grotesque, served from `fonts/` (latin and latin-ext woff2, OFL; never a font CDN).
 - The GLA layer dates from about 2020 and states no licence: the card credits it and says to check the website.
