@@ -422,11 +422,52 @@ test('speed: versioned files the browser can keep, data started early, the font 
   assert.match(deploy, /cp [^\n]*\b_headers\b[^\n]* site\//);
   assert.ok(deploy.indexOf('run: python3 tools/tile_parking.py') !== -1 && deploy.indexOf('run: python3 tools/tile_parking.py') < deploy.indexOf('cp -r data site/data'), 'the tiles are cut before the data is copied');
   // The head starts the data the layers need, by the paths earlyFetch() looks up.
-  for (const p of ['/data/parking/rules.json', '/data/parking/zones.geojson', '/data/ccz.geojson', '/data/bank-holidays.json']) {
+  for (const p of ['/data/parking/rules.json', '/data/parking/tiles.json', '/data/ccz.geojson', '/data/bank-holidays.json']) {
     assert.ok(html.indexOf("get('" + p + "')") !== -1, p + ' started early');
   }
+  // Before any stylesheet: an inline script waits for the stylesheets above it.
+  assert.ok(html.indexOf("get('/data/parking/rules.json')") < html.indexOf('rel="stylesheet"'), 'the data starts before the stylesheets');
+  // The first view's zone chunks too, for the view app.js starts on.
+  const start = read('app.js').match(/center: \[(-?[\d.]+), (-?[\d.]+)\],\n  zoom: (\d+),/);
+  assert.ok(start, 'app.js starts on a fixed view');
+  assert.ok(html.indexOf('var lng = ' + start[1] + ', lat = ' + start[2] + ', zoom = ' + start[3] + ',') !== -1, 'the head looks for the same view');
+  assert.ok(html.indexOf("get('/data/parking/zt/' + c + '.json')") !== -1);
   assert.doesNotMatch(read('style.css'), /@import/, 'no font @import holding up the stylesheet');
-  assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Overpass/);
+  // The font is ours: its faces in style.css, copied and kept like the rest. Not preloaded: on a slow
+  // connection that held up style.css, and the first paint with it.
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, 'no trip to Google for the font');
+  assert.doesNotMatch(html, /rel="preload"[^>]*fonts/);
+  for (const f of ['overpass-v19-latin.woff2', 'overpass-v19-latin-ext.woff2']) {
+    assert.ok(readFileSync(new URL('../fonts/' + f, import.meta.url)).length > 10000, f + ' exists');
+    assert.ok(read('style.css').indexOf('src: url(/fonts/' + f + ") format('woff2')") !== -1, f + ' has a face');
+  }
+  assert.match(deploy, /cp -r fonts site\/fonts/);
+  assert.match(headers, /^\/fonts\/\*\n  Cache-Control: public, max-age=31536000, immutable/m);
+});
+
+test('speed: a picture of the opening view shows first, then makes way for the map', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const html = read('index.html'), deploy = read('.github/workflows/deploy.yml');
+  // The same view app.js starts on, started before the stylesheets, never for a shared link.
+  const start = read('app.js').match(/center: \[(-?[\d.]+), (-?[\d.]+)\],\n  zoom: (\d+),/);
+  const url = html.indexOf('/styles/v1/mapbox/streets-v12/static/' + start[1] + ',' + start[2] + ',' + start[3] + ',0/');
+  assert.ok(url !== -1, 'the picture is of the start view, in the light style the page starts in');
+  assert.match(read('app.js'), /style: buildStyleUrl\(false\),/);
+  assert.ok(url < html.indexOf('rel="stylesheet"'), 'its download starts before the stylesheets');
+  assert.match(html.slice(html.lastIndexOf('(function', url), url), /if \(location\.hash\) return;/);
+  assert.match(html, /access_token=__MAPBOX_TOKEN__/);
+  assert.match(deploy, /sed -i 's\/__MAPBOX_TOKEN__\/\$\{\{ secrets\.MAPBOX_TOKEN \}\}\/g' site\/app\.js site\/index\.html/);
+  // Mapbox's logo and credit go with it, since the picture has none.
+  assert.match(html, /<div id="map-still"[^>]*>\s*<div class="mapboxgl-ctrl-bottom-left">[\s\S]*?mapboxgl-ctrl-logo[\s\S]*?&copy; Mapbox &copy; OpenStreetMap/);
+  // Gone once the map has drawn, or when the theme changes.
+  let app = loadApp();
+  const still = app.el('map-still');
+  assert.ok(!still.classList.contains('is-gone'));
+  app.map.fire('load');
+  assert.ok(still.classList.contains('is-gone'));
+  app = loadApp();
+  app.toggleTheme();
+  assert.ok(app.el('map-still').classList.contains('is-gone'));
 });
 
 test('speed: a data file the head already asked for is used once, and fetched again if it failed', async () => {
@@ -695,6 +736,85 @@ test('parking: tiles load once, and a tile that failed is fetched again next tim
   await app.loadParkingArea('x', box);
   assert.equal(app.fetched.length, before, 'nothing fetched twice');
   assert.equal(d.pending, 0);
+});
+
+// Zones in chunks, as tools/tile_parking.py cuts them: each zone in the ~2 km square of its label,
+// tiles.json's `z` giving each chunk's box. `failOnce` keys answer 500 the first time.
+function zoneChunkRoutes(features, failOnce = []) {
+  const chunks = {}, z = {};
+  features.forEach((f) => {
+    const k = Math.floor(f.properties.lx / 0.03) + '_' + Math.floor(f.properties.ly / 0.02);
+    (chunks[k] = chunks[k] || []).push(f);
+    const b = z[k] || [Infinity, Infinity, -Infinity, -Infinity];
+    f.geometry.coordinates[0].forEach((c) => { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); });
+    z[k] = b;
+  });
+  const failed = new Set();
+  return { routes: [
+    [/data\/parking\/tiles\.json/, () => reply({ lng: 0.015, lat: 0.01, b: {}, z })],
+    [/data\/parking\/zt\/(-?\d+_-?\d+)\.json/, (url) => {
+      const k = url.match(/zt\/(-?\d+_-?\d+)\.json/)[1];
+      if (failOnce.includes(k) && !failed.has(k)) { failed.add(k); return reply({}, 500); }
+      return reply({ features: chunks[k] });
+    }]] };
+}
+const chunkOf = (c) => Math.floor(c[0] / 0.03) + '_' + Math.floor(c[1] / 0.02);
+// Zone W by Big Ben (the starting view), zone A at D (10 km away) and zone Z further east.
+const BEN = [-0.1246, 51.5007], EAST = [0.2, 51.5];
+const ZONE_AT = (zone, c) => ({ type: 'Feature', properties: { b: 'x', zone, rule: 'x:A', lx: c[0], ly: c[1] }, geometry: SQUARE_AT(c, 0.002) });
+const CHUNKED = [ZONE_AT('W', BEN), { ...PARK_ZONES.features[0] }, ZONE_AT('Z', EAST)];
+const chunksFetched = (app) => app.fetched.filter((u) => /\/zt\//.test(u)).map((u) => u.match(/zt\/(-?\d+_-?\d+)/)[1]);
+const zonesOnMap = (app, src = 'parking-zones') => plain(app.map.getSource(src).def.data.features.map((f) => f.properties.zone));
+const PARKING_ON = { storage: { 'freepark:layers': JSON.stringify({ parking: true, ccz: false }) } };
+
+test('speed: the first view loads the zone chunks it touches, and more as the map moves', async () => {
+  const app = loadApp({ ...PARKING_ON, routes: zoneChunkRoutes(CHUNKED).routes.concat(parkRoutes()) });
+  await settle();
+  assert.ok(app.map.getLayer('parking-zones-fill'));
+  assert.deepEqual(chunksFetched(app), [chunkOf(BEN)]);
+  assert.ok(!app.fetched.some((u) => /zones\.geojson/.test(u)), 'never the whole file');
+  assert.deepEqual(zonesOnMap(app), ['W']);
+  assert.deepEqual(zonesOnMap(app, 'parking-zone-labels'), ['W']);
+  // The map moves to D: its chunk joins, once.
+  app.map.center = { lng: D[0], lat: D[1] };
+  app.map.fire('moveend');
+  await settle();
+  assert.deepEqual(chunksFetched(app), [chunkOf(BEN), chunkOf(D)]);
+  assert.deepEqual(zonesOnMap(app), ['W', 'A']);
+  assert.deepEqual(zonesOnMap(app, 'parking-zone-labels'), ['W', 'A']);
+  app.map.fire('moveend');
+  await settle();
+  assert.equal(chunksFetched(app).length, 2, 'nothing fetched twice');
+});
+
+test('speed: park near here loads the zone chunks round the place before it looks', async () => {
+  const app = loadApp({ routes: zoneChunkRoutes(CHUNKED).routes.concat(parkRoutes()) });
+  await openParkNow(app);                              // the map is still on Big Ben, 10 km away
+  assert.equal(app.parkView, 'results');
+  assert.equal(app.parkInfo.inZone, true, 'zone A, round the place, was there to look in');
+  assert.ok(chunksFetched(app).includes(chunkOf(D)));
+  assert.ok(!chunksFetched(app).includes(chunkOf(EAST)), 'not zone Z’s, far away');
+  assert.ok(!app.fetched.some((u) => /zones\.geojson/.test(u)));
+});
+
+test('speed: a zone chunk that failed is fetched again; too many chunks at once load the whole file', async () => {
+  const app = loadApp({ routes: zoneChunkRoutes(CHUNKED, [chunkOf(D)]).routes.concat(parkRoutes()) });
+  await app.loadParkingData();
+  const box = app.parkingBoxAround(D[0], D[1], 100);
+  await assert.rejects(app.loadParkingZones(box));
+  assert.equal(app.parkingZoneStore.chunks[chunkOf(D)], undefined, 'not marked as loaded');
+  await app.loadParkingZones(box);
+  assert.deepEqual(plain(app.parkingData.zones.features.map((f) => f.properties.zone)), ['W', 'A']);
+
+  // Zoomed far out (here: any chunk still to come is too many), zones.geojson comes whole, once.
+  const far = loadApp({ routes: zoneChunkRoutes(CHUNKED).routes.concat(parkRoutes()) });
+  far.ZONE_CHUNKS_MAX = 0;
+  await far.loadParkingData();
+  assert.deepEqual(chunksFetched(far), []);
+  assert.equal(far.fetched.filter((u) => /zones\.geojson/.test(u)).length, 1);
+  assert.deepEqual(plain(far.parkingData.zones.features.map((f) => f.properties.zone)), ['A'], 'PARK_ZONES, the whole file here');
+  await far.loadParkingZones(far.parkingBoxAround(EAST[0], EAST[1], 100));
+  assert.deepEqual(chunksFetched(far), [], 'nothing more once it has them all');
 });
 
 test('park near here: the place card has the button, usable once the place has a point', async () => {

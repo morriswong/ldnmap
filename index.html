@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Free Park LDN · deploy check 2026-12-06 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -30,27 +31,65 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://freeparkldn.pages.dev/">
-<link rel="preconnect" href="https://api.mapbox.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
-<!-- The font in parallel with style.css (an @import inside it waited for style.css first). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 <script>
 // Start the map's data downloads now, while the map library and app.js are still on their way:
+// before the stylesheets, since the browser runs an inline script only once the stylesheets above it
+// have arrived (Mapbox's CSS can take seconds on a slow phone connection).
 // earlyFetch() in app.js picks these up. Only for the layers that are on (the Layers sheet's choice).
+// tiles.json says which zone chunks the first view needs (zones.geojson is only the fallback).
 (function() {
   var v = '__DATA_VERSION__', on = {}, early = window.__early = {};
   try { on = JSON.parse(localStorage.getItem('freepark:layers') || '{}') || {}; } catch (e) {}
   function get(path) { early[path] = fetch(path + '?v=' + v); }
-  if (on.parking !== false) { get('/data/parking/rules.json'); get('/data/parking/zones.geojson'); }
+  if (on.parking !== false) {
+    get('/data/parking/rules.json'); get('/data/parking/tiles.json');
+    // And, once tiles.json says which, the zone chunks of the first view: app.js's start (Big Ben,
+    // zoom 13; keep these in step) and 200 m round it. A shared link (#p=) starts elsewhere.
+    early['/data/parking/tiles.json'].then(function(r) { return r.ok && r.clone().json(); }).then(function(ix) {
+      if (!ix || !ix.z || location.hash) return;
+      var lng = -0.1246, lat = 51.5007, zoom = 13, k = Math.cos(lat * Math.PI / 180);
+      var mpp = 78271.517 * k / Math.pow(2, zoom);   // metres a pixel (512 px tiles)
+      var dx = (innerWidth * mpp / 2 + 200) / (111320 * k), dy = (innerHeight * mpp / 2 + 200) / 110540;
+      Object.keys(ix.z).forEach(function(c) {
+        var b = ix.z[c];
+        if (b[0] <= lng + dx && b[2] >= lng - dx && b[1] <= lat + dy && b[3] >= lat - dy) get('/data/parking/zt/' + c + '.json');
+      });
+    }).catch(function() {});
+  }
   if (on.ccz !== false) { get('/data/ccz.geojson'); get('/data/bank-holidays.json'); }
 })();
+// A picture of the opening view (Mapbox Static Images, same centre and zoom as app.js's start), shown
+// in the first second while the map library loads; app.js fades it out once the map has drawn. Sized
+// up to the next 100 px so phones share pictures Mapbox has already made; centred, so it lines up.
+// No logo or credit in it: the page shows Mapbox's own under it (#map-still). Not for a shared link.
+(function() {
+  if (location.hash) return;
+  var w = Math.min(1280, Math.ceil(innerWidth / 100) * 100), h = Math.min(1280, Math.ceil(innerHeight / 100) * 100);
+  var still = window.__still = new Image();
+  still.src = 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/-0.1246,51.5007,13,0/' + w + 'x' + h +
+    '?attribution=false&logo=false&access_token=__MAPBOX_TOKEN__';
+})();
 </script>
+<link rel="preconnect" href="https://api.mapbox.com">
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+<!-- The font is ours (fonts/, faces in style.css): no trip to Google's servers first. Not preloaded:
+     on a slow connection that held up style.css, which the first paint waits for. -->
+<link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 </head>
 <body class="light">
 <div id="map"></div>
+<div id="map-still" aria-hidden="true" hidden>
+  <div class="mapboxgl-ctrl-bottom-left"><div class="mapboxgl-ctrl"><a class="mapboxgl-ctrl-logo" href="https://www.mapbox.com/" tabindex="-1"></a></div></div>
+  <div class="mapboxgl-ctrl-bottom-right"><div class="mapboxgl-ctrl mapboxgl-ctrl-attrib"><div class="mapboxgl-ctrl-attrib-inner">&copy; Mapbox &copy; OpenStreetMap</div></div></div>
+</div>
+<script>
+(function() {
+  var still = window.__still, box = document.getElementById('map-still');
+  if (!still) return;
+  function show() { if (box.isConnected) { box.insertBefore(still, box.firstChild); box.hidden = false; } }
+  if (still.complete && still.naturalWidth) show(); else still.onload = show;
+})();
+</script>
 <button id="search-pill" onclick="openSearchOverlay()">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>

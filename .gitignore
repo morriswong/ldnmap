@@ -17,6 +17,7 @@ __pycache__/
 !/icon-512.png
 !/og.png
 
-# Street tiles: made from the borough files by tools/tile_parking.py (the deploy runs it)
+# Street tiles and zone chunks: made by tools/tile_parking.py (the deploy runs it)
 /data/parking/tiles.json
 /data/parking/*/t/
+/data/parking/zt/
