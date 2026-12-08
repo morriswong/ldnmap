@@ -10,7 +10,9 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   `data/markets.json` download before the stylesheets (`window.__markets`). **One question: what's on?** The view is
   `now` / `today` / `weekend` / `day` (Pick a day, `pickDay` days ahead); `slot(m)` says whether a market is on in it
   (`now`, `soon` = later today, `day`, or false) and its time line. Only markets that are on are drawn and listed;
-  the rest come back with "Show them too" (`showAll`, grey). Six "what" tabs (`WHAT`; Christmas only in Nov–Dec).
+  the rest come back with "Show them too" (`showAll`, grey). The list has two sections (`SECTIONS`), **Fairs &
+  pop-ups first, then Regular markets**, by `marketType()` in markets-rules.js (regular = a weekly pattern every
+  week; occasional = monthly, set dates or a seasonal range); on the map fairs & pop-ups have an ink ring. Six "what" tabs (`WHAT`; Christmas only in Nov–Dec).
   Phone: the panel is a bottom sheet (`setSheet('low' | 'mid' | 'full')`); computer: a column on the left.
 - `markets-rules.js`: the opening logic, London time, no DOM (`marketStatus()` → `open` / `later` / `closed` /
   `unknown`, `nextOpening()`, `statusLine()`, `weekRows()`, `patternNote()`). Tested by `tests/markets.test.mjs`

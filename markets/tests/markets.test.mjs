@@ -108,3 +108,16 @@ test('data: ids are unique strings, every found market has a source', () => {
     }
   }
 });
+
+test('regular and occasional markets', () => {
+  const t = n => R.marketType(byName(n));
+  assert.deepEqual(t('Columbia Road Flower Market'), { type: 'regular', label: 'Weekly market' });
+  assert.equal(t('Borough Market').type, 'regular');
+  assert.deepEqual(t('Kew Village Market'), { type: 'occasional', label: 'Monthly market' });            // 1st Sunday
+  assert.deepEqual(t("Crafty Fox Market, King's Cross"), { type: 'occasional', label: 'Fair · on set dates' });
+  assert.deepEqual(t('Southbank Centre Winter Market'), { type: 'occasional', label: 'Seasonal market' });
+  assert.equal(t('Hackney Record Fair').type, 'regular');      // council list, hours unclear
+  const counts = { regular: 0, occasional: 0 };
+  for (const m of data.markets) counts[R.marketType(m).type]++;
+  assert.ok(counts.regular > 200 && counts.occasional > 150, JSON.stringify(counts));
+});

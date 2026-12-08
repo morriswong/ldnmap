@@ -138,6 +138,26 @@ h1 .n { color: var(--on); font-variant-numeric: tabular-nums; }
 .row-name { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
 .row-meta { grid-column: 2; font-size: 13px; color: var(--muted); margin-top: 3px; }
 .row--off .row-name { color: var(--ink-2); font-weight: 600; }
+/* The two sections: regular markets, fairs & pop-ups (ringed in ink, on the map too) */
+.section {
+  position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+  padding: 16px 12px 8px; background: var(--paper); border-bottom: 1.5px solid var(--ink);
+}
+.list > li + .section { margin-top: 18px; }
+.section-name { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+.section-n { font-size: 13px; font-weight: 700; color: var(--on-ink); font-variant-numeric: tabular-nums; }
+.section-note { grid-column: 1 / 3; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.section--occasional .section-name::before {
+  content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--on);
+  box-shadow: 0 0 0 2px var(--ink); margin-right: 8px; vertical-align: 1px;
+}
+.section--regular .section-name::before {
+  content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--on);
+  margin-right: 8px; vertical-align: 0;
+}
+.kicker { margin: 12px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: var(--on-ink); }
+.kicker--occasional { color: var(--ink); }
+.card h2 { margin-top: 4px !important; }
 .empty { padding: 28px 24px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .rest { padding: 18px 24px 40px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .rest button { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }

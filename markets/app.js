@@ -24,6 +24,12 @@ var TAG_NAMES = {
   makers: 'Makers & crafts', flea: 'Flea market', records: 'Records', carboot: 'Car boot sale',
   christmas: 'Christmas market', community: 'Community market', other: 'Market',
 };
+// The list's two sections: markets that run every week, and everything else.
+// Fairs first: they're the ones that won't be there next week.
+var SECTIONS = [
+  { type: 'occasional', name: 'Fairs & pop-ups', note: 'Monthly, set dates or seasonal' },
+  { type: 'regular', name: 'Regular markets', note: 'Every week' },
+];
 var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -96,9 +102,11 @@ function headlineWords() {
 }
 function sublineText(counts) {
   var t = today(), d = windowDays();
-  if (view === 'now') return counts.soon ? '<span class="ring"></span>' + counts.soon + ' more open later today' : 'Nothing else opens later today';
-  if (view === 'weekend') return d.map(function(x) { return DAYS_LONG[x.dow] + ' ' + x.d + ' ' + MONTHS[x.mo - 1]; }).join(' & ');
-  return DAYS_LONG[d[0].dow] + ' ' + d[0].d + ' ' + MONTHS[d[0].mo - 1] + (view === 'today' && counts.nowOpen ? ' · ' + counts.nowOpen + ' open right now' : '');
+  var fairs = counts.fairs ? ' · ' + counts.fairs + (counts.fairs === 1 ? ' fair or pop-up' : ' fairs & pop-ups') : '';
+  if (view === 'now') return (counts.fairs ? counts.fairs + (counts.fairs === 1 ? ' fair or pop-up · ' : ' fairs & pop-ups · ') : '') +
+    (counts.soon ? '<span class="ring"></span>' + counts.soon + ' more later today' : 'nothing else later today');
+  if (view === 'weekend') return d.map(function(x) { return DAYS_SHORT[x.dow] + ' ' + x.d + ' ' + MONTHS[x.mo - 1]; }).join(' & ') + fairs;
+  return DAYS_LONG[d[0].dow] + ' ' + d[0].d + ' ' + MONTHS[d[0].mo - 1] + fairs;
 }
 
 function buildWhen() {
@@ -176,7 +184,7 @@ function featureCollection() {
     type: 'FeatureCollection',
     features: rowsCache.filter(function(r) { return r.s.on || showAll; }).map(function(r) {
       return { type: 'Feature', geometry: { type: 'Point', coordinates: r.m.ll },
-        properties: { id: r.m.id, name: r.m.name, on: r.s.on || 'off' } };
+        properties: { id: r.m.id, name: r.m.name, on: r.s.on || 'off', occ: r.t === 'occasional' ? 1 : 0 } };
     }),
   };
 }
@@ -191,8 +199,8 @@ function addLayers() {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 'on'], 'off', 2.5, 5], 15, ['match', ['get', 'on'], 'off', 5, 10]],
       'circle-color': ['match', ['get', 'on'], 'now', C.on, 'day', C.on, 'soon', '#ffffff', C.off],
-      'circle-stroke-color': ['match', ['get', 'on'], 'soon', C.on, '#ffffff'],
-      'circle-stroke-width': ['match', ['get', 'on'], 'soon', 2.5, 'off', 0.75, 1.5],
+      'circle-stroke-color': ['case', ['==', ['get', 'occ'], 1], C.ink, ['==', ['get', 'on'], 'soon'], C.on, '#ffffff'],
+      'circle-stroke-width': ['case', ['==', ['get', 'on'], 'off'], 0.75, ['==', ['get', 'occ'], 1], 2.5, ['==', ['get', 'on'], 'soon'], 2.5, 1.5],
     } });
   map.addLayer({ id: 'm-label', type: 'symbol', source: 'markets', minzoom: 12.5, filter: ['!=', ['get', 'on'], 'off'],
     layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.1], 'text-anchor': 'top',
@@ -218,13 +226,14 @@ function area(m) { return (m.pc || '').split(' ')[0]; }
 
 function render() {
   var o = origin();
-  rowsCache = markets.filter(matches).map(function(m) { return { m: m, s: slot(m), d: distM(o, m.ll) }; });
+  rowsCache = markets.filter(matches).map(function(m) { return { m: m, s: slot(m), d: distM(o, m.ll), t: marketType(m).type }; });
   var on = rowsCache.filter(function(r) { return r.s.on; });
   var off = rowsCache.filter(function(r) { return !r.s.on; });
   var counts = {
     main: on.filter(function(r) { return r.s.on !== 'soon'; }).length,
     soon: on.filter(function(r) { return r.s.on === 'soon'; }).length,
     nowOpen: on.filter(function(r) { return r.s.on === 'now'; }).length,
+    fairs: on.filter(function(r) { return r.s.on !== 'soon' && r.t === 'occasional'; }).length,
   };
   on.sort(function(a, b) { return (a.s.rank - b.s.rank) || (a.d - b.d); });
   off.sort(function(a, b) { return a.d - b.d; });
@@ -234,9 +243,17 @@ function render() {
 
   var ol = $('list');
   ol.innerHTML = '';
-  var frag = document.createDocumentFragment();
-  on.forEach(function(r, i) { frag.appendChild(rowEl(r, i)); });
-  if (showAll) off.forEach(function(r, i) { frag.appendChild(rowEl(r, on.length + i)); });
+  var frag = document.createDocumentFragment(), i = 0;
+  SECTIONS.forEach(function(sec) {
+    var a = on.filter(function(r) { return r.t === sec.type; }), b = showAll ? off.filter(function(r) { return r.t === sec.type; }) : [];
+    if (!a.length && !b.length) return;
+    var h = document.createElement('li');
+    h.className = 'section section--' + sec.type;
+    h.innerHTML = '<span class="section-name">' + sec.name + '</span><span class="section-n">' + a.length + ' ' +
+      'on' + '</span><span class="section-note">' + sec.note + '</span>';
+    frag.appendChild(h);
+    a.concat(b).forEach(function(r) { frag.appendChild(rowEl(r, i++)); });
+  });
   ol.appendChild(frag);
   if (!on.length && !showAll) {
     ol.innerHTML = '<li class="empty">' + (query ? 'Nothing called “' + esc(query) + '” is ' + headlineWords() + '.' :
@@ -303,6 +320,7 @@ function renderCard() {
   }).join('');
   $('card').innerHTML =
     '<button class="card-back" type="button" onclick="closeCard()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>What’s on</button>' +
+    '<p class="kicker kicker--' + marketType(m).type + '">' + esc(marketType(m).label) + '</p>' +
     '<h2>' + esc(m.name) + '</h2>' +
     '<div class="card-where">' + esc([m.venue, m.pc].filter(Boolean).join(' · ')) + (me ? ' · ' + fmtDist(distM(me, m.ll)) + ' away' : '') + '</div>' +
     '<p class="status status--' + st.state + '"><i></i>' + esc(statusLine(st)) + '</p>' +

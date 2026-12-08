@@ -147,7 +147,21 @@ function patternNote(m) {
   return parts.join(' · ');
 }
 
+// Regular (runs every week) or occasional (monthly, on set dates, or a seasonal run), with a label for a card.
+// A council-listed market with no readable times counts as regular; a found one as occasional.
+function marketType(m) {
+  var weekly = m.days && Object.keys(m.days).length > 0;
+  if (weekly && !m.weeks && !m.range) {
+    var n = Object.keys(m.days).length;
+    return { type: 'regular', label: n >= 6 ? 'Daily market' : 'Weekly market' };
+  }
+  if (m.range) return { type: 'occasional', label: 'Seasonal market' };
+  if (weekly && m.weeks) return { type: 'occasional', label: 'Monthly market' };
+  if (m.dates && Object.keys(m.dates).length) return { type: 'occasional', label: 'Fair · on set dates' };
+  return m.src === 'found' ? { type: 'occasional', label: 'Fair or pop-up' } : { type: 'regular', label: 'Street market' };
+}
+
 if (typeof module !== 'undefined') module.exports = {
   londonParts: londonParts, hoursOn: hoursOn, nextOpening: nextOpening, marketStatus: marketStatus,
-  fmtTime: fmtTime, statusLine: statusLine, upcomingDates: upcomingDates, lastDate: lastDate, weekRows: weekRows, patternNote: patternNote, addDays: addDays
+  fmtTime: fmtTime, statusLine: statusLine, upcomingDates: upcomingDates, marketType: marketType, lastDate: lastDate, weekRows: weekRows, patternNote: patternNote, addDays: addDays
 };
