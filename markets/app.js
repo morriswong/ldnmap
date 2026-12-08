@@ -12,17 +12,23 @@ var CATS = [
   { id: 'all', label: 'All' },
   { id: 'food', label: 'Street food', any: ['streetfood'] },
   { id: 'produce', label: 'Fresh produce', any: ['produce', 'farmers'] },
-  { id: 'farmers', label: "Farmers'", any: ['farmers'] },
-  { id: 'vintage', label: 'Vintage & antiques', any: ['vintage', 'antiques'] },
-  { id: 'fashion', label: 'Fashion & crafts', any: ['fashion', 'jewellery', 'fabric'] },
-  { id: 'books', label: 'Books & records', any: ['books', 'music'] },
+  { id: 'makers', label: 'Makers & crafts', any: ['makers', 'fashion', 'jewellery', 'fabric'] },
+  { id: 'vintage', label: 'Vintage & antiques', any: ['vintage', 'antiques', 'flea'] },
+  { id: 'plants', label: 'Plants & flowers', any: ['plants'] },
+  { id: 'carboot', label: 'Car boots', any: ['carboot'] },
+  { id: 'christmas', label: 'Christmas', any: ['christmas'] },
+  { id: 'books', label: 'Books & records', any: ['books', 'music', 'records'] },
   { id: 'night', label: 'Night markets', any: ['night'] },
+  { id: 'farmers', label: "Farmers'", any: ['farmers'] },
 ];
 var TAG_NAMES = {
   produce: 'Fresh produce', farmers: "Farmers' market", streetfood: 'Street food', specialty: 'Speciality food',
   general: 'General goods', fashion: 'Clothes', jewellery: 'Jewellery', vintage: 'Vintage', antiques: 'Antiques',
   books: 'Books', music: 'Records & music', fabric: 'Fabric', night: 'Evenings',
+  plants: 'Plants & flowers', makers: 'Makers & crafts', flea: 'Flea market', records: 'Records', carboot: 'Car boot sale',
+  christmas: 'Christmas market', community: 'Community market', other: 'Market',
 };
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 var markets = [];          // from data/markets.json
 var byId = {};
@@ -70,7 +76,7 @@ function featureCollection() {
     features: markets.filter(matches).map(function(m) {
       var st = marketStatus(m, t);
       return {
-        type: 'Feature', id: m.id, geometry: { type: 'Point', coordinates: m.ll },
+        type: 'Feature', geometry: { type: 'Point', coordinates: m.ll },
         properties: { id: m.id, name: m.name, state: st.state, rank: STATE_RANK[st.state] },
       };
     }),
@@ -81,7 +87,7 @@ function addLayers() {
   if (map.getSource('markets')) return;
   map.addSource('markets', { type: 'geojson', data: featureCollection() });
   map.addLayer({
-    id: 'm-sel', type: 'circle', source: 'markets', filter: ['==', ['get', 'id'], -1],
+    id: 'm-sel', type: 'circle', source: 'markets', filter: ['==', ['get', 'id'], ''],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 11, 15, 17], 'circle-color': '#1f1b16', 'circle-opacity': .16 },
   });
   map.addLayer({
@@ -115,7 +121,7 @@ function syncMap() {
   if (src) src.setData(featureCollection());
 }
 function syncSel() {
-  if (map.getLayer('m-sel')) map.setFilter('m-sel', ['==', ['get', 'id'], selectedId == null ? -1 : selectedId]);
+  if (map.getLayer('m-sel')) map.setFilter('m-sel', ['==', ['get', 'id'], selectedId == null ? '' : selectedId]);
 }
 
 /* ===== FILTERS ===== */
@@ -280,7 +286,9 @@ function renderCard() {
     '<div class="pill"><span class="dot dot--' + st.state + '"></span><span class="st st--' + st.state + '">' +
       esc(statusLine(st)) + '</span></div>' +
     (when ? '<p class="note">For ' + esc(whenWord()) + '</p>' : '') +
-    (m.sure ? '<table class="week">' + week + '</table>' + (note ? '<p class="note">' + esc(note) + '</p>' : '') : '') +
+    datesHtml(m, p) +
+    (m.sure && Object.keys(m.days).length ? '<table class="week">' + week + '</table>' + (note ? '<p class="note">' + esc(note) + '</p>' : '') : '') +
+    (m.approx ? '<p class="note note--warn">Times are approximate: check the website before going.</p>' : '') +
     (m.hours ? '<p class="as-written">' + (m.sure ? 'As listed: ' : '<b>As listed:</b> ') + esc(m.hours) + '</p>' : '<p class="as-written">No hours listed.</p>') +
     (m.cats.length ? '<ul class="tags">' + m.cats.map(function(c) { return '<li>' + esc(TAG_NAMES[c] || c) + '</li>'; }).join('') + '</ul>' : '') +
     '<div class="actions">' +
@@ -292,8 +300,34 @@ function renderCard() {
       '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng + '">Google</a>' +
       '<a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=' + lat + ',' + lng + '&q=' + name + '">Apple</a>' +
     '</div>' +
-    '<p class="source">Times from the <a href="https://maps.london.gov.uk/street-markets/" target="_blank" rel="noopener">Greater London Authority’s market map</a>. Markets change: check the website before a special trip.</p>';
+    sourceHtml(m);
   $('card').innerHTML = html;
+}
+
+// Coming dated openings (fairs), or the last one when none is announced.
+function datesHtml(m, p) {
+  if (!m.dates) return '';
+  var rows = upcomingDates(m, { y: p.y, mo: p.mo, d: p.d, dow: p.dow }, 6);
+  if (!rows.length) {
+    var last = lastDate(m, { y: p.y, mo: p.mo, d: p.d });
+    return '<p class="note">No dates announced yet' + (last ? ' · last on ' + last.d + ' ' + MONTHS[last.mo - 1] + ' ' + last.y : '') + '.</p>';
+  }
+  return '<p class="dirs-label">Coming dates</p><table class="week">' + rows.map(function(r) {
+    return '<tr><td>' + DAY_NAMES_LONG[r.day.dow].slice(0, 3) + ' ' + r.day.d + ' ' + MONTHS[r.day.mo - 1] + (r.day.y !== p.y ? ' ' + r.day.y : '') +
+      '</td><td>' + (r.hours || 'Times not listed') + '</td></tr>';
+  }).join('') + '</table>';
+}
+
+function sourceHtml(m) {
+  if (m.src === 'found') {
+    var host = '';
+    try { host = new URL(m.source).hostname.replace(/^www\./, ''); } catch (e) {}
+    var seen = (m.checked || '').split('-');
+    return '<p class="source">From <a href="' + esc(m.source) + '" target="_blank" rel="noopener">' + esc(host || 'its listing') + '</a>' +
+      (seen[2] ? ', checked ' + (+seen[2]) + ' ' + MONTHS[+seen[1] - 1] + ' ' + seen[0] : '') + (m.placed === 'venue' ? '. The pin is placed from the venue’s name, so it may be a little off' : '') +
+      '. Dates change: check before a special trip.</p>';
+  }
+  return '<p class="source">Times from the <a href="https://maps.london.gov.uk/street-markets/" target="_blank" rel="noopener">Greater London Authority’s market map</a>. Markets change: check the website before a special trip.</p>';
 }
 
 function shareMarket() {
@@ -358,6 +392,6 @@ buildChips();
   markets.forEach(function(m) { byId[m.id] = m; });
   refresh();
   if (map.isStyleLoaded()) addLayers();
-  var h = location.hash.match(/^#m=(\d+)/);
-  if (h && byId[h[1]]) openCard(+h[1], true);
+  var h = location.hash.match(/^#m=(\w+)/);
+  if (h && byId[h[1]]) openCard(h[1], true);
 }).catch(function() { $('list').innerHTML = '<li class="empty">Couldn’t load the markets. Try again in a moment.</li>'; });

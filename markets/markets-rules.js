@@ -29,8 +29,14 @@ function addDays(day, n) {
   return { y: t.getUTCFullYear(), mo: t.getUTCMonth() + 1, d: t.getUTCDate(), dow: t.getUTCDay() };
 }
 
-// The opening hours on a calendar day, [open, close], or null when it doesn't run that day.
+function dayKey(day) { return day.y + '-' + (day.mo < 10 ? '0' : '') + day.mo + '-' + (day.d < 10 ? '0' : '') + day.d; }
+
+// The opening hours on a calendar day, [open, close], [] when it runs that day at times not listed,
+// or null when it doesn't run that day. A dated opening wins; a range limits the weekly pattern.
 function hoursOn(m, day) {
+  var key = dayKey(day);
+  if (m.dates && m.dates[key]) return m.dates[key];
+  if (m.range && (key < m.range[0] || key > m.range[1])) return null;
   var h = m.days && m.days[String(day.dow)];
   if (!h) return null;
   if (m.months && m.months.indexOf(day.mo) < 0) return null;
@@ -46,26 +52,42 @@ function hoursOn(m, day) {
   return h;
 }
 
-// The next opening from a London day and time: { day, open, close, inDays } within 70 days, or null.
+// The next opening from a London day and time: { day, open, close, inDays } (open null: times not listed),
+// within 70 days, or a dated opening later than that; else null.
 function nextOpening(m, day, min) {
   for (var i = 0; i <= 70; i++) {
     var d = i ? addDays(day, i) : day, h = hoursOn(m, d);
-    if (h && (i > 0 || h[0] > min)) return { day: d, open: h[0], close: h[1], inDays: i };
+    if (h && (i > 0 ? true : h.length && h[0] > min)) return { day: d, open: h.length ? h[0] : null, close: h.length ? h[1] : null, inDays: i };
   }
-  return null;
+  var later = Object.keys(m.dates || {}).filter(function(k) { return k > dayKey(addDays(day, 70)); }).sort()[0];
+  if (!later) return null;
+  var p = later.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])), hh = m.dates[later];
+  var from = Date.UTC(day.y, day.mo - 1, day.d);
+  return { day: { y: +p[0], mo: +p[1], d: +p[2], dow: t.getUTCDay() }, open: hh.length ? hh[0] : null,
+    close: hh.length ? hh[1] : null, inDays: Math.round((t - from) / 864e5) };
+}
+
+// The last dated opening before a day, as a day, or null.
+function lastDate(m, day) {
+  var k = Object.keys(m.dates || {}).filter(function(x) { return x < dayKey(day); }).sort().pop();
+  if (!k) return null;
+  var p = k.split('-');
+  return { y: +p[0], mo: +p[1], d: +p[2] };
 }
 
 // Whether a market is open at a moment:
 //   { state: 'open', close }       open now, until close
 //   { state: 'later', open, close } opens later the same day
 //   { state: 'closed', next }      not again today (next: nextOpening(), may be null)
-//   { state: 'unknown' }           hours can't be read
+//   { state: 'unknown' }           hours can't be read (today: true when it runs today at times not listed)
 function marketStatus(m, date) {
   if (!m.sure) return { state: 'unknown' };
   var t = londonParts(date), day = { y: t.y, mo: t.mo, d: t.d, dow: t.dow }, h = hoursOn(m, day);
+  if (h && !h.length) return { state: 'unknown', today: true };
   if (h && t.min >= h[0] && t.min < h[1]) return { state: 'open', close: h[1] };
   if (h && t.min < h[0]) return { state: 'later', open: h[0], close: h[1] };
-  return { state: 'closed', next: nextOpening(m, day, t.min) };
+  var next = nextOpening(m, day, t.min);
+  return { state: 'closed', next: next, last: next ? null : lastDate(m, day) };
 }
 
 // 600 -> "10am", 870 -> "2:30pm", 1440 -> "midnight".
@@ -78,16 +100,27 @@ function fmtTime(min) {
 }
 
 // One line for a market's state: "Open until 5pm", "Opens at 10am", "Opens Sunday 8am", "Check the website".
+var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function statusLine(st) {
-  if (st.state === 'unknown') return 'Hours unclear · check the website';
+  if (st.state === 'unknown') return st.today ? 'On today · times not listed' : 'Hours unclear · check the website';
   if (st.state === 'open') return 'Open until ' + fmtTime(st.close);
   if (st.state === 'later') return 'Opens at ' + fmtTime(st.open);
   var n = st.next;
-  if (!n) return 'Closed';
-  if (n.inDays === 1) return 'Opens tomorrow ' + fmtTime(n.open);
-  if (n.inDays < 7) return 'Opens ' + DAY_NAMES[n.day.dow] + ' ' + fmtTime(n.open);
-  return 'Opens ' + DAY_SHORT[n.day.dow] + ' ' + n.day.d + ' ' +
-    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][n.day.mo - 1];
+  if (!n) return st.last ? 'No dates announced · last on ' + st.last.d + ' ' + MONTH_SHORT[st.last.mo - 1] + ' ' + st.last.y : 'Closed';
+  var at = n.open == null ? '' : ' ' + fmtTime(n.open);
+  if (n.inDays === 0) return 'On today' + at;
+  if (n.inDays === 1) return 'Opens tomorrow' + at;
+  if (n.inDays < 7) return 'Opens ' + DAY_NAMES[n.day.dow] + at;
+  return 'Next on ' + DAY_SHORT[n.day.dow] + ' ' + n.day.d + ' ' + MONTH_SHORT[n.day.mo - 1] + (n.inDays > 300 ? ' ' + n.day.y : '');
+}
+
+// The coming dated openings, for a card: [{ day, hours: '11am – 5pm' | null }], at most n.
+function upcomingDates(m, day, n) {
+  var from = dayKey(day);
+  return Object.keys(m.dates || {}).filter(function(k) { return k >= from; }).sort().slice(0, n || 6).map(function(k) {
+    var p = k.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])), h = m.dates[k];
+    return { day: { y: +p[0], mo: +p[1], d: +p[2], dow: t.getUTCDay() }, hours: h.length ? fmtTime(h[0]) + ' – ' + fmtTime(h[1]) : null };
+  });
 }
 
 // The week's hours for a card: [{ dow, name, hours: '8am – 3pm' | null }], Monday first.
@@ -106,14 +139,15 @@ function patternNote(m) {
     var w = m.weeks.map(function(x) { return W[x]; }).join(' and ');
     parts.push(w.charAt(0).toUpperCase() + w.slice(1) + ' week of the month only');
   }
-  if (m.months) {
-    var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    parts.push(M[m.months[0] - 1] + ' – ' + M[m.months[m.months.length - 1] - 1] + ' only');
+  if (m.months) parts.push(MONTH_SHORT[m.months[0] - 1] + ' – ' + MONTH_SHORT[m.months[m.months.length - 1] - 1] + ' only');
+  if (m.range) {
+    var a = m.range[0].split('-'), b = m.range[1].split('-');
+    parts.push(+a[2] + ' ' + MONTH_SHORT[a[1] - 1] + ' – ' + +b[2] + ' ' + MONTH_SHORT[b[1] - 1] + ' ' + b[0] + ' only');
   }
   return parts.join(' · ');
 }
 
 if (typeof module !== 'undefined') module.exports = {
   londonParts: londonParts, hoursOn: hoursOn, nextOpening: nextOpening, marketStatus: marketStatus,
-  fmtTime: fmtTime, statusLine: statusLine, weekRows: weekRows, patternNote: patternNote, addDays: addDays
+  fmtTime: fmtTime, statusLine: statusLine, upcomingDates: upcomingDates, lastDate: lastDate, weekRows: weekRows, patternNote: patternNote, addDays: addDays
 };

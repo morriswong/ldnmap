@@ -10,6 +10,9 @@ website, its categories and a schedule:
   days    {"0".."6": [open, close]} minutes after midnight, London time; "0" is Sunday (JS getDay)
   weeks   null for every week, else which weeks of the month: 1-4, -1 last, -2 second to last
   months  null for all year, else the months it runs in (1-12)
+  dates   (found.json) {"YYYY-MM-DD": [open, close]} dated openings; [] = that day, times not listed
+  range   (found.json) [from, to]: the weekly pattern only runs between these dates
+  approx  (found.json) the times have a caveat: the card says to check the website
   sure    false when the hours can't be read ("See website", "every 2nd Saturday", "Monthly");
           the app then says "Check the website" and never guesses
 
@@ -20,6 +23,7 @@ import json, re, sys, urllib.request, datetime, os
 
 LAYER = 'https://gis.london.gov.uk/arcgis/rest/services/apps/street_markets_for_web_03/MapServer/0'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'markets.json')
+FOUND = os.path.join(os.path.dirname(__file__), '..', 'data', 'found.json')   # independent markets, kept by hand
 
 DAYS = ['sun', 'mon', 'tues', 'weds', 'thurs', 'fri', 'sat']   # index = JS getDay()
 NONE = 32503680001000                                         # the layer's "no time" (year 3000)
@@ -102,7 +106,7 @@ def build(src):
         if web in ('0', 'nan'): web = ''
         if web and not web.startswith('http'): web = 'https://' + web
         out.append({
-            'id': p['objectid'], 'name': name, 'pc': (p.get('post_code') or '').strip(),
+            'id': str(p['objectid']), 'src': 'gla', 'name': name, 'pc': (p.get('post_code') or '').strip(),
             'll': [round(lng, 6), round(lat, 6)], 'hours': text, 'web': web,
             'cats': [c for k, c in CATS if str(p.get(k)) == '1'],
             'days': days, 'weeks': weeks, 'months': months, 'sure': sure,
@@ -114,9 +118,11 @@ def build(src):
 if __name__ == '__main__':
     src = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else fetch()
     markets, skipped = build(src)
+    found = json.load(open(FOUND))['markets'] if os.path.exists(FOUND) else []
+    markets = sorted(markets + found, key=lambda m: m['name'].lower())
     with open(OUT, 'w') as fh:
         json.dump({'source': 'Greater London Authority, London street markets', 'url': 'https://maps.london.gov.uk/street-markets/',
                    'built': datetime.date.today().isoformat(), 'markets': markets}, fh, separators=(',', ':'), ensure_ascii=False)
-    print(f'{len(markets)} markets written, {sum(1 for m in markets if not m["sure"])} with hours to check, '
+    print(f'{len(markets)} markets written ({len(found)} from found.json), {sum(1 for m in markets if not m["sure"])} with hours to check, '
           f'{sum(1 for m in markets if m["weeks"])} monthly, {len(skipped)} skipped')
     for s in skipped: print('  skipped:', *s)

@@ -120,6 +120,7 @@ button { cursor: pointer; }
   border-radius: 999px; background: var(--paper); font-weight: 700; font-size: 14px;
 }
 .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.note--warn { color: #8a5a00; }
 .week { width: 100%; border-collapse: collapse; margin: 14px 0 4px; font-size: 14px; }
 .week td { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .week td:last-child { text-align: right; font-variant-numeric: tabular-nums; }

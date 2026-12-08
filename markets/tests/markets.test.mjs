@@ -28,7 +28,7 @@ test('monthly: 1st Sunday, last Wednesday, 2nd to last Thursday', () => {
   const kew = byName('Kew Village Market');                                              // 1st Sun 10-2
   assert.equal(R.marketStatus(kew, at('2026-12-06T11:00:00Z')).state, 'open');          // 6 Dec, 1st Sun
   assert.equal(R.marketStatus(kew, at('2026-12-13T11:00:00Z')).state, 'closed');
-  assert.equal(R.statusLine(R.marketStatus(kew, at('2026-12-13T11:00:00Z'))), 'Opens Sun 3 Jan');
+  assert.equal(R.statusLine(R.marketStatus(kew, at('2026-12-13T11:00:00Z'))), 'Next on Sun 3 Jan');
   const nss = byName('New Street Square Market');                                        // last Wed
   assert.equal(R.marketStatus(nss, at('2026-12-30T12:00:00Z')).state, 'open');
   assert.equal(R.marketStatus(nss, at('2026-12-23T12:00:00Z')).state, 'closed');
@@ -58,7 +58,7 @@ test('data: every market has a name, a London position and, when sure, some hour
   for (const m of data.markets) {
     assert.ok(m.name, 'name');
     assert.ok(m.ll[0] > -0.6 && m.ll[0] < 0.4 && m.ll[1] > 51.2 && m.ll[1] < 51.75, m.name + ' in London');
-    if (m.sure) assert.ok(Object.keys(m.days).length, m.name + ' has days');
+    if (m.sure) assert.ok(Object.keys(m.days).length || Object.keys(m.dates || {}).length, m.name + ' has days or dates');
     for (const h of Object.values(m.days)) assert.ok(h[0] < h[1] && h[1] <= 1440, m.name);
   }
 });
@@ -68,4 +68,43 @@ test('times read naturally', () => {
   assert.equal(R.fmtTime(870), '2:30pm');
   assert.equal(R.fmtTime(720), 'noon');
   assert.equal(R.fmtTime(1440), 'midnight');
+});
+
+test('found fairs: dated openings', () => {
+  const cf = byName("Crafty Fox Market, King's Cross");                                  // 12-13 Dec 2026 11-5
+  assert.equal(cf.src, 'found');
+  assert.equal(R.marketStatus(cf, at('2026-12-12T12:00:00Z')).state, 'open');
+  assert.equal(R.marketStatus(cf, at('2026-12-14T12:00:00Z')).state, 'closed');
+  assert.equal(R.statusLine(R.marketStatus(cf, at('2026-12-08T12:00:00Z'))), 'Opens Saturday 11am');
+  const gm = byName('Garden Museum Spring Plant Fair');                                   // 11 Apr 2027, beyond 70 days
+  assert.equal(R.statusLine(R.marketStatus(gm, at('2026-12-08T12:00:00Z'))), 'Next on Sun 11 Apr');
+  assert.equal(R.marketStatus(gm, at('2027-04-11T10:00:00Z')).state, 'open');           // 11am BST
+});
+
+test('found fairs: past dates only, and days with no times', () => {
+  const ps = byName('Plant Sale for Wildlife');                                           // last on 10 May 2026
+  assert.equal(R.statusLine(R.marketStatus(ps, at('2026-12-08T12:00:00Z'))), 'No dates announced · last on 10 May 2026');
+  const rhs = byName('RHS Chelsea Flower Show');                                          // dates, no times
+  assert.equal(R.statusLine(R.marketStatus(rhs, at('2026-12-08T12:00:00Z'))), 'Next on Tue 18 May');
+  assert.equal(R.statusLine(R.marketStatus(rhs, at('2027-05-19T12:00:00Z'))), 'On today · times not listed');
+});
+
+test('found fairs: a weekly pattern limited to a date range', () => {
+  const m = data.markets.find(x => x.range && x.name === 'Southbank Centre Winter Market');
+  assert.ok(m, 'Southbank Centre Winter Market has a range');
+  const before = new Date(Date.UTC(+m.range[0].slice(0, 4), +m.range[0].slice(5, 7) - 1, +m.range[0].slice(8) - 1, 13));
+  assert.notEqual(R.marketStatus(m, before).state, 'open');
+});
+
+test('data: ids are unique strings, every found market has a source', () => {
+  const ids = new Set(data.markets.map(m => m.id));
+  assert.equal(ids.size, data.markets.length);
+  for (const m of data.markets) {
+    assert.equal(typeof m.id, 'string');
+    if (m.src === 'found') assert.ok(/^https?:\/\//.test(m.source), m.name + ' source');
+    for (const [k, h] of Object.entries(m.dates || {})) {
+      assert.match(k, /^\d{4}-\d\d-\d\d$/, m.name);
+      if (h.length) assert.ok(h[0] < h[1] && h[1] <= 1440, m.name + ' ' + k);
+    }
+  }
 });

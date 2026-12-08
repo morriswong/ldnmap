@@ -17,6 +17,12 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   `[open, close]` minutes), `weeks` (null, or weeks of the month: 1-4, -1 last, -2 second to last), `months`
   (null or 1-12), `sure`. **Never guess hours:** wording the build can't read ("See website", "Monthly",
   "every 2nd Saturday", or no times) is `sure: false`, shown as "Hours unclear · check the website".
+- `data/found.json`: independent and organiser-run markets and fairs (makers, plants, vintage, car boots, Christmas…)
+  found by web research on 2026-12-08, kept by hand; the raw research with every source is in `data/research/`. Same
+  fields plus `dates` (`{"YYYY-MM-DD": [open, close]}`, `[]` = that day, times not listed), `range` (`[from, to]`
+  for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
+  that confirmed it), `checked`, `placed: 'venue'` (pin from the venue's name, not a postcode). Ids are strings
+  (`f1`… for found, the GLA's object ids for the rest). Dated fairs go stale: re-check them every few months.
 - Colours are the state: open green, opens later amber, closed grey, unclear a hollow ring. The awning red is the
   brand only.
 - The GLA layer dates from about 2020 and states no licence: the card credits it and says to check the website.
