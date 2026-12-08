@@ -6,7 +6,7 @@ mapboxgl.accessToken = '__MAPBOX_TOKEN__';
 var DATA_V = '__DATA_VERSION__';
 
 var C = { on: '#e0482d', ink: '#1c1814', plate: '#fbf7ef' };
-var START = { center: [-0.0995, 51.5205], zoom: window.innerWidth <= 768 ? 12.6 : 13.2 };
+var START = { center: [-0.0995, 51.5205], zoom: window.innerWidth <= 768 ? 13 : 13.2 };
 var WHAT = [
   { id: 'all', label: 'Everything' },
   { id: 'food', label: 'Food', any: ['streetfood', 'produce', 'farmers', 'specialty'] },
@@ -150,9 +150,11 @@ function addLayers() {
     'text-field': ['get', 'name'], 'text-size': 12.5, 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'],
     'text-offset': [0, 1.05], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true },
     paint: { 'text-color': C.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
-  map.addLayer({ id: 'pin-sel', type: 'circle', source: 'm', filter: ['==', ['get', 'id'], ''], paint: {
+  // The chosen market has its own source, outside the clusters, so it always shows.
+  map.addSource('sel', { type: 'geojson', data: selGeojson() });
+  map.addLayer({ id: 'pin-sel', type: 'circle', source: 'sel', paint: {
     'circle-color': C.on, 'circle-radius': 13, 'circle-stroke-color': C.ink, 'circle-stroke-width': 3 } });
-  map.addLayer({ id: 'pin-sel-label', type: 'symbol', source: 'm', filter: ['==', ['get', 'id'], ''], layout: {
+  map.addLayer({ id: 'pin-sel-label', type: 'symbol', source: 'sel', layout: {
     'text-field': ['get', 'name'], 'text-size': 14, 'text-font': ['DIN Pro Bold', 'Arial Unicode MS Bold'],
     'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 10, 'text-allow-overlap': true },
     paint: { 'text-color': C.ink, 'text-halo-color': '#ffffff', 'text-halo-width': 2.2 } });
@@ -172,10 +174,12 @@ function addLayers() {
   syncSel();
 }
 map.on('style.load', addLayers);
-function syncSel() {
-  var f = ['==', ['get', 'id'], selId || ''];
-  if (map.getLayer('pin-sel')) { map.setFilter('pin-sel', f); map.setFilter('pin-sel-label', f); }
+function selGeojson() {
+  var m = selId && byId[selId];
+  return { type: 'FeatureCollection', features: m ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: m.ll },
+    properties: { id: m.id, name: m.name } }] : [] };
 }
+function syncSel() { var s = map.getSource('sel'); if (s) s.setData(selGeojson()); }
 
 /* ===== WHAT'S ON, AND WHAT'S IN VIEW ===== */
 function recompute() {
