@@ -11,7 +11,8 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
 - `index.html`, `style.css`, `app.js`: the page, built from concept A of the design canvas
   (claude.ai/artifact/Wq5ZsRAmwakaPTrqBTDAcJ, page "A, developed"). No build step, plain scripts. index.html's head
   starts `data/markets.json` before the stylesheets (`window.__markets`). **The map is the page.** Only markets on in
-  the view get pins (`onAll`, from `onLine(m)`; view `now` / `today` / `weekend` / `day` + `pickDay`, filter `what`);
+  the view get pins (`onAll`, from `onLine(m)`; view `month` (the default: the next `MONTH_DAYS` = 30 days, card line from `monthLine()`) / `now` / `today` /
+  `weekend` / `day` + `pickDay`, filter `what`);
   the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
   else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
   selected pin opens details. On a phone the card folds away (its chevron or a swipe down: `cardHidden`) into the

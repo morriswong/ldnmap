@@ -32,7 +32,8 @@ var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday
 var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 var markets = [], byId = {};
-var view = 'now', pickDay = 1, what = 'all';
+var view = 'month', pickDay = 1, what = 'all';   // fairs are on a few days a year: the map opens on the next 30 days
+var MONTH_DAYS = 30;
 var onAll = [];            // markets on in the view, all London: [{ m, line }]
 var inView = [];           // of those, the ones on the map now, nearest first: [{ m, line, d }]
 var selId = null, detailsId = null, cardHidden = false;   // cardHidden: the phone's card is folded away to see the map
@@ -54,9 +55,11 @@ function windowDays() {
     return [addDays(t, 6 - t.dow), addDays(t, 7 - t.dow)];
   }
   if (view === 'day') return [addDays(t, pickDay)];
+  if (view === 'month') { var out = []; for (var i = 0; i < MONTH_DAYS; i++) out.push(addDays(t, i)); return out; }
   return [t];
 }
 function viewName() {
+  if (view === 'month') return 'Next 30 days';
   if (view === 'now') return 'On now';
   if (view === 'today') return 'Today';
   if (view === 'weekend') return 'This weekend';
@@ -73,7 +76,9 @@ function onLine(m) {
   if (!m.sure) return null;
   var t = today(), hit = [];
   windowDays().forEach(function(d) { var h = hoursOn(m, d); if (h) hit.push({ d: d, h: h }); });
+  if (view === 'month' && hit.length && hit[0].d.d === t.d && hit[0].d.mo === t.mo && hit[0].h.length && t.min >= hit[0].h[1]) hit.shift();   // today's is over
   if (!hit.length) return null;
+  if (view === 'month') return monthLine(hit, t);
   if (view === 'weekend' && windowDays().length > 1) {
     if (hit.length === 2) return span(hit[0].h) === span(hit[1].h) ? 'Sat & Sun ' + span(hit[0].h) : 'Sat ' + span(hit[0].h) + ' · Sun ' + span(hit[1].h);
     return DAYS_LONG[hit[0].d.dow] + ' ' + span(hit[0].h);
@@ -83,6 +88,17 @@ function onLine(m) {
   return word + ' ' + span(h) + (openNow ? ' · open now' : '');
 }
 
+// The card's line in the 30-day view: the dates it's on, soonest first.
+function monthLine(hit, t) {
+  var dd = function(d) { return d.d === t.d && d.mo === t.mo ? 'Today' : DAYS_SHORT[d.dow] + ' ' + d.d + ' ' + MONTHS[d.mo - 1]; };
+  var first = hit[0];
+  if (hit.length === 1) return dd(first.d) + ', ' + span(first.h);
+  if (hit.length <= 3) {
+    var same = hit.every(function(x) { return span(x.h) === span(first.h); });
+    return hit.map(function(x) { return dd(x.d); }).join(' · ') + (same ? ', ' + span(first.h) : '');
+  }
+  return dd(first.d) + ', ' + span(first.h) + ' · then ' + (hit.length - 1) + ' more days';
+}
 function matchesWhat(m) {
   if (what === 'all') return true;
   var c = WHAT.filter(function(x) { return x.id === what; })[0];
@@ -206,12 +222,12 @@ function updateInView() {
 
 /* ===== TOP ===== */
 function renderTop() {
-  var n = inView.length, w = view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
+  var n = inView.length, w = view === 'month' ? (isPhone() ? 'coming up' : 'coming up in 30 days') : view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
   $('count').innerHTML = '<b>' + n + '</b> ' + w + (me ? ' near you' : '');
   $('when-label').textContent = isPhone() ? viewName() : 'Pick a day, type or find a market';
   var row = $('when-row');
   row.innerHTML = '';
-  [['now', 'On now'], ['today', 'Today'], ['weekend', 'This weekend']].forEach(function(o) {
+  [['month', 'Next 30 days'], ['now', 'On now'], ['weekend', 'This weekend']].forEach(function(o) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = o[1];
     b.setAttribute('aria-pressed', String(view === o[0]));
@@ -334,6 +350,7 @@ function renderSheet() {
   var t = today(), wd = function(d) { return DAYS_SHORT[d.dow] + ' ' + d.d + ' ' + MONTHS[d.mo - 1]; };
   var wk = (function() { var v = view; view = 'weekend'; var d = windowDays(); view = v; return d.map(wd).join(' & '); })();
   var whens = [
+    ['month', 'Next 30 days', wd(t) + ' – ' + wd(addDays(t, MONTH_DAYS - 1))],
     ['now', 'On now', DAYS_SHORT[t.dow] + ' ' + fmtTime(t.min)],
     ['today', 'Today', wd(t)],
     ['weekend', 'This weekend', wk],
