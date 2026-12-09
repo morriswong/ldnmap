@@ -8810,20 +8810,22 @@
 "name": "Canada Water's Christmas Craft & Flea Market",
 "pc": "SE16 7LL",
 "ll": [
--0.046937,
-51.495399
+-0.047711,
+51.496318
 ],
-"hours": "Sat 12 and Sun 13 Dec 2026, from 11am; Sat 12 & Sun 13 Dec 2026 11am-4pm",
+"hours": "Sat 12 and Sun 13 Dec 2026, 11:00-16:00, free entry",
 "web": "https://www.eventbrite.co.uk/o/craft-and-flea-41980227863",
 "cats": [
-"makers"
+"makers",
+"christmas",
+"flea"
 ],
 "days": {},
 "weeks": null,
 "months": null,
 "sure": true,
 "src": "found",
-"source": "https://www.eventbrite.co.uk/o/craft-and-flea-41980227863",
+"source": "https://www.eventbrite.co.uk/e/canada-waters-christmas-craft-flea-market-tickets-2003502408637",
 "seen": "2026-12-13",
 "venue": "Corner Corner, Canada Water",
 "dates": {
@@ -8836,8 +8838,7 @@
 960
 ]
 },
-"approx": true,
-"checked": "2026-12-08"
+"checked": "2026-12-09"
 },
 {
 "id": "f303",

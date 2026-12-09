@@ -38,6 +38,7 @@ var onAll = [];            // markets on in the view, all London: [{ m, line }]
 var inView = [];           // of those, the ones on the map now, nearest first: [{ m, line, d }]
 var selId = null, detailsId = null, cardHidden = false;   // cardHidden: the phone's card is folded away to see the map
 var me = null, meMarker = null;
+var mode = 'map', listBack = false;   // mode: the map, or every market that's on as a list by date; listBack: details came from the list
 
 var $ = function(id) { return document.getElementById(id); };
 var isPhone = function() { return window.innerWidth <= 768; };
@@ -67,16 +68,22 @@ function viewName() {
   return pickDay === 1 ? 'Tomorrow' : DAYS_SHORT[d.dow] + ' ' + d.d + ' ' + MONTHS[d.mo - 1];
 }
 
+// The days in the view a market is on: [{ d, h }], soonest first (today's dropped once it's over in the 30 days).
+function onHits(m) {
+  if (!m.sure) return [];
+  var t = today(), hit = [];
+  windowDays().forEach(function(d) { var h = hoursOn(m, d); if (h) hit.push({ d: d, h: h }); });
+  if (view === 'month' && hit.length && hit[0].d.d === t.d && hit[0].d.mo === t.mo && hit[0].h.length && t.min >= hit[0].h[1]) hit.shift();
+  return hit;
+}
 // Whether a market is on in the view, and the line its card shows; null if not on.
-function onLine(m) {
+function onLine(m, hit) {
   if (view === 'now') {
     var st = marketStatus(m, new Date());
     return st.state === 'open' ? 'Open till ' + t12(st.close) : null;
   }
-  if (!m.sure) return null;
-  var t = today(), hit = [];
-  windowDays().forEach(function(d) { var h = hoursOn(m, d); if (h) hit.push({ d: d, h: h }); });
-  if (view === 'month' && hit.length && hit[0].d.d === t.d && hit[0].d.mo === t.mo && hit[0].h.length && t.min >= hit[0].h[1]) hit.shift();   // today's is over
+  var t = today();
+  hit = hit || onHits(m);
   if (!hit.length) return null;
   if (view === 'month') return monthLine(hit, t);
   if (view === 'weekend' && windowDays().length > 1) {
@@ -202,8 +209,8 @@ function recompute() {
   onAll = [];
   markets.forEach(function(m) {
     if (!matchesWhat(m)) return;
-    var line = onLine(m);
-    if (line) onAll.push({ m: m, line: line });
+    var hits = view === 'now' ? null : onHits(m), line = onLine(m, hits);
+    if (line) onAll.push({ m: m, line: line, hits: hits });
   });
   var s = map.getSource('m');
   if (s) s.setData(geojson());
@@ -218,12 +225,14 @@ function updateInView() {
   syncSel();
   renderTop();
   renderCard();
+  if (mode === 'list') renderList();
 }
 
 /* ===== TOP ===== */
 function renderTop() {
-  var n = inView.length, w = view === 'month' ? (isPhone() ? 'coming up' : 'coming up in 30 days') : view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
-  $('count').innerHTML = '<b>' + n + '</b> ' + w + (me ? ' near you' : '');
+  var n = mode === 'list' ? onAll.length : inView.length, w = mode === 'list' && view === 'month' && !isPhone() ? 'in the next 30 days' : view === 'month' ? (isPhone() ? 'coming up' : 'coming up in 30 days') : view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
+  $('count').innerHTML = '<b>' + n + '</b> ' + w + (mode === 'list' ? '' : me ? ' near you' : '');
+  Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
   $('when-label').textContent = isPhone() ? viewName() : 'Pick a day, type or find a market';
   var row = $('when-row');
   row.innerHTML = '';
@@ -247,8 +256,8 @@ function setView(v, day) { view = v; if (day) pickDay = day; recompute(); }
 /* ===== THE CARD ===== */
 function renderCard() {
   var card = $('card');
-  card.hidden = !!detailsId;
-  if (detailsId) { $('nearby').hidden = true; return; }
+  card.hidden = !!detailsId || mode === 'list';
+  if (detailsId || mode === 'list') { $('nearby').hidden = true; $('peek').hidden = true; return; }
   var i = inView.findIndex(function(r) { return r.m.id === selId; });
   var peek = $('peek');
   peek.hidden = true;
@@ -337,6 +346,71 @@ function fitAll() {
   map.fitBounds(b, { padding: isPhone() ? { top: 90, bottom: 260, left: 30, right: 30 } : { top: 60, bottom: 60, left: 60, right: 60 }, maxZoom: 14 });
 }
 
+/* ===== THE LIST: every market that's on, by date ===== */
+// A phone swaps the map for the list (a row opens the market on the map, Back comes back to the list);
+// a computer puts it in the column, beside the map, where a row hover marks its pin.
+function setMode(m) {
+  if (detailsId) { listBack = false; closeDetails(); }
+  mode = m;
+  document.body.setAttribute('data-mode', m);
+  if (m === 'list') { $('list').scrollTop = 0; $('side').scrollTop = 0; renderList(); }
+  renderTop();
+  renderCard();
+}
+function dayNum(d) { return d.y * 10000 + d.mo * 100 + d.d; }
+function listGroups() {
+  var t = today(), c = map.getCenter(), ref = me || [c.lng, c.lat];
+  var rows = onAll.map(function(r) { return { m: r.m, line: r.line, hits: r.hits, d: distM(ref, r.m.ll) }; });
+  if (view === 'now') return [{ head: null, title: 'Open now', rows: rows.sort(function(a, b) { return a.d - b.d; }) }];
+  var groups = {}, long = [];
+  rows.forEach(function(r) {
+    if (view === 'month' && r.hits.length > 4) { long.push(r); return; }   // a month-long market would fill every day
+    var k = dayNum(r.hits[0].d);
+    (groups[k] = groups[k] || { day: r.hits[0].d, rows: [] }).rows.push(r);
+  });
+  var out = Object.keys(groups).sort().map(function(k) {
+    var g = groups[k], d = g.day, isT = dayNum(d) === dayNum(t), isTm = dayNum(d) === dayNum(addDays(t, 1));
+    g.rows.sort(function(a, b) { return (a.hits[0].h[0] || 0) - (b.hits[0].h[0] || 0) || a.d - b.d; });
+    return { head: d, title: isT ? 'Today' : isTm ? 'Tomorrow' : DAYS_LONG[d.dow], rows: g.rows };
+  });
+  if (long.length) out.push({ head: null, title: 'On most days', sub: 'Christmas markets and longer runs', rows: long.sort(function(a, b) { return a.d - b.d; }) });
+  return out;
+}
+function renderList() {
+  var box = $('list'), groups = listGroups(), i = 0;
+  if (!onAll.length) {
+    box.innerHTML = '<div class="list-empty"><h2>Nothing ' + (view === 'now' ? 'open right now' : 'on then') + (what !== 'all' ? ' for this type' : '') + '</h2>' +
+      '<p>Try another day, or everything.</p><button class="btn btn--main" type="button" id="list-change">Change</button></div>';
+    $('list-change').onclick = openSheet;
+    return;
+  }
+  box.innerHTML = groups.map(function(g) {
+    var head = g.head
+      ? '<h3 class="lday"><span class="lday-n">' + g.head.d + '</span><span class="lday-w"><b>' + g.title + '</b>' + MONTHS[g.head.mo - 1] + '</span>' +
+        '<span class="lday-c">' + g.rows.length + '</span></h3>'
+      : '<h3 class="lday lday--word"><span class="lday-w"><b>' + g.title + '</b>' + (g.sub || '') + '</span><span class="lday-c">' + g.rows.length + '</span></h3>';
+    return '<section class="lgroup">' + head + '<ul>' + g.rows.map(function(r) {
+      var fair = marketType(r.m).type === 'occasional', h = r.hits && r.hits[0].h;
+      var time = view === 'now' ? r.line.replace('Open ', '') : h && h.length ? t12(h[0]) : '';
+      var more = r.hits && r.hits.length > 1 && g.head ? (r.hits.length === 2 ? '+ ' + DAYS_SHORT[r.hits[1].d.dow] + ' ' + r.hits[1].d.d : '+ ' + (r.hits.length - 1) + ' more days') : '';
+      var sub = [r.m.venue || (r.m.pc || '').split(' ')[0], kinds(r.m)].filter(Boolean).join(' · ');
+      return '<li style="--i:' + Math.min(i++, 14) + '"><button type="button" class="lrow' + (r.m.id === selId ? ' is-sel' : '') + '" data-id="' + esc(r.m.id) + '">' +
+        '<span class="lrow-t">' + (time ? esc(time) + (h && h.length && view !== 'now' ? '<small>' + esc('to ' + t12(h[1])) + '</small>' : '') : '<small>Times not listed</small>') + '</span>' +
+        '<span class="lrow-b"><b' + (fair ? ' class="fair"' : '') + '>' + esc(r.m.name) + '</b><span>' + esc(sub) + '</span>' +
+          (g.head ? '' : '<em>' + esc(r.line) + '</em>') + (more ? '<em>' + esc(more) + '</em>' : '') + '</span>' +
+        '<span class="lrow-d">' + esc(away(r.m)) + '</span></button></li>';
+    }).join('') + '</ul></section>';
+  }).join('') + '<p class="source list-foot">Dates change: check the website before a special trip.</p>';
+  Array.prototype.forEach.call(box.querySelectorAll('.lrow'), function(b) {
+    var id = b.getAttribute('data-id');
+    b.onclick = function() {
+      if (isPhone()) { listBack = true; setMode('map'); }
+      openDetails(id, true);
+    };
+    b.onmouseenter = function() { if (!isPhone()) { selId = id; syncSel(); } };
+  });
+}
+
 /* ===== THE SHEET: when, what, find ===== */
 function openSheet() {
   renderSheet();
@@ -412,6 +486,7 @@ function closeDetails() {
   $('details').hidden = true;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   updateInView();
+  if (listBack) { listBack = false; setMode('list'); }
 }
 function renderDetails() {
   var m = byId[detailsId], now = new Date(), st = marketStatus(m, now), t = today(), k = kicker(m);
@@ -435,7 +510,7 @@ function renderDetails() {
     .filter(function(r) { return r.d < 2500; }).sort(function(a, b) { return a.d - b.d; }).slice(0, 3);
   var lat = m.ll[1], lng = m.ll[0], nm = encodeURIComponent(m.name);
   $('details-panel').innerHTML =
-    '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back to the map</button>' +
+    '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>' + (listBack || mode === 'list' ? 'Back to the list' : 'Back to the map') + '</button>' +
     '<p class="kicker' + (k.fair ? ' kicker--fair' : '') + '">' + esc(k.text) + '</p>' +
     '<h2>' + esc(m.name) + '</h2>' +
     '<p class="where">' + esc([m.venue, m.pc, me ? away(m) : ''].filter(Boolean).join(' · ')) + '</p>' +
@@ -493,6 +568,7 @@ function locate() {
 
 /* ===== START ===== */
 $('when-btn').onclick = openSheet;
+Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function(b) { b.onclick = function() { setMode(b.getAttribute('data-mode')); }; });
 $('sheet-scrim').onclick = closeSheet;
 $('show-btn').onclick = function() { closeSheet(); if (!inView.length && onAll.length) fitAll(); };
 $('q').addEventListener('input', function() { find(this.value); });

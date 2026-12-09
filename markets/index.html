@@ -16,7 +16,7 @@ window.__markets = fetch('/data/markets.json?v=__DATA_VERSION__');
 <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css">
 <link rel="stylesheet" href="style.css?v=__APP_VERSION__">
 </head>
-<body>
+<body data-mode="map">
 <div id="map"></div>
 
 <!-- Phone: one pill on the map. Computer: the head of the side column. -->
@@ -24,6 +24,10 @@ window.__markets = fetch('/data/markets.json?v=__DATA_VERSION__');
   <span class="awning-mark" aria-hidden="true"></span>
   <span class="brand">LDN Markets</span>
   <h1 id="count" class="count" aria-live="polite">Loading markets…</h1>
+  <div class="modes" id="modes" role="group" aria-label="Show as">
+    <button type="button" data-mode="map" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span></button>
+    <button type="button" data-mode="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>List</span></button>
+  </div>
   <button id="when-btn" class="when-btn" type="button" aria-haspopup="dialog">
     <span id="when-label">Next 30 days</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -35,6 +39,7 @@ window.__markets = fetch('/data/markets.json?v=__DATA_VERSION__');
   <article id="card" class="card" hidden></article>
   <button id="peek" class="peek" type="button" hidden aria-label="Show the card"></button>
   <section id="nearby" class="nearby" hidden></section>
+  <section id="list" class="list" aria-label="Markets by date"></section>
 </aside>
 
 <button id="locate" class="fab" type="button" aria-label="Markets near me">

@@ -132,3 +132,10 @@ test('regular and occasional markets; the map holds only fairs and pop-ups', () 
     assert.ok(!m.cats.some(c => c === 'farmers' || c === 'carboot'), m.name + ': no farmers\' markets or car boots');
   }
 });
+
+test('app.js never redefines a function from markets-rules.js (both are plain scripts sharing one global scope)', () => {
+  const fs = require('fs'), path = require('path'), dir = path.dirname(new URL(import.meta.url).pathname);
+  const names = (f) => new Set([...fs.readFileSync(path.join(dir, '..', f), 'utf8').matchAll(/^function (\w+)/gm)].map((m) => m[1]));
+  const rules = names('markets-rules.js'), clash = [...names('app.js')].filter((n) => rules.has(n));
+  assert.deepEqual(clash, []);
+});

@@ -16,7 +16,12 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
   else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
   selected pin opens details. On a phone the card folds away (its chevron or a swipe down: `cardHidden`) into the
-  `#peek` tab; the tab or a pin tap brings it back. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
+  `#peek` tab; the tab or a pin tap brings it back. **Map or list** (`mode`, `setMode()`, `#modes` in the top; `body[data-mode]`): the list (`renderList()`,
+  `listGroups()`) is every market on in the view across London, under a heading per day (by its first date in the view;
+  a market on more than 4 days of the 30 goes under "On most days"), by start time then distance. On a phone it takes the
+  screen and a row opens the market on the map (`listBack`: Back returns to the list); on a computer it fills the column
+  and a row hover marks its pin. app.js and markets-rules.js share one global scope: a test fails if app.js
+  redefines one of its functions. One control: the sheet (`openSheet()`: find, when, day, what). Details: `openDetails()`
   (a sheet over the map on a phone, the left column on a computer). A computer also gets a floating column (count,
   the three time buttons, the card, the nearby list) and map padding on the left so "nearest" is what you see.
   Rules from the canvas: never more than ~10 named pins; one control on the map; tomato means on; fairs & pop-ups
