@@ -6,10 +6,20 @@ const require = createRequire(import.meta.url);
 const R = require('../markets-rules.js');
 const data = JSON.parse(readFileSync(new URL('../data/markets.json', import.meta.url)));
 const byName = n => data.markets.find(m => m.name === n);
+// The opening rules, tested on fixed examples (the council street markets they came from are no longer in the data).
+const FIX = {
+  'Columbia Road Flower Market': { days: { 0: [480, 900] }, weeks: null, months: null, sure: true },
+  'Kew Village Market': { days: { 0: [600, 840] }, weeks: [1], months: null, sure: true },              // 1st Sun 10-2
+  'New Street Square Market': { days: { 3: [660, 900] }, weeks: [-1], months: null, sure: true },        // last Wed
+  'Guildhall Yard Good Food Market': { days: { 4: [660, 900] }, weeks: [-2], months: null, sure: true }, // 2nd to last Thu
+  'Hackney Downs Night Market': { days: { 5: [1080, 1380] }, weeks: [2], months: [4, 5, 6, 7, 8, 9], sure: true },
+  'Hackney Record Fair': { days: {}, weeks: null, months: null, sure: false },                            // "See Website"
+};
+const fx = n => ({ name: n, ...FIX[n] });
 const at = s => new Date(s);   // ISO with offset
 
 test('Columbia Road: Sundays 8am to 3pm', () => {
-  const m = byName('Columbia Road Flower Market');
+  const m = fx('Columbia Road Flower Market');
   assert.equal(R.marketStatus(m, at('2026-12-06T09:00:00Z')).state, 'open');          // Sun 9am GMT
   assert.equal(R.statusLine(R.marketStatus(m, at('2026-12-06T09:00:00Z'))), 'Open until 3pm');
   assert.equal(R.marketStatus(m, at('2026-12-06T07:00:00Z')).state, 'later');
@@ -20,25 +30,25 @@ test('Columbia Road: Sundays 8am to 3pm', () => {
 });
 
 test('London summer time: 8am BST is 7am UTC', () => {
-  const m = byName('Columbia Road Flower Market');
+  const m = fx('Columbia Road Flower Market');
   assert.equal(R.marketStatus(m, at('2026-06-07T07:30:00Z')).state, 'open');            // Sun 8:30am BST
 });
 
 test('monthly: 1st Sunday, last Wednesday, 2nd to last Thursday', () => {
-  const kew = byName('Kew Village Market');                                              // 1st Sun 10-2
+  const kew = fx('Kew Village Market');                                              // 1st Sun 10-2
   assert.equal(R.marketStatus(kew, at('2026-12-06T11:00:00Z')).state, 'open');          // 6 Dec, 1st Sun
   assert.equal(R.marketStatus(kew, at('2026-12-13T11:00:00Z')).state, 'closed');
   assert.equal(R.statusLine(R.marketStatus(kew, at('2026-12-13T11:00:00Z'))), 'Next on Sun 3 Jan');
-  const nss = byName('New Street Square Market');                                        // last Wed
+  const nss = fx('New Street Square Market');                                        // last Wed
   assert.equal(R.marketStatus(nss, at('2026-12-30T12:00:00Z')).state, 'open');
   assert.equal(R.marketStatus(nss, at('2026-12-23T12:00:00Z')).state, 'closed');
-  const gy = byName('Guildhall Yard Good Food Market');                                  // 2nd to last Thu
+  const gy = fx('Guildhall Yard Good Food Market');                                  // 2nd to last Thu
   assert.equal(R.marketStatus(gy, at('2026-12-24T12:00:00Z')).state, 'open');           // Thursdays: 3,10,17,24,31
   assert.equal(R.marketStatus(gy, at('2026-12-17T12:00:00Z')).state, 'closed');
 });
 
 test('season: Hackney Downs Night Market runs Apr to Sep only', () => {
-  const m = byName('Hackney Downs Night Market');
+  const m = fx('Hackney Downs Night Market');
   assert.equal(R.marketStatus(m, at('2026-06-12T19:00:00Z')).state, 'open');            // 2nd Fri of June, 8pm BST
   const st = R.marketStatus(m, at('2026-12-11T19:00:00Z'));
   assert.equal(st.state, 'closed');
@@ -46,15 +56,15 @@ test('season: Hackney Downs Night Market runs Apr to Sep only', () => {
 });
 
 test('unclear hours are never guessed', () => {
-  for (const n of ['Hackney Record Fair', 'Canopy Market', "Wallington Farmers' Market", 'Atwell Road Market']) {
-    const m = byName(n);
+  for (const m of [fx('Hackney Record Fair')].concat(data.markets.filter(x => !x.sure))) {
+    const n = m.name;
     assert.equal(m.sure, false, n);
     assert.equal(R.marketStatus(m, at('2026-12-06T12:00:00Z')).state, 'unknown', n);
   }
 });
 
 test('data: every market has a name, a London position and, when sure, some hours', () => {
-  assert.ok(data.markets.length >= 250);
+  assert.ok(data.markets.length >= 200);
   for (const m of data.markets) {
     assert.ok(m.name, 'name');
     assert.ok(m.ll[0] > -0.6 && m.ll[0] < 0.4 && m.ll[1] > 51.2 && m.ll[1] < 51.75, m.name + ' in London');
@@ -109,15 +119,23 @@ test('data: ids are unique strings, every found market has a source', () => {
   }
 });
 
-test('regular and occasional markets', () => {
+test('regular and occasional markets; the map holds only fairs and pop-ups', () => {
+  assert.deepEqual(R.marketType(fx('Columbia Road Flower Market')), { type: 'regular', label: 'Weekly market' });
+  assert.deepEqual(R.marketType(fx('Kew Village Market')), { type: 'occasional', label: 'Monthly market' });
+  assert.equal(R.marketType(fx('Hackney Record Fair')).type, 'regular');      // a street market, hours unclear
   const t = n => R.marketType(byName(n));
-  assert.deepEqual(t('Columbia Road Flower Market'), { type: 'regular', label: 'Weekly market' });
-  assert.equal(t('Borough Market').type, 'regular');
-  assert.deepEqual(t('Kew Village Market'), { type: 'occasional', label: 'Monthly market' });            // 1st Sunday
   assert.deepEqual(t("Crafty Fox Market, King's Cross"), { type: 'occasional', label: 'Fair · on set dates' });
   assert.deepEqual(t('Southbank Centre Winter Market'), { type: 'occasional', label: 'Seasonal market' });
-  assert.equal(t('Hackney Record Fair').type, 'regular');      // council list, hours unclear
-  const counts = { regular: 0, occasional: 0 };
-  for (const m of data.markets) counts[R.marketType(m).type]++;
-  assert.ok(counts.regular > 200 && counts.occasional > 150, JSON.stringify(counts));
+  for (const m of data.markets) {
+    assert.equal(R.marketType(m).type, 'occasional', m.name + ' is a weekly market');
+    assert.equal(m.src, 'found', m.name);
+    assert.ok(!m.cats.some(c => c === 'farmers' || c === 'carboot'), m.name + ': no farmers\' markets or car boots');
+  }
+});
+
+test('app.js never redefines a function from markets-rules.js (both are plain scripts sharing one global scope)', () => {
+  const fs = require('fs'), path = require('path'), dir = path.dirname(new URL(import.meta.url).pathname);
+  const names = (f) => new Set([...fs.readFileSync(path.join(dir, '..', f), 'utf8').matchAll(/^function (\w+)/gm)].map((m) => m[1]));
+  const rules = names('markets-rules.js'), clash = [...names('app.js')].filter((n) => rules.has(n));
+  assert.deepEqual(clash, []);
 });

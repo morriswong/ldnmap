@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build data/markets.json from the Greater London Authority's street markets layer.
+"""Build data/markets.json: the fairs and pop-ups in data/found.json (the map shows only those).
+
+The Greater London Authority's street markets layer can still be merged in with --with-gla (the
+map used it until 2026-12-08; the user wants only independent fairs and pop-ups, not council markets).
 
 Source: the ArcGIS layer behind City Hall's map at https://maps.london.gov.uk/street-markets/
 (one point per market, with day-by-day opening times, categories and a website).
@@ -16,8 +19,8 @@ website, its categories and a schedule:
   sure    false when the hours can't be read ("See website", "every 2nd Saturday", "Monthly");
           the app then says "Check the website" and never guesses
 
-Run: python3 tools/build_markets.py            (fetches the layer)
-     python3 tools/build_markets.py FILE.geojson (uses a saved copy)
+Run: python3 tools/build_markets.py                       (found.json only)
+     python3 tools/build_markets.py --with-gla [FILE.geojson] (also the council layer, fetched or a saved copy)
 """
 import json, re, sys, urllib.request, datetime, os
 
@@ -116,12 +119,15 @@ def build(src):
 
 
 if __name__ == '__main__':
-    src = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else fetch()
-    markets, skipped = build(src)
+    args = sys.argv[1:]
+    markets, skipped = [], []
+    if '--with-gla' in args:
+        args.remove('--with-gla')
+        markets, skipped = build(json.load(open(args[0])) if args else fetch())
     found = json.load(open(FOUND))['markets'] if os.path.exists(FOUND) else []
     markets = sorted(markets + found, key=lambda m: m['name'].lower())
     with open(OUT, 'w') as fh:
-        json.dump({'source': 'Greater London Authority, London street markets', 'url': 'https://maps.london.gov.uk/street-markets/',
+        json.dump({'source': 'LDN Markets: independent fairs and pop-ups found by web research (see each source)',
                    'built': datetime.date.today().isoformat(), 'markets': markets}, fh, separators=(',', ':'), ensure_ascii=False)
     print(f'{len(markets)} markets written ({len(found)} from found.json), {sum(1 for m in markets if not m["sure"])} with hours to check, '
           f'{sum(1 for m in markets if m["weeks"])} monthly, {len(skipped)} skipped')

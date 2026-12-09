@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repo holds several maps of London, each its own Cloudflare Pages site with its own deploy:
 
 - **FreePark LDN** (parking, the Congestion Charge, travel times, fuel prices; it grew out of the original ldnmap travel-time map): the repo root. Everything below this section is about it. Deploy `deploy.yml` → `freeparkldn.pages.dev`.
-- **LDN Markets** (London's street markets, coloured by whether they're open): `markets/`, with its own notes in `markets/CLAUDE.md`. Deploy `deploy-markets.yml` → `ldnmarkets.pages.dev`, only for changes under `markets/`.
+- **LDN Markets** (London's independent fairs and pop-up markets: what's on now, today, this weekend): `markets/`, with its own notes in `markets/CLAUDE.md`. Deploy `deploy-markets.yml` → `ldnmarkets.pages.dev`, only for changes under `markets/`.
 
 A new map goes in its own folder with its own workflow (copy `deploy-markets.yml`: its own `paths`, Pages project and `paths-ignore` entry in `deploy.yml`), and shares the repo's secrets (`MAPBOX_TOKEN`, `CLOUDFLARE_API_TOKEN`). Root `npm test` runs every map's tests. The dev-first rule below applies to every map.
 
