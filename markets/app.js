@@ -11,6 +11,7 @@ var WHAT = [
   { id: 'all', label: 'Everything' },
   { id: 'food', label: 'Food', any: ['streetfood', 'produce', 'farmers', 'specialty'] },
   { id: 'makers', label: 'Makers & gifts', any: ['makers', 'fashion', 'jewellery', 'fabric', 'christmas'] },
+  { id: 'christmas', label: 'Christmas', any: ['christmas'] },
   { id: 'vintage', label: 'Vintage & books', any: ['vintage', 'antiques', 'flea', 'books', 'music', 'records'] },
   { id: 'plants', label: 'Plants', any: ['plants'] },
   { id: 'cultural', label: 'Cultural fairs', any: ['cultural'] },
@@ -32,13 +33,13 @@ var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday
 var DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 var markets = [], byId = {};
-var view = 'month', pickDay = 1, what = 'all';   // fairs are on a few days a year: the map opens on the next 30 days
+var view = 'weekend', pickDay = 1, what = 'all';   // Discover opens on this weekend, when most fairs are on
 var MONTH_DAYS = 30;
 var onAll = [];            // markets on in the view, all London: [{ m, line }]
 var inView = [];           // of those, the ones on the map now, nearest first: [{ m, line, d }]
 var selId = null, detailsId = null, cardHidden = false;   // cardHidden: the phone's card is folded away to see the map
 var me = null, meMarker = null;
-var mode = 'map', listBack = false;   // mode: the map, or every market that's on as a list by date; listBack: details came from the list
+var mode = 'discover', listBack = false;   // mode: the Discover tab (what's on, by day) or the map; listBack: details came from Discover
 
 var $ = function(id) { return document.getElementById(id); };
 var isPhone = function() { return window.innerWidth <= 768; };
@@ -225,14 +226,14 @@ function updateInView() {
   syncSel();
   renderTop();
   renderCard();
-  if (mode === 'list') renderList();
+  if (mode === 'discover') renderList();
 }
 
 /* ===== TOP ===== */
 function renderTop() {
-  var n = mode === 'list' ? onAll.length : inView.length, w = mode === 'list' && view === 'month' && !isPhone() ? 'in the next 30 days' : view === 'month' ? (isPhone() ? 'coming up' : 'coming up in 30 days') : view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
-  $('count').innerHTML = '<b>' + n + '</b> ' + w + (mode === 'list' ? '' : me ? ' near you' : '');
-  Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
+  var n = mode === 'discover' ? onAll.length : inView.length, w = mode === 'discover' && view === 'month' && !isPhone() ? 'in the next 30 days' : view === 'month' ? (isPhone() ? 'coming up' : 'coming up in 30 days') : view === 'now' ? 'open now' : view === 'today' ? 'on today' : view === 'weekend' ? 'on this weekend' : 'on ' + viewName();
+  $('count').innerHTML = '<b>' + n + '</b> ' + w + (mode === 'discover' ? '' : me ? ' near you' : '');
+  Array.prototype.forEach.call(document.querySelectorAll('#modes button, #tabs button'), function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
   $('when-label').textContent = isPhone() ? viewName() : 'Pick a day, type or find a market';
   var row = $('when-row');
   row.innerHTML = '';
@@ -256,8 +257,8 @@ function setView(v, day) { view = v; if (day) pickDay = day; recompute(); }
 /* ===== THE CARD ===== */
 function renderCard() {
   var card = $('card');
-  card.hidden = !!detailsId || mode === 'list';
-  if (detailsId || mode === 'list') { $('nearby').hidden = true; $('peek').hidden = true; return; }
+  card.hidden = !!detailsId || mode === 'discover';
+  if (detailsId || mode === 'discover') { $('nearby').hidden = true; $('peek').hidden = true; return; }
   var i = inView.findIndex(function(r) { return r.m.id === selId; });
   var peek = $('peek');
   peek.hidden = true;
@@ -346,14 +347,15 @@ function fitAll() {
   map.fitBounds(b, { padding: isPhone() ? { top: 90, bottom: 260, left: 30, right: 30 } : { top: 60, bottom: 60, left: 60, right: 60 }, maxZoom: 14 });
 }
 
-/* ===== THE LIST: every market that's on, by date ===== */
-// A phone swaps the map for the list (a row opens the market on the map, Back comes back to the list);
-// a computer puts it in the column, beside the map, where a row hover marks its pin.
+/* ===== DISCOVER: what's on, by day ===== */
+// The opening tab: the days (a strip of the next two weeks, bars as tall as the day is busy), the kinds, one fair
+// to start with, then every market on in the view under a heading per day. A phone swaps the map for it (a row
+// opens the market on the map, Back comes back); a computer puts it in the column, where a row hover marks its pin.
 function setMode(m) {
   if (detailsId) { listBack = false; closeDetails(); }
   mode = m;
   document.body.setAttribute('data-mode', m);
-  if (m === 'list') { $('list').scrollTop = 0; $('side').scrollTop = 0; renderList(); }
+  if (m === 'discover') { $('list').scrollTop = 0; $('side').scrollTop = 0; renderList(); }
   renderTop();
   renderCard();
 }
@@ -376,15 +378,91 @@ function listGroups() {
   if (long.length) out.push({ head: null, title: 'On most days', sub: 'Christmas markets and longer runs', rows: long.sort(function(a, b) { return a.d - b.d; }) });
   return out;
 }
-function renderList() {
-  var box = $('list'), groups = listGroups(), i = 0;
-  if (!onAll.length) {
-    box.innerHTML = '<div class="list-empty"><h2>Nothing ' + (view === 'now' ? 'open right now' : 'on then') + (what !== 'all' ? ' for this type' : '') + '</h2>' +
-      '<p>Try another day, or everything.</p><button class="btn btn--main" type="button" id="list-change">Change</button></div>';
-    $('list-change').onclick = openSheet;
-    return;
+var STRIP_DAYS = 14;
+var TILE_LOOK = ['tile--on', 'tile--ink', 'tile--sand', 'tile--plate'];
+function dd(d) { return DAYS_SHORT[d.dow] + ' ' + d.d + ' ' + MONTHS[d.mo - 1]; }
+// Whether a market is on in the view, whatever the kind filter: what the kind tiles count.
+function onInView(m) {
+  if (view === 'now') return marketStatus(m, new Date()).state === 'open';
+  return onHits(m).length > 0;
+}
+function discoverHead() {
+  var t = today(), w = windowDays(), kick, title;
+  if (view === 'now') { kick = 'Right now'; title = 'Open now'; }
+  else if (view === 'month') { kick = 'Next 30 days'; title = w[0].d + ' ' + MONTHS[w[0].mo - 1] + ' – ' + w[w.length - 1].d + ' ' + MONTHS[w[w.length - 1].mo - 1]; }
+  else if (view === 'weekend') { kick = 'This weekend'; title = w.length > 1 ? DAYS_SHORT[w[0].dow] + ' ' + w[0].d + ' & ' + DAYS_SHORT[w[1].dow] + ' ' + w[1].d + ' ' + MONTHS[w[1].mo - 1] : dd(w[0]); }
+  else { kick = view === 'today' ? 'Today' : pickDay === 1 ? 'Tomorrow' : DAYS_LONG[w[0].dow]; title = dd(w[0]); }
+  var n = onAll.length, kindName = what === 'all' ? '' : WHAT.filter(function(x) { return x.id === what; })[0].label;
+  var sub = n ? n + (n === 1 ? ' fair or pop-up' : ' fairs and pop-ups') : 'Nothing on';
+  if (kindName) sub += ' · ' + kindName;
+
+  // The strip: today and the next 13 days, each bar as tall as the day is busy (for the kind chosen).
+  var counts = [], inWin = {};
+  if (view !== 'now') w.forEach(function(d) { inWin[dayNum(d)] = 1; });
+  for (var i = 0; i < STRIP_DAYS; i++) {
+    var d = addDays(t, i), c = 0;
+    markets.forEach(function(m) { if (m.sure && matchesWhat(m) && hoursOn(m, d)) c++; });
+    counts.push({ d: d, c: c, i: i });
   }
-  box.innerHTML = groups.map(function(g) {
+  var max = Math.max.apply(null, counts.map(function(x) { return x.c; }).concat([1]));
+  var single = view === 'today' || view === 'day';
+  var strip = counts.map(function(x) {
+    var on = single && (view === 'today' ? x.i === 0 : x.i === pickDay), lit = inWin[dayNum(x.d)];
+    var h = x.c ? Math.max(5, Math.round(x.c / max * 54)) : 3;
+    return '<button type="button" class="sday' + (lit ? ' is-in' : '') + (x.c ? '' : ' is-none') + '" data-day="' + x.i + '" aria-pressed="' + on + '" aria-label="' +
+      esc((x.i === 0 ? 'Today, ' : x.i === 1 ? 'Tomorrow, ' : '') + DAYS_LONG[x.d.dow] + ' ' + x.d.d + ' ' + MONTHS[x.d.mo - 1] + ': ' + x.c + (x.c === 1 ? ' market' : ' markets')) + '">' +
+      '<span class="sday-bar" style="height:' + h + 'px"></span><span class="sday-w">' + (x.i === 0 ? 'Today' : DAYS_SHORT[x.d.dow]) + '</span><b>' + x.d.d + '</b></button>';
+  }).join('');
+  var whens = [['weekend', 'This weekend'], ['month', 'Next 30 days'], ['now', 'Open now']].map(function(o) {
+    return '<button type="button" class="dwhen" data-v="' + o[0] + '" aria-pressed="' + (view === o[0]) + '">' + o[1] + '</button>';
+  }).join('');
+
+  // The kinds: how many of each are on in the view; a tap filters Discover and the map alike.
+  var kc = {};
+  markets.forEach(function(m) {
+    if (!m.sure && view !== 'now') return;
+    if (!onInView(m)) return;
+    WHAT.forEach(function(k) { if (k.any && k.any.some(function(c) { return m.cats.indexOf(c) >= 0; })) kc[k.id] = (kc[k.id] || 0) + 1; });
+  });
+  var tiles = WHAT.filter(function(k) { return k.id !== 'all' && (kc[k.id] || what === k.id); })
+    .sort(function(a, b) { return (kc[b.id] || 0) - (kc[a.id] || 0); })
+    .map(function(k, j) {
+      return '<button type="button" class="tile ' + TILE_LOOK[j % TILE_LOOK.length] + '" data-w="' + k.id + '" aria-pressed="' + (what === k.id) + '">' +
+        '<b>' + (kc[k.id] || 0) + '</b><span>' + esc(k.label) + '</span></button>';
+    }).join('');
+
+  // One to start with: the nearest to you, else the first to open, out of the true pop-ups (on 4 days or fewer) if any.
+  var pick = null;
+  if (onAll.length && view !== 'now') {
+    var ref = me || START.center, rare = onAll.filter(function(r) { return Object.keys(r.m.dates || {}).length <= 4; });
+    pick = (rare.length ? rare : onAll).slice().sort(function(a, b) {
+      if (me) return distM(ref, a.m.ll) - distM(ref, b.m.ll);
+      return dayNum(a.hits[0].d) - dayNum(b.hits[0].d) || (b.hits[0].h.length ? 1 : 0) - (a.hits[0].h.length ? 1 : 0) ||
+        (a.hits[0].h[0] || 0) - (b.hits[0].h[0] || 0) || distM(ref, a.m.ll) - distM(ref, b.m.ll);
+    })[0];
+  }
+  var pickHtml = pick ? '<article class="dpick"><span class="dpick-awning" aria-hidden="true"></span>' +
+    '<p class="kicker">' + (me ? 'Nearest to you' : 'First to open') + '</p>' +
+    '<h3><button type="button" class="dpick-name" data-id="' + esc(pick.m.id) + '">' + esc(pick.m.name) + '</button></h3>' +
+    '<p class="dpick-line">' + esc(pick.line) + '</p>' +
+    '<p class="dpick-meta">' + esc([pick.m.venue || (pick.m.pc || '').split(' ')[0], kinds(pick.m)].filter(Boolean).join(' · ')) + '</p>' +
+    '<button type="button" class="dpick-map" data-id="' + esc(pick.m.id) + '">On the map →</button></article>' : '';
+
+  return '<div class="dhead"><span class="awning-mark" aria-hidden="true"></span><span class="dbrand">LDN Markets</span>' +
+      '<button type="button" class="dfind" id="dfind" aria-label="Find a market or postcode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>' +
+    '<p class="dkick">' + esc(kick) + '</p><h2 class="dtitle">' + esc(title) + '</h2><p class="dsub">' + esc(sub) + '</p>' +
+    '<div class="dwhens">' + whens + '</div>' +
+    '<div class="strip" role="group" aria-label="Pick a day">' + strip + '</div>' +
+    pickHtml +
+    (tiles ? '<p class="dlabel">By kind' + (what !== 'all' ? ' <button type="button" class="dclear" data-w="all">Show every kind</button>' : '') + '</p><div class="tiles">' + tiles + '</div>' : '');
+}
+function renderList() {
+  var box = $('list'), groups = listGroups(), i = 0, keepX = box.querySelector('.strip') ? box.querySelector('.strip').scrollLeft : null;
+  var head = discoverHead();
+  if (!onAll.length) {
+    box.innerHTML = head + '<div class="list-empty"><h2>Nothing ' + (view === 'now' ? 'open right now' : 'on then') + (what !== 'all' ? ' of this kind' : '') + '</h2>' +
+      '<p>' + (view === 'now' ? 'Most fairs are on at weekends.' : 'Pick another day above, or every kind.') + '</p></div>';
+  } else box.innerHTML = head + groups.map(function(g) {
     var head = g.head
       ? '<h3 class="lday"><span class="lday-n">' + g.head.d + '</span><span class="lday-w"><b>' + g.title + '</b>' + MONTHS[g.head.mo - 1] + '</span>' +
         '<span class="lday-c">' + g.rows.length + '</span></h3>'
@@ -395,12 +473,14 @@ function renderList() {
       var more = r.hits && r.hits.length > 1 && g.head ? (r.hits.length === 2 ? '+ ' + DAYS_SHORT[r.hits[1].d.dow] + ' ' + r.hits[1].d.d : '+ ' + (r.hits.length - 1) + ' more days') : '';
       var sub = [r.m.venue || (r.m.pc || '').split(' ')[0], kinds(r.m)].filter(Boolean).join(' · ');
       return '<li style="--i:' + Math.min(i++, 14) + '"><button type="button" class="lrow' + (r.m.id === selId ? ' is-sel' : '') + '" data-id="' + esc(r.m.id) + '">' +
-        '<span class="lrow-t">' + (time ? esc(time) + (h && h.length && view !== 'now' ? '<small>' + esc('to ' + t12(h[1])) + '</small>' : '') : '<small>Times not listed</small>') + '</span>' +
+        '<span class="lrow-t">' + (time ? esc(time) + (h && h.length && view !== 'now' ? '<small>' + esc('to ' + t12(h[1])) + '</small>' : '') : '<small class="tnl">Times not listed</small>') + '</span>' +
         '<span class="lrow-b"><b' + (fair ? ' class="fair"' : '') + '>' + esc(r.m.name) + '</b><span>' + esc(sub) + '</span>' +
           (g.head ? '' : '<em>' + esc(r.line) + '</em>') + (more ? '<em>' + esc(more) + '</em>' : '') + '</span>' +
         '<span class="lrow-d">' + esc(away(r.m)) + '</span></button></li>';
     }).join('') + '</ul></section>';
   }).join('') + '<p class="source list-foot">Dates change: check the website before a special trip.</p>';
+  if (keepX != null) box.querySelector('.strip').scrollLeft = keepX;
+  wireDiscover(box);
   Array.prototype.forEach.call(box.querySelectorAll('.lrow'), function(b) {
     var id = b.getAttribute('data-id');
     b.onclick = function() {
@@ -408,6 +488,27 @@ function renderList() {
       openDetails(id, true);
     };
     b.onmouseenter = function() { if (!isPhone()) { selId = id; syncSel(); } };
+  });
+}
+
+function openFromDiscover(id) {
+  if (isPhone()) { listBack = true; setMode('map'); }
+  openDetails(id, true);
+}
+function wireDiscover(box) {
+  $('dfind').onclick = function() { openSheet(); setTimeout(function() { $('q').focus(); }, 50); };
+  var all = function(sel, fn) { Array.prototype.forEach.call(box.querySelectorAll(sel), function(b) { b.onclick = function() { fn(b); }; }); };
+  var strip = box.querySelector('.strip');
+  strip.onwheel = function(e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); } };
+  all('.dwhen', function(b) { setView(b.getAttribute('data-v')); });
+  all('.sday', function(b) { var i = +b.getAttribute('data-day'); if (i === 0) setView('today'); else setView('day', i); });
+  all('.tile, .dclear', function(b) { var w = b.getAttribute('data-w'); what = what === w ? 'all' : w; recompute(); });
+  all('.dpick-name', function(b) { openFromDiscover(b.getAttribute('data-id')); });
+  all('.dpick-map', function(b) {
+    var id = b.getAttribute('data-id'), m = byId[id];
+    setMode('map');
+    map.easeTo({ center: m.ll, zoom: Math.max(map.getZoom(), 14.5) });
+    select(id);
   });
 }
 
@@ -486,7 +587,7 @@ function closeDetails() {
   $('details').hidden = true;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   updateInView();
-  if (listBack) { listBack = false; setMode('list'); }
+  if (listBack) { listBack = false; setMode('discover'); }
 }
 function renderDetails() {
   var m = byId[detailsId], now = new Date(), st = marketStatus(m, now), t = today(), k = kicker(m);
@@ -510,7 +611,7 @@ function renderDetails() {
     .filter(function(r) { return r.d < 2500; }).sort(function(a, b) { return a.d - b.d; }).slice(0, 3);
   var lat = m.ll[1], lng = m.ll[0], nm = encodeURIComponent(m.name);
   $('details-panel').innerHTML =
-    '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>' + (listBack || mode === 'list' ? 'Back to the list' : 'Back to the map') + '</button>' +
+    '<button type="button" class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>' + (listBack || mode === 'discover' ? 'Back to Discover' : 'Back to the map') + '</button>' +
     '<p class="kicker' + (k.fair ? ' kicker--fair' : '') + '">' + esc(k.text) + '</p>' +
     '<h2>' + esc(m.name) + '</h2>' +
     '<p class="where">' + esc([m.venue, m.pc, me ? away(m) : ''].filter(Boolean).join(' · ')) + '</p>' +
@@ -568,7 +669,7 @@ function locate() {
 
 /* ===== START ===== */
 $('when-btn').onclick = openSheet;
-Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function(b) { b.onclick = function() { setMode(b.getAttribute('data-mode')); }; });
+Array.prototype.forEach.call(document.querySelectorAll('#modes button, #tabs button'), function(b) { b.onclick = function() { setMode(b.getAttribute('data-mode')); }; });
 $('sheet-scrim').onclick = closeSheet;
 $('show-btn').onclick = function() { closeSheet(); if (!inView.length && onAll.length) fitAll(); };
 $('q').addEventListener('input', function() { find(this.value); });
@@ -589,7 +690,7 @@ setInterval(function() { recompute(); if (detailsId) renderDetails(); }, 60000);
   var go = function() {
     recompute();
     var h = location.hash.match(/^#m=(\w+)/);
-    if (h && byId[h[1]]) openDetails(h[1], true);
+    if (h && byId[h[1]]) { if (isPhone()) { listBack = true; setMode('map'); } openDetails(h[1], true); }
   };
   go();
 }).catch(function() { $('count').textContent = 'Couldn’t load the markets'; });

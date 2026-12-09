@@ -16,7 +16,7 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
   the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
   else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
   selected pin opens details. On a phone the card folds away (its chevron or a swipe down: `cardHidden`) into the
-  `#peek` tab; the tab or a pin tap brings it back. **Map or list** (`mode`, `setMode()`, `#modes` in the top; `body[data-mode]`): the list (`renderList()`,
+  `#peek` tab; the tab or a pin tap brings it back. **Discover or map** (`mode` `'discover'` (the default) / `'map'`, `setMode()`; `#modes` in the computer's top, `#tabs` along a phone's bottom; `body[data-mode]`). Discover opens on `view` `'weekend'`: `discoverHead()` (the view's title, This weekend / Next 30 days / Open now, a strip of 14 days whose bars are each day's count, one fair to start with (nearest to you, else the first to open of those on 4 days or fewer), and kind tiles that set `what` for both tabs), then the list (`renderList()`,
   `listGroups()`) is every market on in the view across London, under a heading per day (by its first date in the view;
   a market on more than 4 days of the 30 goes under "On most days"), by start time then distance. On a phone it takes the
   screen and a row opens the market on the map (`listBack`: Back returns to the list); on a computer it fills the column
