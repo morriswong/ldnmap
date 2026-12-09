@@ -1,0 +1,1194 @@
+{
+ "searched": "2026-12-09",
+ "source": "Eventbrite London search and event pages, three agents",
+ "craft": [
+  {
+   "name": "Richmond Christmas Food, Craft & Gift Festival",
+   "url": "https://www.eventbrite.co.uk/e/2003093541705",
+   "venue": "",
+   "postcode": "TW10 5HS",
+   "dates": [
+    [
+     "2026-12-11",
+     "10:00",
+     "18:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Angel Christmas Fair (Candid Arts Trust)",
+   "url": "https://www.eventbrite.co.uk/e/2004287942189",
+   "venue": "Candid Arts Trust",
+   "postcode": "EC1V 1NQ",
+   "dates": [
+    [
+     "2026-12-11",
+     "",
+     ""
+    ],
+    [
+     "2026-12-12",
+     "",
+     ""
+    ],
+    [
+     "2026-12-13",
+     "",
+     ""
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "DIY Christmas Art Market",
+   "url": "https://www.eventbrite.co.uk/e/diy-christmas-art-market-tickets-1963151466884",
+   "venue": "Unit 8, Copeland Park",
+   "postcode": "SE15 3SN",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Leadenhall Christmas Craft Market",
+   "url": "https://www.eventbrite.co.uk/e/1986801782615",
+   "venue": "Leadenhall Market",
+   "postcode": "EC3V 1LT",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Angel Foundation Christmas Craft Fair",
+   "url": "https://www.eventbrite.co.uk/e/angel-foundation-christmas-craft-fair-2026-tickets-1994375478744",
+   "venue": "Harris Academy Tottenham",
+   "postcode": "N17 9LN",
+   "dates": [
+    [
+     "2026-12-12",
+     "10:00",
+     "18:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "JB's Christmas Craft Fair",
+   "url": "https://www.eventbrite.co.uk/e/1988998184111",
+   "venue": "Mardyke Community Centre",
+   "postcode": "RM13 8PJ",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "15:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Winter Art & Craft Fair, King's College London",
+   "url": "https://www.eventbrite.co.uk/e/2001249664619",
+   "venue": "King's College London, Strand",
+   "postcode": "WC2R 2LS",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "18:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "XMAS ART + DESIGN MARKET, N16",
+   "url": "https://www.eventbrite.co.uk/e/1998636872688",
+   "venue": "Abney Public Hall",
+   "postcode": "N16 0AS",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Crafty Fox Christmas Market, King's Cross",
+   "url": "https://www.eventbrite.co.uk/e/2001165779717",
+   "venue": "The Crossing, King's Cross",
+   "postcode": "N1C 4AA",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "17:00"
+    ],
+    [
+     "2026-12-13",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Urban Makers Christmas Market",
+   "url": "https://www.eventbrite.co.uk/e/2003356673740",
+   "venue": "The Ecology Pavilion, Mile End Park",
+   "postcode": "E3 5RP",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "17:00"
+    ],
+    [
+     "2026-12-13",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Xmas Market at Devil's Botany Distillery",
+   "url": "https://www.eventbrite.co.uk/e/2004658478473",
+   "venue": "Devil's Botany Distillery",
+   "postcode": "E10 7NQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "15:00",
+     "21:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Christmas Market at Walworth Living Room",
+   "url": "https://www.eventbrite.co.uk/e/2005547710189",
+   "venue": "Walworth Living Room",
+   "postcode": "SE17 2JU",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "16:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "St Mary's Christmas Fayre, Cable Street",
+   "url": "https://www.eventbrite.co.uk/e/2005165964377",
+   "venue": "St Mary's Cable Street",
+   "postcode": "E1 0BQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "14:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Grand Union Christmas Market, Wembley",
+   "url": "https://www.eventbrite.co.uk/e/2005770722224",
+   "venue": "Grand Union",
+   "postcode": "HA0 1NW",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "16:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Rosetta Arts Winter Arts Fair",
+   "url": "https://www.eventbrite.co.uk/e/2004582644652",
+   "venue": "Rosetta Arts",
+   "postcode": "E15 3AE",
+   "dates": [
+    [
+     "2026-12-12",
+     "13:00",
+     "16:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Gathered Hands Winter Market",
+   "url": "https://www.eventbrite.co.uk/e/2003130080995",
+   "venue": "MKII, 71 Powerscroft Road",
+   "postcode": "E5 0PT",
+   "dates": [
+    [
+     "2026-12-12",
+     "10:00",
+     "19:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Children's Christmas Market, Patch Twickenham",
+   "url": "https://www.eventbrite.co.uk/e/2004097450423",
+   "venue": "Patch Twickenham",
+   "postcode": "TW1 3LJ",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "15:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "South Bank Christmas Market (SoLo Craft Fair)",
+   "url": "https://www.eventbrite.co.uk/e/1986317555278",
+   "venue": "Between the Bridges",
+   "postcode": "SE1",
+   "dates": [
+    [
+     "2026-12-13",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Christmas Independent Ceramics Market",
+   "url": "https://www.eventbrite.co.uk/e/1963164726544",
+   "venue": "Unit 8, Copeland Park",
+   "postcode": "SE15 3SN",
+   "dates": [
+    [
+     "2026-12-13",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Kingston School of Art Festive Market",
+   "url": "https://www.eventbrite.co.uk/e/2003668810349",
+   "venue": "Kingston School of Art",
+   "postcode": "KT1 2QJ",
+   "dates": [
+    [
+     "2026-12-16",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "The Crafted Corner Christmas Showcase",
+   "url": "https://www.eventbrite.co.uk/e/the-crafted-corner-christmas-showcase-tickets-2004760445459",
+   "venue": "The Crafted Corner, Canning Town",
+   "postcode": "E16 1DH",
+   "dates": [
+    [
+     "2026-12-19",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Art, Design & Craft Fair, Old Fire Station",
+   "url": "https://www.eventbrite.co.uk/e/1976743752777",
+   "venue": "The Old Fire Station Community Centre",
+   "postcode": "N16 7NX",
+   "dates": [
+    [
+     "2026-12-19",
+     "13:00",
+     "17:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Latina Styled Christmas Market",
+   "url": "https://www.eventbrite.co.uk/e/2004192656186",
+   "venue": "Metropolis, Vauxhall",
+   "postcode": "SE1 7TP",
+   "dates": [
+    [
+     "2026-12-20",
+     "12:00",
+     "19:00"
+    ]
+   ],
+   "kind": "cultural"
+  }
+ ],
+ "vintage": [
+  {
+   "name": "So Last Century Winter Vintage Market at the Mansion",
+   "url": "https://www.eventbrite.co.uk/e/so-last-centurys-winter-vintage-market-at-the-mansion-tickets-2004731031481",
+   "venue": "The Mansion, Beckenham Place Park",
+   "postcode": "BR3 1SY",
+   "dates": [
+    [
+     "2026-12-12",
+     "10:00",
+     "16:00"
+    ],
+    [
+     "2026-12-13",
+     "10:00",
+     "16:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "The Lazy Flea Christmas Market, Chiswick House",
+   "url": "https://www.eventbrite.co.uk/e/the-lazy-flea-christmas-market-chiswick-house-gardens-december-tickets-2003510288205",
+   "venue": "Chiswick House & Gardens",
+   "postcode": "W4 2RP",
+   "dates": [
+    [
+     "2026-12-12",
+     "10:00",
+     "16:00"
+    ],
+    [
+     "2026-12-13",
+     "10:00",
+     "16:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Bottle Factory Festive Flea, Hackney Bridge",
+   "url": "https://www.eventbrite.co.uk/e/bottle-factory-festive-flea-hackney-bridge-tickets-2004650430401",
+   "venue": "Hackney Bridge",
+   "postcode": "E15 2SJ",
+   "dates": [
+    [
+     "2026-12-13",
+     "10:00",
+     "16:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Canada Water's Christmas Craft & Flea Market",
+   "url": "https://www.eventbrite.co.uk/e/canada-waters-christmas-craft-flea-market-tickets-2003502408637",
+   "venue": "Corner Corner",
+   "postcode": "SE16 7LL",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "16:00"
+    ],
+    [
+     "2026-12-13",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Go East Vintage Christmas Market at Strongroom",
+   "url": "https://www.eventbrite.co.uk/e/go-east-vintage-christmas-market-at-strongroom-tickets-2004128096085",
+   "venue": "Strongroom, 120-124 Curtain Road",
+   "postcode": "EC2A 3SQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Known Source Archive Christmas Market",
+   "url": "https://www.eventbrite.co.uk/e/the-known-source-archive-christmas-market-fashion-sale-experience-tickets-2004883578754",
+   "venue": "Ambika P3",
+   "postcode": "NW1 5LS",
+   "dates": [
+    [
+     "2026-12-12",
+     "10:30",
+     "17:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Vintage Poster Market, Peckham",
+   "url": "https://www.eventbrite.co.uk/e/vintage-poster-market-peckham-11-13th-dec-2026-tickets-148484498131",
+   "venue": "Copeland Gallery",
+   "postcode": "SE15 4UJ",
+   "dates": [
+    [
+     "2026-12-11",
+     "14:00",
+     "19:00"
+    ],
+    [
+     "2026-12-12",
+     "10:00",
+     "18:00"
+    ],
+    [
+     "2026-12-13",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Adams Antiques Fair, Royal Horticultural Halls",
+   "url": "https://www.eventbrite.co.uk/e/adams-antiques-fairs-at-the-royal-horticultural-halls-december-2026-tickets-1998530608850",
+   "venue": "Royal Horticultural Halls, Lindley Hall",
+   "postcode": "SW1P 2PE",
+   "dates": [
+    [
+     "2026-12-13",
+     "10:00",
+     "16:30"
+    ]
+   ],
+   "kind": "antiques"
+  },
+  {
+   "name": "Thriftmas Market",
+   "url": "https://www.eventbrite.co.uk/e/thriftmas-market-tickets-1992335582359",
+   "venue": "Abney Public Hall",
+   "postcode": "N16 0AS",
+   "dates": [
+    [
+     "2026-12-19",
+     "10:00",
+     "17:00"
+    ],
+    [
+     "2026-12-20",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Creekside Christmas Flea Market",
+   "url": "https://www.eventbrite.co.uk/e/creekside-christmas-flea-market-tickets-2005210812519",
+   "venue": "5-9 Creekside, Deptford",
+   "postcode": "SE8 4SA",
+   "dates": [
+    [
+     "2026-12-19",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "TheBigThrift £15 & Under Vintage Thrift",
+   "url": "https://www.eventbrite.com/e/15-under-vintage-thrift-event-19-dec-east-london-thebigthrift-tickets-2005909843339",
+   "venue": "Y2K Wholesale, 39 Gransden Avenue",
+   "postcode": "E8 3QA",
+   "dates": [
+    [
+     "2026-12-19",
+     "10:00",
+     "19:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "The Giant London Flea",
+   "url": "https://www.eventbrite.co.uk/e/the-giant-london-flea--tickets-2002795436063",
+   "venue": "Queen Elizabeth Olympic Park Multi-Storey Car Park",
+   "postcode": "E15 2GZ",
+   "dates": [
+    [
+     "2027-01-03",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Keston Antiques Fair",
+   "url": "https://www.eventbrite.co.uk/e/sought-after-antiques-keston-antiques-fair-sunday-3-january-2027-tickets-2006026805175",
+   "venue": "Keston Village Hall",
+   "postcode": "BR2 6BF",
+   "dates": [
+    [
+     "2027-01-03",
+     "08:00",
+     "15:00"
+    ]
+   ],
+   "kind": "antiques"
+  },
+  {
+   "name": "LOANHOOD Barking Clothes Swap",
+   "url": "https://www.eventbrite.co.uk/e/loanhood-barking-dagenham-clothes-swap-tickets-2005135255526",
+   "venue": "Barking Learning Centre",
+   "postcode": "IG11 7NB",
+   "dates": [
+    [
+     "2027-01-09",
+     "11:30",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Hackney Flea Market",
+   "url": "https://www.eventbrite.co.uk/e/hackney-flea-market-tickets-1998899376845",
+   "venue": "Abney Public Hall",
+   "postcode": "N16 0AS",
+   "dates": [
+    [
+     "2027-01-09",
+     "10:00",
+     "17:00"
+    ],
+    [
+     "2027-01-10",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Judy's Marylebone Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-marylebone-market-tickets-2004774087262",
+   "venue": "St Cyprian's, Clarence Gate",
+   "postcode": "NW1 6AX",
+   "dates": [
+    [
+     "2027-01-16",
+     "10:30",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "The Big South London Flea",
+   "url": "https://www.eventbrite.co.uk/e/the-big-south-london-flea-tickets-1984116401568",
+   "venue": "Unit 8, Copeland Park, Peckham",
+   "postcode": "SE15 3SN",
+   "dates": [
+    [
+     "2027-01-16",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Peckham Salvage Yard",
+   "url": "https://www.eventbrite.co.uk/e/peckham-salvage-yard-tickets-1984116759639",
+   "venue": "Unit 8, Copeland Park, Peckham",
+   "postcode": "SE15 3SN",
+   "dates": [
+    [
+     "2027-01-17",
+     "10:00",
+     "17:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Judy's East London Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-east-london-market-tickets-2004774677026",
+   "venue": "The Art Pavilion, Mile End Park",
+   "postcode": "E3 4QY",
+   "dates": [
+    [
+     "2027-01-17",
+     "11:00",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Calthorpe's Flea Market",
+   "url": "https://www.eventbrite.co.uk/e/calthorpes-flea-market-tickets-2001876093284",
+   "venue": "Calthorpe Community Garden",
+   "postcode": "WC1X 8LH",
+   "dates": [
+    [
+     "2027-01-17",
+     "10:00",
+     "14:00"
+    ]
+   ],
+   "kind": "flea"
+  },
+  {
+   "name": "Judy's Hampstead Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-hampstead-market-tickets-2005638875868",
+   "venue": "St Jude on the Hill, Hampstead Garden Suburb",
+   "postcode": "NW11 7AH",
+   "dates": [
+    [
+     "2027-01-23",
+     "10:30",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Go East Vintage & Creatives Market at Eastway Baths",
+   "url": "https://www.eventbrite.co.uk/e/go-east-vintage-creatives-market-at-eastway-baths-tickets-2004373382744",
+   "venue": "Eastway Baths, Hackney Wick",
+   "postcode": "E9 5JH",
+   "dates": [
+    [
+     "2027-01-23",
+     "14:00",
+     "19:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Vibes & 45s Community Record Fair",
+   "url": "https://www.eventbrite.co.uk/e/vibes-45s-opendecks-community-record-fair-tickets-2005808575444",
+   "venue": "Next Door Records, 304 Uxbridge Road",
+   "postcode": "W12 7LJ",
+   "dates": [
+    [
+     "2027-01-24",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "records"
+  },
+  {
+   "name": "London Film Fair",
+   "url": "https://www.eventbrite.co.uk/e/london-film-fair-24th-january-2027-tickets-1998426550609",
+   "venue": "Royal National Hotel",
+   "postcode": "WC1H 0DG",
+   "dates": [
+    [
+     "2027-01-24",
+     "08:00",
+     "16:00"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Judy's Hyde Park Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-hyde-park-market-tickets-2004776883626",
+   "venue": "St John's Church, Hyde Park Crescent",
+   "postcode": "W2 2QD",
+   "dates": [
+    [
+     "2027-01-30",
+     "10:30",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "London's Biggest Vinyl Record Fair",
+   "url": "https://www.eventbrite.co.uk/e/londons-biggest-vinyl-record-fair-fast-track-tickets-tickets-2005692069973",
+   "venue": "Royal Horticultural Halls",
+   "postcode": "SW1P 2PB",
+   "dates": [
+    [
+     "2027-01-30",
+     "10:00",
+     "16:30"
+    ]
+   ],
+   "kind": "records"
+  },
+  {
+   "name": "Judy's Crouch End Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-crouch-end-market-tickets-2004810935476",
+   "venue": "Hornsey Town Hall",
+   "postcode": "N8 9JJ",
+   "dates": [
+    [
+     "2027-01-31",
+     "10:30",
+     "15:30"
+    ]
+   ],
+   "kind": "vintage"
+  }
+ ],
+ "cultural": [
+  {
+   "name": "Palestinian Sound Archive Xmas Party & Pop up Market",
+   "url": "https://www.eventbrite.co.uk/e/palestinian-sound-archive-xmas-party-pop-up-market-tickets-2003651150528",
+   "venue": "New River Studios",
+   "postcode": "N4 1DN",
+   "dates": [
+    [
+     "2026-12-18",
+     "15:00",
+     "01:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Richmond Festive Winter Wellness Pop Up",
+   "url": "https://www.eventbrite.co.uk/e/richmond-festive-winter-wellness-pop-up-tickets-2002991058174",
+   "venue": "Richmond Unitarian Church",
+   "postcode": "TW10 6TH",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "popup"
+  },
+  {
+   "name": "Pop Up & Vibes at Brixton House Christmas Party",
+   "url": "https://www.eventbrite.co.uk/e/free-event-pop-up-vibes-at-brixton-house-christmas-party-tickets-2004821236286",
+   "venue": "Brixton House Theatre",
+   "postcode": "SW9 8GL",
+   "dates": [
+    [
+     "2026-12-11",
+     "18:00",
+     "23:00"
+    ]
+   ],
+   "kind": "popup"
+  },
+  {
+   "name": "Wassail & Way: Independent Makers' Christmas Pop-Up",
+   "url": "https://www.eventbrite.co.uk/e/wassail-way-independent-makers-lifestyle-christmas-pop-up-tickets-2005633410521",
+   "venue": "Spots Dry Cleaners, 264 Upper Street",
+   "postcode": "N1 2UQ",
+   "dates": [
+    [
+     "2026-12-17",
+     "10:00",
+     "20:00"
+    ],
+    [
+     "2026-12-18",
+     "10:00",
+     "20:00"
+    ],
+    [
+     "2026-12-19",
+     "10:00",
+     "20:00"
+    ]
+   ],
+   "kind": "makers",
+   "approx": true
+  },
+  {
+   "name": "Pop-ups for women entrepreneurs",
+   "url": "https://www.eventbrite.co.uk/e/pop-ups-for-women-entrepreneurs-tickets-1996334159210",
+   "venue": "Whitgift Centre",
+   "postcode": "CR0 1LP",
+   "dates": [
+    [
+     "2026-12-19",
+     "09:00",
+     "18:00"
+    ]
+   ],
+   "kind": "popup"
+  },
+  {
+   "name": "Deptford Christmas Night Market at Studio 101",
+   "url": "https://www.eventbrite.co.uk/e/deptford-christmas-night-market-at-studio-101-tickets-1998507815675",
+   "venue": "Studio101, 1 Resolution Way",
+   "postcode": "SE8 4NT",
+   "dates": [
+    [
+     "2026-12-11",
+     "18:00",
+     "21:00"
+    ],
+    [
+     "2026-12-18",
+     "18:00",
+     "21:00"
+    ]
+   ],
+   "kind": "night"
+  },
+  {
+   "name": "Guyana SPEAKS Bourda Bazaar Winter Market",
+   "url": "https://www.eventbrite.co.uk/e/guyana-speaks-bourda-bazaar-winter-market-tickets-2002410637119",
+   "venue": "Longfield Hall",
+   "postcode": "SE5 9QY",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Judy's Hyde Park Twilight Market",
+   "url": "https://www.eventbrite.co.uk/e/judys-hyde-park-twilight-market-tickets-2004776330973",
+   "venue": "St John's Church, Hyde Park Crescent",
+   "postcode": "W2 2QD",
+   "dates": [
+    [
+     "2027-01-29",
+     "18:00",
+     "21:30"
+    ]
+   ],
+   "kind": "vintage"
+  },
+  {
+   "name": "Christmas Market & Grotto, Una Marson Library",
+   "url": "https://www.eventbrite.co.uk/e/christmas-market-grotto-tickets-2005429741341",
+   "venue": "Una Marson Library",
+   "postcode": "SE17 2GN",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "The Queer X-mas Market",
+   "url": "https://www.eventbrite.co.uk/e/the-queer-x-mas-market-tickets-2005702828151",
+   "venue": "London Art Bar, Holborn",
+   "postcode": "WC1V 7JH",
+   "dates": [
+    [
+     "2026-12-13",
+     "11:00",
+     "16:00"
+    ]
+   ],
+   "kind": "cultural",
+   "approx": true
+  },
+  {
+   "name": "The Great Big Festive Market (Africa Centre fundraiser)",
+   "url": "https://www.eventbrite.co.uk/e/the-great-big-festive-market-fundraiser-for-the-africa-centre-tickets-2005226689006",
+   "venue": "Pop Brixton",
+   "postcode": "SW9 8PQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:00",
+     "23:00"
+    ],
+    [
+     "2026-12-13",
+     "11:00",
+     "23:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Black Owned Christmas Market, Beckenham",
+   "url": "https://www.eventbrite.co.uk/e/black-owned-christmas-market-tickets-2005625241086",
+   "venue": "Harris Girls' Academy Bromley",
+   "postcode": "BR3 1QP",
+   "dates": [
+    [
+     "2026-12-12",
+     "13:30",
+     "16:30"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Black Eats Christmas Market @ BOXPARK Wembley",
+   "url": "https://www.eventbrite.co.uk/e/black-eats-christmas-market-boxpark-wembley-tickets-2004767965953",
+   "venue": "Boxpark Wembley",
+   "postcode": "HA9 0JT",
+   "dates": [
+    [
+     "2026-12-20",
+     "11:00",
+     "17:00"
+    ]
+   ],
+   "kind": "food"
+  },
+  {
+   "name": "African & Caribbean Christmas Market, Lewisham",
+   "url": "https://www.eventbrite.co.uk/e/african-caribbean-christmas-market-lewisham-shopping-centre-tickets-2003427748326",
+   "venue": "Lewisham Shopping Centre (North Mall)",
+   "postcode": "SE13 7HB",
+   "dates": [
+    [
+     "2026-12-20",
+     "11:00",
+     "18:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Black Holistic Health Wellness Market",
+   "url": "https://www.eventbrite.co.uk/e/the-hidden-science-of-black-holistic-health-wellness-market-tickets-2005421129583",
+   "venue": "Pop Brixton",
+   "postcode": "SW9 8PQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "18:00"
+    ],
+    [
+     "2026-12-13",
+     "12:00",
+     "18:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "The Creatives Artisan Market, Christmas Edition",
+   "url": "https://www.eventbrite.co.uk/e/food-creative-festival-the-creatives-artisan-market-christmas-edition-tickets-2004878679099",
+   "venue": "Art Park Harrow",
+   "postcode": "HA1 1LE",
+   "dates": [
+    [
+     "2026-12-19",
+     "12:00",
+     "18:00"
+    ]
+   ],
+   "kind": "makers"
+  },
+  {
+   "name": "Final Christmas Popup at Black Marketplace, Camden Town",
+   "url": "https://www.eventbrite.co.uk/e/final-christmas-popup-at-black-marketplace-camden-town-tickets-2006034791061",
+   "venue": "St Michael's Church, Camden Town",
+   "postcode": "NW1 9LQ",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "#HaveNoStigmaFest food and wellbeing market",
+   "url": "https://www.eventbrite.co.uk/e/havenostigmafest-26-food-and-wellbeing-market-tickets-2002132467105",
+   "venue": "Parkside Community Centre",
+   "postcode": "SE10 8GE",
+   "dates": [
+    [
+     "2026-12-20",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "food"
+  },
+  {
+   "name": "Christmas Market N1",
+   "url": "https://www.eventbrite.co.uk/e/christmas-market-n1-tickets-2005564259689",
+   "venue": "Hyelm, 41-53 New North Road",
+   "postcode": "N1 6JB",
+   "dates": [
+    [
+     "2026-12-19",
+     "12:00",
+     "17:00"
+    ],
+    [
+     "2026-12-20",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Little Italian Christmas Market in Ealing",
+   "url": "https://www.eventbrite.co.uk/e/little-italian-christmas-market-in-ealing-tickets-2004864816636",
+   "venue": "Friendship House, 1B The Mall, Ealing Broadway",
+   "postcode": "W5 2PJ",
+   "dates": [
+    [
+     "2026-12-13",
+     "10:30",
+     "17:30"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "V-itality Christmas Cultural Market",
+   "url": "https://www.eventbrite.co.uk/e/v-itality-market-events-christmas-cultural-market-tickets-2004217845528",
+   "venue": "Chiswick Town Hall",
+   "postcode": "W4 4JN",
+   "dates": [
+    [
+     "2026-12-13",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "YOKIMONO Japanese Christmas Market, Olympic Park",
+   "url": "https://www.eventbrite.co.uk/e/yokimono-japanese-christmas-market-in-stratford-olympic-park-free-tickets-2004388802866",
+   "venue": "Riverside East, Queen Elizabeth Olympic Park",
+   "postcode": "E20 2AD",
+   "dates": [
+    [
+     "2026-12-13",
+     "",
+     ""
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Indonesian Christmas Market, Limehouse",
+   "url": "https://www.eventbrite.co.uk/e/christmas-celebration-indonesian-christmas-market-tickets-2003608110795",
+   "venue": "St Anne's Church, Limehouse",
+   "postcode": "E14 8HH",
+   "dates": [
+    [
+     "2026-12-12",
+     "12:00",
+     "17:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "BTS XMAS MARKET",
+   "url": "https://www.eventbrite.co.uk/e/bts-xmas-market-tickets-2004283186966",
+   "venue": "Buckle Street Studios, Aldgate",
+   "postcode": "E1 8DB",
+   "dates": [
+    [
+     "2026-12-19",
+     "13:00",
+     "18:00"
+    ]
+   ],
+   "kind": "cultural"
+  },
+  {
+   "name": "Shopfront Showcase Winter Market",
+   "url": "https://www.eventbrite.co.uk/e/shopfront-showcase-live-jam-musicwinter-marketart-workshop-more-tickets-2004642679217",
+   "venue": "FishTank Workshop and Gallery",
+   "postcode": "N1C 4AR",
+   "dates": [
+    [
+     "2026-12-18",
+     "18:00",
+     "22:30"
+    ],
+    [
+     "2026-12-19",
+     "18:00",
+     "22:30"
+    ]
+   ],
+   "kind": "night"
+  },
+  {
+   "name": "Hackney Downs Christmas Market",
+   "url": "https://www.eventbrite.co.uk/e/hackney-downs-christmas-market-tickets-2005029472125",
+   "venue": "Hackney Downs Studios",
+   "postcode": "E8 2BT",
+   "dates": [
+    [
+     "2026-12-10",
+     "17:00",
+     "21:00"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Brockley Christmas Market",
+   "url": "https://www.eventbrite.co.uk/e/brockley-christmas-market-tickets-2004641866787",
+   "venue": "Coulgate Street, Brockley",
+   "postcode": "SE4 2RW",
+   "dates": [
+    [
+     "2026-12-12",
+     "11:30",
+     "17:30"
+    ]
+   ],
+   "kind": "christmas"
+  },
+  {
+   "name": "Christmas Fashion Day Designer Pop-Up",
+   "url": "https://www.eventbrite.co.uk/e/christmas-fashion-day-designer-pop-up-runway-show-networking-tickets-2005553443337",
+   "venue": "St John's Church, Hyde Park",
+   "postcode": "W2 2QD",
+   "dates": [
+    [
+     "2026-12-19",
+     "12:00",
+     "21:00"
+    ]
+   ],
+   "kind": "fashion"
+  }
+ ]
+}

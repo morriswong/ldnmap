@@ -1,5 +1,5 @@
 {
-"note": "Independent fairs, pop-ups and seasonal markets found by web research (three rounds on 2026-12-08) (sources in each entry). Edit by hand; build_markets.py builds markets.json from this. Weekly markets, farmers' markets and car boots were taken out on 2026-12-08 (data/research/2026-12-08-dropped-weekly.json).",
+"note": "Independent fairs, pop-ups and seasonal markets found by web research (three rounds on 2026-12-08) (sources in each entry). Edit by hand; build_markets.py builds markets.json from this. Weekly markets, farmers' markets and car boots were taken out on 2026-12-08 (data/research/2026-12-08-dropped-weekly.json). A fourth sweep, of Eventbrite on 2026-12-09, added and updated dated fairs (raw finds in data/research/2026-12-09-eventbrite.json).",
 "markets": [
 {
 "id": "f2",
@@ -3038,7 +3038,7 @@
 -0.134544,
 51.494361
 ],
-"hours": "Saturdays 10am-4:30pm (e.g. Sat 24 Jan 2026; aggregators list Sat 28 Nov 2026)",
+"hours": "Saturdays 10am-4:30pm (e.g. Sat 24 Jan 2026; aggregators list Sat 28 Nov 2026); Sat 30 Jan 2027, 10:00-16:30",
 "web": "https://www.eventbrite.co.uk/e/londons-biggest-record-fair-fast-track-tickets-tickets-1976588687974",
 "cats": [
 "records"
@@ -3048,8 +3048,8 @@
 "months": null,
 "sure": true,
 "src": "found",
-"source": "https://www.eventbrite.co.uk/e/londons-biggest-record-fair-fast-track-tickets-tickets-1976588687974",
-"seen": "2026-01-24",
+"source": "https://www.eventbrite.co.uk/e/londons-biggest-vinyl-record-fair-fast-track-tickets-tickets-2005692069973",
+"seen": "2027-01-30",
 "venue": "The Royal Horticultural Halls, Lindley Hall and Lawrence Hall",
 "dates": {
 "2026-01-24": [
@@ -3059,10 +3059,14 @@
 "2026-11-28": [
 600,
 990
+],
+"2027-01-30": [
+600,
+990
 ]
 },
 "approx": true,
-"checked": "2026-12-08"
+"checked": "2026-12-09"
 },
 {
 "id": "f115",
@@ -4888,12 +4892,12 @@
 {
 "id": "f182",
 "name": "The Big South London Flea Market",
-"pc": "SE15 4UJ",
+"pc": "SE15 3SN",
 "ll": [
--0.066405,
-51.469435
+-0.066014,
+51.469833
 ],
-"hours": "Sat 6 Jun 2026, 10am-5pm; 'select Sundays throughout the year'",
+"hours": "Sat 6 Jun 2026, 10am-5pm; 'select Sundays throughout the year'; Sat 16 Jan 2027, 10:00-17:00",
 "web": "https://www.hackneyfleamarket.com/",
 "cats": [
 "flea"
@@ -4903,22 +4907,26 @@
 "months": null,
 "sure": true,
 "src": "found",
-"source": "https://www.fleamapket.com/event/the-big-london-flea/2026-06-06/",
-"seen": "2026-06-06",
-"venue": "Copeland Park",
+"source": "https://www.eventbrite.co.uk/e/the-big-south-london-flea-tickets-1984116401568",
+"seen": "2027-01-16",
+"venue": "Unit 8, Copeland Park, Peckham",
 "dates": {
 "2026-06-06": [
+600,
+1020
+],
+"2027-01-16": [
 600,
 1020
 ]
 },
 "approx": true,
-"checked": "2026-12-08"
+"checked": "2026-12-09"
 },
 {
 "id": "f183",
 "name": "The Bottle Factory Flea",
-"pc": "",
+"pc": "E15 2SJ",
 "ll": [
 -0.022768,
 51.544001
@@ -5079,6 +5087,8 @@
 "hours": "Christmas market Sat 12 - Sun 13 Dec 2026, 10:30am-4pm; Sunday editions through 2026",
 "web": "https://www.english-heritage.org.uk/visit/whats-on/chiswick-house-the-lazy-flea-christmas-market/",
 "cats": [
+"christmas",
+"flea",
 "vintage"
 ],
 "days": {},
@@ -5131,39 +5141,6 @@
 },
 "approx": true,
 "placed": "venue",
-"checked": "2026-12-08"
-},
-{
-"id": "f189",
-"name": "The Lazy Flea Christmas Market, Chiswick House",
-"pc": "W4 2RP",
-"ll": [
--0.257355,
-51.486097
-],
-"hours": "Sat 12 and Sun 13 Dec 2026, 10:30am-4pm",
-"web": "https://chiswickhouseandgardens.org.uk/event/the-lazy-flea/",
-"cats": [
-"christmas"
-],
-"days": {},
-"weeks": null,
-"months": null,
-"sure": true,
-"src": "found",
-"source": "https://www.english-heritage.org.uk/visit/whats-on/chiswick-house-the-lazy-flea-christmas-market/",
-"seen": "2026-12-13",
-"venue": "Chiswick House and Gardens",
-"dates": {
-"2026-12-12": [
-630,
-960
-],
-"2026-12-13": [
-630,
-960
-]
-},
 "checked": "2026-12-08"
 },
 {
@@ -8413,7 +8390,7 @@
 -0.141784,
 51.539826
 ],
-"hours": "Sat 5 Dec 2026 (12pm-6pm per search listing)",
+"hours": "Sat 5 Dec 2026 (12pm-6pm per search listing); Sat 12 Dec 2026, 12:00-17:00",
 "web": "https://www.eventbrite.co.uk/e/big-christmas-popup-at-black-marketplace-camden-town-tickets-2004697714830",
 "cats": [
 "cultural"
@@ -8423,17 +8400,21 @@
 "months": null,
 "sure": true,
 "src": "found",
-"source": "https://www.eventbrite.co.uk/e/big-christmas-popup-at-black-marketplace-camden-town-tickets-2004697714830",
-"seen": "2026-12-05",
+"source": "https://www.eventbrite.co.uk/e/final-christmas-popup-at-black-marketplace-camden-town-tickets-2006034791061",
+"seen": "2026-12-12",
 "venue": "St Michael's Church, Camden Town",
 "dates": {
 "2026-12-05": [
 720,
 1080
+],
+"2026-12-12": [
+720,
+1020
 ]
 },
 "approx": true,
-"checked": "2026-12-08"
+"checked": "2026-12-09"
 },
 {
 "id": "f292",
@@ -10073,6 +10054,1093 @@
 ]
 },
 "checked": "2026-12-08"
+},
+{
+"id": "f341",
+"name": "JB's Christmas Craft Fair",
+"pc": "RM13 8PJ",
+"ll": [
+0.168188,
+51.527581
+],
+"hours": "Sat 12 Dec 2026, 11:00-15:00",
+"web": "https://www.eventbrite.co.uk/e/1988998184111",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/1988998184111",
+"seen": "2026-12-12",
+"venue": "Mardyke Community Centre",
+"dates": {
+"2026-12-12": [
+660,
+900
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f342",
+"name": "Winter Art & Craft Fair, King's College London",
+"pc": "WC2R 2LS",
+"ll": [
+-0.116228,
+51.511613
+],
+"hours": "Sat 12 Dec 2026, 11:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/2001249664619",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2001249664619",
+"seen": "2026-12-12",
+"venue": "King's College London, Strand",
+"dates": {
+"2026-12-12": [
+660,
+1080
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f343",
+"name": "XMAS ART + DESIGN MARKET, N16",
+"pc": "N16 0AS",
+"ll": [
+-0.078175,
+51.562065
+],
+"hours": "Sat 12 Dec 2026, 11:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/1998636872688",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/1998636872688",
+"seen": "2026-12-12",
+"venue": "Abney Public Hall",
+"dates": {
+"2026-12-12": [
+660,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f344",
+"name": "Xmas Market at Devil's Botany Distillery",
+"pc": "E10 7NQ",
+"ll": [
+-0.031172,
+51.569676
+],
+"hours": "Sat 12 Dec 2026, 15:00-21:00",
+"web": "https://www.eventbrite.co.uk/e/2004658478473",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2004658478473",
+"seen": "2026-12-12",
+"venue": "Devil's Botany Distillery",
+"dates": {
+"2026-12-12": [
+900,
+1260
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f345",
+"name": "Christmas Market at Walworth Living Room",
+"pc": "SE17 2JU",
+"ll": [
+-0.080904,
+51.489674
+],
+"hours": "Sat 12 Dec 2026, 12:00-16:00",
+"web": "https://www.eventbrite.co.uk/e/2005547710189",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2005547710189",
+"seen": "2026-12-12",
+"venue": "Walworth Living Room",
+"dates": {
+"2026-12-12": [
+720,
+960
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f346",
+"name": "St Mary's Christmas Fayre, Cable Street",
+"pc": "E1 0BQ",
+"ll": [
+-0.051188,
+51.511252
+],
+"hours": "Sat 12 Dec 2026, 11:00-14:00",
+"web": "https://www.eventbrite.co.uk/e/2005165964377",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2005165964377",
+"seen": "2026-12-12",
+"venue": "St Mary's Cable Street",
+"dates": {
+"2026-12-12": [
+660,
+840
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f347",
+"name": "Gathered Hands Winter Market",
+"pc": "E5 0PT",
+"ll": [
+-0.048784,
+51.554673
+],
+"hours": "Sat 12 Dec 2026, 10:00-19:00",
+"web": "https://www.eventbrite.co.uk/e/2003130080995",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2003130080995",
+"seen": "2026-12-12",
+"venue": "MKII, 71 Powerscroft Road",
+"dates": {
+"2026-12-12": [
+600,
+1140
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f348",
+"name": "Children's Christmas Market, Patch Twickenham",
+"pc": "TW1 3LJ",
+"ll": [
+-0.327044,
+51.447374
+],
+"hours": "Sat 12 Dec 2026, 12:00-15:00",
+"web": "https://www.eventbrite.co.uk/e/2004097450423",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2004097450423",
+"seen": "2026-12-12",
+"venue": "Patch Twickenham",
+"dates": {
+"2026-12-12": [
+720,
+900
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f349",
+"name": "Art, Design & Craft Fair, Old Fire Station",
+"pc": "N16 7NX",
+"ll": [
+-0.073189,
+51.559861
+],
+"hours": "Sat 19 Dec 2026, 13:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/1976743752777",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/1976743752777",
+"seen": "2026-12-19",
+"venue": "The Old Fire Station Community Centre",
+"dates": {
+"2026-12-19": [
+780,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f350",
+"name": "Latina Styled Christmas Market",
+"pc": "SE1 7TP",
+"ll": [
+-0.123714,
+51.487956
+],
+"hours": "Sun 20 Dec 2026, 12:00-19:00",
+"web": "https://www.eventbrite.co.uk/e/2004192656186",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2004192656186",
+"seen": "2026-12-20",
+"venue": "Metropolis, Vauxhall",
+"dates": {
+"2026-12-20": [
+720,
+1140
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f351",
+"name": "Known Source Archive Christmas Market",
+"pc": "NW1 5LS",
+"ll": [
+-0.154574,
+51.522025
+],
+"hours": "Sat 12 Dec 2026, 10:30-17:00",
+"web": "https://www.eventbrite.co.uk/e/the-known-source-archive-christmas-market-fashion-sale-experience-tickets-2004883578754",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/the-known-source-archive-christmas-market-fashion-sale-experience-tickets-2004883578754",
+"seen": "2026-12-12",
+"venue": "Ambika P3",
+"dates": {
+"2026-12-12": [
+630,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f352",
+"name": "Vintage Poster Market, Peckham",
+"pc": "SE15 4UJ",
+"ll": [
+-0.066405,
+51.469435
+],
+"hours": "Fri 11 Dec 2026, 14:00-19:00; Sat 12 Dec 2026, 10:00-18:00; Sun 13 Dec 2026, 10:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/vintage-poster-market-peckham-11-13th-dec-2026-tickets-148484498131",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/vintage-poster-market-peckham-11-13th-dec-2026-tickets-148484498131",
+"seen": "2026-12-13",
+"venue": "Copeland Gallery",
+"dates": {
+"2026-12-11": [
+840,
+1140
+],
+"2026-12-12": [
+600,
+1080
+],
+"2026-12-13": [
+600,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f353",
+"name": "TheBigThrift £15 & Under Vintage Thrift",
+"pc": "E8 3QA",
+"ll": [
+-0.056628,
+51.540864
+],
+"hours": "Sat 19 Dec 2026, 10:00-19:00",
+"web": "https://www.eventbrite.com/e/15-under-vintage-thrift-event-19-dec-east-london-thebigthrift-tickets-2005909843339",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.com/e/15-under-vintage-thrift-event-19-dec-east-london-thebigthrift-tickets-2005909843339",
+"seen": "2026-12-19",
+"venue": "Y2K Wholesale, 39 Gransden Avenue",
+"dates": {
+"2026-12-19": [
+600,
+1140
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f354",
+"name": "The Giant London Flea",
+"pc": "E15 2GZ",
+"ll": [
+-0.024062,
+51.548603
+],
+"hours": "Sun 3 Jan 2027, 10:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/the-giant-london-flea--tickets-2002795436063",
+"cats": [
+"flea",
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/the-giant-london-flea--tickets-2002795436063",
+"seen": "2027-01-03",
+"venue": "Queen Elizabeth Olympic Park Multi-Storey Car Park",
+"dates": {
+"2027-01-03": [
+600,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f355",
+"name": "Calthorpe's Flea Market",
+"pc": "WC1X 8LH",
+"ll": [
+-0.11701,
+51.525834
+],
+"hours": "Sun 17 Jan 2027, 10:00-14:00",
+"web": "https://www.eventbrite.co.uk/e/calthorpes-flea-market-tickets-2001876093284",
+"cats": [
+"flea",
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/calthorpes-flea-market-tickets-2001876093284",
+"seen": "2027-01-17",
+"venue": "Calthorpe Community Garden",
+"dates": {
+"2027-01-17": [
+600,
+840
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f356",
+"name": "Vibes & 45s Community Record Fair",
+"pc": "W12 7LJ",
+"ll": [
+-0.231662,
+51.506495
+],
+"hours": "Sun 24 Jan 2027, 11:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/vibes-45s-opendecks-community-record-fair-tickets-2005808575444",
+"cats": [
+"records"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/vibes-45s-opendecks-community-record-fair-tickets-2005808575444",
+"seen": "2027-01-24",
+"venue": "Next Door Records, 304 Uxbridge Road",
+"dates": {
+"2027-01-24": [
+660,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f357",
+"name": "London Film Fair",
+"pc": "WC1H 0DG",
+"ll": [
+-0.127164,
+51.523254
+],
+"hours": "Sun 24 Jan 2027, 08:00-16:00",
+"web": "https://www.eventbrite.co.uk/e/london-film-fair-24th-january-2027-tickets-1998426550609",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/london-film-fair-24th-january-2027-tickets-1998426550609",
+"seen": "2027-01-24",
+"venue": "Royal National Hotel",
+"dates": {
+"2027-01-24": [
+480,
+960
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f358",
+"name": "Richmond Festive Winter Wellness Pop Up",
+"pc": "TW10 6TH",
+"ll": [
+-0.304325,
+51.458495
+],
+"hours": "Sat 12 Dec 2026, 11:00-16:00",
+"web": "https://www.eventbrite.co.uk/e/richmond-festive-winter-wellness-pop-up-tickets-2002991058174",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/richmond-festive-winter-wellness-pop-up-tickets-2002991058174",
+"seen": "2026-12-12",
+"venue": "Richmond Unitarian Church",
+"dates": {
+"2026-12-12": [
+660,
+960
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f359",
+"name": "Wassail & Way: Independent Makers' Christmas Pop-Up",
+"pc": "N1 2UQ",
+"ll": [
+-0.102854,
+51.542791
+],
+"hours": "Thu 17 Dec 2026, 10:00-20:00; Fri 18 Dec 2026, 10:00-20:00; Sat 19 Dec 2026, 10:00-20:00",
+"web": "https://www.eventbrite.co.uk/e/wassail-way-independent-makers-lifestyle-christmas-pop-up-tickets-2005633410521",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/wassail-way-independent-makers-lifestyle-christmas-pop-up-tickets-2005633410521",
+"seen": "2026-12-19",
+"venue": "Spots Dry Cleaners, 264 Upper Street",
+"dates": {
+"2026-12-17": [
+600,
+1200
+],
+"2026-12-18": [
+600,
+1200
+],
+"2026-12-19": [
+600,
+1200
+]
+},
+"checked": "2026-12-09",
+"approx": true
+},
+{
+"id": "f360",
+"name": "Pop-ups for women entrepreneurs",
+"pc": "CR0 1LP",
+"ll": [
+-0.099903,
+51.375622
+],
+"hours": "Sat 19 Dec 2026, 09:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/pop-ups-for-women-entrepreneurs-tickets-1996334159210",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/pop-ups-for-women-entrepreneurs-tickets-1996334159210",
+"seen": "2026-12-19",
+"venue": "Whitgift Centre",
+"dates": {
+"2026-12-19": [
+540,
+1080
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f361",
+"name": "Christmas Market & Grotto, Una Marson Library",
+"pc": "SE17 2GN",
+"ll": [
+-0.085976,
+51.487931
+],
+"hours": "Sat 12 Dec 2026, 11:00-16:00",
+"web": "https://www.eventbrite.co.uk/e/christmas-market-grotto-tickets-2005429741341",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/christmas-market-grotto-tickets-2005429741341",
+"seen": "2026-12-12",
+"venue": "Una Marson Library",
+"dates": {
+"2026-12-12": [
+660,
+960
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f362",
+"name": "Black Holistic Health Wellness Market",
+"pc": "SW9 8PQ",
+"ll": [
+-0.111666,
+51.463321
+],
+"hours": "Sat 12 Dec 2026, 12:00-18:00; Sun 13 Dec 2026, 12:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/the-hidden-science-of-black-holistic-health-wellness-market-tickets-2005421129583",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/the-hidden-science-of-black-holistic-health-wellness-market-tickets-2005421129583",
+"seen": "2026-12-13",
+"venue": "Pop Brixton",
+"dates": {
+"2026-12-12": [
+720,
+1080
+],
+"2026-12-13": [
+720,
+1080
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f363",
+"name": "The Creatives Artisan Market, Christmas Edition",
+"pc": "HA1 1LE",
+"ll": [
+-0.336395,
+51.581953
+],
+"hours": "Sat 19 Dec 2026, 12:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/food-creative-festival-the-creatives-artisan-market-christmas-edition-tickets-2004878679099",
+"cats": [
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/food-creative-festival-the-creatives-artisan-market-christmas-edition-tickets-2004878679099",
+"seen": "2026-12-19",
+"venue": "Art Park Harrow",
+"dates": {
+"2026-12-19": [
+720,
+1080
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f364",
+"name": "#HaveNoStigmaFest food and wellbeing market",
+"pc": "SE10 8GE",
+"ll": [
+-0.013648,
+51.47144
+],
+"hours": "Sun 20 Dec 2026, 12:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/havenostigmafest-26-food-and-wellbeing-market-tickets-2002132467105",
+"cats": [
+"streetfood"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/havenostigmafest-26-food-and-wellbeing-market-tickets-2002132467105",
+"seen": "2026-12-20",
+"venue": "Parkside Community Centre",
+"dates": {
+"2026-12-20": [
+720,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f365",
+"name": "Little Italian Christmas Market in Ealing",
+"pc": "W5 2PJ",
+"ll": [
+-0.300322,
+51.514317
+],
+"hours": "Sun 13 Dec 2026, 10:30-17:30",
+"web": "https://www.eventbrite.co.uk/e/little-italian-christmas-market-in-ealing-tickets-2004864816636",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/little-italian-christmas-market-in-ealing-tickets-2004864816636",
+"seen": "2026-12-13",
+"venue": "Friendship House, 1B The Mall, Ealing Broadway",
+"dates": {
+"2026-12-13": [
+630,
+1050
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f366",
+"name": "V-itality Christmas Cultural Market",
+"pc": "W4 4JN",
+"ll": [
+-0.265458,
+51.491181
+],
+"hours": "Sun 13 Dec 2026, 12:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/v-itality-market-events-christmas-cultural-market-tickets-2004217845528",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/v-itality-market-events-christmas-cultural-market-tickets-2004217845528",
+"seen": "2026-12-13",
+"venue": "Chiswick Town Hall",
+"dates": {
+"2026-12-13": [
+720,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f367",
+"name": "Indonesian Christmas Market, Limehouse",
+"pc": "E14 8HH",
+"ll": [
+-0.029731,
+51.51119
+],
+"hours": "Sat 12 Dec 2026, 12:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/christmas-celebration-indonesian-christmas-market-tickets-2003608110795",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/christmas-celebration-indonesian-christmas-market-tickets-2003608110795",
+"seen": "2026-12-12",
+"venue": "St Anne's Church, Limehouse",
+"dates": {
+"2026-12-12": [
+720,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f368",
+"name": "Shopfront Showcase Winter Market",
+"pc": "N1C 4AR",
+"ll": [
+-0.12399,
+51.538734
+],
+"hours": "Fri 18 Dec 2026, 18:00-22:30; Sat 19 Dec 2026, 18:00-22:30",
+"web": "https://www.eventbrite.co.uk/e/shopfront-showcase-live-jam-musicwinter-marketart-workshop-more-tickets-2004642679217",
+"cats": [
+"night",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/shopfront-showcase-live-jam-musicwinter-marketart-workshop-more-tickets-2004642679217",
+"seen": "2026-12-19",
+"venue": "FishTank Workshop and Gallery",
+"dates": {
+"2026-12-18": [
+1080,
+1350
+],
+"2026-12-19": [
+1080,
+1350
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f369",
+"name": "Brockley Christmas Market",
+"pc": "SE4 2RW",
+"ll": [
+-0.037004,
+51.464378
+],
+"hours": "Sat 12 Dec 2026, 11:30-17:30",
+"web": "https://www.eventbrite.co.uk/e/brockley-christmas-market-tickets-2004641866787",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/brockley-christmas-market-tickets-2004641866787",
+"seen": "2026-12-12",
+"venue": "Coulgate Street, Brockley",
+"dates": {
+"2026-12-12": [
+690,
+1050
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f370",
+"name": "Christmas Fashion Day Designer Pop-Up",
+"pc": "W2 2QD",
+"ll": [
+-0.168112,
+51.51551
+],
+"hours": "Sat 19 Dec 2026, 12:00-21:00",
+"web": "https://www.eventbrite.co.uk/e/christmas-fashion-day-designer-pop-up-runway-show-networking-tickets-2005553443337",
+"cats": [
+"fashion"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/christmas-fashion-day-designer-pop-up-runway-show-networking-tickets-2005553443337",
+"seen": "2026-12-19",
+"venue": "St John's Church, Hyde Park",
+"dates": {
+"2026-12-19": [
+720,
+1260
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f371",
+"name": "Richmond Christmas Food, Craft & Gift Festival",
+"pc": "TW10 5HS",
+"ll": [
+-0.282407,
+51.451845
+],
+"hours": "Fri 11 Dec 2026, 10:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/2003093541705",
+"cats": [
+"christmas",
+"makers"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/2003093541705",
+"seen": "2026-12-11",
+"venue": "South Richmond",
+"dates": {
+"2026-12-11": [
+600,
+1080
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f372",
+"name": "Go East Vintage Christmas Market at Strongroom",
+"pc": "EC2A 3SQ",
+"ll": [
+-0.080057,
+51.525936
+],
+"hours": "Sat 12 Dec 2026, 11:00-16:00",
+"web": "https://www.eventbrite.co.uk/e/go-east-vintage-christmas-market-at-strongroom-tickets-2004128096085",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/go-east-vintage-christmas-market-at-strongroom-tickets-2004128096085",
+"seen": "2026-12-12",
+"venue": "Strongroom, 120-124 Curtain Road",
+"dates": {
+"2026-12-12": [
+660,
+960
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f373",
+"name": "Go East Vintage & Creatives Market at Eastway Baths",
+"pc": "E9 5JH",
+"ll": [
+-0.028314,
+51.547667
+],
+"hours": "Sat 23 Jan 2027, 14:00-19:00",
+"web": "https://www.eventbrite.co.uk/e/go-east-vintage-creatives-market-at-eastway-baths-tickets-2004373382744",
+"cats": [
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/go-east-vintage-creatives-market-at-eastway-baths-tickets-2004373382744",
+"seen": "2027-01-23",
+"venue": "Eastway Baths, Hackney Wick",
+"dates": {
+"2027-01-23": [
+840,
+1140
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f374",
+"name": "Hackney Flea Market at Abney Public Hall",
+"pc": "N16 0AS",
+"ll": [
+-0.078175,
+51.562065
+],
+"hours": "Sat 9 Jan 2027, 10:00-17:00; Sun 10 Jan 2027, 10:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/hackney-flea-market-tickets-1998899376845",
+"cats": [
+"flea",
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/hackney-flea-market-tickets-1998899376845",
+"seen": "2027-01-10",
+"venue": "Abney Public Hall",
+"dates": {
+"2027-01-09": [
+600,
+1020
+],
+"2027-01-10": [
+600,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f375",
+"name": "Peckham Salvage Yard",
+"pc": "SE15 3SN",
+"ll": [
+-0.066014,
+51.469833
+],
+"hours": "Sun 17 Jan 2027, 10:00-17:00",
+"web": "https://www.eventbrite.co.uk/e/peckham-salvage-yard-tickets-1984116759639",
+"cats": [
+"flea",
+"vintage"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/peckham-salvage-yard-tickets-1984116759639",
+"seen": "2027-01-17",
+"venue": "Unit 8, Copeland Park, Peckham",
+"dates": {
+"2027-01-17": [
+600,
+1020
+]
+},
+"checked": "2026-12-09"
+},
+{
+"id": "f376",
+"name": "Yokimono Japanese Christmas Market, Olympic Park",
+"pc": "E20 2AD",
+"ll": [
+-0.012195,
+51.538592
+],
+"hours": "Sun 13 Dec 2026, 11:00-18:00",
+"web": "https://www.eventbrite.co.uk/e/yokimono-japanese-christmas-market-in-stratford-olympic-park-free-tickets-2004388802866",
+"cats": [
+"cultural"
+],
+"days": {},
+"weeks": null,
+"months": null,
+"sure": true,
+"src": "found",
+"source": "https://www.eventbrite.co.uk/e/yokimono-japanese-christmas-market-in-stratford-olympic-park-free-tickets-2004388802866",
+"seen": "2026-12-13",
+"venue": "Riverside East, Queen Elizabeth Olympic Park",
+"dates": {
+"2026-12-13": [
+660,
+1080
+]
+},
+"checked": "2026-12-09",
+"approx": true
 }
 ]
 }

@@ -37,7 +37,7 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
 - `data/found.json`: independent and organiser-run markets and fairs (makers, plants, vintage, car boots, Christmas…)
   found by web research on 2026-12-08 in three rounds (a second sweep the same day added pop-up, cultural and diaspora fairs like Urban
   Garden Fair's, cat `cultural`, the "Cultural fairs" filter; a third by kind: Asian, South Asian and Middle Eastern, African,
-  Caribbean and Latin, makers, plants, food and drink, listings), kept by hand; weekly markets, farmers' markets and car
+  Caribbean and Latin, makers, plants, food and drink, listings; a fourth, of Eventbrite, on 2026-12-09), kept by hand; weekly markets, farmers' markets and car
   boots were set aside (`data/research/2026-12-08-dropped-weekly.json`); the raw research with every source is in `data/research/`. Same
   fields plus `dates` (`{"YYYY-MM-DD": [open, close]}`, `[]` = that day, times not listed), `range` (`[from, to]`
   for the weekly pattern), `approx` (times with a caveat: the card says to check), `src: 'found'`, `source` (the page
