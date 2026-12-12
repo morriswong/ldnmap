@@ -434,7 +434,10 @@ function discoverHead() {
   // One to start with: the nearest to you, else the first to open, out of the true pop-ups (on 4 days or fewer) if any.
   var pick = null;
   if (onAll.length && view !== 'now') {
-    var ref = me || START.center, rare = onAll.filter(function(r) { return Object.keys(r.m.dates || {}).length <= 4; });
+    var ref = me || START.center, t30 = today(), rare = onAll.filter(function(r) {   // on 4 days or fewer of the next 30, whatever its pattern
+      for (var i = 0, n = 0; i < MONTH_DAYS; i++) if (hoursOn(r.m, addDays(t30, i)) && ++n > 4) return false;
+      return true;
+    });
     pick = (rare.length ? rare : onAll).slice().sort(function(a, b) {
       if (me) return distM(ref, a.m.ll) - distM(ref, b.m.ll);
       return dayNum(a.hits[0].d) - dayNum(b.hits[0].d) || (b.hits[0].h.length ? 1 : 0) - (a.hits[0].h.length ? 1 : 0) ||
