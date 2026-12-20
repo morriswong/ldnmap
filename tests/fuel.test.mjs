@@ -25,7 +25,16 @@ function sse(result) {
   return new Response('event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result }) + '\n\n',
     { status: 200, headers: { 'content-type': 'text/event-stream' } });
 }
-const ok = async () => sse({ content: [{ type: 'text', text: JSON.stringify(CHEAPEST) }] });
+// What stations_near answers: every forecourt with all its prices.
+const forecourt = (id, miles, prices) => ({ node_id: id, name: id, distance_miles: miles,
+  prices: Object.entries(prices).map(([fuel, price_ppl]) => ({ fuel, price_ppl, price_updated: null })) });
+const NEARBY = {
+  location: CHEAPEST.location, radius_miles: 5, data_fetched_at: CHEAPEST.data_fetched_at, warning: null,
+  stations: [forecourt('diesel-only', 0.1, { B7_STANDARD: 140 }),
+    ...Array.from({ length: 11 }, (_, i) => forecourt('c' + i, 1 + i / 10, { E10: 130 + i })),
+    forecourt('tie', 3, { E10: 130 })]
+};
+const ok = async () => sse({ content: [{ type: 'text', text: JSON.stringify(NEARBY) }] });
 
 test('404 unless enabled; probe reports configuration', async () => {
   assert.equal((await handleFuel(get(''), {})).status, 404);
@@ -39,7 +48,7 @@ test('validates the query', () => {
   assert.ok(parseQuery(new URLSearchParams('location=E8&fuel=kerosene')).error);
   assert.ok(parseQuery(new URLSearchParams('location=E8&radius=99')).error);
   assert.deepEqual(parseQuery(new URLSearchParams('location=%20E8%204QN%20&fuel=b7_standard')).args,
-    { location: 'E8 4QN', fuel: 'B7_STANDARD', radius_miles: 5, limit: 10 });
+    { location: 'E8 4QN', fuel: 'B7_STANDARD', radius_miles: 5 });
 });
 
 test('parses JSON and SSE replies', () => {
@@ -47,17 +56,22 @@ test('parses JSON and SSE replies', () => {
   assert.deepEqual(parseRpcBody('event: message\ndata: {"id":2}\n\n'), { id: 2 });
 });
 
-test('calls cheapest_fuel_near with the server key and returns its data', async () => {
+test('calls stations_near with the server key and returns the cheapest and the typical price', async () => {
   let call;
   const fetch = async (url, init) => { call = { url, init, body: JSON.parse(init.body) }; return ok(); };
   const r = await handleFuel(get('?location=E8%204QN&fuel=E10'), ENV, { fetch });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), CHEAPEST);
+  const body = await r.json();
+  assert.equal(body.fuel, 'E10');
+  assert.deepEqual(body.location, CHEAPEST.location);
+  // Ten cheapest, the closer of a tie first; the median is of all twelve selling E10.
+  assert.deepEqual(body.stations.map((s) => s.node_id), ['c0', 'tie', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']);
+  assert.equal(body.typical_ppl, 134.5);
   assert.equal(call.url, ENV.FUEL_MCP_URL);
   assert.equal(call.init.headers.authorization, 'Bearer key_test');
   assert.equal(call.body.method, 'tools/call');
   assert.deepEqual(call.body.params,
-    { name: 'cheapest_fuel_near', arguments: { location: 'E8 4QN', fuel: 'E10', radius_miles: 5, limit: 10 } });
+    { name: 'stations_near', arguments: { location: 'E8 4QN', radius_miles: 5 } });
 });
 
 test('passes tool errors through and hides server failures', async () => {

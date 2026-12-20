@@ -1244,9 +1244,11 @@ function renderFuelResults(d, place) {
     fuelResults.appendChild(fuelNote('Prices were last checked ' + timeAgo(d.data_fetched_at) + ', so they may have changed.'));
   }
 
+  var min = d.stations.length ? d.stations[0].price_ppl : null;
+  if (d.stations.length) fuelResults.appendChild(fuelBest(d));
+
   var list = document.createElement('ol');
   list.className = 'fuel-list';
-  var min = d.stations.length ? d.stations[0].price_ppl : null;
   d.stations.forEach(function(s) {
     var li = document.createElement('li');
     var row = document.createElement('button');
@@ -1270,16 +1272,39 @@ function renderFuelResults(d, place) {
     price.textContent = s.price_ppl.toFixed(1) + 'p';
     row.appendChild(main);
     row.appendChild(price);
-    row.addEventListener('click', function() {
-      fuelSheetTo('compact');
-      // Centre the station in the map area above the sheet.
-      map.flyTo({ center: [s.longitude, s.latitude], zoom: 15, offset: [0, -fuelSheetVisible() / 2] });
-      showFuelPopup(s.node_id, [s.longitude, s.latitude]);
-    });
+    row.addEventListener('click', function() { showFuelStation(s); });
     li.appendChild(row);
     list.appendChild(li);
   });
   fuelResults.appendChild(list);
+}
+
+// A tap on a result: centre the station in the map area above the sheet.
+function showFuelStation(s) {
+  fuelSheetTo('compact');
+  map.flyTo({ center: [s.longitude, s.latitude], zoom: 15, offset: [0, -fuelSheetVisible() / 2] });
+  showFuelPopup(s.node_id, [s.longitude, s.latitude]);
+}
+
+// The price to judge a forecourt's sign by: the cheapest in range, big, and under it what
+// is typical there.
+function fuelBest(d) {
+  var s = d.stations[0];
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'fuel-best';
+  var lines = [['fuel-best-label', 'Cheapest'],
+    ['fuel-best-price', s.price_ppl.toFixed(1) + 'p'],
+    ['fuel-best-where', (s.name || 'Fuel station') + ' · ' + s.distance_miles.toFixed(1) + ' mi']];
+  if (d.typical_ppl > s.price_ppl) lines.push(['fuel-best-typical', 'Typical here: ' + d.typical_ppl.toFixed(1) + 'p']);
+  lines.forEach(function(line) {
+    var el = document.createElement('span');
+    el.className = line[0];
+    el.textContent = line[1];
+    b.appendChild(el);
+  });
+  b.addEventListener('click', function() { showFuelStation(s); });
+  return b;
 }
 
 function fuelNote(text) {

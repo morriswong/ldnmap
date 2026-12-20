@@ -2,8 +2,9 @@
 //
 // Postcode lookup for the fuel-price panel. The browser sends a location (or map
 // coordinates, which are turned into the nearest postcode via postcodes.io) and a
-// fuel code; this function calls the uk-fuel-mcp server's cheapest_fuel_near tool
-// (one stateless MCP request) and returns the tool's JSON, which the map plots.
+// fuel code; this function calls the uk-fuel-mcp server's stations_near tool (one
+// stateless MCP request: every forecourt in range with its prices) and returns the
+// cheapest ones for that fuel, which the map plots, and the typical price in range.
 // The server key stays here, never in the page.
 //
 // Secrets live in the Pages project's environment variables, never in code:
@@ -68,7 +69,7 @@ export function parseQuery(params) {
   if (FUELS.indexOf(fuel) === -1) return { error: 'Unknown fuel type.' };
   var radius = params.has('radius') ? Number(params.get('radius')) : DEFAULT_RADIUS;
   if (!(radius > 0 && radius <= 25)) return { error: 'Radius must be between 0 and 25 miles.' };
-  var args = { location: '', fuel: fuel, radius_miles: radius, limit: LIMIT };
+  var args = { location: '', fuel: fuel, radius_miles: radius };
 
   if (params.has('lat') || params.has('lon')) {
     // Number() reads a missing or empty value as 0, and 0° east runs through London.
@@ -101,6 +102,29 @@ export function parseRpcBody(text) {
   var data = trimmed.split('\n').filter(function (l) { return l.indexOf('data:') === 0; });
   if (!data.length) throw new Error('Empty response');
   return JSON.parse(data[data.length - 1].slice(5));
+}
+
+// From stations_near's forecourts (each with all its prices), those selling the fuel: the
+// LIMIT cheapest (the closer of two at one price first) and the median price of them all.
+export function summariseStations(data, fuel) {
+  var selling = [];
+  data.stations.forEach(function (s) {
+    var p = (s.prices || []).filter(function (x) { return x.fuel === fuel; })[0];
+    if (!p || typeof p.price_ppl !== 'number') return;
+    var station = Object.assign({}, s, { fuel: fuel, price_ppl: p.price_ppl, price_updated: p.price_updated });
+    delete station.prices;
+    selling.push(station);
+  });
+  selling.sort(function (a, b) { return a.price_ppl - b.price_ppl || a.distance_miles - b.distance_miles; });
+  var mid = selling.length >> 1;
+  var median = !selling.length ? null
+    : selling.length % 2 ? selling[mid].price_ppl
+    : Math.round((selling[mid - 1].price_ppl + selling[mid].price_ppl) * 5) / 10;
+  return {
+    location: data.location, fuel: fuel, radius_miles: data.radius_miles,
+    data_fetched_at: data.data_fetched_at, warning: data.warning,
+    stations: selling.slice(0, LIMIT), typical_ppl: median
+  };
 }
 
 export async function handleFuel(request, env, deps) {
@@ -138,7 +162,7 @@ export async function handleFuel(request, env, deps) {
       },
       body: JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: 'cheapest_fuel_near', arguments: parsed.args }
+        params: { name: 'stations_near', arguments: { location: parsed.args.location, radius_miles: parsed.args.radius_miles } }
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
@@ -161,7 +185,7 @@ export async function handleFuel(request, env, deps) {
   // Tool errors (unknown place, data source down) are written for people; pass them on.
   if (result.isError) return json({ error: text }, 400);
   try {
-    return json(JSON.parse(text));
+    return json(summariseStations(JSON.parse(text), parsed.args.fuel));
   } catch (e) {
     return json({ error: 'The fuel price service sent an unexpected reply.' }, 502);
   }

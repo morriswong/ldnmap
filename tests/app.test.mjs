@@ -277,6 +277,17 @@ test('fuel: the list, the pins and the cheapest station', async () => {
   assert.equal(JSON.parse(app.storage.get('ldnmap:fuelLast')).location, 'SW6');
 });
 
+test('fuel: the cheapest price is the headline, with the typical price to judge by', async () => {
+  const app = loadApp({ routes: [[/\/api\/fuel\?/, () => reply({ ...FUEL('E10', 'SW6'), typical_ppl: 135.9 })]] });
+  app.openFuel();
+  app.fuelInput.value = 'SW6';
+  await app.lookupFuel();
+  const text = (cls) => app.el('fuel-results').querySelectorAll(cls).map((e) => e.textContent);
+  assert.deepEqual(text('.fuel-best-price'), ['130.9p']);
+  assert.deepEqual(text('.fuel-best-where'), ['Cheap E10 · 0.4 mi']);
+  assert.deepEqual(text('.fuel-best-typical'), ['Typical here: 135.9p']);
+});
+
 test('more tools: travel times and fuel are in the Layers sheet, for the picked place or the map centre', async () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<div class="postcode-cta-btns" hidden>/, 'not on the place card');
