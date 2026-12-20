@@ -1009,7 +1009,7 @@ function clearStations() {
 // location are looked up by coordinates, which the function turns into the nearest
 // postcode.
 var FUEL_URL = '/api/fuel';
-var FUEL_LAST_KEY = 'ldnmap:fuelLast';  // { location, fuel } remembered per browser
+var FUEL_LAST_KEY = 'ldnmap:fuelLast';  // { fuel } remembered per browser
 var fuelSeq = 0;           // the newest lookup; answers to older ones are dropped
 var fuelType = 'E10';
 var fuelEnabled = false;
@@ -1042,16 +1042,15 @@ function probeFuel() {
 function loadFuelLast() {
   try {
     var v = JSON.parse(localStorage.getItem(FUEL_LAST_KEY) || 'null');
-    if (v && typeof v.location === 'string') fuelInput.value = v.location;
     if (v && FUEL_NAMES[v.fuel]) setFuelType(v.fuel);
   } catch (e) {}
 }
 
-function saveFuelLast(location) {
-  try { localStorage.setItem(FUEL_LAST_KEY, JSON.stringify({ location: location, fuel: fuelType })); } catch (e) {}
+function saveFuelLast() {
+  try { localStorage.setItem(FUEL_LAST_KEY, JSON.stringify({ fuel: fuelType })); } catch (e) {}
 }
 
-function openFuel() {
+function openFuel(noFocus) {
   if (parkPlace) closeParkNear();       // [park] the panels share a spot
   closeParkingCard();                   // [parking] the two panels share a spot; the layer stays
   if (!fuelResults.children.length) renderFuelEmpty();
@@ -1059,7 +1058,15 @@ function openFuel() {
   document.body.classList.add('fuel-open');
   if (window.__fuelSheet) window.__fuelSheet.open();
   // On mobile, only focus an empty box: re-opening to read results shouldn't raise the keyboard.
-  if (!isMobileView() || !fuelInput.value) requestAnimationFrame(function() { fuelInput.focus(); });
+  if (!noFocus && (!isMobileView() || !fuelInput.value)) requestAnimationFrame(function() { fuelInput.focus(); });
+}
+
+// Every price in London, wherever you are (an empty box means the same).
+function openLondonFuel() {
+  fuelPoint = null;
+  fuelInput.value = '';
+  openFuel(true);
+  lookupFuel();
 }
 
 // Postcode card button: look up prices for the place the user just picked.
@@ -1137,7 +1144,7 @@ document.getElementById('fuel-types').addEventListener('click', function(e) {
   var b = e.target.closest('.fuel-type');
   if (!b || b.dataset.fuel === fuelType) return;
   setFuelType(b.dataset.fuel);
-  if (fuelInput.value.trim() || fuelPoint) lookupFuel();  // re-run the current search for the new fuel
+  if (fuelSeq || fuelInput.value.trim() || fuelPoint) lookupFuel();  // re-run the current search for the new fuel
 });
 
 function renderFuelEmpty() {
@@ -1175,14 +1182,14 @@ async function lookupFuel(e) {
   if (e) e.preventDefault();
   var location = fuelInput.value.trim();
   var point = fuelPoint;
-  if (!location && !point) return false;
+  var london = !location && !point;   // nothing typed: all of London
   // The newest lookup wins: changing fuel or place while one is running starts another,
   // and the earlier one's answer is dropped when it arrives.
   var seq = ++fuelSeq;
   var sendBtn = document.getElementById('fuel-send');
   sendBtn.disabled = true;
   if (isMobileView()) fuelInput.blur();               // drop the iOS keyboard so the results are visible
-  if (!point) saveFuelLast(location);                 // a point's label isn't a searchable place
+  saveFuelLast();
 
   var pending = fuelMessage('pending', 'Checking prices');
   var slowTimer = setTimeout(function() {
@@ -1190,7 +1197,7 @@ async function lookupFuel(e) {
   }, 4000);
 
   try {
-    var q = (point
+    var q = (london ? '?area=london' : point
       ? '?lat=' + point.lat.toFixed(5) + '&lon=' + point.lng.toFixed(5)
       : '?location=' + encodeURIComponent(location)) + '&fuel=' + encodeURIComponent(fuelType);
     var r = await fetch(FUEL_URL + q);
@@ -1204,7 +1211,7 @@ async function lookupFuel(e) {
     // itself (the server only knows the nearest postcode).
     renderFuelResults(d, point ? location : ((d.location && d.location.label) || location));
     if (window.__fuelSheet && window.__fuelSheet.snapName() === 'full') fuelSheetTo('half');
-    var origin = point ? { latitude: point.lat, longitude: point.lng } : d.location;
+    var origin = london ? null : point ? { latitude: point.lat, longitude: point.lng } : d.location;
     // The prices are already showing; a problem drawing the pins mustn't replace them with an error.
     try { plotFuelResults(d, origin); }
     catch (err) { console.warn('fuel: couldn’t plot the stations', err); }
@@ -1224,9 +1231,12 @@ function renderFuelResults(d, place) {
   head.className = 'fuel-summary';
   var where = document.createElement('div');
   where.className = 'fuel-summary-text';
-  where.textContent = d.stations.length
-    ? (FUEL_NAMES[d.fuel] || d.fuel) + ' within ' + d.radius_miles + ' mi of ' + place
-    : 'No stations selling ' + (FUEL_NAMES[d.fuel] || d.fuel) + ' within ' + d.radius_miles + ' mi of ' + place + '.';
+  var london = d.area === 'london';
+  var within = london ? ' across London' : d.borough ? ' in ' + d.borough : ' within ' + d.radius_miles + ' mi of ' + place;
+  var fuelName = FUEL_NAMES[d.fuel] || d.fuel;
+  where.textContent = (d.none_in ? 'No ' + fuelName + ' in ' + d.none_in + '. ' : '') + (d.stations.length
+    ? fuelName + within
+    : 'No stations selling ' + fuelName + within + '.');
   head.appendChild(where);
   if (d.stations.length) {
     var btn = document.createElement('button');
@@ -1237,6 +1247,14 @@ function renderFuelResults(d, place) {
     head.appendChild(btn);
   }
   fuelResults.appendChild(head);
+  if (!london) {
+    var all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'fuel-view fuel-all';
+    all.textContent = 'Compare all boroughs';
+    all.addEventListener('click', openLondonFuel);
+    fuelResults.appendChild(all);
+  }
   // The server flags data older than its 15-minute cache and refreshes it in the
   // background; only mention it once the prices are really old.
   var fetched = Date.parse(d.data_fetched_at);
@@ -1249,34 +1267,114 @@ function renderFuelResults(d, place) {
 
   var list = document.createElement('ol');
   list.className = 'fuel-list';
-  d.stations.forEach(function(s) {
-    var li = document.createElement('li');
-    var row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'fuel-row' + (s.price_ppl === min ? ' fuel-row--cheapest' : '');
-    var main = document.createElement('span');
-    main.className = 'fuel-row-main';
-    var name = document.createElement('span');
-    name.className = 'fuel-row-name';
-    name.textContent = s.name || 'Fuel station';
-    var meta = document.createElement('span');
-    meta.className = 'fuel-row-meta';
-    // Some stations' brand is just their name again; skip it then.
-    var brand = s.brand && (s.name || '').toLowerCase().indexOf(s.brand.toLowerCase()) === -1 ? s.brand : '';
-    meta.textContent = [brand, s.distance_miles.toFixed(1) + ' mi', s.price_updated ? 'updated ' + timeAgo(s.price_updated) : '']
-      .filter(Boolean).join(' · ');
-    main.appendChild(name);
-    main.appendChild(meta);
-    var price = document.createElement('span');
-    price.className = 'fuel-row-price';
-    price.textContent = s.price_ppl.toFixed(1) + 'p';
-    row.appendChild(main);
-    row.appendChild(price);
-    row.addEventListener('click', function() { showFuelStation(s); });
-    li.appendChild(row);
-    list.appendChild(li);
-  });
+  function stationRows() {
+    list.innerHTML = '';
+    d.stations.forEach(function(s) {
+      var brand = fuelBrand(s);
+      // Some stations' brand is just their name again; skip it then.
+      if ((s.name || '').toLowerCase().indexOf(brand.toLowerCase()) !== -1) brand = '';
+      var meta = [brand, london ? s.postcode : s.distance_miles.toFixed(1) + ' mi', s.price_updated ? 'updated ' + timeAgo(s.price_updated) : ''];
+      list.appendChild(fuelRow(s.name || 'Fuel station', meta, s, s.price_ppl === min));
+    });
+  }
+  // Each borough's cheapest, the cheapest borough first.
+  function boroughRows() {
+    list.innerHTML = '';
+    var seen = new Set();
+    d.stations.forEach(function(s) {      // cheapest first, so a borough's first is its cheapest
+      if (!s.borough || seen.has(s.borough)) return;
+      seen.add(s.borough);
+      list.appendChild(fuelRow(s.borough, [s.name || 'Fuel station', s.postcode], s, s.price_ppl === min));
+    });
+  }
+  // Is one brand the cheapest?
+  function brandRows() {
+    list.innerHTML = '';
+    fuelBrands(d.stations).forEach(function(b) {
+      var meta = [b.brand === 'Costco' ? 'members only' : '', b.count === 1 ? '1 station' : b.count + ' stations',
+        b.count > 1 ? 'typical ' + b.typical.toFixed(1) + 'p' : ''];
+      list.appendChild(fuelRow(b.brand, meta, b.cheapest, b.cheapest.price_ppl === min));
+    });
+  }
+  if (london && d.stations.length) {
+    var views = document.createElement('div');
+    views.className = 'fuel-views';
+    var choices = [['By brand', brandRows], ['All ' + d.stations.length + ' stations', stationRows]];
+    if (d.stations.some(function(s) { return s.borough; })) choices.unshift(['By borough', boroughRows]);
+    choices.forEach(function(v, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fuel-view';
+      b.textContent = v[0];
+      b.setAttribute('aria-pressed', i ? 'false' : 'true');
+      b.addEventListener('click', function() {
+        views.querySelectorAll('.fuel-view').forEach(function(o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        v[1]();
+      });
+      views.appendChild(b);
+    });
+    fuelResults.appendChild(views);
+    choices[0][1]();
+  } else {
+    stationRows();
+  }
   fuelResults.appendChild(list);
+}
+
+// One line of the list, priced at station `s`; a tap shows that station.
+function fuelRow(title, metaParts, s, cheapest) {
+  var li = document.createElement('li');
+  var row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'fuel-row' + (cheapest ? ' fuel-row--cheapest' : '');
+  var main = document.createElement('span');
+  main.className = 'fuel-row-main';
+  var name = document.createElement('span');
+  name.className = 'fuel-row-name';
+  name.textContent = title;
+  var meta = document.createElement('span');
+  meta.className = 'fuel-row-meta';
+  meta.textContent = metaParts.filter(Boolean).join(' · ');
+  main.appendChild(name);
+  main.appendChild(meta);
+  var price = document.createElement('span');
+  price.className = 'fuel-row-price';
+  price.textContent = s.price_ppl.toFixed(1) + 'p';
+  row.appendChild(main);
+  row.appendChild(price);
+  row.addEventListener('click', function() { showFuelStation(s); });
+  li.appendChild(row);
+  return li;
+}
+
+// Fuel Finder's brand field is free text ('JET', 'Jet', 'COSTCO WHOLESALE SUNBURY'), so the
+// big names are picked out of it, else out of the station's name.
+var FUEL_BRANDS = ['Costco', 'Tesco', 'Asda', 'Sainsbury’s', 'Morrisons', 'Shell', 'BP', 'Esso', 'Texaco', 'Jet', 'Gulf', 'Applegreen', 'Murco', 'Co-op', 'Essar', 'Harvest Energy'];
+function fuelBrand(s) {
+  var texts = [s.brand || '', s.name || ''];
+  for (var t = 0; t < texts.length; t++) {
+    for (var i = 0; i < FUEL_BRANDS.length; i++) {
+      var stem = FUEL_BRANDS[i].replace('’s', '').replace('-', '.?');
+      if (new RegExp('\\b' + stem + (stem === 'Sainsbury' ? '' : '\\b'), 'i').test(texts[t])) return FUEL_BRANDS[i];
+    }
+  }
+  return (s.brand || '').toLowerCase().replace(/\b[a-z]/g, function(c) { return c.toUpperCase(); }) || 'Other';
+}
+
+// Stations (cheapest first) by brand: { brand, count, cheapest station, typical (median) price },
+// the brand with the lowest price first.
+function fuelBrands(stations) {
+  var byName = new Map();
+  stations.forEach(function(s) {
+    var brand = fuelBrand(s);
+    if (!byName.has(brand)) byName.set(brand, []);
+    byName.get(brand).push(s);
+  });
+  return Array.from(byName, function(entry) {
+    var list = entry[1], mid = list.length >> 1;
+    var typical = list.length % 2 ? list[mid].price_ppl : (list[mid - 1].price_ppl + list[mid].price_ppl) / 2;
+    return { brand: entry[0], count: list.length, cheapest: list[0], typical: typical };
+  });
 }
 
 // A tap on a result: centre the station in the map area above the sheet.
@@ -1295,8 +1393,8 @@ function fuelBest(d) {
   b.className = 'fuel-best';
   var lines = [['fuel-best-label', 'Cheapest'],
     ['fuel-best-price', s.price_ppl.toFixed(1) + 'p'],
-    ['fuel-best-where', (s.name || 'Fuel station') + ' · ' + s.distance_miles.toFixed(1) + ' mi']];
-  if (d.typical_ppl > s.price_ppl) lines.push(['fuel-best-typical', 'Typical here: ' + d.typical_ppl.toFixed(1) + 'p']);
+    ['fuel-best-where', (s.name || 'Fuel station') + ' · ' + (d.area === 'london' ? s.postcode : s.distance_miles.toFixed(1) + ' mi')]];
+  if (d.typical_ppl > s.price_ppl) lines.push(['fuel-best-typical', (d.area === 'london' ? 'Typical in London: ' : 'Typical here: ') + d.typical_ppl.toFixed(1) + 'p']);
   lines.forEach(function(line) {
     var el = document.createElement('span');
     el.className = line[0];
