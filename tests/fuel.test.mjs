@@ -25,7 +25,16 @@ function sse(result) {
   return new Response('event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result }) + '\n\n',
     { status: 200, headers: { 'content-type': 'text/event-stream' } });
 }
-const ok = async () => sse({ content: [{ type: 'text', text: JSON.stringify(CHEAPEST) }] });
+// What stations_near answers: every forecourt with all its prices.
+const forecourt = (id, miles, prices) => ({ node_id: id, name: id, distance_miles: miles,
+  prices: Object.entries(prices).map(([fuel, price_ppl]) => ({ fuel, price_ppl, price_updated: null })) });
+const NEARBY = {
+  location: CHEAPEST.location, radius_miles: 5, data_fetched_at: CHEAPEST.data_fetched_at, warning: null,
+  stations: [forecourt('diesel-only', 0.1, { B7_STANDARD: 140 }),
+    ...Array.from({ length: 11 }, (_, i) => forecourt('c' + i, 1 + i / 10, { E10: 130 + i })),
+    forecourt('tie', 3, { E10: 130 })]
+};
+const ok = async () => sse({ content: [{ type: 'text', text: JSON.stringify(NEARBY) }] });
 
 test('404 unless enabled; probe reports configuration', async () => {
   assert.equal((await handleFuel(get(''), {})).status, 404);
@@ -39,7 +48,7 @@ test('validates the query', () => {
   assert.ok(parseQuery(new URLSearchParams('location=E8&fuel=kerosene')).error);
   assert.ok(parseQuery(new URLSearchParams('location=E8&radius=99')).error);
   assert.deepEqual(parseQuery(new URLSearchParams('location=%20E8%204QN%20&fuel=b7_standard')).args,
-    { location: 'E8 4QN', fuel: 'B7_STANDARD', radius_miles: 5, limit: 10 });
+    { location: 'E8 4QN', fuel: 'B7_STANDARD', radius_miles: 5 });
 });
 
 test('parses JSON and SSE replies', () => {
@@ -47,17 +56,67 @@ test('parses JSON and SSE replies', () => {
   assert.deepEqual(parseRpcBody('event: message\ndata: {"id":2}\n\n'), { id: 2 });
 });
 
-test('calls cheapest_fuel_near with the server key and returns its data', async () => {
+test('calls stations_near with the server key and returns the cheapest and the typical price', async () => {
   let call;
-  const fetch = async (url, init) => { call = { url, init, body: JSON.parse(init.body) }; return ok(); };
+  const fetch = async (url, init) => { if (url === ENV.FUEL_MCP_URL) call = { url, init, body: JSON.parse(init.body) }; return ok(); };
   const r = await handleFuel(get('?location=E8%204QN&fuel=E10'), ENV, { fetch });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), CHEAPEST);
+  const body = await r.json();
+  assert.equal(body.fuel, 'E10');
+  assert.deepEqual(body.location, CHEAPEST.location);
+  // Ten cheapest, the closer of a tie first; the median is of all twelve selling E10.
+  assert.deepEqual(body.stations.map((s) => s.node_id), ['c0', 'tie', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']);
+  assert.equal(body.typical_ppl, 134.5);
   assert.equal(call.url, ENV.FUEL_MCP_URL);
   assert.equal(call.init.headers.authorization, 'Bearer key_test');
   assert.equal(call.body.method, 'tools/call');
   assert.deepEqual(call.body.params,
-    { name: 'cheapest_fuel_near', arguments: { location: 'E8 4QN', fuel: 'E10', radius_miles: 5, limit: 10 } });
+    { name: 'stations_near', arguments: { location: 'E8 4QN', radius_miles: 10 } });
+});
+
+test('area=london returns every station, those in London with their borough', async () => {
+  let call;
+  const at = (id, latitude, prices) => ({ ...forecourt(id, 3, prices), latitude, longitude: 0 });
+  const nearby = { ...NEARBY, stations: [at('hackney', 1, { E10: 140 }), at('surrey', 2, { E10: 120 }),
+    at('nowhere', 3, { E10: 150 }), at('diesel-only', 1, { B7_STANDARD: 140 })] };
+  const places = { 1: ['Hackney', 'E09000012'], 2: ['Spelthorne', 'E07000213'] };
+  let down = false;
+  const fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (url === ENV.FUEL_MCP_URL) { call = body; return sse({ content: [{ type: 'text', text: JSON.stringify(nearby) }] }); }
+    if (down) return new Response('', { status: 500 });
+    return new Response(JSON.stringify({ result: body.geolocations.map((q) => ({ query: q,
+      result: places[q.latitude] ? [{ admin_district: places[q.latitude][0], codes: { admin_district: places[q.latitude][1] } }] : null })) }));
+  };
+  const boroughs = async () => {
+    const body = await (await handleFuel(get('?area=london&fuel=E10'), ENV, { fetch })).json();
+    assert.equal(body.area, 'london');
+    return body.stations.map((s) => [s.node_id, s.borough || '']);
+  };
+  assert.deepEqual(await boroughs(), [['surrey', ''], ['hackney', 'Hackney'], ['nowhere', '']]);
+  assert.deepEqual(call.params.arguments, { location: 'SW1A 1AA', radius_miles: 20 });
+  down = true;   // no boroughs to be had: the prices still come
+  assert.deepEqual(await boroughs(), [['surrey', ''], ['hackney', ''], ['nowhere', '']]);
+});
+
+test('a place is answered with its own borough’s stations, else the nearby ones', async () => {
+  const at = (id, latitude, miles, price) => ({ ...forecourt(id, miles, { E10: price }), latitude, longitude: 0 });
+  const nearby = { ...NEARBY, location: { label: 'E8', latitude: 1, longitude: 0 },
+    stations: [at('near-brent', 2, 1, 120), at('far-hackney', 1, 7, 140), at('near-hackney', 1, 2, 150)] };
+  const names = { 1: 'Hackney', 2: 'Brent', 3: 'City of London' };
+  const fetch = async (url, init) => {
+    if (url === ENV.FUEL_MCP_URL) return sse({ content: [{ type: 'text', text: JSON.stringify(nearby) }] });
+    return new Response(JSON.stringify({ result: JSON.parse(init.body).geolocations.map((q) => (
+      { result: [{ admin_district: names[q.latitude], codes: { admin_district: 'E09' } }] })) }));
+  };
+  const ask = async () => (await handleFuel(get('?location=E8&fuel=E10'), ENV, { fetch })).json();
+  let body = await ask();
+  assert.equal(body.borough, 'Hackney');
+  assert.deepEqual(body.stations.map((s) => s.node_id), ['far-hackney', 'near-hackney']);
+  nearby.location = { label: 'EC2', latitude: 3, longitude: 0 };
+  body = await ask();
+  assert.equal(body.none_in, 'City of London');
+  assert.deepEqual(body.stations.map((s) => s.node_id), ['near-brent', 'near-hackney']);   // 5 mi
 });
 
 test('passes tool errors through and hides server failures', async () => {

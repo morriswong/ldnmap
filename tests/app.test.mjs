@@ -274,7 +274,58 @@ test('fuel: the list, the pins and the cheapest station', async () => {
   const props = app.fuelData.features.map((f) => f.properties);
   assert.deepEqual(plain(props.map((p) => [p.kind, p.label, p.cheapest || 0])), [['station', '130.9p', 1], ['station', '139.9p', 0], ['origin', '', 0]]);
   assert.equal(app.el('fuel-send').disabled, false);
-  assert.equal(JSON.parse(app.storage.get('ldnmap:fuelLast')).location, 'SW6');
+  assert.equal(JSON.parse(app.storage.get('ldnmap:fuelLast')).fuel, 'E10');
+});
+
+test('fuel: the cheapest price is the headline, with the typical price to judge by', async () => {
+  const app = loadApp({ routes: [[/\/api\/fuel\?/, () => reply({ ...FUEL('E10', 'SW6'), typical_ppl: 135.9 })]] });
+  app.openFuel();
+  app.fuelInput.value = 'SW6';
+  await app.lookupFuel();
+  const text = (cls) => app.el('fuel-results').querySelectorAll(cls).map((e) => e.textContent);
+  assert.deepEqual(text('.fuel-best-price'), ['130.9p']);
+  assert.deepEqual(text('.fuel-best-where'), ['Cheap E10 · 0.4 mi']);
+  assert.deepEqual(text('.fuel-best-typical'), ['Typical here: 135.9p']);
+});
+
+test('fuel: all of London, by brand and then every station', async () => {
+  const at = (id, brand, price_ppl) => ({ node_id: id, name: id, brand, postcode: 'E1', latitude: 51.5, longitude: -0.1, distance_miles: 3, price_ppl });
+  const d = { area: 'london', fuel: 'E10', radius_miles: 19, typical_ppl: 144.9, location: {},
+    stations: [at('j1', 'JET', 139.9), at('c1', 'COSTCO WHOLESALE SUNBURY', 141.9), at('j2', 'Jet', 143.9), at('x', 'BEST ONE', 150)] };
+  const app = loadApp({ routes: [[/\/api\/fuel\?area=london&fuel=E10$/, () => reply(d)]] });
+  app.openLondonFuel();
+  await settle();
+  const text = (cls) => app.el('fuel-results').querySelectorAll(cls).map((e) => e.textContent);
+  assert.equal(fuelSummary(app), 'E10 petrol across London');
+  assert.deepEqual(text('.fuel-row-name'), ['Jet', 'Costco', 'Best One']);
+  assert.deepEqual(text('.fuel-row-meta'), ['2 stations · typical 141.9p', 'members only · 1 station', '1 station']);
+  assert.deepEqual(text('.fuel-best-typical'), ['Typical in London: 144.9p']);
+  app.el('fuel-results').querySelectorAll('.fuel-view')[1].dispatch('click');
+  assert.deepEqual(text('.fuel-row-name'), ['j1', 'c1', 'j2', 'x']);
+});
+
+test('fuel: each borough’s cheapest', async () => {
+  const at = (id, borough, price_ppl) => ({ node_id: id, name: id, brand: 'JET', borough, postcode: 'E1', latitude: 51.5, longitude: -0.1, distance_miles: 3, price_ppl });
+  const d = { area: 'london', fuel: 'E10', radius_miles: 20, typical_ppl: 144.9, location: {},
+    stations: [at('a', 'Hackney', 139.9), at('b', 'Hackney', 141.9), at('c', 'Brent', 142.9), at('d', undefined, 150)] };
+  const app = loadApp({ routes: [[/\/api\/fuel\?/, () => reply(d)]] });
+  app.openLondonFuel();
+  await settle();
+  const text = (cls) => app.el('fuel-results').querySelectorAll(cls).map((e) => e.textContent);
+  assert.deepEqual(text('.fuel-view'), ['By borough', 'By brand', 'All 4 stations']);
+  assert.deepEqual(text('.fuel-row-name'), ['Hackney', 'Brent']);
+  assert.deepEqual(text('.fuel-row-meta'), ['a · E1', 'c · E1']);
+});
+
+test('fuel: a place is answered for its borough', async () => {
+  let d = { ...FUEL('E10', 'SW6'), borough: 'Hackney' };
+  const app = loadApp({ routes: [[/\/api\/fuel\?/, () => reply(d)]] });
+  app.fuelNear(51.5, -0.06, 'The map’s centre');
+  await settle();
+  assert.equal(fuelSummary(app), 'E10 petrol in Hackney');
+  d = { ...FUEL('E10', 'SW6'), none_in: 'City of London' };
+  await app.lookupFuel();
+  assert.equal(fuelSummary(app), 'No E10 petrol in City of London. E10 petrol within 5 mi of The map’s centre');
 });
 
 test('more tools: travel times and fuel are in the Layers sheet, for the picked place or the map centre', async () => {
@@ -335,7 +386,6 @@ test('fuel: a point search is named and pinned as the user saw it', async () => 
   assert.equal(fuelSummary(app), 'E10 petrol within 5 mi of Big Ben');
   const origin = app.fuelData.features.filter((f) => f.properties.kind === 'origin')[0];
   assert.deepEqual(plain(origin.geometry.coordinates), [-0.1246, 51.5007]);
-  assert.equal(app.storage.has('ldnmap:fuelLast'), false, 'a point’s label is not saved as a place to search');
 });
 
 test('fuel: a server error is shown, and a later search still works', async () => {

@@ -1,7 +1,7 @@
 # LDN Markets (markets/)
 
-London's independent fairs and pop-up markets (like Urban Garden Fair's) on one map: what's on now, today, this weekend
-or on a day picked. **No council street markets and no weekly markets** (the user's choice, 2026-12-08): only fairs,
+London's independent fairs and pop-up markets (like Urban Garden Fair's) on one map, opening on this weekend: a Discover
+tab (this weekend, the next 30 days or open now, a strip of days, kinds) and a Map tab. **No council street markets and no weekly markets** (the user's choice, 2026-12-08): only fairs,
 pop-ups and seasonal or monthly markets; the tests fail on anything else.
 Its own Cloudflare Pages site (`ldnmarkets`: `main` → ldnmarkets.pages.dev, `dev` → dev.ldnmarkets.pages.dev),
 deployed by `.github/workflows/deploy-markets.yml` for changes under `markets/`. The repo-wide rules in the root
@@ -11,12 +11,12 @@ CLAUDE.md hold here too: dev first, the user confirms on a real phone before mai
 - `index.html`, `style.css`, `app.js`: the page, built from concept A of the design canvas
   (claude.ai/artifact/Wq5ZsRAmwakaPTrqBTDAcJ, page "A, developed"). No build step, plain scripts. index.html's head
   starts `data/markets.json` before the stylesheets (`window.__markets`). **The map is the page.** Only markets on in
-  the view get pins (`onAll`, from `onLine(m)`; view `month` (the default: the next `MONTH_DAYS` = 30 days, card line from `monthLine()`) / `now` / `today` /
+  the view get pins (`onAll`, from `onLine(m)`; view `weekend` (the default) / `month` (the next `MONTH_DAYS` = 30 days, card line from `monthLine()`) / `now` / `today` /
   `weekend` / `day` + `pickDay`, filter `what`);
   the source clusters them into count bubbles up to zoom 12. `inView` = those inside the map, nearest first (to you,
   else the map's centre); the card shows one (`selId`) with arrows to the next; a pin tap selects, a tap on the
   selected pin opens details. On a phone the card folds away (its chevron or a swipe down: `cardHidden`) into the
-  `#peek` tab; the tab or a pin tap brings it back. **Discover or map** (`mode` `'discover'` (the default) / `'map'`, `setMode()`; `#modes` in the computer's top, `#tabs` along a phone's bottom; `body[data-mode]`). Discover opens on `view` `'weekend'`: `discoverHead()` (the view's title, This weekend / Next 30 days / Open now, a strip of 14 days whose bars are each day's count, one fair to start with (nearest to you, else the first to open of those on 4 days or fewer), and kind tiles that set `what` for both tabs), then the list (`renderList()`,
+  `#peek` tab; the tab or a pin tap brings it back. **Discover or map** (`mode` `'discover'` (the default) / `'map'`, `setMode()`; `#modes` in the computer's top, `#tabs` along a phone's bottom; `body[data-mode]`). Discover opens on `view` `'weekend'`: `discoverHead()` (the view's title, This weekend / Next 30 days / Open now, a strip of 14 days whose bars are each day's count, one fair to start with (nearest to you, else the first to open of those on 4 days or fewer of the next 30, whatever their pattern, so a month-long Christmas market never leads), and kind tiles that set `what` for both tabs), then the list (`renderList()`,
   `listGroups()`) is every market on in the view across London, under a heading per day (by its first date in the view;
   a market on more than 4 days of the 30 goes under "On most days"), by start time then distance. On a phone it takes the
   screen and a row opens the market on the map (`listBack`: Back returns to the list); on a computer it fills the column

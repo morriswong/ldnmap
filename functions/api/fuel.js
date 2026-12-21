@@ -2,8 +2,9 @@
 //
 // Postcode lookup for the fuel-price panel. The browser sends a location (or map
 // coordinates, which are turned into the nearest postcode via postcodes.io) and a
-// fuel code; this function calls the uk-fuel-mcp server's cheapest_fuel_near tool
-// (one stateless MCP request) and returns the tool's JSON, which the map plots.
+// fuel code; this function calls the uk-fuel-mcp server's stations_near tool (one
+// stateless MCP request: every forecourt in range with its prices) and returns the
+// cheapest ones for that fuel, which the map plots, and the typical price in range.
 // The server key stays here, never in the page.
 //
 // Secrets live in the Pages project's environment variables, never in code:
@@ -15,6 +16,11 @@ const FUELS = ['E10', 'E5', 'B7_STANDARD', 'B7_PREMIUM', 'B10', 'HVO'];
 const MAX_LOCATION_CHARS = 60;
 const DEFAULT_RADIUS = 5;
 const LIMIT = 10;
+// ?area=london asks for every station within 20 miles of Westminster: all of the London
+// boroughs, and a little beyond them (those stations get no borough).
+const LONDON = { location: 'SW1A 1AA', radius_miles: 20 };
+const BOROUGH_REACH_MILES = 10; // far enough from any point in a borough to take in its stations
+const BULK_POSTCODES = 100;     // postcodes.io's most lookups per request
 const TIMEOUT_MS = 60000; // the first lookup after a quiet spell refetches the dataset
 const POSTCODES_URL = 'https://api.postcodes.io/postcodes';
 const NEAREST_POSTCODE_METRES = 2000; // postcodes.io's maximum search radius
@@ -53,7 +59,7 @@ function rateLimited(ip, now) {
 
 // A lookup names a place (?location=) or a point (?lat=&lon=).
 function isLookup(params) {
-  return params.has('location') || params.has('lat') || params.has('lon');
+  return params.has('area') || params.has('location') || params.has('lat') || params.has('lon');
 }
 
 // A coordinate from the query string, or NaN when it is missing, empty or not a number.
@@ -68,8 +74,12 @@ export function parseQuery(params) {
   if (FUELS.indexOf(fuel) === -1) return { error: 'Unknown fuel type.' };
   var radius = params.has('radius') ? Number(params.get('radius')) : DEFAULT_RADIUS;
   if (!(radius > 0 && radius <= 25)) return { error: 'Radius must be between 0 and 25 miles.' };
-  var args = { location: '', fuel: fuel, radius_miles: radius, limit: LIMIT };
+  var args = { location: '', fuel: fuel, radius_miles: radius };
 
+  if (params.get('area') === 'london') {
+    Object.assign(args, LONDON);
+    return { args: args, london: true };
+  }
   if (params.has('lat') || params.has('lon')) {
     // Number() reads a missing or empty value as 0, and 0° east runs through London.
     var lat = coordinate(params.get('lat')), lon = coordinate(params.get('lon'));
@@ -103,6 +113,76 @@ export function parseRpcBody(text) {
   return JSON.parse(data[data.length - 1].slice(5));
 }
 
+// The forecourts, those in London with their borough: that of the nearest postcode to where
+// each one is. (Fuel Finder's own postcode text is not always one postcodes.io knows.)
+export async function withBoroughs(forecourts, doFetch) {
+  var batches = [];
+  for (var i = 0; i < forecourts.length; i += BULK_POSTCODES) batches.push(forecourts.slice(i, i + BULK_POSTCODES));
+  var found = await Promise.all(batches.map(async function (batch) {
+    var r = await doFetch(POSTCODES_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ geolocations: batch.map(function (s) {
+        return { longitude: s.longitude, latitude: s.latitude, radius: NEAREST_POSTCODE_METRES, limit: 1 };
+      }) }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) throw new Error('postcodes.io HTTP ' + r.status);
+    var d = await r.json();
+    return batch.map(function (s, j) {
+      var p = d.result && d.result[j] && d.result[j].result && d.result[j].result[0];
+      var code = p && p.codes && p.codes.admin_district;
+      return code && code.indexOf('E09') === 0 ? Object.assign({}, s, { borough: p.admin_district }) : s;  // E09: London
+    });
+  }));
+  return [].concat.apply([], found);
+}
+
+// From stations_near's forecourts (each with all its prices), those selling the fuel: the
+// `limit` cheapest (the closer of two at one price first) and the median price of them all.
+export function summariseStations(data, fuel, limit = LIMIT) {
+  var selling = [];
+  data.stations.forEach(function (s) {
+    var p = (s.prices || []).filter(function (x) { return x.fuel === fuel; })[0];
+    if (!p || typeof p.price_ppl !== 'number') return;
+    var station = Object.assign({}, s, { fuel: fuel, price_ppl: p.price_ppl, price_updated: p.price_updated });
+    delete station.prices;
+    selling.push(station);
+  });
+  selling.sort(function (a, b) { return a.price_ppl - b.price_ppl || a.distance_miles - b.distance_miles; });
+  var mid = selling.length >> 1;
+  var median = !selling.length ? null
+    : selling.length % 2 ? selling[mid].price_ppl
+    : Math.round((selling[mid - 1].price_ppl + selling[mid].price_ppl) * 5) / 10;
+  return {
+    location: data.location, fuel: fuel, radius_miles: data.radius_miles,
+    data_fetched_at: data.data_fetched_at, warning: data.warning,
+    stations: selling.slice(0, limit), typical_ppl: median
+  };
+}
+
+function sells(fuel) {
+  return function (s) { return (s.prices || []).some(function (p) { return p.fuel === fuel; }); };
+}
+
+// Every station selling the fuel in the borough the place is in. Outside London, or when
+// its borough has none (`none_in`) or can't be looked up: the cheapest within the radius.
+async function boroughAnswer(data, args, doFetch) {
+  var fuel = args.fuel, borough, inBorough = [];
+  try {
+    var found = await withBoroughs([data.location].concat(data.stations.filter(sells(fuel))), doFetch);
+    borough = found[0].borough;
+    if (borough) inBorough = found.slice(1).filter(function (s) { return s.borough === borough; });
+  } catch (error) {
+    console.error('Borough lookup failed', error && error.message);
+  }
+  if (inBorough.length) {
+    return Object.assign(summariseStations(Object.assign({}, data, { stations: inBorough }), fuel, Infinity), { borough: borough });
+  }
+  var near = data.stations.filter(function (s) { return s.distance_miles <= args.radius_miles; });
+  var answer = summariseStations(Object.assign({}, data, { stations: near, radius_miles: args.radius_miles }), fuel);
+  return borough ? Object.assign(answer, { none_in: borough }) : answer;
+}
+
 export async function handleFuel(request, env, deps) {
   if (!isEnabled(env)) return json({ error: 'Not found' }, 404);
   var params = new URL(request.url).searchParams;
@@ -115,6 +195,8 @@ export async function handleFuel(request, env, deps) {
 
   var parsed = parseQuery(params);
   if (parsed.error) return json({ error: parsed.error }, 400);
+  // A place or point is answered for its borough, unless a radius is asked for.
+  var byBorough = !parsed.london && !params.has('radius');
 
   var doFetch = (deps && deps.fetch) || fetch;
   if (parsed.point) {
@@ -138,7 +220,7 @@ export async function handleFuel(request, env, deps) {
       },
       body: JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: 'cheapest_fuel_near', arguments: parsed.args }
+        params: { name: 'stations_near', arguments: { location: parsed.args.location, radius_miles: byBorough ? BOROUGH_REACH_MILES : parsed.args.radius_miles } }
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
@@ -161,7 +243,19 @@ export async function handleFuel(request, env, deps) {
   // Tool errors (unknown place, data source down) are written for people; pass them on.
   if (result.isError) return json({ error: text }, 400);
   try {
-    return json(JSON.parse(text));
+    var data = JSON.parse(text);
+    if (byBorough) return json(await boroughAnswer(data, parsed.args, doFetch));
+    if (!parsed.london) return json(summariseStations(data, parsed.args.fuel));
+    var fuel = parsed.args.fuel;
+    var selling = data.stations.filter(sells(fuel));
+    try {
+      selling = await withBoroughs(selling, doFetch);
+    } catch (error) {
+      // The prices still matter without boroughs; the page then leaves that view out.
+      console.error('Borough lookup failed', error && error.message);
+    }
+    var london = summariseStations(Object.assign({}, data, { stations: selling }), fuel, Infinity);
+    return json(Object.assign(london, { area: 'london' }));
   } catch (e) {
     return json({ error: 'The fuel price service sent an unexpected reply.' }, 502);
   }
