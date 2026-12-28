@@ -1,0 +1,5 @@
+# Generated from project.yml by xcodegen
+FreePark.xcodeproj/
+FreePark/Info.plist
+build/
+DerivedData/

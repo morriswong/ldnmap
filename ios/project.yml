@@ -1,0 +1,77 @@
+name: FreePark
+options:
+  bundleIdPrefix: com.chw
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  FreePark:
+    type: application
+    platform: iOS
+    sources:
+      - path: FreePark
+      # The website's own rules and data, bundled straight from the repo: one copy for both.
+      - path: ../parking-rules.js
+        buildPhase: resources
+      - path: ../congestion.js
+        buildPhase: resources
+      - path: ../data/parking/rules.json
+        buildPhase: resources
+      - path: ../data/parking/zones.geojson
+        buildPhase: resources
+      - path: ../data/ccz.geojson
+        buildPhase: resources
+      - path: ../data/bank-holidays.json
+        buildPhase: resources
+    info:
+      path: FreePark/Info.plist
+      properties:
+        CFBundleDisplayName: FreePark LDN
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Shows where you are on the map, so you can see the parking rules around you.
+        LSApplicationQueriesSchemes: [comgooglemaps, waze]
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chw.FreePark
+        TARGETED_DEVICE_FAMILY: "1"
+  # Not hosted in the app: test.sh runs this bundle directly in the simulator, because Xcode's paused
+  # launch of a test host can hang. So the app's sources are compiled in, all but its entry point.
+  FreeParkTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - FreeParkTests
+      - path: FreePark
+        excludes: [FreeParkApp.swift, Info.plist]
+      # The website's own rules and data, bundled straight from the repo: one copy for both.
+      - path: ../parking-rules.js
+        buildPhase: resources
+      - path: ../congestion.js
+        buildPhase: resources
+      - path: ../data/parking/rules.json
+        buildPhase: resources
+      - path: ../data/parking/zones.geojson
+        buildPhase: resources
+      - path: ../data/ccz.geojson
+        buildPhase: resources
+      - path: ../data/bank-holidays.json
+        buildPhase: resources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.chw.FreeParkTests
+schemes:
+  FreePark:
+    build:
+      targets:
+        FreePark: all
+        FreeParkTests: all
