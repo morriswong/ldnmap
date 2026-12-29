@@ -47,13 +47,13 @@ final class FuelUITextTests: XCTestCase {
     func testUpdatedHoursAgo() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let updated = now.addingTimeInterval(-3 * 3600)
-        XCTAssertEqual(FuelUIText.updated(updated, now: now), "Updated 3 hours ago")
+        XCTAssertEqual(FuelUIText.updated(updated, now: now), "Price reported 3 hours ago")
     }
 
     func testUpdatedMinutesAgo() {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let updated = now.addingTimeInterval(-90)
-        XCTAssertEqual(FuelUIText.updated(updated, now: now), "Updated 1 minute ago")
+        XCTAssertEqual(FuelUIText.updated(updated, now: now), "Price reported 1 minute ago")
     }
 
     func testUpdatedNilDate() {

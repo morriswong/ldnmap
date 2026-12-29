@@ -37,9 +37,11 @@ struct FuelDock: View {
                 Text(fuel.kind.name).font(.headline)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.bold()).foregroundStyle(.secondary)
             }
+            .foregroundStyle(.primary)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("Fuel: \(fuel.kind.name)")
         .accessibilityHint("Choose a different fuel")
     }
@@ -87,7 +89,7 @@ struct FuelDock: View {
                     Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                     HStack(spacing: 4) {
                         if let typical = fuel.prices?.typical {
-                            Text("Typical in London \(FuelText.pence(typical))").lineLimit(1)
+                            Text("Cheapest on this map. London typical: \(FuelText.pence(typical))").minimumScaleFactor(0.8).lineLimit(1)
                         }
                         if fuel.prices?.isStale == true {
                             Image(systemName: "exclamationmark.triangle.fill")
@@ -107,7 +109,7 @@ struct FuelDock: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(s.name), cheapest in view, \(FuelUIText.spokenPence(s.pence))")
+        .accessibilityLabel("\(s.name), cheapest on this map, \(FuelUIText.spokenPence(s.pence))")
         .accessibilityHint("Opens this station")
     }
 

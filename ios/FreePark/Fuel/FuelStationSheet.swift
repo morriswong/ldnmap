@@ -49,8 +49,8 @@ struct FuelStationSheet: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.name).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                if let brand = s.brand, !brand.isEmpty, brand.caseInsensitiveCompare(s.name) != .orderedSame {
-                    Text(brand).font(.subheadline).foregroundStyle(.secondary)
+                if let brand = s.brand, !brand.isEmpty, !s.name.localizedCaseInsensitiveContains(brand) {
+                    Text(FuelDataNaming.tidyStationName(brand)).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             Spacer()

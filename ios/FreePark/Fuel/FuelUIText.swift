@@ -26,13 +26,13 @@ enum FuelUIText {
         return String(format: "That’s about £%.2f %@ on a %.0f-litre fill.", abs(diffPounds), word, litres)
     }
 
-    /// "Updated 2 hours ago" from when the station reported its price, read against `now`.
+    /// "Price reported 2 hours ago" from when the station reported its price, read against `now`.
     static func updated(_ date: Date?, now: Date) -> String? {
         guard let date else { return nil }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = Locale(identifier: "en_GB")
         formatter.unitsStyle = .full
-        return "Updated " + formatter.localizedString(for: date, relativeTo: now)
+        return "Price reported " + formatter.localizedString(for: date, relativeTo: now)
     }
 
     /// "143.9 pence per litre", for VoiceOver (FuelText.pence's "143.9p" doesn't read well aloud).
