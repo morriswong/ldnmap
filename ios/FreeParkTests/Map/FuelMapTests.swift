@@ -127,7 +127,7 @@ private final class StubFuelData: FuelDataProviding, @unchecked Sendable {
         })
 
         var changed = stations
-        changed[0] = fuelStation(changed[0].id, changed[0].latitude, changed[0].longitude, pence: changed[0].pence + 5)
+        changed[7] = fuelStation(changed[7].id, changed[7].latitude, changed[7].longitude, pence: changed[7].pence - 5)
         layer.apply(stations: changed, typical: 140, selectedID: nil, to: map)
         let after = Dictionary(uniqueKeysWithValues: map.annotations.compactMap { a -> (String, ObjectIdentifier)? in
             guard let f = a as? FuelAnnotation else { return nil }
@@ -137,6 +137,8 @@ private final class StubFuelData: FuelDataProviding, @unchecked Sendable {
         // Every station's annotation object is the same instance: prices are refreshed in place
         // (per `reuse`), never by tearing down and re-adding every annotation on the map.
         for id in before.keys { XCTAssertEqual(before[id], after[id], "\(id)'s annotation should be reused, not rebuilt") }
+        let shown = map.annotations.compactMap { ($0 as? FuelAnnotation)?.station }.first { $0.id == changed[7].id }
+        XCTAssertEqual(shown?.pence, changed[7].pence, "the tag must show the new price")
     }
 
     private func tagIDs(on map: MKMapView) -> Set<String> {

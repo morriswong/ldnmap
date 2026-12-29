@@ -78,14 +78,14 @@ enum FuelTrendMath {
         return Headline(latestPence: latest, latestWeek: last.date, deltaPence: latest - prior, weeksBack: back)
     }
 
-    /// "Petrol is 148.3p, down 9.2p in 3 weeks." Says what the numbers show; no forecast.
+    /// "UK petrol is 148.3p, down 9.2p in 3 weeks." Says what the numbers show; no forecast.
     static func headlineSentence(_ h: Headline, family: FuelFamily) -> String {
         let latest = FuelText.pence(h.latestPence)
-        guard h.weeksBack > 0 else { return "\(family.name) is \(latest)." }
+        guard h.weeksBack > 0 else { return "UK \(family.name.lowercased()) is \(latest)." }
         let weeksText = h.weeksBack == 1 ? "1 week" : "\(h.weeksBack) weeks"
-        if abs(h.deltaPence) < 0.05 { return "\(family.name) is \(latest), unchanged over \(weeksText)." }
+        if abs(h.deltaPence) < 0.05 { return "UK \(family.name.lowercased()) is \(latest), unchanged over \(weeksText)." }
         let dir = h.deltaPence > 0 ? "up" : "down"
-        return "\(family.name) is \(latest), \(dir) \(FuelText.pence(abs(h.deltaPence))) in \(weeksText)."
+        return "UK \(family.name.lowercased()) is \(latest), \(dir) \(FuelText.pence(abs(h.deltaPence))) in \(weeksText)."
     }
 
     /// E5 and premium diesel aren't tracked separately by government figures; say what's shown instead.

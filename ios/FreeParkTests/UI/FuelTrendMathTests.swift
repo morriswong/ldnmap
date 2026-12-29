@@ -20,7 +20,7 @@ final class FuelTrendMathTests: XCTestCase {
         let h = FuelTrendMath.headline(weeks, family: .petrol)
         XCTAssertEqual(h?.weeksBack, 0)
         XCTAssertEqual(h?.deltaPence, 0)
-        XCTAssertEqual(FuelTrendMath.headlineSentence(h!, family: .petrol), "Petrol is 148.3p.")
+        XCTAssertEqual(FuelTrendMath.headlineSentence(h!, family: .petrol), "UK petrol is 148.3p.")
     }
 
     func testHeadlineFall() {
@@ -35,7 +35,7 @@ final class FuelTrendMathTests: XCTestCase {
         XCTAssertEqual(h.weeksBack, 4)
         XCTAssertEqual(h.deltaPence, 148.30 - 161.96, accuracy: 0.001)
         let sentence = FuelTrendMath.headlineSentence(h, family: .petrol)
-        XCTAssertEqual(sentence, "Petrol is 148.3p, down 13.7p in 4 weeks.")
+        XCTAssertEqual(sentence, "UK petrol is 148.3p, down 13.7p in 4 weeks.")
     }
 
     func testHeadlineRise() {
@@ -46,7 +46,7 @@ final class FuelTrendMathTests: XCTestCase {
         let h = FuelTrendMath.headline(weeks, family: .petrol)!
         XCTAssertEqual(h.weeksBack, 1)
         XCTAssertEqual(h.deltaPence, 5.0, accuracy: 0.001)
-        XCTAssertEqual(FuelTrendMath.headlineSentence(h, family: .petrol), "Petrol is 135.0p, up 5.0p in 1 week.")
+        XCTAssertEqual(FuelTrendMath.headlineSentence(h, family: .petrol), "UK petrol is 135.0p, up 5.0p in 1 week.")
     }
 
     func testHeadlineNoChangeIsWordedAsUnchanged() {
@@ -55,7 +55,7 @@ final class FuelTrendMathTests: XCTestCase {
             week(2026, 1, 12, petrol: 130.02, diesel: 140.0),
         ]
         let h = FuelTrendMath.headline(weeks, family: .petrol)!
-        XCTAssertEqual(FuelTrendMath.headlineSentence(h, family: .petrol), "Petrol is 130.0p, unchanged over 1 week.")
+        XCTAssertEqual(FuelTrendMath.headlineSentence(h, family: .petrol), "UK petrol is 130.0p, unchanged over 1 week.")
     }
 
     func testHeadlineCapsLookbackToAvailableWeeks() {

@@ -149,7 +149,7 @@ struct FuelTrendsSheet: View {
         if let typical = fuel.prices?.typical {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: "mappin.circle.fill").foregroundStyle(.secondary).imageScale(.small)
-                Text("London today, \(fuel.kind.name.lowercased()): \(FuelText.pence(typical)), the median of listed stations — a different figure from the UK average line above.")
+                Text("London today, \(fuel.kind.name.lowercased()): \(FuelText.pence(typical)). That’s the middle price of today’s stations, so it isn’t on the UK chart.")
             }
             .font(.footnote).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

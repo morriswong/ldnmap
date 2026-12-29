@@ -41,7 +41,7 @@ struct FuelDock: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .tint(.primary)
         .accessibilityLabel("Fuel: \(fuel.kind.name)")
         .accessibilityHint("Choose a different fuel")
     }

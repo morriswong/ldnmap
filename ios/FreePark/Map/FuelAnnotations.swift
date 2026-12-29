@@ -5,7 +5,7 @@ import MapKit
 /// station's situation changes but it stays on the map, so its view can be refreshed without the
 /// annotation being removed and re-added (MapKit doesn't notice a plain property change on its own).
 final class FuelAnnotation: NSObject, MKAnnotation {
-    let station: FuelStation
+    var station: FuelStation
     var level: FuelLevel
     var showsTag: Bool
     var isSelected: Bool
@@ -41,7 +41,7 @@ final class FuelAnnotationView: MKAnnotationView {
         canShowCallout = false
         isEnabled = false
         backgroundColor = .clear
-        halo.backgroundColor = .onStatus
+        halo.backgroundColor = .label     // stands out on the map; onStatus would vanish into it
         shape.layer.masksToBounds = true
         label.font = .systemFont(ofSize: 11, weight: .bold)
         label.textAlignment = .center
@@ -63,9 +63,9 @@ final class FuelAnnotationView: MKAnnotationView {
         shape.backgroundColor = a.level.uiColor
         if a.showsTag {
             label.isHidden = false
-            label.text = "  " + FuelText.pence(a.station.pence) + "  "
+            label.text = FuelText.pence(a.station.pence)
             let fit = label.sizeThatFits(CGSize(width: 160, height: 24))
-            let size = CGSize(width: ceil(fit.width), height: ceil(fit.height))
+            let size = CGSize(width: ceil(fit.width) + 12, height: ceil(fit.height) + 4)
             shape.layer.cornerRadius = size.height / 2.4
             shape.bounds = CGRect(origin: .zero, size: size)
             label.frame = shape.bounds
@@ -184,17 +184,19 @@ final class FuelAnnotationView: MKAnnotationView {
     /// dot, the way a bigger target should. What `ParkingMapView.tapped` selects on a tap.
     func nearestStation(to target: CLLocationCoordinate2D, toleranceMapPoints: Double) -> String? {
         let p = MKMapPoint(target)
-        func nearest(_ pool: [FuelAnnotation]) -> String? {
+        func nearest(_ pool: [FuelAnnotation], within reach: Double) -> String? {
             pool.map { ($0.station.id, MapGeometry.planarDistance(MKMapPoint($0.coordinate), p)) }
-                .filter { $0.1 <= toleranceMapPoints }
+                .filter { $0.1 <= reach }
                 .min { $0.1 < $1.1 }?.0
         }
         let all = Array(shown.values)
-        return nearest(all.filter(\.showsTag)) ?? nearest(all.filter { !$0.showsTag })
+        // A tag is wider than the usual reach: its ends count too.
+        return nearest(all.filter(\.showsTag), within: toleranceMapPoints * 1.4) ?? nearest(all.filter { !$0.showsTag }, within: toleranceMapPoints)
     }
 
     private func reuse(_ station: FuelStation, level: FuelLevel, showsTag: Bool, isSelected: Bool) -> FuelAnnotation {
         if let existing = shown[station.id] {
+            existing.station = station      // its price may have changed
             existing.level = level; existing.showsTag = showsTag; existing.isSelected = isSelected
             return existing
         }
@@ -221,8 +223,10 @@ final class FuelAnnotationView: MKAnnotationView {
         let size = mapView.bounds.size
         guard size.height > 0 else { return }
         let at = mapView.convert(station.coordinate, toPointTo: mapView)
-        guard at.y > size.height * 0.45 else { return }
-        let centre = CGPoint(x: size.width / 2, y: size.height / 2 + at.y - size.height * 0.3)
+        let isLow = at.y > size.height * 0.45, isHigh = at.y < 90, isAside = at.x < 50 || at.x > size.width - 50
+        guard isLow || isHigh || isAside else { return }
+        let centre = CGPoint(x: isAside ? at.x : size.width / 2,
+                             y: isLow || isHigh ? size.height / 2 + at.y - size.height * 0.3 : size.height / 2)
         mapView.setCenter(mapView.convert(centre, toCoordinateFrom: mapView), animated: mapView.window != nil)
     }
 }
