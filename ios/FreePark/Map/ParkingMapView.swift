@@ -1,9 +1,454 @@
+import CoreLocation
 import MapKit
 import SwiftUI
 
-// Stub: replaced by the map work.
+/// The parking map: zones and streets tinted by status, the Congestion Charge zone outlined, zone
+/// letters at middle zooms, and taps that select a street or zone (see MapGeometry for the pure
+/// hit-testing this uses). Built around MKMapView directly (not SwiftUI's Map) so a dense borough
+/// can be drawn as a handful of grouped overlays instead of one per street — see ParkingOverlays.
 struct ParkingMapView: UIViewRepresentable {
     let model: AppModel
-    func makeUIView(context: Context) -> MKMapView { MKMapView() }
-    func updateUIView(_ map: MKMapView, context: Context) {}
+
+    /// Matches the site's PARKING_STREET_ZOOM: below this a tap on a zone zooms in rather than
+    /// selecting it.
+    static let streetZoomThreshold = 15.0
+    /// How far a finger's tap can land from a street and still select it, in screen points.
+    static let tapToleranceScreenPoints = 22.0
+
+    func makeUIView(context: Context) -> MKMapView {
+        let mapView = MKMapView()
+        mapView.delegate = context.coordinator
+        // A muted style with points of interest off, so the parking colours read clearly over it
+        // in both light and dark, the way app.js keeps its own symbols minimal under the layer.
+        mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        mapView.pointOfInterestFilter = .excludingAll
+        mapView.showsCompass = true
+        // Never triggers the permission prompt: CLLocationManager().authorizationStatus only
+        // reads the current status, and the dot only turns on when it's already granted.
+        let status = CLLocationManager().authorizationStatus
+        mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
+
+        let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278),
+                                         span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
+        mapView.setRegion(region, animated: false)
+        context.coordinator.currentZoom = MapGeometry.zoomLevel(span: region.span, viewWidthPoints: 390)
+
+        mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)
+
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
+        tap.delegate = context.coordinator
+        mapView.addGestureRecognizer(tap)
+
+        return mapView
+    }
+
+    func updateUIView(_ mapView: MKMapView, context: Context) {
+        // Reading the model's properties here (not just inside the coordinator) is what makes
+        // SwiftUI's observation call this again when any of them change.
+        let zones = model.zones
+        let streets = model.streets
+        let statuses = model.statuses
+        let congestionZone = model.congestionZone
+        let showsParking = model.showsParking
+        let showsCongestion = model.showsCongestion
+        let selection = model.selection
+        let cameraTarget = model.cameraTarget
+
+        context.coordinator.apply(zones: zones, streets: streets, statuses: statuses,
+                                   congestionZone: congestionZone, showsParking: showsParking,
+                                   showsCongestion: showsCongestion, selection: selection, to: mapView)
+
+        let status = CLLocationManager().authorizationStatus
+        mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
+
+        if let target = cameraTarget {
+            mapView.setCenter(target, animated: true)
+            // Mutating the model here, inside updateUIView, isn't allowed — defer it a tick.
+            DispatchQueue.main.async { model.cameraTarget = nil }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+
+    // MARK: - Zoom-dependent styling (mirrors app.js's Mapbox GL `interpolate` stops)
+
+    enum Style {
+        static func zoneFillAlpha(atZoom zoom: Double) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(9, 0.35), (12, 0.28), (15, 0.12), (17, 0.06)]))
+        }
+        static func zoneLineWidth(atZoom zoom: Double) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(9, 0.5), (12, 1), (16, 2.5)]))
+        }
+        static func streetLineWidth(atZoom zoom: Double) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (18, 9)]))
+        }
+        static func cczLineWidth(atZoom zoom: Double) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(10, 1.5), (14, 2.5), (17, 4)]))
+        }
+        static func selectionLineWidth(atZoom zoom: Double) -> CGFloat {
+            streetLineWidth(atZoom: zoom) * 0.55 + 1
+        }
+    }
+
+    // MARK: - Coordinator
+
+    @MainActor final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
+        let model: AppModel
+        var currentZoom: Double = 12
+
+        private var zoneOverlays: [ParkingStatus: ZoneStatusOverlay] = [:]
+        private var zoneSignatures: [ParkingStatus: Int] = [:]
+        private var outlineOverlay: BoroughOutlineOverlay?
+        private var outlineSignature: Int?
+        private var streetOverlays: [ParkingStatus: StreetStatusOverlay] = [:]
+        private var streetSignatures: [ParkingStatus: Int] = [:]
+        private var redRouteOverlay: StreetStatusOverlay?
+        private var redRouteSignature: Int?
+        private var cczOverlay: CongestionZoneOverlay?
+        private var cczSignature: Int?
+        private var selectionOverlay: SelectionOverlay?
+        private var labelAnnotations: [ZoneLabelAnnotation] = []
+
+        init(model: AppModel) { self.model = model }
+
+        // MARK: Applying model state to the map
+
+        func apply(zones: [ZoneFeature], streets: [StreetFeature], statuses: [String: ParkingStatus],
+                   congestionZone: [[[CLLocationCoordinate2D]]], showsParking: Bool, showsCongestion: Bool,
+                   selection: MapSelection?, to mapView: MKMapView) {
+            applyZones(zones, statuses: statuses, showsParking: showsParking, to: mapView)
+            applyStreets(streets, statuses: statuses, showsParking: showsParking, to: mapView)
+            applyCCZ(congestionZone, show: showsCongestion, to: mapView)
+            applySelection(selection, streets: streets, to: mapView)
+            reorderOverlays(mapView)
+            updateLineWidths(mapView)
+            updateLabels(mapView, zones: zones, statuses: statuses)
+        }
+
+        private func applyZones(_ zones: [ZoneFeature], statuses: [String: ParkingStatus],
+                                 showsParking: Bool, to mapView: MKMapView) {
+            let g = showsParking ? ParkingOverlayGrouping.groupZones(zones, statuses: statuses) : ZoneGrouping()
+            for status in ParkingStatus.allCases where status != .tfl {
+                let ids = g.idsByStatus[status] ?? []
+                let sig = ParkingOverlayGrouping.signature(ids)
+                guard sig != zoneSignatures[status] else { continue }
+                let old = zoneOverlays[status]
+                if ids.isEmpty {
+                    zoneOverlays[status] = nil
+                    zoneSignatures[status] = nil
+                } else {
+                    let new = ZoneStatusOverlay(status: status, polygons: g.polysByStatus[status] ?? [])
+                    mapView.addOverlay(new, level: .aboveRoads)
+                    zoneOverlays[status] = new
+                    zoneSignatures[status] = sig
+                }
+                if let old { mapView.removeOverlay(old) }   // added-before-removed above: no flicker
+            }
+            let outlineSig = ParkingOverlayGrouping.signature(g.outlineIds)
+            guard outlineSig != outlineSignature else { return }
+            let oldOutline = outlineOverlay
+            if g.outlineIds.isEmpty {
+                outlineOverlay = nil; outlineSignature = nil
+            } else {
+                let new = BoroughOutlineOverlay(g.outlinePolys)
+                mapView.addOverlay(new, level: .aboveRoads)
+                outlineOverlay = new; outlineSignature = outlineSig
+            }
+            if let oldOutline { mapView.removeOverlay(oldOutline) }
+        }
+
+        private func applyStreets(_ streets: [StreetFeature], statuses: [String: ParkingStatus],
+                                   showsParking: Bool, to mapView: MKMapView) {
+            let g = showsParking ? ParkingOverlayGrouping.groupStreets(streets, statuses: statuses) : StreetGrouping()
+            for status in ParkingStatus.allCases where status != .tfl {
+                let ids = g.idsByStatus[status] ?? []
+                let sig = ParkingOverlayGrouping.signature(ids)
+                guard sig != streetSignatures[status] else { continue }
+                let old = streetOverlays[status]
+                if ids.isEmpty {
+                    streetOverlays[status] = nil
+                    streetSignatures[status] = nil
+                } else {
+                    let new = StreetStatusOverlay(status: status, isRedRoute: false, polylines: g.polysByStatus[status] ?? [])
+                    mapView.addOverlay(new, level: .aboveRoads)
+                    streetOverlays[status] = new
+                    streetSignatures[status] = sig
+                }
+                if let old { mapView.removeOverlay(old) }
+            }
+            let redSig = ParkingOverlayGrouping.signature(g.redIds)
+            guard redSig != redRouteSignature else { return }
+            let oldRed = redRouteOverlay
+            if g.redIds.isEmpty {
+                redRouteOverlay = nil; redRouteSignature = nil
+            } else {
+                let new = StreetStatusOverlay(status: .tfl, isRedRoute: true, polylines: g.redPolys)
+                mapView.addOverlay(new, level: .aboveRoads)
+                redRouteOverlay = new; redRouteSignature = redSig
+            }
+            if let oldRed { mapView.removeOverlay(oldRed) }
+        }
+
+        private func applyCCZ(_ polygons: [[[CLLocationCoordinate2D]]], show: Bool, to mapView: MKMapView) {
+            let sig = show ? polygons.count.hashValue : 0
+            guard sig != cczSignature else { return }
+            let old = cczOverlay
+            if !show || polygons.isEmpty {
+                cczOverlay = nil
+            } else {
+                let new = CongestionZoneOverlay(polygons.map(ParkingOverlayGrouping.makePolygon))
+                mapView.addOverlay(new, level: .aboveRoads)
+                cczOverlay = new
+            }
+            cczSignature = sig
+            if let old { mapView.removeOverlay(old) }
+        }
+
+        private func applySelection(_ selection: MapSelection?, streets: [StreetFeature], to mapView: MKMapView) {
+            let old = selectionOverlay
+            guard let selection else {
+                selectionOverlay = nil
+                if let old { mapView.removeOverlay(old) }
+                return
+            }
+            let new: SelectionOverlay
+            switch selection {
+            case .zone(let zone):
+                let polys = zone.polygons.map(ParkingOverlayGrouping.makePolygon)
+                new = SelectionOverlay(.zone(MKMultiPolygon(polys)))
+            case .street(let street, _):
+                // The whole street, like the site's parking-streets-sel: every piece sharing this
+                // name in this zone, not just the segment under the finger.
+                let matches = streets.filter {
+                    $0.name != nil && $0.name == street.name && $0.zone == street.zone && $0.borough == street.borough
+                }
+                let lines = (matches.isEmpty ? [street] : matches).flatMap { $0.lines }.map(ParkingOverlayGrouping.makePolyline)
+                new = SelectionOverlay(.street(MKMultiPolyline(lines)))
+            }
+            mapView.addOverlay(new, level: .aboveRoads)
+            selectionOverlay = new
+            if let old { mapView.removeOverlay(old) }
+        }
+
+        /// Repositions (never removes/re-adds) every overlay into the right draw order: zone
+        /// fill+outline, then streets, then the Congestion Charge outline, then the selection —
+        /// all under Apple's own roads and labels, since everything here is `.aboveRoads`.
+        private func reorderOverlays(_ mapView: MKMapView) {
+            var order: [MKOverlay] = []
+            if let o = outlineOverlay { order.append(o) }
+            for status in ParkingStatus.allCases where status != .tfl {
+                if let o = zoneOverlays[status] { order.append(o) }
+            }
+            for status in ParkingStatus.allCases where status != .tfl {
+                if let o = streetOverlays[status] { order.append(o) }
+            }
+            if let o = redRouteOverlay { order.append(o) }
+            if let o = cczOverlay { order.append(o) }
+            if let o = selectionOverlay { order.append(o) }
+            for (i, o) in order.enumerated() { mapView.insertOverlay(o, at: i) }
+        }
+
+        // MARK: Zoom-dependent widths, updated in place (never rebuilding the overlay)
+
+        private func updateLineWidths(_ mapView: MKMapView) {
+            let zoom = currentZoom
+            for (status, overlay) in zoneOverlays {
+                guard let r = mapView.renderer(for: overlay) as? MKMultiPolygonRenderer else { continue }
+                r.fillColor = status.uiColor.withAlphaComponent(Style.zoneFillAlpha(atZoom: zoom))
+                r.strokeColor = status.uiColor.withAlphaComponent(0.8)
+                r.lineWidth = Style.zoneLineWidth(atZoom: zoom)
+            }
+            for (_, overlay) in streetOverlays {
+                guard let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer else { continue }
+                r.lineWidth = Style.streetLineWidth(atZoom: zoom)
+            }
+            if let overlay = redRouteOverlay, let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer {
+                r.lineWidth = Style.streetLineWidth(atZoom: zoom)
+            }
+            if let overlay = cczOverlay, let r = mapView.renderer(for: overlay) as? MKMultiPolygonRenderer {
+                r.lineWidth = Style.cczLineWidth(atZoom: zoom)
+            }
+            if let overlay = selectionOverlay, let r = mapView.renderer(for: overlay) {
+                let w = Style.selectionLineWidth(atZoom: zoom)
+                if let r = r as? MKMultiPolygonRenderer { r.lineWidth = w }
+                if let r = r as? MKMultiPolylineRenderer { r.lineWidth = w }
+            }
+        }
+
+        // MARK: Zone letters, at middle zooms only, thinned so they don't crowd
+
+        private func updateLabels(_ mapView: MKMapView, zones: [ZoneFeature], statuses: [String: ParkingStatus]) {
+            let zoom = currentZoom
+            guard zoom >= 11, zoom <= 16.5, mapView.bounds.width > 0 else {
+                if !labelAnnotations.isEmpty { mapView.removeAnnotations(labelAnnotations); labelAnnotations = [] }
+                return
+            }
+            let box = GeoBox(mapView.region)
+            let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
+            let minSpacing = 36 * mapPointsPerScreenPoint
+            var kept: [ZoneLabelAnnotation] = []
+            var keptPoints: [MKMapPoint] = []
+            for zone in zones {
+                guard !zone.isOutline, let label = zone.label, box.contains(label) else { continue }
+                let mp = MKMapPoint(label)
+                if keptPoints.contains(where: { $0.distance(to: mp) < minSpacing }) { continue }
+                let status = zone.ruleKey.flatMap { statuses[$0] } ?? .unknown
+                kept.append(ZoneLabelAnnotation(zone: zone, status: status))
+                keptPoints.append(mp)
+                if kept.count >= 60 { break }   // a hard cap: never a crowd, whatever the data
+            }
+            let keptIDs = Set(kept.map { $0.zoneID })
+            let stale = labelAnnotations.filter { !keptIDs.contains($0.zoneID) }
+            let existingIDs = Set(labelAnnotations.map { $0.zoneID })
+            let fresh = kept.filter { !existingIDs.contains($0.zoneID) }
+            if !stale.isEmpty { mapView.removeAnnotations(stale) }
+            if !fresh.isEmpty { mapView.addAnnotations(fresh) }
+            labelAnnotations = kept
+        }
+
+        // MARK: Taps
+
+        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard gesture.state == .ended, let mapView = gesture.view as? MKMapView else { return }
+            let point = gesture.location(in: mapView)
+            let coordinate = mapView.convert(point, toCoordinateFrom: mapView)
+            let zoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
+            let zone = MapGeometry.zone(containing: coordinate, in: model.zones)
+
+            if zoom < ParkingMapView.streetZoomThreshold - 0.01 {
+                // Below street level the site only zooms in on a zone, never selects it.
+                if zone != nil {
+                    let span = MKCoordinateSpan(latitudeDelta: AppModel.streetSpan * 0.6, longitudeDelta: AppModel.streetSpan * 0.6)
+                    mapView.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: true)
+                }
+                return
+            }
+
+            let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
+            let tolerance = ParkingMapView.tapToleranceScreenPoints * mapPointsPerScreenPoint
+            if let (street, at) = MapGeometry.nearestStreet(in: model.streets, near: coordinate, toleranceMapPoints: tolerance) {
+                model.selection = .street(street, at: at)
+            } else if let zone {
+                model.selection = .zone(zone)
+            } else {
+                model.selection = nil
+            }
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                                shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        // MARK: MKMapViewDelegate
+
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
+            updateLineWidths(mapView)
+            updateLabels(mapView, zones: model.zones, statuses: model.statuses)
+            let box = GeoBox(mapView.region)
+            Task { await model.mapMoved(to: box) }
+        }
+
+        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            switch overlay {
+            case let o as ZoneStatusOverlay:
+                let r = MKMultiPolygonRenderer(multiPolygon: o)
+                r.fillColor = o.status.uiColor.withAlphaComponent(0.2)
+                r.strokeColor = o.status.uiColor.withAlphaComponent(0.8)
+                r.lineWidth = 1
+                return r
+            case let o as BoroughOutlineOverlay:
+                let r = MKMultiPolygonRenderer(multiPolygon: o)
+                r.fillColor = ParkingStatus.unknown.uiColor.withAlphaComponent(0.06)
+                r.strokeColor = ParkingStatus.unknown.uiColor.withAlphaComponent(0.9)
+                r.lineWidth = 1.5
+                r.lineDashPattern = [3, 2]
+                return r
+            case let o as CongestionZoneOverlay:
+                let r = MKMultiPolygonRenderer(multiPolygon: o)
+                r.fillColor = .clear
+                r.strokeColor = UIColor.congestion.withAlphaComponent(0.9)
+                r.lineWidth = 2
+                r.lineDashPattern = [3, 1.5]
+                r.lineJoin = .round
+                return r
+            case let o as StreetStatusOverlay:
+                let r = MKMultiPolylineRenderer(multiPolyline: o)
+                r.strokeColor = (o.isRedRoute ? ParkingStatus.tfl.uiColor : o.status.uiColor).withAlphaComponent(0.85)
+                r.lineWidth = 3
+                r.lineCap = .round
+                r.lineJoin = .round
+                return r
+            case let o as SelectionOverlay:
+                switch o.shape {
+                case .zone(let p):
+                    let r = MKMultiPolygonRenderer(multiPolygon: p)
+                    r.fillColor = .clear
+                    r.strokeColor = UIColor.label
+                    r.lineWidth = 3
+                    return r
+                case .street(let p):
+                    let r = MKMultiPolylineRenderer(multiPolyline: p)
+                    r.strokeColor = UIColor.label
+                    r.lineWidth = 3
+                    r.lineCap = .round
+                    r.lineJoin = .round
+                    return r
+                }
+            default:
+                return MKOverlayRenderer(overlay: overlay)
+            }
+        }
+
+        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            guard let label = annotation as? ZoneLabelAnnotation else { return nil }
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: ZoneLabelAnnotationView.reuseID, for: label)
+            (view as? ZoneLabelAnnotationView)?.configure(with: label)
+            return view
+        }
+    }
+}
+
+// MARK: - Zone letters
+
+/// One zone's label ("E", "B2", …), reused like any MKAnnotation.
+final class ZoneLabelAnnotation: NSObject, MKAnnotation {
+    let zoneID: Int
+    let text: String
+    let status: ParkingStatus
+    let coordinate: CLLocationCoordinate2D
+    init(zone: ZoneFeature, status: ParkingStatus) {
+        zoneID = zone.id
+        text = zone.zone
+        self.status = status
+        coordinate = zone.label ?? CLLocationCoordinate2D(latitude: 0, longitude: 0)
+    }
+}
+
+/// A plain coloured letter with a halo, like the site's `parking-zones-label` — no pin, no callout.
+final class ZoneLabelAnnotationView: MKAnnotationView {
+    static let reuseID = "zoneLabel"
+    private let label = UILabel()
+
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        canShowCallout = false
+        isEnabled = false
+        backgroundColor = .clear
+        label.font = .systemFont(ofSize: 12, weight: .bold)
+        label.textAlignment = .center
+        label.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.78)
+        label.layer.cornerRadius = 4
+        label.layer.masksToBounds = true
+        addSubview(label)
+        bounds = CGRect(x: 0, y: 0, width: 32, height: 18)
+        label.frame = bounds
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(with annotation: ZoneLabelAnnotation) {
+        self.annotation = annotation
+        label.text = annotation.text
+        label.textColor = annotation.status.uiColor
+    }
 }
