@@ -19,4 +19,10 @@ protocol ParkingDataProviding: AnyObject, Sendable {
     func loadCongestionZone() async throws -> [[[CLLocationCoordinate2D]]]
     /// All streets in the tiles touching `box`, each street once.
     func streets(in box: GeoBox) async throws -> [StreetFeature]
+    /// Single bays and yellow lines, where a council's data has them.
+    func bays(in box: GeoBox) async -> [BayFeature]
+}
+
+extension ParkingDataProviding {
+    func bays(in box: GeoBox) async -> [BayFeature] { [] }
 }

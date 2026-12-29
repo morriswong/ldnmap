@@ -61,7 +61,8 @@ struct LayersSheetView: View {
             legendRow(.free, "Free")
             legendRow(.permit, "Permit holders only")
             legendRow(.unknown, "Hours unknown")
-            legendRow(.tfl, "Red route: no parking")
+            legendRow(.tfl, "No parking: red route or yellow line")
+            legendRow(.reserved, "Special bays: Blue Badge, loading, car club")
         }
     }
 

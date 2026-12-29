@@ -38,6 +38,7 @@ struct CongestionSignView: View {
     private var selectionPoint: CLLocationCoordinate2D? {
         switch model.selection {
         case let .street(_, at: c): return c
+        case let .bay(b): return b.centre
         case let .zone(z): return z.label ?? z.polygons.first?.first?.first
         case nil: return nil
         }

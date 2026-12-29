@@ -38,6 +38,7 @@ struct DetailsSheetView: View {
 
     private var streetCoordinate: CLLocationCoordinate2D? {
         if case let .street(_, at: c) = model.selection { return c }
+        if case let .bay(bay) = model.selection { return bay.centre }
         return nil
     }
 

@@ -5,6 +5,8 @@ import Foundation
 /// in parking-rules.js, plus `tfl` (red route: no parking).
 enum ParkingStatus: String, CaseIterable, Sendable {
     case ctrl, free, permit, unknown, tfl
+    /// A bay that's never for ordinary parking (Blue Badge, loading, car club…).
+    case reserved
 }
 
 /// A London day and time, in the form parking-rules.js takes.
@@ -54,12 +56,14 @@ struct StreetFeature: Identifiable, @unchecked Sendable {
 enum MapSelection: @unchecked Sendable, Equatable {
     case zone(ZoneFeature)
     case street(StreetFeature, at: CLLocationCoordinate2D)
+    case bay(BayFeature)
 
     static func == (a: Self, b: Self) -> Bool {
         switch (a, b) {
         case let (.zone(x), .zone(y)): return x.id == y.id
         case let (.street(x, p), .street(y, q)):
             return x.id == y.id && p.latitude == q.latitude && p.longitude == q.longitude
+        case let (.bay(x), .bay(y)): return x.id == y.id
         default: return false
         }
     }

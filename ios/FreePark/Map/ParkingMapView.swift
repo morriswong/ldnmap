@@ -54,7 +54,8 @@ struct ParkingMapView: UIViewRepresentable {
         // Reading the model's properties here (not just inside the coordinator) is what makes
         // SwiftUI's observation call this again when any of them change.
         let zones = model.zones
-        let streets = model.streets
+        let bays = model.bays
+        let streets = bays.isEmpty ? model.streets : model.streets.filter { !BayStore.hidesZoneColour($0) }
         let statuses = model.statuses
         let congestionZone = model.congestionZone
         let showsParking = model.showsParking
@@ -62,7 +63,7 @@ struct ParkingMapView: UIViewRepresentable {
         let selection = model.selection
         let cameraTarget = model.cameraTarget
 
-        context.coordinator.apply(zones: zones, streets: streets, statuses: statuses,
+        context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
                                    congestionZone: congestionZone, showsParking: showsParking,
                                    showsCongestion: showsCongestion, selection: selection, to: mapView)
 
@@ -98,6 +99,9 @@ struct ParkingMapView: UIViewRepresentable {
         static func streetLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (18, 9)]))
         }
+        static func bayLineWidth(atZoom zoom: Double) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (17, 5), (19, 7)]))
+        }
         static func cczLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(10, 1.5), (14, 2.5), (17, 4)]))
         }
@@ -124,6 +128,8 @@ struct ParkingMapView: UIViewRepresentable {
         private var outlineSignature: Int?
         private var streetOverlays: [ParkingStatus: StreetStatusOverlay] = [:]
         private var streetSignatures: [ParkingStatus: Int] = [:]
+        private var bayOverlays: [ParkingStatus: BayStatusOverlay] = [:]
+        private var baySignatures: [ParkingStatus: Int] = [:]
         private var redRouteOverlay: StreetStatusOverlay?
         private var redRouteSignature: Int?
         private var cczOverlay: CongestionZoneOverlay?
@@ -210,13 +216,14 @@ struct ParkingMapView: UIViewRepresentable {
 
         // MARK: Applying model state to the map
 
-        func apply(zones: [ZoneFeature], streets: [StreetFeature], statuses: [String: ParkingStatus],
+        func apply(zones: [ZoneFeature], streets: [StreetFeature], bays: [BayFeature] = [], statuses: [String: ParkingStatus],
                    congestionZone: [[[CLLocationCoordinate2D]]], showsParking: Bool, showsCongestion: Bool,
                    selection: MapSelection?, to mapView: MKMapView) {
             applyZones(zones, statuses: statuses, showsParking: showsParking, to: mapView)
             applyStreets(streets, statuses: statuses, showsParking: showsParking, to: mapView)
+            applyBays(showsParking ? bays : [], statuses: statuses, to: mapView)
             applyCCZ(congestionZone, show: showsCongestion, to: mapView)
-            applySelection(selection, streets: streets, to: mapView)
+            applySelection(selection, streets: model.streets.isEmpty ? streets : model.streets, to: mapView)
             reorderOverlays(mapView)
             updateLineWidths(mapView)
             updateLabels(mapView, zones: zones, statuses: statuses)
@@ -286,6 +293,24 @@ struct ParkingMapView: UIViewRepresentable {
             if let oldRed { mapView.removeOverlay(oldRed) }
         }
 
+        private func applyBays(_ bays: [BayFeature], statuses: [String: ParkingStatus], to mapView: MKMapView) {
+            let groups = Dictionary(grouping: bays) { $0.status(statuses) }
+            for status in ParkingStatus.allCases {
+                let group = groups[status] ?? []
+                let sig = group.isEmpty ? nil : ParkingOverlayGrouping.signature(group.map(\.id))
+                guard sig != baySignatures[status] else { continue }
+                let old = bayOverlays[status]
+                bayOverlays[status] = nil
+                baySignatures[status] = sig
+                if !group.isEmpty {
+                    let new = BayStatusOverlay(status: status, polylines: group.flatMap(\.lines).map(ParkingOverlayGrouping.makePolyline))
+                    mapView.addOverlay(new, level: .aboveRoads)
+                    bayOverlays[status] = new
+                }
+                if let old { mapView.removeOverlay(old) }
+            }
+        }
+
         private func applyCCZ(_ polygons: [[[CLLocationCoordinate2D]]], show: Bool, to mapView: MKMapView) {
             let sig = show ? polygons.count.hashValue : 0
             guard sig != cczSignature else { return }
@@ -315,6 +340,8 @@ struct ParkingMapView: UIViewRepresentable {
             case .zone(let zone):
                 let polys = zone.polygons.map(ParkingOverlayGrouping.makePolygon)
                 new = SelectionOverlay(.zone(MKMultiPolygon(polys)))
+            case .bay(let bay):
+                new = SelectionOverlay(.street(MKMultiPolyline(bay.lines.map(ParkingOverlayGrouping.makePolyline))))
             case .street(let street, _):
                 // The whole street, like the site's parking-streets-sel: every piece sharing this
                 // name in this zone, not just the segment under the finger.
@@ -342,6 +369,7 @@ struct ParkingMapView: UIViewRepresentable {
                 if let o = streetOverlays[status] { order.append(o) }
             }
             if let o = redRouteOverlay { order.append(o) }
+            for status in ParkingStatus.allCases { if let o = bayOverlays[status] { order.append(o) } }
             if let o = cczOverlay { order.append(o) }
             if let o = selectionOverlay { order.append(o) }
             order += routeLines as [MKOverlay]
@@ -356,12 +384,16 @@ struct ParkingMapView: UIViewRepresentable {
             for (status, overlay) in zoneOverlays {
                 guard let r = mapView.renderer(for: overlay) as? MKMultiPolygonRenderer else { continue }
                 r.fillColor = status.uiColor.withAlphaComponent(Style.zoneFillAlpha(atZoom: zoom))
-                r.strokeColor = status.uiColor.withAlphaComponent(0.8)
-                r.lineWidth = Style.zoneLineWidth(atZoom: zoom)
+                // Among single bays, a bold zone edge would look like one of them.
+                r.strokeColor = status.uiColor.withAlphaComponent(bayOverlays.isEmpty ? 0.8 : 0.35)
+                r.lineWidth = bayOverlays.isEmpty ? Style.zoneLineWidth(atZoom: zoom) : 1
             }
             for (_, overlay) in streetOverlays {
                 guard let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer else { continue }
                 r.lineWidth = Style.streetLineWidth(atZoom: zoom)
+            }
+            for (_, overlay) in bayOverlays {
+                (mapView.renderer(for: overlay) as? MKMultiPolylineRenderer)?.lineWidth = Style.bayLineWidth(atZoom: zoom)
             }
             if let overlay = redRouteOverlay, let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer {
                 r.lineWidth = Style.streetLineWidth(atZoom: zoom)
@@ -434,7 +466,9 @@ struct ParkingMapView: UIViewRepresentable {
 
             let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
             let tolerance = ParkingMapView.tapToleranceScreenPoints * mapPointsPerScreenPoint
-            if let (street, at) = MapGeometry.nearestStreet(in: model.streets, near: coordinate, toleranceMapPoints: tolerance) {
+            if let bay = MapGeometry.nearestBay(in: model.bays, near: coordinate, toleranceMapPoints: tolerance) {
+                model.selection = .bay(bay)
+            } else if let (street, at) = MapGeometry.nearestStreet(in: model.streets, near: coordinate, toleranceMapPoints: tolerance) {
                 model.selection = .street(street, at: at)
             } else if let zone {
                 model.selection = .zone(zone)
@@ -479,6 +513,13 @@ struct ParkingMapView: UIViewRepresentable {
                 r.lineWidth = 2
                 r.lineDashPattern = [8, 5]
                 r.lineCap = .butt   // round ends would fill the gaps
+                r.lineJoin = .round
+                return r
+            case let o as BayStatusOverlay:
+                let r = MKMultiPolylineRenderer(multiPolyline: o)
+                r.strokeColor = o.status.uiColor
+                r.lineWidth = Style.bayLineWidth(atZoom: currentZoom)
+                r.lineCap = .butt   // round ends would join neighbouring bays
                 r.lineJoin = .round
                 return r
             case let o as StreetStatusOverlay:

@@ -75,8 +75,12 @@ struct RootView: View {
             Task {
                 try? await Task.sleep(for: .seconds(1))
                 model.cameraTarget = c
-                guard ProcessInfo.processInfo.environment["UI_PREVIEW_PICK"] != nil else { return }
+                guard let pick = ProcessInfo.processInfo.environment["UI_PREVIEW_PICK"] else { return }
                 try? await Task.sleep(for: .seconds(4))
+                if pick == "bay" {
+                    model.selection = MapGeometry.nearestBay(in: model.bays, near: c, toleranceMapPoints: 2000).map { .bay($0) }
+                    return
+                }
                 if let (s, p) = MapGeometry.nearestStreet(in: model.streets, near: c, toleranceMapPoints: 2000) { model.selection = .street(s, at: p) }
             }
         case "navigate":   // to UI_PREVIEW_AT, as far as UI_PREVIEW_STAGE: place, routes or drive

@@ -60,7 +60,14 @@ import JavaScriptCore
         """)
 
         let rulesData = (try? Data(contentsOf: scriptURL("rules", "json"))) ?? Data()
-        let rulesJSON = jsonObject("rules", "json")
+        var rulesJSON = jsonObject("rules", "json")
+        // Each bay's hours are a rule too, so its status comes from the same JS as the zones'.
+        if let url = BayStore.folder?.appendingPathComponent("index.json"), let data = try? Data(contentsOf: url),
+           let bayRules = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["rules"] as? [String: Any],
+           var all = rulesJSON as? [String: Any], let zoneRules = all["rules"] as? [String: Any] {
+            all["rules"] = zoneRules.merging(bayRules) { zone, _ in zone }
+            rulesJSON = all
+        }
         if let setParkingRules = context.objectForKeyedSubscript("setParkingRules"),
            let rulesValue = JSValue(object: rulesJSON, in: context) {
             setParkingRules.call(withArguments: [rulesValue])
@@ -145,6 +152,7 @@ import JavaScriptCore
 
     func card(for selection: MapSelection, at moment: ParkingMoment) -> ParkingCard {
         switch selection {
+        case .bay(let bay): return bayCard(bay, moment: moment)
         case .zone(let zone):
             if zone.isOutline { return boroughCard(for: zone, at: moment) }
             let boroughName = rulesFile.boroughs[zone.borough]?.name
@@ -229,7 +237,7 @@ import JavaScriptCore
     private static let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     private static let pills: [ParkingStatus: String] = [
         .ctrl: "Pay to park", .free: "Free", .permit: "Permit holders only",
-        .unknown: "Hours unknown", .tfl: "Red route"
+        .unknown: "Hours unknown", .tfl: "Red route", .reserved: "Not for general parking"
     ]
     private static let nextWord: [String: String] = ["ctrl": "pay to park", "free": "free", "permit": "permit holders only"]
     private static let holidayNames: [String: String] = ["12-25": "Christmas Day", "12-26": "Boxing Day", "01-01": "New Year’s Day"]
@@ -295,6 +303,49 @@ import JavaScriptCore
     }
 
     // MARK: - Card building
+
+    /// What the bay's own sign should say. Anything the council's data leaves out is said to be missing.
+    private func bayCard(_ bay: BayFeature, moment: ParkingMoment) -> ParkingCard {
+        let status = bay.status(bay.ruleKey.map { [$0: statusFor(ruleKey: $0, moment: moment)] } ?? [:])
+        let borough = rulesFile.boroughs[bay.borough]
+        var pill = Self.pills[status]!
+        if status == .tfl { pill = "No parking" }
+        if status == .unknown { pill = "Check the sign" }
+        if status == .reserved { pill = "\(bay.name) only" }
+
+        var bits: [String] = []
+        if let max = bay.maxStayMin, status == .ctrl || bay.kind == "limited" { bits.append("Up to " + BayText.duration(max)) }
+        if let key = bay.ruleKey, status != .unknown, let next = nextChangeFor(ruleKey: key, moment: moment),
+           let word = bay.isLine && next.status == "ctrl" ? "no parking" : Self.nextWord[next.status] {
+            bits.append(word + " from " + (next.inDays != 0 ? Self.days[next.day] + " " : "") + clockText(next.minutes))
+        }
+        let headline = bits.joined(separator: " · ")
+
+        var rows = [ParkingCard.Row(label: bay.isLine ? "Line" : "Bay", value: bay.name)]
+        if let hours = bay.hours { rows.append(.init(label: "Hours", value: BayText.hours(hours))) }
+        let takesCars = ["paid", "shared", "limited"].contains(bay.kind)
+        if bay.ruleKey != nil, let hours = bay.hours?.lowercased(), hours.contains("event") || hours.contains("match") {
+            rows.append(.init(label: "Event days", value: "Hours differ: check the sign"))
+        }
+        if let max = bay.maxStayMin { rows.append(.init(label: "Max stay", value: BayText.duration(max))) }
+        else if takesCars { rows.append(.init(label: "Max stay", value: "Not in the data")) }
+        if let n = bay.noReturnMin { rows.append(.init(label: "No return within", value: BayText.duration(n))) }
+        if let price = bay.price { rows.append(.init(label: "Price", value: price)) }
+        if let code = bay.payCode { rows.append(.init(label: "Pay by phone", value: "Location \(code)")) }
+        if let text = bay.text, text.caseInsensitiveCompare(bay.name) != .orderedSame {
+            rows.append(.init(label: "Full wording", value: text))
+        }
+        if status == .unknown {
+            rows.append(.init(label: "Note", value: "The data doesn’t settle this time, so go by the sign."))
+        }
+        if bay.kind == "single_yellow" || status == .free {
+            rows.append(.init(label: "Note", value: "Look for loading or other signs on the same stretch."))
+        }
+        let place = [bay.zone.map { "Zone \($0)" }, borough?.name].compactMap { $0 }.joined(separator: " · ")
+        return ParkingCard(title: bay.street ?? bay.name, subtitle: place, status: status, statusText: pill,
+                           headline: headline.isEmpty ? nil : headline.prefix(1).uppercased() + headline.dropFirst(), rows: rows,
+                           sourceURL: BayStore.index?.sources[bay.source]?.url.flatMap(URL.init(string:)), checked: bay.asOf)
+    }
 
     private func ruleCard(title: String, subtitle: String, ruleKey: String, zoneCode: String,
                            isRedRoute: Bool, isZoneCard: Bool, moment: ParkingMoment) -> ParkingCard {

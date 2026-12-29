@@ -109,6 +109,16 @@ enum MapGeometry {
         return best.map { ($0.0, $0.1) }
     }
 
+    /// The bay closest to `target` within a finger's reach.
+    static func nearestBay(in bays: [BayFeature], near target: CLLocationCoordinate2D, toleranceMapPoints: Double) -> BayFeature? {
+        var best: (BayFeature, Double)?
+        for bay in bays {
+            guard let hit = nearestPoint(on: bay.lines, to: target), hit.distance <= toleranceMapPoints else { continue }
+            if best == nil || hit.distance < best!.1 { best = (bay, hit.distance) }
+        }
+        return best?.0
+    }
+
     // MARK: - Zoom math (mirrors app.js's Mapbox zoom stops)
 
     /// A Mapbox-style zoom level from the map's visible span, so the thresholds and interpolation

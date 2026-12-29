@@ -9,6 +9,7 @@ extension ParkingStatus {
         case .permit: return .themed(0xa21caf, 0xe879f9)
         case .unknown: return .themed(0x6b7280, 0x9ca3af)
         case .tfl: return .themed(0xdc2626, 0xf87171)
+        case .reserved: return .themed(0x92400e, 0xd9a066)
         }
     }
 }

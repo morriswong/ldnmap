@@ -155,6 +155,7 @@ private final class Cache<T> { var value: T? }
         switch selection {
         case .zone(let z): return ParkingCard(title: "Zone \(z.zone)", subtitle: z.borough, status: .unknown,
                                                statusText: "Dev fixture", rows: [])
+        case .bay(let b): return ParkingCard(title: b.name, status: .unknown, statusText: "", rows: [])
         case .street(let s, _): return ParkingCard(title: s.name ?? "Street", subtitle: s.borough, status: .unknown,
                                                     statusText: "Dev fixture", rows: [])
         }

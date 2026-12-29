@@ -7,6 +7,8 @@ import Observation
 @MainActor @Observable final class AppModel {
     /// Streets show when the visible map is narrower than this (about the website's zoom 14.5).
     static let streetSpan = 0.03
+    /// Single bays show closer in.
+    static let baySpan = 0.014
 
     let rules: RulesProviding
     let data: ParkingDataProviding
@@ -14,6 +16,7 @@ import Observation
     private(set) var zones: [ZoneFeature] = []
     private(set) var congestionZone: [[[CLLocationCoordinate2D]]] = []
     private(set) var streets: [StreetFeature] = []
+    private(set) var bays: [BayFeature] = []
     private(set) var statuses: [String: ParkingStatus] = [:]
     private(set) var moment: ParkingMoment
     private(set) var isNow = true
@@ -36,13 +39,19 @@ import Observation
         statuses = rules.statuses(at: moment)
     }
 
-    var card: ParkingCard? { selection.map { rules.card(for: $0, at: moment) } }
+    var card: ParkingCard? { selection.map(card(for:)) }
+
+    private func card(for selection: MapSelection) -> ParkingCard {
+        let card = rules.card(for: selection, at: moment)
+        guard case let .street(street, _) = selection else { return card }
+        return StreetBays.add(bays, on: street, statuses: statuses, to: card)
+    }
 
     /// The card for a place rather than a tap: the street within 30 m, if streets are loaded, or its zone.
     func card(near c: CLLocationCoordinate2D) -> ParkingCard? {
         let reach = 30 * MKMapPointsPerMeterAtLatitude(c.latitude)
         if let (street, at) = MapGeometry.nearestStreet(in: streets, near: c, toleranceMapPoints: reach) {
-            return rules.card(for: .street(street, at: at), at: moment)
+            return card(for: .street(street, at: at))
         }
         return MapGeometry.zone(containing: c, in: zones).map { rules.card(for: .zone($0), at: moment) }
     }
@@ -75,11 +84,15 @@ import Observation
         let seq = streetSeq
         lastBox = box
         guard showsParking, box.east - box.west < Self.streetSpan else {
-            streets = []; isLoadingStreets = false
+            streets = []; bays = []; isLoadingStreets = false
             if !zones.isEmpty { loadError = nil }   // no streets are wanted here, so none are missing
             return
         }
         isLoadingStreets = true
+        // Bays are in the app, so they don't wait for the street lines, which come over the network.
+        let nearby = box.east - box.west < Self.baySpan ? await data.bays(in: box) : []
+        guard seq == streetSeq else { return }
+        bays = nearby
         do {
             let found = try await data.streets(in: box)
             guard seq == streetSeq else { return }

@@ -32,6 +32,15 @@ final class StreetStatusOverlay: MKMultiPolyline {
     }
 }
 
+/// Every single bay or yellow line sharing one status.
+final class BayStatusOverlay: MKMultiPolyline {
+    let status: ParkingStatus
+    init(status: ParkingStatus, polylines: [MKPolyline]) {
+        self.status = status
+        super.init(polylines)
+    }
+}
+
 /// The selected zone or street, drawn on top in a highlight colour.
 final class SelectionOverlay: NSObject, MKOverlay {
     enum Shape { case zone(MKMultiPolygon); case street(MKMultiPolyline) }

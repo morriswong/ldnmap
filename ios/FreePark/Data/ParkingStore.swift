@@ -65,6 +65,8 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         return try Data(contentsOf: url)
     }
 
+    func bays(in box: GeoBox) async -> [BayFeature] { await BayStore.shared.bays(in: box) }
+
     // MARK: - Street tiles (network + disk cache)
 
     func streets(in box: GeoBox) async throws -> [StreetFeature] {
