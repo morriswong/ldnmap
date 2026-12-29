@@ -22,10 +22,6 @@ struct ParkingMapView: UIViewRepresentable {
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
 
-    /// How much of the screen, from the bottom, the sheet covers at rest — `SheetHeight.peek` in
-    /// SheetPages.swift. Apple's logo and legal link need to sit clear of it (App Review requires
-    /// both stay reachable), so the map's bottom layout margin is at least this.
-    static let peekSheetHeight: CGFloat = 176
     /// Roughly how much a turn banner covers at the top while driving (`TurnBanner`), so the
     /// compass — which only shows once the map's turned away from north — has room below it.
     static let turnBannerHeight: CGFloat = 120
@@ -53,12 +49,6 @@ struct ParkingMapView: UIViewRepresentable {
         let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278),
                                          span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
         mapView.setRegion(region, animated: false)
-        #if DEBUG
-        // QA-only: UI_PREVIEW_SPAN, in degrees, opens the map further out or in.
-        if let span = ProcessInfo.processInfo.environment["UI_PREVIEW_SPAN"].flatMap(Double.init) {
-            mapView.setRegion(MKCoordinateRegion(center: region.center, span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span)), animated: false)
-        }
-        #endif
         context.coordinator.currentZoom = MapGeometry.zoomLevel(span: region.span, viewWidthPoints: 390)
 
         mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)
@@ -130,7 +120,7 @@ struct ParkingMapView: UIViewRepresentable {
     /// the turn banner.
     static func layoutMargins(isDriving: Bool, safeArea: UIEdgeInsets) -> UIEdgeInsets {
         UIEdgeInsets(top: safeArea.top + (isDriving ? turnBannerHeight + 12 : locateButtonClearance),
-                     left: max(8, safeArea.left), bottom: safeArea.bottom + peekSheetHeight + 8,
+                     left: max(8, safeArea.left), bottom: safeArea.bottom + (isDriving ? SheetHeight.drivePoints : SheetHeight.peekPoints) + 8,
                      right: max(8, safeArea.right))
     }
 

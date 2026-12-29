@@ -41,8 +41,9 @@ import SwiftUI
 
 /// The heights the sheet rests at.
 enum SheetHeight {
-    static let peek = PresentationDetent.height(176)
+    static let peekPoints = 176.0, drivePoints = 108.0     // the map keeps its logo and legal link above these
+    static let peek = PresentationDetent.height(peekPoints)
     static let half = PresentationDetent.fraction(0.5)
-    static let drive = PresentationDetent.height(108)
+    static let drive = PresentationDetent.height(drivePoints)
     static let all: Set<PresentationDetent> = [peek, half, .large]
 }

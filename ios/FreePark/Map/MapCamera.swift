@@ -4,21 +4,28 @@ import MapKit
 /// Moving the camera: coming in to street level on a search or a tap, and keeping whatever's just
 /// been picked clear of the sheet, which covers the lower half of the screen once something's open.
 extension ParkingMapView.Coordinator {
-    /// `model.cameraTarget`: come in to street level when further out, otherwise just recentre —
-    /// then nudge the target up if a half-height sheet would otherwise cover it (`liftIntoView`).
+    /// `model.cameraTarget`: come in to street level when further out, and put the place a third of the way down,
+    /// clear of a half-height sheet. One worked-out move: measuring the screen mid-animation gives the wrong spot.
     func moveCamera(to target: CLLocationCoordinate2D, mapView: MKMapView) {
-        if mapView.region.span.longitudeDelta >= AppModel.streetSpan {
-            let span = MKCoordinateSpan(latitudeDelta: AppModel.streetSpan * 0.4, longitudeDelta: AppModel.streetSpan * 0.4)
-            mapView.setRegion(MKCoordinateRegion(center: target, span: span), animated: true)
-        } else {
-            mapView.setCenter(target, animated: true)
-        }
-        Self.liftIntoView(target, in: mapView, animated: true)
+        let full = Self.rect(showing: target, from: mapView.visibleMapRect, span: mapView.region.span, size: mapView.bounds.size)
+        // MapKit fits what it's given inside the layout margins, so give it only the part between them.
+        let m = mapView.layoutMargins, scale = full.width / max(1, mapView.bounds.width)
+        let inner = MKMapRect(x: full.minX + m.left * scale, y: full.minY + m.top * scale,
+                              width: full.width - (m.left + m.right) * scale, height: full.height - (m.top + m.bottom) * scale)
+        mapView.setVisibleMapRect(inner, animated: mapView.window != nil)
+    }
+
+    static func rect(showing target: CLLocationCoordinate2D, from visible: MKMapRect, span: MKCoordinateSpan, size: CGSize) -> MKMapRect {
+        let isFar = span.longitudeDelta >= AppModel.streetSpan
+        let width = isFar ? MKMapSize.world.width / 360 * AppModel.streetSpan * 0.4 : visible.width
+        let height = size.width > 0 ? width * size.height / size.width : width
+        let p = MKMapPoint(target)
+        return MKMapRect(x: p.x - width / 2, y: p.y - height * 0.34, width: width, height: height)
     }
 
     /// Nudges `coordinate`'s on-screen position up to about a third from the top, if it's low
-    /// enough that a half-height sheet could cover it. Shared by a picked place (`applyPin`, in
-    /// MapPins) and a moved camera target, above — the same line `FuelLayer.centreIfNeeded` keeps
+    /// enough that a half-height sheet could cover it. For a picked place (`applyPin`, in
+    /// MapPins): the same line `FuelLayer.centreIfNeeded` keeps
     /// a selected fuel station above, which has its own thresholds for the top and side edges too.
     static func liftIntoView(_ coordinate: CLLocationCoordinate2D, in mapView: MKMapView, animated: Bool) {
         let size = mapView.bounds.size
