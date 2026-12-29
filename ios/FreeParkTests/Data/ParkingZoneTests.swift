@@ -62,4 +62,45 @@ final class ParkingZoneTests: XCTestCase {
         print("zones.geojson decode: \(zones.count) zones in \(elapsed)s")
         XCTAssertLessThan(elapsed, 5.0, "zones.geojson took unexpectedly long to decode")
     }
+
+    /// AppModel loads the zones once on launch; ParkedModel loads them again to work out a parked
+    /// car's rules. Both must share one parse of zones.geojson (and the same for the Congestion
+    /// Charge zone), not redo it every time either asks — including when they ask at once.
+    func testZonesAndCongestionZoneAreParsedOnceEvenWhenAskedConcurrently() async throws {
+        let reads = BundleReadCounter()
+        let store = ParkingStore(bundleData: { name, ext in
+            reads.record(name)
+            return try realBundleData(name, ext)
+        })
+        async let a = store.loadZones()
+        async let b = store.loadZones()
+        async let c = store.loadCongestionZone()
+        async let d = store.loadCongestionZone()
+        let (zonesA, zonesB, cczC, cczD) = try await (a, b, c, d)
+        XCTAssertEqual(zonesA.count, zonesB.count)
+        XCTAssertEqual(cczC.count, cczD.count)
+        XCTAssertEqual(reads.count("zones"), 1, "zones.geojson should be read once, however many callers ask")
+        XCTAssertEqual(reads.count("ccz"), 1, "ccz.geojson should be read once, however many callers ask")
+
+        // A later call, on the same store, reuses the same parse rather than reading again.
+        _ = try await store.loadZones()
+        XCTAssertEqual(reads.count("zones"), 1)
+    }
+}
+
+/// `name` -> how many times `ParkingStore`'s injected `bundleData` was asked to read it.
+private final class BundleReadCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var counts: [String: Int] = [:]
+    func record(_ name: String) { lock.lock(); counts[name, default: 0] += 1; lock.unlock() }
+    func count(_ name: String) -> Int { lock.lock(); defer { lock.unlock() }; return counts[name] ?? 0 }
+}
+
+/// The real bundled GeoJSON, read the way `ParkingStore.readBundleData` normally would — a test's
+/// injected `bundleData` still needs real bytes for `loadZones()`/`loadCongestionZone()` to parse.
+private func realBundleData(_ name: String, _ ext: String) throws -> Data {
+    guard let url = Bundle.freePark.url(forResource: name, withExtension: ext) else {
+        throw ParkingDataError.missingResource("\(name).\(ext)")
+    }
+    return try Data(contentsOf: url)
 }
