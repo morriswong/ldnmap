@@ -7,6 +7,7 @@ struct DrivePage: View {
     let navigator: Navigator
     let parked: ParkedModel
     let pages: SheetPages
+    let findParking: () -> Void
 
     var body: some View {
         if navigator.phase == .arrived { arrived } else { driving }
@@ -18,6 +19,8 @@ struct DrivePage: View {
             Spacer(minLength: 0)
             if !navigator.isFollowing {
                 round("location.north.fill", "Re-centre") { navigator.isFollowing = true }
+            } else if let p = navigator.progress, p.remaining < 1600 {     // about there: time to look for a space
+                round("parkingsign", "Find parking near me", action: findParking)
             }
             round(navigator.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", navigator.isMuted ? "Turn voice on" : "Mute voice") {
                 navigator.isMuted.toggle()
@@ -55,6 +58,7 @@ struct DrivePage: View {
                     Task { await parked.parkHere() }
                 } label: { Label("I parked here", systemImage: "parkingsign.circle.fill") }
                 .buttonStyle(.main)
+                FindParkingButton(action: findParking).buttonStyle(.quiet)
                 Button("Done", action: pages.close).buttonStyle(.quiet)
             }
         }

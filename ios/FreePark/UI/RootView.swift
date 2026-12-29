@@ -6,6 +6,7 @@ struct RootView: View {
     let navigator: Navigator
     let fuel: FuelModel
     let parked: ParkedModel
+    let nearby: NearbyModel
     @State private var pages: SheetPages
     @State private var height = SheetHeight.half
     @State private var location = LocationPermission()
@@ -14,8 +15,8 @@ struct RootView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.scenePhase) private var scenePhase
 
-    init(model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel) {
-        self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked
+    init(model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, nearby: NearbyModel) {
+        self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked; self.nearby = nearby
         _pages = State(initialValue: SheetPages(model: model, navigator: navigator, fuel: fuel))
     }
 
@@ -63,10 +64,11 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, pages: pages, height: $height)
+        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, pages: pages, height: $height, findParking: { nearby.startAfresh(); findParking() })
         case .bay: BayPage(model: model, navigator: navigator, parked: parked, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, pages: pages)
-        case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages)
+        case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages, findParking: findParking)
+        case .nearby: NearbyPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
@@ -86,12 +88,28 @@ struct RootView: View {
         async let zones: () = model.start()
         await parked.refresh()
         parkIfAsked()
+        startAtMyLocation()
         if !hasSeenAbout, pages.page == .home { hasSeenAbout = true; show(.about) }
         await zones
         #if DEBUG
         await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked)
         if let h = PreviewFixtures.height { try? await Task.sleep(for: .seconds(1)); height = h }
         #endif
+    }
+
+    /// The map opens where you are, unless something else was asked for while the phone was working that out.
+    private func startAtMyLocation() {
+        #if DEBUG
+        if PreviewFixtures.hasPlace { return }
+        #endif
+        location.locate { if pages.page == .home || pages.page == .about { model.cameraTarget = $0 } }
+    }
+
+    /// The list is about now, so the map has to be too.
+    private func findParking() {
+        model.useNow()
+        if fuel.isOn { Task { await fuel.show(.parking) } }
+        show(.nearby)
     }
 
     /// Siri, the Action button, a control or a widget said "I've parked".

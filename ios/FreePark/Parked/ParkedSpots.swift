@@ -11,8 +11,7 @@ import MapKit
         let ranked = bays.compactMap { bay -> (BayFeature, Double)? in
             guard let hit = MapGeometry.nearestPoint(on: bay.lines, to: c), hit.distance <= reach * scale else { return nil }
             // A car is likelier in a bay it can use than on a line or in a special bay the same distance away.
-            let usable = ["paid", "shared", "permit", "free", "limited"].contains(bay.kind)
-            return (bay, hit.distance / scale + (usable ? 0 : 10))
+            return (bay, hit.distance / scale + (bay.takesCars ? 0 : 10))
         }.sorted { $0.1 < $1.1 }
         var out: [ParkedSpot] = []
         for (bay, _) in ranked where out.count < 5 {

@@ -3,7 +3,7 @@ import CoreLocation
 import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
-/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, car, timer, unpark, fuel, station, trends,
+/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, car, timer, unpark, fuel, station, trends,
 /// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
@@ -11,6 +11,7 @@ enum PreviewFixtures {
     static var height: PresentationDetent? {
         switch env["UI_PREVIEW_HEIGHT"] { case "peek": SheetHeight.peek; case "half": SheetHeight.half; case "large": .large; default: nil }
     }
+    static var hasPlace: Bool { env["UI_PREVIEW_AT"] != nil }
     static var searchText: String? { env["UI_PREVIEW"] == "search" ? env["UI_PREVIEW_TEXT"] ?? "" : nil }
     static var look: Appearance? { env["UI_PREVIEW_LOOK"].flatMap(Appearance.init(rawValue:)) }
 
@@ -32,6 +33,7 @@ enum PreviewFixtures {
             guard state != "place" else { return }
             await navigator.findRoutes()
             if state == "drive" { navigator.start() }
+        case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))
         case "unpark": await parked.moved()

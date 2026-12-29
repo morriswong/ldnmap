@@ -68,6 +68,16 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         XCTAssertTrue(location.isOn)
     }
 
+    func testOneTapDriveStartsOrSaysWhyNot() async {
+        finder.answers = [[plan()]]
+        await nav.drive(to: home.moved(1000, towards: 0), title: "Test Street")
+        XCTAssertEqual(nav.phase, .driving)
+        nav.end()
+        await nav.drive(to: home, title: "Test Street")     // no connection this time
+        XCTAssertEqual(nav.phase, .place)
+        XCTAssertNotNil(nav.error)
+    }
+
     func testARouteThatArrivesAfterTheSheetClosedIsDropped() async {
         finder.answers = [[plan()]]; finder.holdsNext = true
         await nav.pick(home)

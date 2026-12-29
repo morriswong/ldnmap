@@ -115,6 +115,13 @@ enum DriveError: Error { case denied, noLocation }
 
     // MARK: Driving
 
+    /// Straight off along the quickest route. If there isn't one, the place's page says why.
+    func drive(to c: CLLocationCoordinate2D, title: String) async {
+        await pick(c, title: title)
+        await findRoutes()
+        start()
+    }
+
     func start() {
         guard phase == .routes, let plan = selected else { return }
         phase = .driving

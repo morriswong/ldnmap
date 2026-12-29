@@ -22,6 +22,8 @@ struct BayFeature: Identifiable, @unchecked Sendable {
     let box: GeoBox
 
     var isLine: Bool { ["single_yellow", "double_yellow", "red", "no_stopping"].contains(kind) }
+    /// Ordinary cars may use it, at some time of day.
+    var takesCars: Bool { ["paid", "shared", "permit", "free", "limited"].contains(kind) }
     var centre: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: (box.south + box.north) / 2, longitude: (box.west + box.east) / 2)
     }

@@ -10,6 +10,7 @@ struct HomePage: View {
     let parked: ParkedModel
     let pages: SheetPages
     @Binding var height: PresentationDetent
+    let findParking: () -> Void
     @State private var heightBeforeSearch = SheetHeight.half
     @State private var search = SearchModel(search: MapKitLocationSearch())
     @State private var showsMomentPicker = false
@@ -23,6 +24,7 @@ struct HomePage: View {
                 results
             } else {
                 ModeSwitch(model: model, fuel: fuel)
+                if !fuel.isOn { FindParkingButton(action: findParking).buttonStyle(.main) }
                 CarRow(parked: parked, pages: pages)
                 if fuel.isOn { FuelHome(fuel: fuel, pages: pages) } else { parkingMoment }
                 mapSettings
@@ -210,4 +212,10 @@ struct HomePage: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+/// The way to the list of places to park now, worded the same wherever it's offered.
+struct FindParkingButton: View {
+    let action: () -> Void
+    var body: some View { Button(action: action) { Label("Find parking near me", systemImage: "parkingsign") } }
 }
