@@ -1,0 +1,62 @@
+# Settings come from fastlane/.env, which is not in git (this repo is public):
+#   FREEPARK_TEAM_ID, FREEPARK_ASC_KEY_ID, FREEPARK_ASC_ISSUER_ID, FREEPARK_ASC_KEY_PATH
+default_platform(:ios)
+
+platform :ios do
+  private_lane :asc_key do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("FREEPARK_ASC_KEY_ID"),
+      issuer_id: ENV.fetch("FREEPARK_ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("FREEPARK_ASC_KEY_PATH")
+    )
+  end
+
+  desc "Register the app's bundle ID if Apple doesn't have it (once)"
+  lane :register do
+    asc_key
+    require "spaceship"
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
+      key_id: ENV.fetch("FREEPARK_ASC_KEY_ID"), issuer_id: ENV.fetch("FREEPARK_ASC_ISSUER_ID"),
+      filepath: ENV.fetch("FREEPARK_ASC_KEY_PATH")
+    )
+    if Spaceship::ConnectAPI::BundleId.find("com.chw.FreePark")
+      UI.success("com.chw.FreePark is already registered")
+    else
+      Spaceship::ConnectAPI::BundleId.create(name: "FreePark LDN", platform: "IOS", identifier: "com.chw.FreePark")
+      UI.success("Registered com.chw.FreePark")
+    end
+  end
+
+  desc "Build a signed App Store .ipa in build/ (build: number, default 1)"
+  lane :package do |options|
+    asc_key
+    sh("cd .. && xcodegen generate -q")
+    # The profile is made for the distribution certificate in this Mac's keychain.
+    get_provisioning_profile(filename: "FreePark.mobileprovision", output_path: "./build")
+    profile = lane_context[SharedValues::SIGH_NAME]
+    build_app(
+      project: "./FreePark.xcodeproj",
+      scheme: "FreePark",
+      destination: "generic/platform=iOS",
+      export_method: "app-store",
+      output_directory: "./build",
+      output_name: "FreePark.ipa",
+      derived_data_path: "./build/dd-release",
+      xcodebuild_formatter: "",
+      skip_profile_detection: true,
+      xcargs: "CURRENT_PROJECT_VERSION=#{options[:build] || 1} DEVELOPMENT_TEAM=#{ENV.fetch('FREEPARK_TEAM_ID')}",
+      export_options: {
+        signingStyle: "manual",
+        provisioningProfiles: { "com.chw.FreePark" => profile }
+      }
+    )
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    asc_key
+    build = latest_testflight_build_number(initial_build_number: 0) + 1
+    package(build: build)
+    upload_to_testflight(ipa: "./build/FreePark.ipa", skip_waiting_for_build_processing: true)
+  end
+end

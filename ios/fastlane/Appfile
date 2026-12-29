@@ -1,0 +1,2 @@
+app_identifier("com.chw.FreePark")
+team_id(ENV["FREEPARK_TEAM_ID"])

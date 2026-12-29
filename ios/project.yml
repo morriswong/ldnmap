@@ -43,6 +43,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chw.FreePark
         TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Release:
+          "CODE_SIGN_STYLE[sdk=iphoneos*]": Manual
+          "CODE_SIGN_IDENTITY[sdk=iphoneos*]": Apple Distribution
+          "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": com.chw.FreePark AppStore
   # Not hosted in the app: test.sh runs this bundle directly in the simulator, because Xcode's paused
   # launch of a test host can hang. So the app's sources are compiled in, all but its entry point.
   FreeParkTests:

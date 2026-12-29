@@ -3,3 +3,7 @@ FreePark.xcodeproj/
 FreePark/Info.plist
 build/
 DerivedData/
+fastlane/.env
+fastlane/report.xml
+fastlane/README.md
+vendor/
