@@ -1,0 +1,8 @@
+{
+  "platform": "iOS",
+  "name": "FreePark LDN",
+  "language": "English (U.K.)",
+  "bundleId": "com.chw.FreePark",
+  "sku": "freepark-ldn",
+  "group": "Internal"
+}
