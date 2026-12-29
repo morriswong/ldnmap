@@ -311,6 +311,23 @@ extension ParkingMapView.Coordinator {
         }
     }
 
+    /// The plain map is muted, or satellite photos with street names, with places of interest off in both so the
+    /// parking colours stand out. Photos are busy and mostly dark, so they always get the brighter dark-mode colours.
+    func applyStyle(isSatellite: Bool, to mapView: MKMapView) {
+        guard isSatellite != self.isSatellite else { return }
+        self.isSatellite = isSatellite
+        if isSatellite {
+            let photos = MKHybridMapConfiguration(elevationStyle: .flat)
+            photos.pointOfInterestFilter = .excludingAll
+            mapView.preferredConfiguration = photos
+        } else {
+            let plain = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+            plain.pointOfInterestFilter = .excludingAll
+            mapView.preferredConfiguration = plain
+        }
+        mapView.overrideUserInterfaceStyle = isSatellite ? .dark : .unspecified
+    }
+
     func repaint(_ mapView: MKMapView) {
         for overlay in mapView.overlays {
             guard let r = mapView.renderer(for: overlay) else { continue }

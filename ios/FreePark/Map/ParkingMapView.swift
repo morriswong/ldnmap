@@ -18,6 +18,7 @@ struct ParkingMapView: UIViewRepresentable {
     let navigator: Navigator
     let fuel: FuelModel
     let parked: ParkedModel
+    let isSatellite: Bool
 
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
@@ -25,17 +26,13 @@ struct ParkingMapView: UIViewRepresentable {
     /// Roughly how much a turn banner covers at the top while driving (`TurnBanner`), so the
     /// compass — which only shows once the map's turned away from north — has room below it.
     static let turnBannerHeight: CGFloat = 120
-    /// Room for the locate button (top right, hidden while driving; see MapControls), so the
-    /// compass never lands under it.
-    static let locateButtonClearance: CGFloat = 64
+    /// Room for the map buttons (top right, hidden while driving; see MapControls), so the
+    /// compass never lands under them.
+    static let mapButtonsClearance: CGFloat = 112
 
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView()
         mapView.delegate = context.coordinator
-        // A muted style with points of interest off, so the parking colours read clearly over it
-        // in both light and dark, the way app.js keeps its own symbols minimal under the layer.
-        mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
-        mapView.pointOfInterestFilter = .excludingAll
         mapView.showsCompass = true
         // We work the margins out ourselves (see `layoutMargins(isDriving:safeArea:)`), in
         // absolute screen terms, rather than let UIKit fold the safe area in on top of them.
@@ -89,6 +86,7 @@ struct ParkingMapView: UIViewRepresentable {
         let selection = model.selection
         let cameraTarget = model.cameraTarget
 
+        context.coordinator.applyStyle(isSatellite: isSatellite, to: mapView)
         mapView.layoutMargins = Self.layoutMargins(isDriving: isDriving, safeArea: mapView.safeAreaInsets)
 
         context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
@@ -116,10 +114,10 @@ struct ParkingMapView: UIViewRepresentable {
 
     /// In absolute screen terms (the view's `insetsLayoutMarginsFromSafeArea` is off, so this is
     /// the whole story): enough at the bottom for the logo and legal link to clear the sheet at
-    /// rest, and enough at the top for the compass to clear the locate button, or, while driving,
+    /// rest, and enough at the top for the compass to clear the map buttons, or, while driving,
     /// the turn banner.
     static func layoutMargins(isDriving: Bool, safeArea: UIEdgeInsets) -> UIEdgeInsets {
-        UIEdgeInsets(top: safeArea.top + (isDriving ? turnBannerHeight + 12 : locateButtonClearance),
+        UIEdgeInsets(top: safeArea.top + (isDriving ? turnBannerHeight + 12 : mapButtonsClearance),
                      left: max(8, safeArea.left), bottom: safeArea.bottom + (isDriving ? SheetHeight.drivePoints : SheetHeight.peekPoints) + 8,
                      right: max(8, safeArea.right))
     }
@@ -133,6 +131,7 @@ struct ParkingMapView: UIViewRepresentable {
         let fuelLayer = FuelLayer()
         var currentZoom: Double = 12
         private var wasFuelOn = false
+        var isSatellite: Bool?     // Owned by MapOverlays: nil until a style is set
 
         // Owned by MapDriving.
         var routeLines: [RouteLine] = []

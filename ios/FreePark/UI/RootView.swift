@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var height = SheetHeight.half
     @State private var location = LocationPermission()
     @AppStorage("hasSeenIPhoneFeatures") private var hasSeenAbout = false
+    @AppStorage("isSatellite") private var isSatellite = false
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.scenePhase) private var scenePhase
 
@@ -19,9 +20,9 @@ struct RootView: View {
     }
 
     var body: some View {
-        ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked)
+        ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked, isSatellite: isSatellite)
             .ignoresSafeArea()
-            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location) }
+            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location, isSatellite: $isSatellite) }
             .overlay(alignment: .top) { if navigator.isDriving { TurnBanner(navigator: navigator) } }
             .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
             .sheet(isPresented: .constant(true)) { sheet }

@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// On the map itself: the Congestion Charge sign, what's loading or wrong, and Locate. All at the
+/// On the map itself: the Congestion Charge sign, what's loading or wrong, satellite view, and Locate. All at the
 /// top, clear of the sheet, sharing one look with everything else floating over the map.
 struct MapControls: View {
     let model: AppModel
     let navigator: Navigator
     let fuel: FuelModel
     let location: LocationPermission
+    @Binding var isSatellite: Bool
     @State private var needsSettings = false
 
     var body: some View {
@@ -17,7 +18,8 @@ struct MapControls: View {
                     if !fuel.isOn { LoadingErrorBanner(model: model) }
                 }
                 Spacer()
-                locateButton
+                VStack(spacing: 0) { satelliteButton; locateButton }
+                    .background(.thinMaterial, in: Capsule())
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)     // the map stays in view; the sheet says it all at any size
@@ -28,12 +30,21 @@ struct MapControls: View {
         }
     }
 
+    /// Shows what a tap switches to: the globe for photos, the map to go back.
+    private var satelliteButton: some View {
+        Button { isSatellite.toggle() } label: {
+            Image(systemName: isSatellite ? "map" : "globe.europe.africa.fill").font(.title3.weight(.semibold))
+                .frame(width: 48, height: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityLabel(isSatellite ? "Map view" : "Satellite view")
+    }
+
     private var locateButton: some View {
         Button {
             if location.state == .denied { needsSettings = true } else { location.locate { model.cameraTarget = $0 } }
         } label: {
             Image(systemName: location.isLocating ? "location.fill" : "location").font(.title3.weight(.semibold))
-                .frame(width: 48, height: 48).background(.thinMaterial, in: Circle())
+                .frame(width: 48, height: 48).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("Use my location")
     }
