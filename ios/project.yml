@@ -48,8 +48,19 @@ targets:
           Directions: Turn-by-turn directions need your exact position.
         UIBackgroundModes: [location, audio]
         LSApplicationQueriesSchemes: [comgooglemaps, waze]
+        # The widgets' links (ParkedLink).
+        CFBundleURLTypes: [{CFBundleURLName: com.chw.FreePark, CFBundleURLSchemes: [canpark]}]
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Where the app and its widgets both keep the parked car (ParkedCarStore).
+        SharedKeychainGroup: $(AppIdentifierPrefix)com.chw.FreePark.shared
+        NSSupportsLiveActivities: true
+    entitlements:
+      path: FreePark/FreePark.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)com.chw.FreePark.shared]
+    dependencies:
+      - target: CanParkWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chw.FreePark
@@ -59,6 +70,35 @@ targets:
           "CODE_SIGN_STYLE[sdk=iphoneos*]": Manual
           "CODE_SIGN_IDENTITY[sdk=iphoneos*]": Apple Distribution
           "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": com.chw.FreePark AppStore
+  # The Home and Lock Screen widgets, the countdown and the Control Center button.
+  CanParkWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - CanParkWidgets
+      - FreePark/Parked/Shared
+    info:
+      path: CanParkWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: CanPark
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SharedKeychainGroup: $(AppIdentifierPrefix)com.chw.FreePark.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: CanParkWidgets/CanParkWidgets.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)com.chw.FreePark.shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chw.FreePark.Widgets
+        TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Release:
+          "CODE_SIGN_STYLE[sdk=iphoneos*]": Manual
+          "CODE_SIGN_IDENTITY[sdk=iphoneos*]": Apple Distribution
+          "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": com.chw.FreePark.Widgets AppStore
   # Not hosted in the app: test.sh runs this bundle directly in the simulator, because Xcode's paused
   # launch of a test host can hang. So the app's sources are compiled in, all but its entry point.
   FreeParkTests:
@@ -66,8 +106,9 @@ targets:
     platform: iOS
     sources:
       - FreeParkTests
+      - CanParkWidgets/ParkedWidgets.swift
       - path: FreePark
-        excludes: [FreeParkApp.swift, Info.plist]
+        excludes: [FreeParkApp.swift, Info.plist, FreePark.entitlements]
       - path: ../data/bays
         type: folder
         buildPhase: resources

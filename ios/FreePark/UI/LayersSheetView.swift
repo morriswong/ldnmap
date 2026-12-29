@@ -8,6 +8,7 @@ struct LayersSheetView: View {
     @State private var prefs = LayerPreferences()
     @State private var pick: DayTimePick
     @State private var showsAttribution = false
+    @State private var showsFeatures = false
     @State private var detent = PresentationDetent.medium
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
@@ -38,6 +39,7 @@ struct LayersSheetView: View {
                 }
                 .tint(Color(UIColor.signBlue))
                 Section {
+                    Button("Made for iPhone: Siri, widgets, Lock Screen") { showsFeatures = true }
                     Button("Where the data comes from") { showsAttribution = true }
                 }
             }
@@ -48,6 +50,7 @@ struct LayersSheetView: View {
         .presentationDetents([.medium, .large], selection: $detent)
         .presentationBackground(Color(.systemGroupedBackground))   // the map's labels would show through glass
         .sheet(isPresented: $showsAttribution) { AttributionView() }
+        .sheet(isPresented: $showsFeatures) { IPhoneFeaturesView() }
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.environment["UI_PREVIEW_TALL"] != nil { detent = .large } }
         #endif

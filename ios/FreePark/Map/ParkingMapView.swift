@@ -10,6 +10,7 @@ struct ParkingMapView: UIViewRepresentable {
     let model: AppModel
     let navigator: Navigator
     let fuel: FuelModel
+    let parked: ParkedModel
 
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
@@ -86,6 +87,7 @@ struct ParkingMapView: UIViewRepresentable {
         context.coordinator.syncFuelTransition(isOn: fuel.isOn, mapView: mapView)
 
         context.coordinator.applyNavigation(to: mapView)
+        context.coordinator.applyCar(parked.coordinate, to: mapView)
 
         let status = CLLocationManager().authorizationStatus
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
@@ -196,6 +198,14 @@ struct ParkingMapView: UIViewRepresentable {
                                   animated: mapView.window != nil)
             }
             wasDriving = isDriving
+        }
+
+        private var carPin: ParkedCarPin?
+        func applyCar(_ c: CLLocationCoordinate2D?, to mapView: MKMapView) {
+            if carPin?.coordinate.latitude == c?.latitude, carPin?.coordinate.longitude == c?.longitude { return }
+            if let carPin { mapView.removeAnnotation(carPin) }
+            carPin = c.map { let pin = ParkedCarPin(); pin.coordinate = $0; pin.title = "My car"; return pin }
+            if let carPin { mapView.addAnnotation(carPin) }
         }
 
         private func applyPin(_ c: CLLocationCoordinate2D?, to mapView: MKMapView) {
@@ -634,6 +644,15 @@ struct ParkingMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if annotation is ParkedCarPin {
+                let view = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
+                view.markerTintColor = .brandYellow
+                view.glyphTintColor = .black
+                view.glyphImage = UIImage(systemName: "car.fill")
+                view.displayPriority = .required
+                view.isEnabled = false
+                return view
+            }
             if annotation is DestinationPin {
                 let view = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
                 view.markerTintColor = .black
@@ -657,6 +676,10 @@ struct ParkingMapView: UIViewRepresentable {
         }
     }
 }
+
+// MARK: - The parked car
+
+final class ParkedCarPin: MKPointAnnotation {}
 
 // MARK: - Zone letters
 

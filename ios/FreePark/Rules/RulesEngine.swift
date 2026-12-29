@@ -177,6 +177,36 @@ import JavaScriptCore
         }
     }
 
+    // MARK: - A parked car
+
+    /// Each day is asked about on its own date, so a bank holiday later in the stay counts (the JS's own
+    /// stayFromNow() treats every day after the first as an ordinary one).
+    func stay(ruleKey: String?, isLine: Bool, maxStayMin: Int?, usesRuleMaxStay: Bool, from start: Date) -> (start: ParkedKind, steps: [ParkedStep]) {
+        guard let ruleKey else { return (.noParking, []) }
+        let london = ParkedText.london
+        var runs: [ParkedPlan.Run] = []
+        let today = london.startOfDay(for: start)
+        for offset in 0..<ParkedPlan.days {
+            guard let day = london.date(byAdding: .day, value: offset, to: today), let noon = london.date(byAdding: .hour, value: 12, to: day) else { break }
+            let m = moment(for: noon)
+            let from = offset == 0 ? moment(for: start).minutes : 0
+            let found = callJS("staySegments", [ruleKey, m.day, from, 1440 - from, false, bankHolidayArg(m.bankHoliday)])?.toArray() ?? []
+            guard !found.isEmpty else { runs.append(.init(start: offset == 0 ? start : day, kind: .check)); break }
+            for (i, any) in found.enumerated() {
+                let d = any as? [String: Any]
+                let minute = from + ((d?["start"] as? NSNumber)?.intValue ?? 0)
+                let status = (d?["status"] as? String).flatMap(ParkingStatus.init(rawValue:)) ?? .unknown
+                let kind = ParkedPlan.kind(status, isLine: isLine)
+                guard kind != runs.last?.kind else { continue }
+                let at = offset == 0 && i == 0 ? start : london.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) ?? day
+                runs.append(.init(start: at, kind: kind))
+            }
+        }
+        let end = london.date(byAdding: .day, value: ParkedPlan.days, to: today) ?? start
+        let max = maxStayMin ?? (usesRuleMaxStay ? (callJS("ruleMaxStayMin", [ruleKey])?.toNumber()?.intValue) : nil)
+        return (runs.first?.kind ?? .check, ParkedPlan.steps(runs, end: end, maxStayMin: max))
+    }
+
     // MARK: - JS calls
 
     /// Calls a global JS function by name, with values bridged directly (no string-built scripts).

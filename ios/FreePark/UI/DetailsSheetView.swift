@@ -7,6 +7,7 @@ import SwiftUI
 struct DetailsSheetView: View {
     let model: AppModel
     let navigator: Navigator
+    let parked: ParkedModel
     @State private var detent = Self.firstDetent
     private static let half = PresentationDetent.fraction(0.46)   // the answer and Directions, with the street still in view
     private static var firstDetent: PresentationDetent {
@@ -24,7 +25,7 @@ struct DetailsSheetView: View {
                         header(card)
                         AnswerView(card: card)
                         if !card.day.isEmpty { DayBarView(spans: card.day, moment: model.moment) }
-                        if let c = coordinate { directions(to: c) }
+                        if let c = coordinate { VStack(spacing: 10) { directions(to: c); parkHere } }
                         if let sign = card.sign { SignPlateView(sign: sign) }
                         if !card.bayCounts.isEmpty { BayStripView(counts: card.bayCounts) }
                         if !card.otherRows.isEmpty { facts(card.otherRows) }
@@ -76,6 +77,17 @@ struct DetailsSheetView: View {
             let title = model.card?.title
             Task { await navigator.pick(c, title: title); model.selection = nil; await navigator.findRoutes() }
         } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill").modifier(MainButton()) }
+    }
+
+    private var parkHere: some View {
+        Button {
+            guard let selection = model.selection else { return }
+            Task { await parked.park(in: selection); model.selection = nil }
+        } label: {
+            Label("I parked here", systemImage: "parkingsign.circle.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))
+        }
+        .buttonStyle(.plain)
     }
 
     private func facts(_ rows: [ParkingCard.Row]) -> some View {

@@ -181,3 +181,8 @@ private final class Cache<T> { var value: T? }
         return Array(rules.keys)
     }
 }
+
+extension RulesProviding {
+    /// The map tests' stand-in rules have nothing to say about a parked car.
+    func stay(ruleKey: String?, isLine: Bool, maxStayMin: Int?, usesRuleMaxStay: Bool, from start: Date) -> (start: ParkedKind, steps: [ParkedStep]) { (.check, []) }
+}

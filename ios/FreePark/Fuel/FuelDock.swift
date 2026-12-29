@@ -35,12 +35,14 @@ struct FuelDock: View {
             HStack(spacing: 6) {
                 Image(systemName: "fuelpump.fill").font(.title3)
                 Text(fuel.kind.name).font(.headline)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.bold()).foregroundStyle(.secondary)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.bold())
             }
             .foregroundStyle(.primary)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(Capsule().fill(Color(.tertiarySystemFill)))
+            .contentShape(Capsule())
         }
+        .buttonStyle(.plain)     // the menu's own style drops the arrows
         .tint(.primary)
         .accessibilityLabel("Fuel: \(fuel.kind.name)")
         .accessibilityHint("Choose a different fuel")

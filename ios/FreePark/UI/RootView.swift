@@ -7,6 +7,9 @@ struct RootView: View {
     let model: AppModel
     let navigator: Navigator
     let fuel: FuelModel
+    let parked: ParkedModel
+    @AppStorage(IPhoneFeaturesView.seenKey) private var hasSeenFeatures = false
+    @State private var showsFeatures = false
     @State private var location = LocationPermission()
     @State private var showsLayers = false
     @Environment(\.scenePhase) private var scenePhase
@@ -14,7 +17,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            ParkingMapView(model: model, navigator: navigator, fuel: fuel).ignoresSafeArea()
+            ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked).ignoresSafeArea()
             if navigator.isDriving { DrivingView(model: model, navigator: navigator) } else { VStack(alignment: .leading, spacing: 8) {
                 // The dock says so too, but a sheet covers it. Hidden in fuel mode: "Parking at a
                 // set time" would mislead, and fuel's own dock has nothing to do with the clock.
@@ -32,7 +35,12 @@ struct RootView: View {
         .overlay(alignment: .bottom) {
             if !navigator.isDriving {
                 VStack(alignment: .trailing, spacing: 12) {
-                    MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers)
+                    HStack(alignment: .bottom, spacing: 12) {
+                        // In fuel mode only a car already parked is worth the room.
+                        if !fuel.isOn || parked.car != nil { ParkedButton(parked: parked) }
+                        Spacer(minLength: 0)
+                        MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers)
+                    }
                     MapDock(model: model, fuel: fuel, showsLayers: $showsLayers)
                 }
                 .padding(.horizontal, 12)
@@ -47,22 +55,57 @@ struct RootView: View {
             model.showsCongestion = prefs.showsCongestion
             await model.start()
         }
-        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick(); if fuel.isOn { Task { await fuel.refresh() } } } }
+        .task {
+            await parked.refresh()
+            parkIfAsked()
+            if !hasSeenFeatures, !parked.showsSheet, !Self.isPreview { hasSeenFeatures = true; showsFeatures = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .parkHere)) { _ in parkIfAsked() }
+        .onOpenURL { url in
+            if url == ParkedLink.park, parked.car == nil { ParkHereIntent.isWaiting = true; parkIfAsked() }
+            else if url == ParkedLink.car || url == ParkedLink.park { show { parked.showsSheet = true; model.cameraTarget = parked.coordinate } }
+        }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick(); parked.tick() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick(); Task { await parked.refresh() }; if fuel.isOn { Task { await fuel.refresh() } } } }
         .onChange(of: navigator.phase) { _, phase in UIApplication.shared.isIdleTimerDisabled = phase == .driving }
+        // Picking something on the map behind it takes the parked car's sheet away.
+        .onChange(of: model.selection) { _, new in if new != nil { parked.closeSheet() } }
+        .onChange(of: navigator.showsSheet) { _, on in if on { parked.closeSheet() } }
         // One sheet for all of them: iOS can't show a second while the first is up.
         .sheet(isPresented: Binding(
-            get: { showsLayers || model.selection != nil || navigator.showsSheet || fuel.showsTrends || fuel.selectedID != nil },
-            set: { if !$0 { showsLayers = false; model.selection = nil; navigator.closePlace(); fuel.showsTrends = false; fuel.selectedID = nil } }
+            get: { showsLayers || showsFeatures || parked.showsSheet || model.selection != nil || navigator.showsSheet || fuel.showsTrends || fuel.selectedID != nil },
+            set: { if !$0 { showsLayers = false; showsFeatures = false; parked.closeSheet(); model.selection = nil; navigator.closePlace(); fuel.showsTrends = false; fuel.selectedID = nil } }
         )) {
-            if showsLayers { LayersSheetView(model: model) }
+            if showsFeatures { IPhoneFeaturesView() }
+            else if parked.showsSheet { ParkedSheetView(model: model, parked: parked) }
+            else if showsLayers { LayersSheetView(model: model) }
             else if navigator.showsSheet { PlaceSheetView(model: model, navigator: navigator) }
             else if fuel.showsTrends { FuelTrendsSheet(fuel: fuel) }
             else if fuel.selectedID != nil { FuelStationSheet(fuel: fuel, navigator: navigator) }
-            else { DetailsSheetView(model: model, navigator: navigator) }
+            else { DetailsSheetView(model: model, navigator: navigator, parked: parked) }
         }
         #if DEBUG
         .onAppear { applyPreviewFixture() }
+        #endif
+    }
+
+    /// Siri, the Action button, a control or a widget said "I've parked". Not in the middle of a drive's directions:
+    /// arriving is when it's said, so the drive ends.
+    private func parkIfAsked() {
+        guard ParkHereIntent.isWaiting else { return }
+        ParkHereIntent.isWaiting = false
+        show { Task { await parked.parkHere() } }
+    }
+    private func show(_ act: () -> Void) {
+        showsLayers = false; showsFeatures = false; model.selection = nil; fuel.showsTrends = false; fuel.selectedID = nil
+        if navigator.isDriving { navigator.end() } else { navigator.closePlace() }
+        act()
+    }
+    private static var isPreview: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["UI_PREVIEW"] != nil
+        #else
+        return false
         #endif
     }
 
@@ -126,6 +169,10 @@ struct RootView: View {
                 if env["UI_PREVIEW_STAGE"] == "station" { fuel.selectedID = fuel.inView.first?.id }
                 if env["UI_PREVIEW_STAGE"] == "trends" { fuel.showsTrends = true }
             }
+        case "features": showsFeatures = true
+        case "parked":   // needs the simulator's location set and allowed
+            Task { try? await Task.sleep(for: .seconds(2)); await parked.parkHere(); model.cameraTarget = parked.coordinate }
+        case "unpark": Task { await parked.moved() }
         case "layers":
             showsLayers = true
         case "notnow":

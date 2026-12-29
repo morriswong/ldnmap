@@ -11,6 +11,8 @@ import Foundation
     func hasEventDays(ruleKey: String) -> Bool
     func congestion(at date: Date) -> CongestionStatus
     func isInCongestionZone(_ c: CLLocationCoordinate2D) -> Bool
+    /// What happens under a rule from `start`, for a week. No rule: a kind of bay that's never for ordinary parking.
+    func stay(ruleKey: String?, isLine: Bool, maxStayMin: Int?, usesRuleMaxStay: Bool, from start: Date) -> (start: ParkedKind, steps: [ParkedStep])
 }
 
 /// Zones from the bundle; street tiles from the website, cached on the phone.

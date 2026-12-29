@@ -1,6 +1,9 @@
 # Generated from project.yml by xcodegen
 FreePark.xcodeproj/
 FreePark/Info.plist
+FreePark/FreePark.entitlements
+CanParkWidgets/Info.plist
+CanParkWidgets/CanParkWidgets.entitlements
 build/
 DerivedData/
 fastlane/.env
