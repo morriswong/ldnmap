@@ -35,7 +35,7 @@ enum LocationSearchError: Error { case notFound }
 
     override init() {
         super.init()
-        completer.resultTypes = [.address, .pointOfInterest, .query]
+        completer.resultTypes = [.address, .pointOfInterest]     // no "Search Nearby": it isn’t one place
         completer.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5072, longitude: -0.1276),
                                                latitudinalMeters: 70_000, longitudinalMeters: 70_000)
         completer.delegate = self

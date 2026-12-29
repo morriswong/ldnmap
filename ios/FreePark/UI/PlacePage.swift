@@ -25,7 +25,7 @@ struct PlacePage: View {
         if let card = model.card(near: c) {
             VStack(alignment: .leading, spacing: 4) {
                 StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
-                Text("Parking on \(card.title)").font(.footnote).foregroundStyle(.secondary)
+                Text("Parking \(card.title.hasPrefix("Zone") ? "in" : "on") \(card.title)").font(.footnote).foregroundStyle(.secondary)
             }
         } else {
             ParkingLine(card: nil)

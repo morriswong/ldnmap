@@ -43,6 +43,6 @@ import SwiftUI
 enum SheetHeight {
     static let peek = PresentationDetent.height(176)
     static let half = PresentationDetent.fraction(0.5)
-    static let drive = PresentationDetent.height(132)
+    static let drive = PresentationDetent.height(108)
     static let all: Set<PresentationDetent> = [peek, half, .large]
 }
