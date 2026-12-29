@@ -29,7 +29,7 @@ struct DetailsSheetView: View {
                 EmptyView()
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.38), .large])   // short enough to keep the tapped street in view
         .presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.enabled)
     }

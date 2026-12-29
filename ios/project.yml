@@ -57,6 +57,13 @@ targets:
       - FreeParkTests
       - path: FreePark
         excludes: [FreeParkApp.swift, Info.plist]
+      # Dense street data for the map tests.
+      - path: ../data/parking/westminster
+        type: folder
+        buildPhase: resources
+      - path: ../data/parking/camden
+        type: folder
+        buildPhase: resources
       # The website's own rules and data, bundled straight from the repo: one copy for both.
       - path: ../parking-rules.js
         buildPhase: resources

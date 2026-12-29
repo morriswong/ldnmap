@@ -42,6 +42,7 @@ import Observation
             async let z = data.loadZones()
             async let c = data.loadCongestionZone()
             (zones, congestionZone) = try await (z, c)
+            loadError = nil
         } catch { loadError = "Couldn't load the parking zones." }
     }
 
@@ -64,7 +65,9 @@ import Observation
         let seq = streetSeq
         lastBox = box
         guard showsParking, box.east - box.west < Self.streetSpan else {
-            streets = []; isLoadingStreets = false; return
+            streets = []; isLoadingStreets = false
+            if !zones.isEmpty { loadError = nil }   // no streets are wanted here, so none are missing
+            return
         }
         isLoadingStreets = true
         do {

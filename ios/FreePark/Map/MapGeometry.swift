@@ -60,6 +60,9 @@ enum MapGeometry {
 
     // MARK: - Nearest point on a line
 
+    /// In map points. `MKMapPoint.distance(to:)` answers in metres (about 10 map points each here).
+    static func planarDistance(_ a: MKMapPoint, _ b: MKMapPoint) -> Double { hypot(a.x - b.x, a.y - b.y) }
+
     struct NearestOnLine { let coordinate: CLLocationCoordinate2D; let distance: Double }
 
     /// The closest point on any of `lines` to `target`, with its distance in MapKit's map-point
@@ -76,7 +79,7 @@ enum MapGeometry {
                 let lenSq = dx * dx + dy * dy
                 let t = lenSq > 0 ? max(0, min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq)) : 0
                 let proj = MKMapPoint(x: a.x + t * dx, y: a.y + t * dy)
-                let d = proj.distance(to: p)
+                let d = planarDistance(proj, p)
                 if best == nil || d < best!.distance {
                     best = NearestOnLine(coordinate: proj.coordinate, distance: d)
                 }

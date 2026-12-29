@@ -9,9 +9,6 @@ import SwiftUI
 struct ParkingMapView: UIViewRepresentable {
     let model: AppModel
 
-    /// Matches the site's PARKING_STREET_ZOOM: below this a tap on a zone zooms in rather than
-    /// selecting it.
-    static let streetZoomThreshold = 15.0
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
 
@@ -62,7 +59,13 @@ struct ParkingMapView: UIViewRepresentable {
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
 
         if let target = cameraTarget {
-            mapView.setCenter(target, animated: true)
+            // Come in to street level when further out; otherwise keep the zoom.
+            if mapView.region.span.longitudeDelta >= AppModel.streetSpan {
+                let span = MKCoordinateSpan(latitudeDelta: AppModel.streetSpan * 0.4, longitudeDelta: AppModel.streetSpan * 0.4)
+                mapView.setRegion(MKCoordinateRegion(center: target, span: span), animated: true)
+            } else {
+                mapView.setCenter(target, animated: true)
+            }
             // Mutating the model here, inside updateUIView, isn't allowed — defer it a tick.
             DispatchQueue.main.async { model.cameraTarget = nil }
         }
@@ -107,6 +110,7 @@ struct ParkingMapView: UIViewRepresentable {
         private var cczOverlay: CongestionZoneOverlay?
         private var cczSignature: Int?
         private var selectionOverlay: SelectionOverlay?
+        private var drawnSelection: MapSelection?
         private var labelAnnotations: [ZoneLabelAnnotation] = []
 
         init(model: AppModel) { self.model = model }
@@ -205,6 +209,8 @@ struct ParkingMapView: UIViewRepresentable {
         }
 
         private func applySelection(_ selection: MapSelection?, streets: [StreetFeature], to mapView: MKMapView) {
+            guard selection != drawnSelection || (selection != nil && selectionOverlay == nil) else { return }
+            drawnSelection = selection
             let old = selectionOverlay
             guard let selection else {
                 selectionOverlay = nil
@@ -245,7 +251,8 @@ struct ParkingMapView: UIViewRepresentable {
             if let o = redRouteOverlay { order.append(o) }
             if let o = cczOverlay { order.append(o) }
             if let o = selectionOverlay { order.append(o) }
-            for (i, o) in order.enumerated() { mapView.insertOverlay(o, at: i) }
+            guard !order.elementsEqual(mapView.overlays(in: .aboveRoads), by: { $0 === $1 }) else { return }
+            for (i, o) in order.enumerated() { mapView.insertOverlay(o, at: i, level: .aboveRoads) }
         }
 
         // MARK: Zoom-dependent widths, updated in place (never rebuilding the overlay)
@@ -286,21 +293,23 @@ struct ParkingMapView: UIViewRepresentable {
             let box = GeoBox(mapView.region)
             let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
             let minSpacing = 36 * mapPointsPerScreenPoint
+            let shown = Dictionary(labelAnnotations.map { ($0.zoneID, $0) }, uniquingKeysWith: { a, _ in a })
             var kept: [ZoneLabelAnnotation] = []
             var keptPoints: [MKMapPoint] = []
             for zone in zones {
                 guard !zone.isOutline, let label = zone.label, box.contains(label) else { continue }
                 let mp = MKMapPoint(label)
-                if keptPoints.contains(where: { $0.distance(to: mp) < minSpacing }) { continue }
+                if keptPoints.contains(where: { MapGeometry.planarDistance($0, mp) < minSpacing }) { continue }
                 let status = zone.ruleKey.flatMap { statuses[$0] } ?? .unknown
-                kept.append(ZoneLabelAnnotation(zone: zone, status: status))
+                // Keep the annotation already on the map, unless its colour is out of date.
+                if let old = shown[zone.id], old.status == status { kept.append(old) }
+                else { kept.append(ZoneLabelAnnotation(zone: zone, status: status)) }
                 keptPoints.append(mp)
                 if kept.count >= 60 { break }   // a hard cap: never a crowd, whatever the data
             }
-            let keptIDs = Set(kept.map { $0.zoneID })
-            let stale = labelAnnotations.filter { !keptIDs.contains($0.zoneID) }
-            let existingIDs = Set(labelAnnotations.map { $0.zoneID })
-            let fresh = kept.filter { !existingIDs.contains($0.zoneID) }
+            let before = Set(labelAnnotations.map(ObjectIdentifier.init)), after = Set(kept.map(ObjectIdentifier.init))
+            let stale = labelAnnotations.filter { !after.contains(ObjectIdentifier($0)) }
+            let fresh = kept.filter { !before.contains(ObjectIdentifier($0)) }
             if !stale.isEmpty { mapView.removeAnnotations(stale) }
             if !fresh.isEmpty { mapView.addAnnotations(fresh) }
             labelAnnotations = kept
@@ -310,16 +319,18 @@ struct ParkingMapView: UIViewRepresentable {
 
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
             guard gesture.state == .ended, let mapView = gesture.view as? MKMapView else { return }
-            let point = gesture.location(in: mapView)
-            let coordinate = mapView.convert(point, toCoordinateFrom: mapView)
-            let zoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
+            tapped(at: mapView.convert(gesture.location(in: mapView), toCoordinateFrom: mapView), in: mapView)
+        }
+
+        func tapped(at coordinate: CLLocationCoordinate2D, in mapView: MKMapView) {
             let zone = MapGeometry.zone(containing: coordinate, in: model.zones)
 
-            if zoom < ParkingMapView.streetZoomThreshold - 0.01 {
+            // The same test the model uses to load streets, so whatever shows streets can be tapped.
+            if mapView.region.span.longitudeDelta >= AppModel.streetSpan {
                 // Below street level the site only zooms in on a zone, never selects it.
                 if zone != nil {
                     let span = MKCoordinateSpan(latitudeDelta: AppModel.streetSpan * 0.6, longitudeDelta: AppModel.streetSpan * 0.6)
-                    mapView.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: true)
+                    mapView.setRegion(MKCoordinateRegion(center: coordinate, span: span), animated: mapView.window != nil)
                 }
                 return
             }
@@ -368,7 +379,8 @@ struct ParkingMapView: UIViewRepresentable {
                 r.fillColor = .clear
                 r.strokeColor = UIColor.congestion.withAlphaComponent(0.9)
                 r.lineWidth = 2
-                r.lineDashPattern = [3, 1.5]
+                r.lineDashPattern = [8, 5]
+                r.lineCap = .butt   // round ends would fill the gaps
                 r.lineJoin = .round
                 return r
             case let o as StreetStatusOverlay:

@@ -1,28 +1,19 @@
 import CoreLocation
 import Foundation
 
-// Development/measurement fixtures: RulesProviding and ParkingDataProviding that read the real
-// files from the repo's data folder directly off disk (not from any app bundle — the rules and
-// data targets' own loaders are stubs for now, and project.yml doesn't bundle per-borough street
-// files yet). Used to run the real app against real geometry on the simulator while the rules and
-// data work lands, and by MapPerformanceTests. Statuses are a simple deterministic hash, not the
-// website's actual rules — only the shapes and counts need to be real for this.
-//
-// `#filePath` points at this file inside the checked-out repo, so walking up from it finds the
-// repo root without hardcoding a machine path.
-private let repoRoot: URL = {
-    URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()   // Fixtures.swift -> Map/
-        .deletingLastPathComponent()   // Map/ -> FreeParkTests/
-        .deletingLastPathComponent()   // FreeParkTests/ -> ios/
-        .deletingLastPathComponent()   // ios/ -> repo root
-}()
+// Real zones and streets, read from the test bundle, with made-up statuses: the map tests need real
+// shapes and counts, not real rules. Never read them from the repo's own folder: the simulator hangs
+// when it opens files under ~/Documents.
+private func bundled(_ path: String) -> URL {
+    let folder = path.hasPrefix("westminster/") || path.hasPrefix("camden/")
+    return Bundle.freePark.resourceURL!.appendingPathComponent(folder ? path : (path as NSString).lastPathComponent)
+}
 
 // MARK: - GeoJSON parsing (shared by zones, streets and the CCZ — all plain [lon, lat] arrays)
 
 private enum GeoJSON {
     static func load(_ relativePath: String) -> [[String: Any]] {
-        let url = repoRoot.appendingPathComponent(relativePath)
+        let url = bundled(relativePath)
         guard let data = try? Data(contentsOf: url),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let features = json["features"] as? [[String: Any]] else { return [] }
@@ -116,7 +107,7 @@ final class DevParkingData: ParkingDataProviding, @unchecked Sendable {
 
     private func loadAllStreets() -> [StreetFeature] {
         Self.streetBoroughs.flatMap { borough -> [StreetFeature] in
-            GeoJSON.load("data/parking/\(borough)/streets.geojson").enumerated().map { index, feature in
+            GeoJSON.load("\(borough)/streets.geojson").enumerated().map { index, feature in
                 let props = feature["properties"] as? [String: Any] ?? [:]
                 let lines = GeoJSON.lines(feature["geometry"] as? [String: Any] ?? [:])
                 return StreetFeature(id: "\(borough):\(index)", borough: borough, name: props["name"] as? String,
@@ -182,7 +173,7 @@ private final class Cache<T> { var value: T? }
 
     /// Every "<borough>:<zone>" key in rules.json, so `statuses(at:)` covers every real rule.
     static func allRuleKeys() -> [String] {
-        let url = repoRoot.appendingPathComponent("data/parking/rules.json")
+        let url = bundled("rules.json")
         guard let data = try? Data(contentsOf: url),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let rules = json["rules"] as? [String: Any] else { return [] }

@@ -36,14 +36,12 @@ struct RootView: View {
         }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick() } }
+        // One sheet for both: iOS can't show a second while the first is up.
         .sheet(isPresented: Binding(
-            get: { model.selection != nil },
-            set: { if !$0 { model.selection = nil } }
+            get: { showsLayers || model.selection != nil },
+            set: { if !$0 { showsLayers = false; model.selection = nil } }
         )) {
-            DetailsSheetView(model: model)
-        }
-        .sheet(isPresented: $showsLayers) {
-            LayersSheetView(model: model)
+            if showsLayers { LayersSheetView(model: model) } else { DetailsSheetView(model: model) }
         }
         #if DEBUG
         .onAppear { applyPreviewFixture() }
@@ -67,6 +65,16 @@ struct RootView: View {
                 ZoneFeature(id: 1, borough: "camden", zone: "CA-E", ruleKey: "camden:CA-E",
                             isOutline: false, label: CLLocationCoordinate2D(latitude: 51.5399, longitude: -0.1347),
                             polygons: [], box: GeoBox(west: -0.14, south: 51.53, east: -0.13, north: 51.54)))
+        case "live":   // real data: go to UI_PREVIEW_AT ("lat,lng") and pick the nearest street
+            let at = (ProcessInfo.processInfo.environment["UI_PREVIEW_AT"] ?? "51.5136,-0.1340").split(separator: ",").compactMap { Double($0) }
+            let c = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                model.cameraTarget = c
+                guard ProcessInfo.processInfo.environment["UI_PREVIEW_PICK"] != nil else { return }
+                try? await Task.sleep(for: .seconds(4))
+                if let (s, p) = MapGeometry.nearestStreet(in: model.streets, near: c, toleranceMapPoints: 2000) { model.selection = .street(s, at: p) }
+            }
         case "layers":
             showsLayers = true
         case "notnow":
