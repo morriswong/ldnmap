@@ -59,7 +59,7 @@ struct PlacePage: View {
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if isOn { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(UIColor.brandYellow)) }
+                if isOn { Image(systemName: "checkmark.circle.fill").foregroundStyle(.primary) }
             }
         }
         .buttonStyle(.plain)
