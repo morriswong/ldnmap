@@ -59,8 +59,8 @@ private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date 
 }
 
 final class ParkedCarTests: XCTestCase {
-    private func car(_ rules: [ParkedStep], start: ParkedKind = .free, ticket: Date? = nil) -> ParkedCar {
-        ParkedCar(latitude: 51.5, longitude: -0.1, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: start, rules: rules, ticketEnds: ticket)
+    private func car(_ rules: [ParkedStep], start: ParkedKind = .free, reminder: ParkedReminder = .automatic) -> ParkedCar {
+        ParkedCar(latitude: 51.5, longitude: -0.1, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: start, rules: rules, reminder: reminder)
     }
     func testWords() {
         let now = at(2026, 12, 29, 20)
@@ -72,14 +72,17 @@ final class ParkedCarTests: XCTestCase {
         XCTAssertEqual(c.headline(at: now), "Move by 10am tomorrow")
         XCTAssertEqual(c.nowText(at: now), "Free now")
         XCTAssertEqual(c.headline(at: at(2026, 12, 30, 10)), "Time to move your car")
-        XCTAssertEqual(car([.init(date: at(2026, 12, 29, 23), kind: .free)], start: .pay).headline(at: now), "Pay until 11pm")
+        // Paying: the council's pay app times the session, so this is a fact under the headline, not the headline itself.
+        let paying = car([.init(date: at(2026, 12, 29, 23), kind: .free)], start: .pay)
+        XCTAssertEqual(paying.headline(at: now), "Pay to park now")
+        XCTAssertEqual(paying.detail(at: now), "Free from 11pm.")
         XCTAssertEqual(WhenToMoveIntent.answer(c, now: now), "Rosslyn Hill: Move by 10am tomorrow. It’s permit holders only after that. Always check the sign.")
     }
-    func testTicketCoversPaidHoursButNotPermitHours() {
+    func testOwnTimeCoversPaidHoursButNotPermitHours() {
         let rules = [ParkedStep(date: at(2026, 12, 30, 8, 30), kind: .pay), ParkedStep(date: at(2026, 12, 30, 10), kind: .permit)]
-        XCTAssertEqual(car(rules, ticket: at(2026, 12, 30, 9, 30)).steps.map(\.kind), [.ticket, .permit])
-        XCTAssertEqual(car(rules, ticket: at(2026, 12, 30, 11)).steps.map(\.kind), [.permit, .ticket])
-        XCTAssertEqual(car([], start: .pay, ticket: at(2026, 12, 29, 22)).nowText(at: at(2026, 12, 29, 21)), "Paid for now")
+        XCTAssertEqual(car(rules, reminder: .own(at(2026, 12, 30, 9, 30))).steps.map(\.kind), [.ticket, .permit])
+        XCTAssertEqual(car(rules, reminder: .own(at(2026, 12, 30, 11))).steps.map(\.kind), [.permit, .ticket])
+        XCTAssertEqual(car([], start: .pay, reminder: .own(at(2026, 12, 29, 22))).nowText(at: at(2026, 12, 29, 21)), "Paid for now")
     }
     func testAlerts() {
         let step = ParkedStep(date: at(2026, 12, 30, 10), kind: .permit)
@@ -89,14 +92,114 @@ final class ParkedCarTests: XCTestCase {
         XCTAssertEqual(ParkedAlertPlan.alerts(for: car([step]), now: at(2026, 12, 30, 9, 55)).map(\.date), [step.date])
         XCTAssertEqual(ParkedAlertPlan.alerts(for: car([step]), now: at(2026, 12, 30, 10, 5)), [])
         XCTAssertEqual(ParkedAlertPlan.alerts(for: car([.init(date: step.date, kind: .free)]), now: at(2026, 12, 29, 20)), [])
-        var off = car([step]); off.alertsOn = false
-        XCTAssertEqual(ParkedAlertPlan.alerts(for: off, now: at(2026, 12, 29, 20)), [])
+        // A paid bay's own longest stay isn't alerted on either: the driver already set that time themselves.
+        XCTAssertEqual(ParkedAlertPlan.alerts(for: car([.init(date: step.date, kind: .maxStay)], start: .pay), now: at(2026, 12, 29, 20)), [])
+        XCTAssertEqual(ParkedAlertPlan.alerts(for: car([step], reminder: .off), now: at(2026, 12, 29, 20)), [])
     }
     @MainActor func testCountdownOnlyWithinEightHours() {
         let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)])
         XCTAssertFalse(ParkedLiveActivity.isWorthShowing(c, now: at(2026, 12, 29, 20)))
         XCTAssertTrue(ParkedLiveActivity.isWorthShowing(c, now: at(2026, 12, 30, 7)))
         XCTAssertFalse(ParkedLiveActivity.isWorthShowing(c, now: at(2026, 12, 30, 10)))
+    }
+}
+
+/// `deadline(after:)` is the one place the page, alerts, widgets, Live Activity and Siri all read the
+/// timer from. Each case the owner needs managed clearly, worked through and checked here.
+final class ParkedDeadlineTests: XCTestCase {
+    private func car(_ rules: [ParkedStep], start: ParkedKind = .free, reminder: ParkedReminder = .automatic) -> ParkedCar {
+        ParkedCar(latitude: 51.5, longitude: -0.1, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: start, rules: rules, reminder: reminder)
+    }
+    func testFreeAllDay() {
+        let c = car([]), now = at(2026, 12, 29, 20)
+        XCTAssertNil(c.deadline(after: now)); XCTAssertNil(c.detail(at: now))
+        XCTAssertEqual(c.headline(at: now), "Free now")
+    }
+    func testPayingNowSaysWhenItsFreeInsteadOfCountingDown() {
+        let c = car([.init(date: at(2026, 12, 29, 23), kind: .free)], start: .pay), now = at(2026, 12, 29, 20)
+        XCTAssertNil(c.deadline(after: now))
+        XCTAssertEqual(c.headline(at: now), "Pay to park now")
+        XCTAssertEqual(c.detail(at: now), "Free from 11pm.")
+    }
+    func testPayingBaysLongestStayIsAFactNotACountdown() {
+        // Parked while already paying, with a 2-hour cap that comes sooner than anything else.
+        let c = car([.init(date: at(2026, 12, 29, 22), kind: .maxStay)], start: .pay), now = at(2026, 12, 29, 20)
+        XCTAssertNil(c.deadline(after: now))
+        XCTAssertEqual(c.detail(at: now), "Up to 2 hours, until 10pm.")
+        // No advance warning was given for it, but once it's passed the truth is still plain.
+        XCTAssertEqual(c.headline(at: at(2026, 12, 29, 22, 1)), "Time to move your car")
+    }
+    func testPermitLaterStillCountsWhilePaying() {
+        // Paid, then permit holders only: nothing the pay app times in between, so this still counts down.
+        let c = car([.init(date: at(2026, 12, 30, 18, 30), kind: .permit)], start: .pay)
+        XCTAssertEqual(c.deadline(after: at(2026, 12, 29, 20))?.kind, .permit)
+        XCTAssertEqual(c.headline(at: at(2026, 12, 29, 20)), "Move by 6:30pm tomorrow")
+    }
+    func testPaidHoursReturningAfterAFreeNightCountOnlyOnceItsFree() {
+        let free = at(2026, 12, 29, 18), paysAgain = at(2026, 12, 30, 8)
+        let c = car([.init(date: free, kind: .free), .init(date: paysAgain, kind: .pay)], start: .pay)
+        XCTAssertNil(c.deadline(after: at(2026, 12, 29, 15)))                          // still paying: not shown yet
+        XCTAssertEqual(c.deadline(after: at(2026, 12, 29, 18, 30))?.date, paysAgain)   // free now: counts down to tomorrow's pay
+        // Its alert is set in advance regardless, so it isn't missed while the countdown is hidden.
+        let alerts = ParkedAlertPlan.alerts(for: c, now: at(2026, 12, 29, 15))
+        XCTAssertTrue(alerts.contains { $0.date == paysAgain.addingTimeInterval(-1800) })
+    }
+    func testUnknownHoursCountDownLikeAMustMoveTime() {
+        let c = car([.init(date: at(2026, 12, 30, 9), kind: .check)], start: .pay)
+        XCTAssertEqual(c.deadline(after: at(2026, 12, 29, 20))?.kind, .check)
+    }
+    func testOwnTimeSet() {
+        let own = at(2026, 12, 30, 9)
+        let c = car([.init(date: at(2026, 12, 30, 18, 30), kind: .permit)], start: .pay, reminder: .own(own))
+        XCTAssertEqual(c.deadline(after: at(2026, 12, 29, 20))?.date, own)      // someone paying can still choose their own time
+        XCTAssertEqual(c.headline(at: at(2026, 12, 29, 20)), "Move by 9am tomorrow")
+        XCTAssertTrue(c.mustMove(at: own.addingTimeInterval(60)))              // once it passes, it's time to act
+    }
+    func testOffHasNoDeadlineOrAlertsButStillTellsTheTruth() {
+        let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)], reminder: .off)
+        XCTAssertNil(c.deadline(after: at(2026, 12, 29, 20)))
+        XCTAssertEqual(ParkedAlertPlan.alerts(for: c, now: at(2026, 12, 29, 20)), [])
+        XCTAssertEqual(c.headline(at: at(2026, 12, 30, 10)), "Time to move your car")   // still true once it happens
+    }
+    func testDeadlinePassedMeansMustMove() {
+        let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)])
+        XCTAssertNil(c.deadline(after: at(2026, 12, 30, 10)))
+        XCTAssertTrue(c.mustMove(at: at(2026, 12, 30, 10)))
+    }
+}
+
+/// A car saved by the build before the Reminder group (separate "My ticket ends" and alerts switches) must
+/// still load, as `ParkedReminder`.
+final class ParkedCarMigrationTests: XCTestCase {
+    private struct LegacyCar: Codable {
+        var latitude, longitude: Double
+        var place: String
+        var area: String?
+        var parkedAt: Date
+        var start: ParkedKind
+        var rules: [ParkedStep]
+        var ticketEnds: Date?
+        var alertsOn = true
+        var hasEventDays = false
+    }
+    private func decode(_ legacy: LegacyCar) throws -> ParkedCar { try JSONDecoder().decode(ParkedCar.self, from: JSONEncoder().encode(legacy)) }
+
+    func testAlertsOffBecomesReminderOff() throws {
+        let legacy = LegacyCar(latitude: 51.55, longitude: -0.17, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: .pay,
+                               rules: [.init(date: at(2026, 12, 30, 10), kind: .permit)], ticketEnds: nil, alertsOn: false)
+        let car = try decode(legacy)
+        XCTAssertEqual(car.reminder, .off); XCTAssertEqual(car.place, "Rosslyn Hill"); XCTAssertEqual(car.rules, legacy.rules)
+    }
+    func testTicketEndsBecomesOwnTime() throws {
+        let ends = at(2026, 12, 30, 9, 30)
+        let legacy = LegacyCar(latitude: 51.55, longitude: -0.17, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: .pay,
+                               rules: [.init(date: at(2026, 12, 30, 10), kind: .permit)], ticketEnds: ends, alertsOn: true)
+        XCTAssertEqual(try decode(legacy).reminder, .own(ends))
+    }
+    func testNeitherBecomesAutomatic() throws {
+        let legacy = LegacyCar(latitude: 51.55, longitude: -0.17, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: .free,
+                               rules: [], ticketEnds: nil, alertsOn: true)
+        XCTAssertEqual(try decode(legacy).reminder, .automatic)
     }
 }
 

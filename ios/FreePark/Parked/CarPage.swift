@@ -1,106 +1,55 @@
 import MapKit
 import SwiftUI
 
-/// The parked car: what's next and when, which bay it's in, alerts, and the way back.
+/// The parked car: what's next and when, which bay it's in, and the reminder that tracks it.
 struct CarPage: View {
     let model: AppModel
     let parked: ParkedModel
     let pages: SheetPages
     @State private var confirmsMoved = false
-    @State private var detent = Self.first
-    private static let half = PresentationDetent.fraction(0.5)
-    private static var first: PresentationDetent {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["UI_PREVIEW_TALL"] != nil { return .large }
-        #endif
-        return half
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                if let error = parked.error { problem(error) }
-                if parked.isSaving {
-                    HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
-                } else if let car = parked.car {
-                    answer(car)
-                    if parked.spots.count > 1 { spotPicker }
-                    actions
-                    times(car)
-                    Button { pages.open(.about) } label: {
-                        Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone").font(.callout.weight(.medium)).frame(minHeight: 44)
-                    }
-                    Text("The sign on the street is what counts. This comes from council data and can’t know about suspended bays.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                } else if parked.error != nil {
-                    Button { Task { await parked.parkHere() } } label: { Text("Try again").modifier(MainButton()) }
-                }
+        SheetPage(title: parked.car?.place ?? "I parked here", subtitle: subtitle, close: { parked.stopLooking(); pages.close() }) {
+            if let error = parked.error { problem(error) }
+            if parked.isSaving {
+                HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
+            } else if let car = parked.car {
+                StatusCard(status: car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
+                if parked.spots.count > 1 { spotPicker }     // just parked and unsure which bay: ahead of everything else
+                actions
+                reminder(car)
+                notes(car)
+            } else if parked.error != nil {
+                Button { Task { await parked.parkHere() } } label: { Text("Try again") }.buttonStyle(.main)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
         .sensoryFeedback(.success, trigger: parked.car?.parkedAt) { _, new in new != nil }
         .confirmationDialog("Have you moved your car?", isPresented: $confirmsMoved, titleVisibility: .visible) {
             Button("I’ve moved it", role: .destructive) { Task { await parked.moved(); if parked.car == nil { pages.close() } } }
-        } message: { Text("This clears the saved spot and its alerts.") }
+        } message: { Text("This clears the saved spot and its reminder.") }
     }
 
-    private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(parked.car?.place ?? "I parked here").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                if let car = parked.car {
-                    Text([car.area, "parked " + ParkedText.parked(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", "))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-            Button { parked.stopLooking(); pages.close() } label: {
-                Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(.secondary)
-                    .frame(width: 30, height: 30).background(Circle().fill(Color(.secondarySystemBackground)))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).padding(.top, -6).padding(.trailing, -8).accessibilityLabel("Close")
-        }
+    private var subtitle: String? {
+        guard let car = parked.car else { return nil }
+        return [car.area, "parked " + ParkedText.parked(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", ")
     }
 
     private func problem(_ error: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout)
-            if parked.needsSettings { settingsButton }
+            if parked.needsSettings { SettingsButton() }
         }
-    }
-    private var settingsButton: some View {
-        Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) } }
-            .font(.callout.weight(.semibold)).frame(minHeight: 44)
     }
 
-    private func answer(_ car: ParkedCar) -> some View {
-        let next = car.next(after: parked.now)
-        let kind = car.nowKind(at: parked.now)     // coloured for now, as the map is; the words say what's next
-        return HStack(spacing: 14) {
-            Image(systemName: kind.symbol).font(.title.weight(.semibold)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(car.headline(at: parked.now)).font(.title3.bold())
-                if let next {
-                    Text((next.kind == .free ? "" : car.nowText(at: parked.now) + ". ") + next.kind.reason).font(.subheadline.weight(.medium))
-                } else if !car.mustMove(at: parked.now), car.start == .check, car.rules.isEmpty {
-                    Text("There are no clear hours for this spot, so set your own time below.").font(.subheadline.weight(.medium))
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Color(UIColor.onStatus))
-        .padding(.horizontal, 16).padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(kind.status.uiColor)))
-        .accessibilityElement(children: .combine)
+    /// The headline's own reason, or — paying, with nothing to act on yet — the plain fact of what changes.
+    private func detail(_ car: ParkedCar) -> String? {
+        car.detail(at: parked.now) ?? (car.mustMove(at: parked.now) || car.start != .check || !car.rules.isEmpty ? nil
+            : "There are no clear hours for this spot, so set your own time below.")
     }
 
     private var spotPicker: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Which one are you in?").font(.headline)
-            Text("Your iPhone can be a few bays out. Match it to the sign.").font(.footnote).foregroundStyle(.secondary)
+        RowGroup(title: "Which one are you in?") {
             ForEach(parked.spots) { spot in
                 let isOn = spot.id == parked.spotID
                 Button { Task { await parked.choose(spot) } } label: {
@@ -112,7 +61,6 @@ struct CarPage: View {
                         Spacer()
                         Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? Color.primary : Color.secondary)
                     }
-                    .frame(minHeight: 48).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
             }
@@ -126,52 +74,80 @@ struct CarPage: View {
                 let item = MKMapItem(placemark: MKPlacemark(coordinate: c))
                 item.name = "My car"
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
-            } label: { Label("Walk to my car", systemImage: "figure.walk").modifier(MainButton()) }
-            HStack(spacing: 10) {
-                quiet("Show on map", "map") { model.cameraTarget = parked.coordinate }
-                quiet("I’ve moved it", "car.side") { confirmsMoved = true }
+            } label: { Label("Walk to my car", systemImage: "figure.walk") }
+            .buttonStyle(.main)
+            let showOnMap = Button { model.cameraTarget = parked.coordinate } label: { Label("Show on map", systemImage: "map") }
+                .buttonStyle(.quiet)
+            let moved = Button { confirmsMoved = true } label: { Label("I’ve moved it", systemImage: "car.side") }
+                .buttonStyle(.quiet)
+            // Side by side normally; stacked once the largest accessibility text sizes would squeeze them.
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 10) { showOnMap; moved }
+            } else {
+                HStack(spacing: 10) { showOnMap; moved }
             }
         }
-    }
-    private func quiet(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.secondarySystemBackground)))
-        }
-        .buttonStyle(.plain)
     }
 
-    private func times(_ car: ParkedCar) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Toggle(isOn: Binding(get: { car.alertsOn }, set: { on in Task { await parked.setAlerts(on) } })) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Move your car alerts").font(.callout.weight(.semibold))
-                    Text("30 and 10 minutes before").font(.footnote).foregroundStyle(.secondary)
+    private func reminder(_ car: ParkedCar) -> some View {
+        RowGroup(title: "Reminder") {
+            VStack(alignment: .leading, spacing: 10) {
+                Picker("Reminder", selection: reminderChoice(car)) {
+                    Text("Automatic").tag(ReminderChoice.automatic)
+                    Text("My own time").tag(ReminderChoice.own)
+                    Text("Off").tag(ReminderChoice.off)
                 }
+                .pickerStyle(.segmented).labelsHidden()
+                Text(reminderSubtitle(car)).font(.footnote).foregroundStyle(.secondary)
             }
-            if car.alertsOn, parked.alertsDenied {
-                Label("Notifications are off for CanPark, so you won’t be alerted.", systemImage: "bell.slash.fill").font(.footnote)
-                settingsButton
-            }
-            Divider()
-            Toggle(isOn: Binding(get: { car.ticketEnds != nil }, set: { on in
-                Task { await parked.setTicket(on ? parked.now.addingTimeInterval(3600) : nil) }
-            })) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("My ticket ends").font(.callout.weight(.semibold))
-                    Text("Or any time you want to be back by").font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            if let ends = car.ticketEnds {
-                DatePicker("Ends", selection: Binding(get: { ends }, set: { d in Task { await parked.setTicket(d) } }),
-                           in: car.parkedAt...car.parkedAt.addingTimeInterval(7 * 86400))
+            if case let .own(at) = car.reminder {
+                DatePicker("Remind me at", selection: ownTimeBinding(at), in: car.parkedAt...car.parkedAt.addingTimeInterval(7 * 86400))
                     .environment(\.timeZone, ParkedText.london.timeZone)
             }
-            if car.hasEventDays {
-                Label("Match and event days have other hours here. Check the sign for them.", systemImage: "sportscourt.fill").font(.footnote)
+            if car.reminder != .off, parked.alertsDenied {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Notifications are off for CanPark, so you won’t be alerted.", systemImage: "bell.slash.fill").font(.footnote)
+                    SettingsButton()
+                }
             }
         }
         .tint(Color(UIColor.signBlue))
+    }
+
+    private enum ReminderChoice: Hashable { case automatic, own, off }
+    private func reminderChoice(_ car: ParkedCar) -> Binding<ReminderChoice> {
+        Binding(get: {
+            switch car.reminder { case .automatic: .automatic; case .own: .own; case .off: .off }
+        }, set: { choice in
+            Task {
+                switch choice {
+                case .automatic: await parked.setReminder(.automatic)
+                case .own: await parked.setReminder(.own(parked.now.addingTimeInterval(3600)))
+                case .off: await parked.setReminder(.off)
+                }
+            }
+        })
+    }
+    private func ownTimeBinding(_ at: Date) -> Binding<Date> {
+        Binding(get: { at }, set: { d in Task { await parked.setReminder(.own(d)) } })
+    }
+    private func reminderSubtitle(_ car: ParkedCar) -> String {
+        if car.reminder == .off { return "You won’t be reminded about this car." }
+        if car.mustMove(at: parked.now) { return "Your reminder has passed." }
+        guard let d = car.deadline(after: parked.now) else { return "Nothing to remind you about yet." }
+        return d.kind.title(ParkedText.when(d.date, from: parked.now)) + "."
+    }
+
+    private func notes(_ car: ParkedCar) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if car.hasEventDays {
+                Label("Match and event days have other hours here. Check the sign for them.", systemImage: "sportscourt.fill").font(.footnote)
+            }
+            Button { pages.open(.about) } label: { Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone") }
+                .buttonStyle(.plain).font(.callout.weight(.medium)).frame(minHeight: 44)
+            Text("The sign on the street is what counts. This comes from council data and can’t know about suspended bays.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -190,8 +166,8 @@ extension ParkedKind {
 extension ParkedSpot {
     func summary(now: Date) -> String {
         let car = ParkedCar(latitude: 0, longitude: 0, place: place, area: nil, parkedAt: now, start: start, rules: steps)
-        let next = car.next(after: now)
-        return [next?.kind == .free ? nil : car.nowText(at: now), next == nil ? nil : car.headline(at: now)].compactMap { $0 }.joined(separator: ". ")
+        let second = car.deadline(after: now) != nil ? car.headline(at: now) : car.detail(at: now)
+        return [car.nowText(at: now), second].compactMap { $0 }.joined(separator: ". ")
     }
 }
 

@@ -58,17 +58,17 @@ struct ParkedWidgetView: View {
         .containerBackground(for: .widget) { yellow }
     }
 
-    private var next: ParkedStep? { entry.car?.next(after: entry.date) }
+    private var deadline: ParkedStep? { entry.car?.deadline(after: entry.date) }
     private var symbol: String { entry.car == nil ? "parkingsign.circle.fill" : "car.fill" }
     /// Within the hour, the minutes matter more than the clock time.
-    private var countdown: ParkedStep? { next.flatMap { $0.date.timeIntervalSince(entry.date) <= 3600 ? $0 : nil } }
+    private var countdown: ParkedStep? { deadline.flatMap { $0.date.timeIntervalSince(entry.date) <= 3600 ? $0 : nil } }
 
     private var circle: some View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
                 Image(systemName: symbol).font(.headline)
-                if let next { Text(ParkedText.clock(next.date)).font(.caption2.weight(.semibold)).minimumScaleFactor(0.6).lineLimit(1) }
+                if let deadline { Text(ParkedText.clock(deadline.date)).font(.caption2.weight(.semibold)).minimumScaleFactor(0.6).lineLimit(1) }
             }
             .padding(4)
         }
@@ -94,8 +94,9 @@ struct ParkedWidgetView: View {
             Image(systemName: symbol).font(.title2)
             Spacer(minLength: 0)
             if let car = entry.car {
-                Text(car.headline(at: entry.date)).font(.headline).minimumScaleFactor(0.7)
+                Text(car.headline(at: entry.date)).font(.headline).minimumScaleFactor(0.7).lineLimit(2)
                 if let countdown { Text(timerInterval: entry.date...countdown.date, countsDown: true).font(.title2.bold()).monospacedDigit() }
+                else if let detail = car.detail(at: entry.date) { Text(detail).font(.caption).minimumScaleFactor(0.8).lineLimit(2) }
                 Text(car.place).font(.subheadline).lineLimit(1).minimumScaleFactor(0.75).privacySensitive()
             } else {
                 Text("I parked here").font(.headline)
@@ -127,23 +128,28 @@ struct ParkedCountdown: Widget {
                 }
             } compactLeading: { Image(systemName: "car.fill").foregroundStyle(yellow) }
             compactTrailing: { at.timer.foregroundStyle(yellow).frame(maxWidth: 58) }
-            minimal: { Image(systemName: at.next == nil ? "exclamationmark.triangle.fill" : "car.fill").foregroundStyle(yellow) }
+            minimal: { Image(systemName: at.mustMove ? "exclamationmark.triangle.fill" : "car.fill").foregroundStyle(yellow) }
             .widgetURL(ParkedLink.car)
         }
     }
 }
 
-/// iOS redraws a countdown once when it goes stale, which is set to the next step's time.
+/// iOS redraws a countdown once when it goes stale, which is set to the deadline's time.
 private struct Moment {
     let date: Date
-    let next: ParkedStep?
+    let deadline: ParkedStep?
+    let mustMove: Bool
     init(_ car: ParkedCar, isStale: Bool) {
         date = Date()
-        next = car.next(after: date)
+        deadline = car.deadline(after: date)
+        mustMove = car.mustMove(at: date)
     }
+    /// A countdown while there's one to show; otherwise a warning once it's overdue, or just the car
+    /// while paying or free with nothing to act on yet.
     @ViewBuilder var timer: some View {
-        if let next { Text(timerInterval: date...next.date, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
-        else { Image(systemName: "exclamationmark.triangle.fill") }
+        if let deadline { Text(timerInterval: date...deadline.date, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) }
+        else if mustMove { Image(systemName: "exclamationmark.triangle.fill") }
+        else { Image(systemName: "car.fill") }
     }
 }
 
@@ -157,6 +163,9 @@ struct CountdownView: View {
             Image(systemName: "car.fill").font(.title2).foregroundStyle(yellow).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(car.headline(at: at.date)).font(.headline)
+                if at.deadline == nil, let detail = car.detail(at: at.date) {
+                    Text(detail).font(.footnote).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                }
                 Text(car.place).font(.subheadline).foregroundStyle(.white.opacity(0.75)).lineLimit(1).privacySensitive()
             }
             Spacer(minLength: 8)

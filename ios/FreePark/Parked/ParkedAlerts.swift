@@ -7,10 +7,12 @@ struct ParkedAlert: Equatable { let id: String; let date: Date; let title: Strin
 
 enum ParkedAlertPlan {
     /// 30 and 10 minutes before each thing to act on, or at the time itself when it's sooner than that.
+    /// Every future one is set now, even a paid-hours-start the page won't count down to until it's free —
+    /// becoming free and a paid bay's own longest stay are never alerted on, same as `deadline(after:)`.
     static func alerts(for car: ParkedCar, now: Date) -> [ParkedAlert] {
-        guard car.alertsOn, !car.mustMove(at: now) else { return [] }
+        guard car.reminder != .off, !car.mustMove(at: now) else { return [] }
         var out: [ParkedAlert] = []
-        for step in car.steps where step.date > now && step.kind != .free {
+        for step in car.steps where step.date > now && step.kind != .free && step.kind != .maxStay {
             var times = [30.0, 10].map { step.date.addingTimeInterval(-$0 * 60) }.filter { $0 > now }
             if times.isEmpty { times = [step.date] }
             for t in times {
@@ -62,7 +64,7 @@ enum ParkedAlertPlan {
     static let reach: TimeInterval = 8 * 3600
 
     static func isWorthShowing(_ car: ParkedCar, now: Date) -> Bool {
-        car.next(after: now).map { $0.date.timeIntervalSince(now) <= reach } ?? false
+        car.deadline(after: now).map { $0.date.timeIntervalSince(now) <= reach } ?? false
     }
 
     func show(_ car: ParkedCar?) async {
@@ -76,7 +78,7 @@ enum ParkedAlertPlan {
             for a in running { await a.end(nil, dismissalPolicy: .immediate) }
             return
         }
-        let content = ActivityContent(state: ParkedActivityAttributes.ContentState(car: car), staleDate: car.next(after: now)?.date)
+        let content = ActivityContent(state: ParkedActivityAttributes.ContentState(car: car), staleDate: car.deadline(after: now)?.date)
         let alive = running.filter { $0.activityState == .active || $0.activityState == .stale }
         if let first = alive.first {
             await first.update(content)

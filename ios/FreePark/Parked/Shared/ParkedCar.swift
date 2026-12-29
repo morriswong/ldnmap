@@ -3,7 +3,7 @@ import Foundation
 /// What parking is like from some moment on. Shared by the app and its widgets.
 enum ParkedKind: String, Codable, Sendable {
     case free, pay, permit, noParking, maxStay, check
-    /// The driver's own time: when their ticket or session ends.
+    /// The driver's own time: a reminder they chose instead of the automatic one.
     case ticket
 
     /// The stay can't go on past this.
@@ -16,7 +16,7 @@ enum ParkedKind: String, Codable, Sendable {
         case .pay: return "Pay from \(when)"
         case .permit, .noParking, .maxStay: return "Move by \(when)"
         case .check: return "Check the sign by \(when)"
-        case .ticket: return "Ticket ends \(when)"
+        case .ticket: return "Move by \(when)"
         }
     }
     var reason: String {
@@ -27,7 +27,7 @@ enum ParkedKind: String, Codable, Sendable {
         case .noParking: return "No parking after that."
         case .maxStay: return "That’s the longest stay allowed."
         case .check: return "The hours after that aren’t clear in the council’s data."
-        case .ticket: return "The time you set."
+        case .ticket: return "That’s the time you chose."
         }
     }
     var symbol: String {
@@ -47,6 +47,13 @@ struct ParkedStep: Codable, Hashable, Sendable {
     let kind: ParkedKind
 }
 
+/// How CanPark reminds the driver: on its own, by their own time, or not at all.
+enum ParkedReminder: Codable, Hashable, Sendable {
+    case automatic
+    case own(Date)
+    case off
+}
+
 /// Where the car is and what happens there next. It stays on this phone.
 struct ParkedCar: Codable, Hashable, Sendable {
     var latitude, longitude: Double
@@ -56,37 +63,89 @@ struct ParkedCar: Codable, Hashable, Sendable {
     var start: ParkedKind
     /// What the rules do next, in order; stops at the first one that ends the stay.
     var rules: [ParkedStep]
-    var ticketEnds: Date?
-    var alertsOn = true
+    var reminder: ParkedReminder = .automatic
     /// Match or event days have other hours here, and the app doesn't know their dates.
     var hasEventDays = false
 
-    /// The rules with the driver's own time: what they've paid for covers the paid hours before it.
+    init(latitude: Double, longitude: Double, place: String, area: String? = nil, parkedAt: Date, start: ParkedKind,
+         rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false) {
+        self.latitude = latitude; self.longitude = longitude; self.place = place; self.area = area
+        self.parkedAt = parkedAt; self.start = start; self.rules = rules; self.reminder = reminder; self.hasEventDays = hasEventDays
+    }
+
+    /// Kept only to read a car saved by a build with separate "ticket" and "alerts" settings.
+    private enum CodingKeys: String, CodingKey {
+        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, alertsOn, ticketEnds
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        latitude = try c.decode(Double.self, forKey: .latitude)
+        longitude = try c.decode(Double.self, forKey: .longitude)
+        place = try c.decode(String.self, forKey: .place)
+        area = try c.decodeIfPresent(String.self, forKey: .area)
+        parkedAt = try c.decode(Date.self, forKey: .parkedAt)
+        start = try c.decode(ParkedKind.self, forKey: .start)
+        rules = try c.decode([ParkedStep].self, forKey: .rules)
+        hasEventDays = try c.decodeIfPresent(Bool.self, forKey: .hasEventDays) ?? false
+        if let reminder = try c.decodeIfPresent(ParkedReminder.self, forKey: .reminder) {
+            self.reminder = reminder
+        } else if let ticketEnds = try c.decodeIfPresent(Date.self, forKey: .ticketEnds) {
+            reminder = .own(ticketEnds)
+        } else if try c.decodeIfPresent(Bool.self, forKey: .alertsOn) == false {
+            reminder = .off
+        } else {
+            reminder = .automatic
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(latitude, forKey: .latitude)
+        try c.encode(longitude, forKey: .longitude)
+        try c.encode(place, forKey: .place)
+        try c.encodeIfPresent(area, forKey: .area)
+        try c.encode(parkedAt, forKey: .parkedAt)
+        try c.encode(start, forKey: .start)
+        try c.encode(rules, forKey: .rules)
+        try c.encode(reminder, forKey: .reminder)
+        try c.encode(hasEventDays, forKey: .hasEventDays)
+    }
+
+    /// The rules with the driver's own reminder time standing in for the automatic one: it covers the
+    /// paid hours before it, but a real must-move time after it still stands.
     var steps: [ParkedStep] {
-        guard let ticketEnds else { return rules }
+        guard case let .own(at) = reminder else { return rules }
         let covered: Set<ParkedKind> = [.pay, .free, .maxStay]
-        return (rules.filter { $0.date > ticketEnds || !covered.contains($0.kind) } + [ParkedStep(date: ticketEnds, kind: .ticket)])
+        return (rules.filter { $0.date > at || !covered.contains($0.kind) } + [ParkedStep(date: at, kind: .ticket)])
             .sorted { $0.date < $1.date }
     }
-    func next(after now: Date) -> ParkedStep? {
-        if mustMove(at: now) { return nil }
-        return steps.first { $0.date > now }
-    }
+    func next(after now: Date) -> ParkedStep? { mustMove(at: now) ? nil : steps.first { $0.date > now } }
     /// A step that ends the stay has passed.
     func mustMove(at now: Date) -> Bool { steps.contains { $0.date <= now && $0.kind.endsStay } }
+
+    /// The countdown's target: a time the driver must act on. Becoming free and a paid bay's own longest
+    /// stay are never counted down to, alerted on or put on the Lock Screen — the council's pay app
+    /// already times those, so they're said as plain facts (`detail(at:)`) instead.
+    func deadline(after now: Date) -> ParkedStep? {
+        guard reminder != .off, let step = next(after: now) else { return nil }
+        return [.free, .maxStay].contains(step.kind) ? nil : step
+    }
 
     /// The state in a few words, before any countdown.
     func nowText(at now: Date) -> String {
         if let over = steps.first(where: { $0.date <= now && $0.kind.endsStay }) {
             switch over.kind {
             case .check: return "Check the sign now"
-            case .ticket: return "Your ticket has ended"
+            case .ticket: return "Your own time has passed"
             default: return "Time to move your car"
             }
         }
         switch nowKind(at: now) {
         case .free: return "Free now"
-        case .pay: return (ticketEnds ?? .distantPast) > now ? "Paid for now" : "Pay to park now"
+        case .pay:
+            if case let .own(at) = reminder, at > now { return "Paid for now" }
+            return "Pay to park now"
         case .permit: return "Permit holders only now"
         case .noParking: return "No parking here now"
         default: return "Check the sign"
@@ -96,8 +155,28 @@ struct ParkedCar: Codable, Hashable, Sendable {
 
     /// The one line that matters most: what to do next and by when, or what's true now.
     func headline(at now: Date) -> String {
-        guard let next = next(after: now) else { return nowText(at: now) }
-        return next.kind.title(ParkedText.when(next.date, from: now))
+        guard let d = deadline(after: now) else { return nowText(at: now) }
+        return d.kind.title(ParkedText.when(d.date, from: now))
+    }
+
+    /// The line under the headline: why there's a countdown, or — while paying, with nothing to act
+    /// on yet — the plain fact of when it changes, such as "Free from 6pm." or a stated longest stay.
+    func detail(at now: Date) -> String? {
+        guard !mustMove(at: now) else { return nil }
+        if let d = deadline(after: now) { return d.kind.reason }
+        guard let step = next(after: now) else { return nil }
+        switch step.kind {
+        case .free: return "Free from \(ParkedText.when(step.date, from: now))."
+        case .maxStay: return maxStayFact(step, from: now)
+        default: return nil
+        }
+    }
+
+    /// "Up to 2 hours, until 3pm.": the length of the run that `step` cuts off, from when it began.
+    private func maxStayFact(_ step: ParkedStep, from now: Date) -> String {
+        let runStart = rules.firstIndex(of: step).flatMap { $0 > 0 ? rules[$0 - 1].date : nil } ?? parkedAt
+        let minutes = Int(step.date.timeIntervalSince(runStart) / 60)
+        return "Up to \(ParkedText.duration(minutes)), until \(ParkedText.when(step.date, from: now))."
     }
 }
 
@@ -109,6 +188,15 @@ enum ParkedText {
         c.locale = Locale(identifier: "en_GB")
         return c
     }()
+
+    /// "2 hours", "1 hour 30 minutes": the same wording `BayText.duration` uses on a bay's own card,
+    /// kept here too since the widgets' target doesn't carry `BayText`.
+    static func duration(_ minutes: Int) -> String {
+        let h = minutes / 60, m = minutes % 60
+        let hours = h == 0 ? nil : h == 1 ? "1 hour" : "\(h) hours"
+        let mins = m == 0 ? nil : "\(m) minutes"
+        return [hours, mins].compactMap { $0 }.joined(separator: " ")
+    }
 
     static func clock(_ date: Date) -> String {
         let p = london.dateComponents([.hour, .minute], from: date)

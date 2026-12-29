@@ -89,7 +89,7 @@ import Observation
         guard await keep(new) else { return }
         isSaving = false     // it's saved: the question about alerts mustn't look like more waiting
         // Only now, when it's clear what the alerts are for.
-        if new.alertsOn { alertsDenied = !(await alerts.allow()); await alerts.set(car.map { ParkedAlertPlan.alerts(for: $0, now: clock()) } ?? []) }
+        if new.reminder != .off { alertsDenied = !(await alerts.allow()); await alerts.set(car.map { ParkedAlertPlan.alerts(for: $0, now: clock()) } ?? []) }
     }
 
     /// The nearest bay was the wrong one.
@@ -100,11 +100,11 @@ import Observation
         _ = await keep(new)
     }
 
-    func setTicket(_ date: Date?) async { guard var new = car else { return }; new.ticketEnds = date; _ = await keep(new) }
-    func setAlerts(_ on: Bool) async {
+    /// Automatic, the driver's own time, or off: the one way the Reminder group changes what's tracked.
+    func setReminder(_ reminder: ParkedReminder) async {
         guard var new = car else { return }
-        new.alertsOn = on
-        if on { alertsDenied = !(await alerts.allow()) }
+        new.reminder = reminder
+        if reminder != .off { alertsDenied = !(await alerts.allow()) }
         _ = await keep(new)
     }
 
