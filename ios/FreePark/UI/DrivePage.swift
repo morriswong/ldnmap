@@ -47,7 +47,7 @@ struct DrivePage: View {
 
     private var arrived: some View {
         SheetPage(title: "You’ve arrived", subtitle: navigator.place?.title, close: pages.close) {
-            if let c = navigator.place?.coordinate { ParkingLine(card: model.card(near: c)) }
+            if let c = navigator.place?.coordinate { ParkingThere(card: model.card(near: c)) }
             VStack(spacing: Space.item) {
                 Button {
                     navigator.end()
@@ -74,6 +74,7 @@ struct TurnBanner: View {
             }
             .padding(.horizontal, Space.edge)
             .padding(.top, 8)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)     // already large, and the road must stay in view
         }
     }
 

@@ -54,7 +54,8 @@ struct RootView: View {
         page
             .presentationDetents(navigator.phase == .driving ? [SheetHeight.drive] : SheetHeight.all, selection: $height)
             .presentationDragIndicator(.visible)
-            .presentationBackgroundInteraction(.enabled(upThrough: SheetHeight.half))
+            // It has to be a height the sheet can have now, or iOS dims the map and blocks it.
+            .presentationBackgroundInteraction(.enabled(upThrough: navigator.phase == .driving ? SheetHeight.drive : SheetHeight.half))
             .presentationContentInteraction(.scrolls)
             .interactiveDismissDisabled()
     }

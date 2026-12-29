@@ -20,6 +20,7 @@ struct MapControls: View {
                 locateButton
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)     // the map stays in view; the sheet says it all at any size
             .alert("Location is off", isPresented: $needsSettings) {
                 Button("Open Settings") { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } }
                 Button("Cancel", role: .cancel) {}

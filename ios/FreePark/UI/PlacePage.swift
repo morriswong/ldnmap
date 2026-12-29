@@ -12,23 +12,12 @@ struct PlacePage: View {
     var body: some View {
         if let place = navigator.place {
             SheetPage(title: place.title, subtitle: place.subtitle, close: pages.close) {
-                parking(near: place.coordinate)
+                ParkingThere(card: model.card(near: place.coordinate))
                 if navigator.phase == .routes { routes } else { directionsButton }
                 if let error = navigator.error { errorNote(error) }
                 StreetPhotoView(coordinate: place.coordinate)
                 OtherMapApps(coordinate: place.coordinate)
             }
-        }
-    }
-
-    @ViewBuilder private func parking(near c: CLLocationCoordinate2D) -> some View {
-        if let card = model.card(near: c) {
-            VStack(alignment: .leading, spacing: 4) {
-                StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
-                Text("Parking \(card.title.hasPrefix("Zone") ? "in" : "on") \(card.title)").font(.footnote).foregroundStyle(.secondary)
-            }
-        } else {
-            ParkingLine(card: nil)
         }
     }
 
@@ -84,21 +73,17 @@ struct PlacePage: View {
     }
 }
 
-/// "Pay to park, up to 4 hours", with the zone or street it's about. For when there's no status to
-/// put in a `StatusCard`: a compact line beside something smaller, like the arrived screen.
-struct ParkingLine: View {
+/// What parking is like at a place: its nearest bay, street or zone.
+struct ParkingThere: View {
     let card: ParkingCard?
     var body: some View {
         if let card {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                StatusDot(status: card.status)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(card.statusText).font(.headline)
-                    Text([card.title, card.headline?.asSentence].compactMap { $0 }.joined(separator: ": "))
-                        .font(.subheadline).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
+                if !card.title.isEmpty {     // some bays have no street name in the council's data
+                    Text("Parking \(card.title.hasPrefix("Zone") ? "in" : "on") \(card.title)").font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            .accessibilityElement(children: .combine)
         } else {
             Text("No parking details for this spot. Check the signs.").font(.subheadline).foregroundStyle(.secondary)
         }
