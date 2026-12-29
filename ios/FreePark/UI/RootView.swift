@@ -93,7 +93,11 @@ struct RootView: View {
         async let zones: () = model.start()
         await parked.refresh()
         doWhatWasAsked()
+        #if DEBUG
+        if !PreviewFixtures.hasPlace { startAtMyLocation() }
+        #else
         startAtMyLocation()
+        #endif
         if !hasSeenAbout, pages.page == .home { hasSeenAbout = true; show(.about) }
         await zones
         #if DEBUG
@@ -104,9 +108,6 @@ struct RootView: View {
 
     /// The map opens where you are, unless something else was asked for while the phone was working that out.
     private func startAtMyLocation() {
-        #if DEBUG
-        if PreviewFixtures.hasPlace { return }
-        #endif
         location.locate { if pages.page == .home || pages.page == .about { model.cameraTarget = $0 } }
     }
 
