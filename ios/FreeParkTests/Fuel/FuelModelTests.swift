@@ -12,9 +12,10 @@ final class FuelModelTests: XCTestCase {
         data.queuePrices(.diesel, delayNanos: 2_000_000, .success(fuelPricesFixture(.diesel, typical: 160)))
         let model = FuelModel(data: data)
 
-        async let a: Void = model.choose(.e5)
-        async let b: Void = model.choose(.diesel)
-        _ = await (a, b)
+        let first = Task { await model.choose(.e5) }
+        while data.callCount(.e5) == 0 { await Task.yield() }     // `async let` alone doesn't promise which starts first
+        await model.choose(.diesel)
+        await first.value
 
         XCTAssertEqual(model.prices?.kind, .diesel, "the later request should win even though it answered first")
     }

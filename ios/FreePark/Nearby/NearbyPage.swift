@@ -17,12 +17,16 @@ struct NearbyPage: View {
                     .font(.subheadline).foregroundStyle(.secondary).frame(minHeight: 44)
             } else {
                 RowGroup { ForEach(nearby.spots, content: row) }
-                Text("CanPark can’t see which bays are taken. Check the sign before you leave the car."
-                     + (nearby.spots.contains(where: \.hasEventDays) ? " Hours can differ on event days." : ""))
-                    .font(.footnote).foregroundStyle(.secondary)
+                Text(note).font(.footnote).foregroundStyle(.secondary)
             }
         }
         .task { await find() }     // each time it's shown, a drive just ended included
+    }
+
+    private var note: String {
+        ["CanPark can’t see which bays are taken. Check the sign before you leave the car.",
+         nearby.spots.contains { $0.bays == 0 } ? "Where no number of bays is shown, only the zone’s hours are known, so look for a marked bay." : nil,
+         nearby.spots.contains(where: \.hasEventDays) ? "Hours can differ on event days." : nil].compactMap { $0 }.joined(separator: " ")
     }
 
     private func find() async { if let here = await nearby.find(), pages.page == .nearby { model.cameraTarget = here } }

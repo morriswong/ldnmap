@@ -25,13 +25,13 @@ struct NearbySpot: Identifiable {
         struct Stretch { let street, borough: String; let status: ParkingStatus; let hit: MapGeometry.NearestOnLine; let spot: () -> ParkedSpot; let isBay: Bool }
         func stretch(_ street: String?, _ borough: String, _ status: ParkingStatus, _ lines: [[CLLocationCoordinate2D]],
                      isBay: Bool, _ spot: @escaping () -> ParkedSpot) -> Stretch? {
-            guard let street, status == .free || status == .ctrl, let hit = MapGeometry.nearestPoint(on: lines, to: c),
+            guard let street, !street.isEmpty, status == .free || status == .ctrl, let hit = MapGeometry.nearestPoint(on: lines, to: c),
                   hit.distance <= reach * scale else { return nil }
             return Stretch(street: street, borough: borough, status: status, hit: hit, spot: spot, isBay: isBay)
         }
         let all = bays.filter(\.takesCars).compactMap { bay in
             stretch(bay.street, bay.borough, bay.status(statuses), bay.lines, isBay: true) { ParkedSpots.spot(bay, rules: rules, now: now) }
-        } + streets.filter { !$0.isRedRoute && !BayStore.hidesZoneColour($0) }.compactMap { street in
+        } + streets.filter { hasLikelyBays($0) && !BayStore.hidesZoneColour($0) }.compactMap { street in
             stretch(street.name, street.borough, statuses[street.ruleKey] ?? .unknown, street.lines, isBay: false) { ParkedSpots.spot(street, rules: rules, now: now) }
         }
         let grouped = Dictionary(grouping: all) { "\($0.borough)|\($0.street.lowercased())|\($0.status.rawValue)" }
@@ -52,6 +52,9 @@ struct NearbySpot: Identifiable {
         }
         return out
     }
+
+    /// Where only the zone's rules are known: ordinary streets, not main roads or service roads, which rarely have bays.
+    private static func hasLikelyBays(_ s: StreetFeature) -> Bool { !s.isRedRoute && (2...4).contains(s.roadClass) }
 
     /// What it costs now and what happens next: "Pay until 6:30pm, then free".
     static func stay(_ spot: ParkedSpot, now: Date) -> String {

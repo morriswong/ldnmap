@@ -34,9 +34,9 @@ private func at(_ d: Int, _ h: Int, _ min: Int = 0) -> Date {
         return BayFeature(id: id, borough: "hf", kind: kind, ruleKey: rule, street: street, zone: "E", hours: nil, maxStayMin: max, noReturnMin: nil,
                           price: nil, payCode: nil, text: nil, asOf: nil, source: "x", lines: lines, box: box)
     }
-    private func street(_ name: String, _ metres: Double, rule: String = "hf:E", red: Bool = false) -> StreetFeature {
+    private func street(_ name: String, _ metres: Double, rule: String = "hf:E", red: Bool = false, road: Int = 4) -> StreetFeature {
         let (lines, box) = line(metres)
-        return StreetFeature(id: "hf:\(name)", borough: "hf", name: name, zone: "E", ruleKey: rule, isRedRoute: red, roadClass: 4, lines: lines, box: box)
+        return StreetFeature(id: "hf:\(name)", borough: "hf", name: name, zone: "E", ruleKey: rule, isRedRoute: red, roadClass: road, lines: lines, box: box)
     }
 
     func testOneRowAStreetNearestFirst() async {
@@ -52,7 +52,8 @@ private func at(_ d: Int, _ h: Int, _ min: Int = 0) -> Date {
     func testOnlyWhatIsClearlyAllowed() async {
         data.bays = [bay(1, "Blue Badge", 10, kind: "disabled", rule: nil), bay(2, "Yellow Line", 20, kind: "single_yellow"),
                      bay(3, "Unclear", 30, rule: "nowhere:Z")]
-        data.streets = [street("Red Route", 40, red: true), street("Unclear Too", 50, rule: "nowhere:Z")]
+        data.streets = [street("Red Route", 40, red: true), street("Unclear Too", 50, rule: "nowhere:Z"),
+                        street("Main Road", 60, road: 1), street("Car Park Lane", 70, road: 5), street("", 80)]
         clock = at(29, 23, 30)     // the yellow line is off, but still isn't offered
         await model.find()
         XCTAssertTrue(model.spots.isEmpty)
