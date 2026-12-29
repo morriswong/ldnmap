@@ -81,6 +81,7 @@ protocol FuelDataProviding: AnyObject, Sendable {
 @MainActor @Observable final class FuelModel {
     let data: FuelDataProviding
     private let now: () -> Date
+    private let locator = FuelLocator()
 
     var mode = MapMode.parking
     private(set) var kind: FuelKind
@@ -102,6 +103,9 @@ protocol FuelDataProviding: AnyObject, Sendable {
     }
 
     var isOn: Bool { mode == .fuel }
+    /// The phone's last known position, read only when location is already authorised: never
+    /// asks for permission, so a station's distance only ever shows up when it's free to.
+    var userCoordinate: CLLocationCoordinate2D? { locator.coordinate }
     var stations: [FuelStation] { prices?.stations ?? [] }
     var selected: FuelStation? { selectedID.flatMap { id in stations.first { $0.id == id } } }
     func level(_ s: FuelStation) -> FuelLevel { FuelLevel(s.pence, typical: prices?.typical) }
@@ -117,7 +121,7 @@ protocol FuelDataProviding: AnyObject, Sendable {
     func show(_ mode: MapMode) async {
         self.mode = mode
         selectedID = nil
-        if mode == .fuel { await refresh() }
+        if mode == .fuel { locator.refreshIfAuthorized(); await refresh() }
     }
 
     func choose(_ kind: FuelKind) async {
@@ -154,5 +158,33 @@ protocol FuelDataProviding: AnyObject, Sendable {
         isLoadingWeeks = true; weeksError = nil
         do { weeks = try await data.weeks() } catch { weeksError = "Couldn’t load the price history. Check your connection." }
         isLoadingWeeks = false
+    }
+}
+
+/// A silent, read-only position for fuel mode, so a station can show how far it is: it never
+/// shows a dot of its own and, unlike `LocationPermission`, never asks for permission — only
+/// ever reads a fix once the app is already authorised elsewhere.
+@MainActor final class FuelLocator: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private(set) var coordinate: CLLocationCoordinate2D?
+    private var isRequesting = false
+
+    override init() { super.init(); manager.delegate = self }
+
+    func refreshIfAuthorized() {
+        let status = manager.authorizationStatus
+        guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
+        coordinate = manager.location?.coordinate ?? coordinate
+        guard !isRequesting else { return }
+        isRequesting = true
+        manager.requestLocation()
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let c = locations.last?.coordinate else { return }
+        Task { @MainActor in self.coordinate = c; self.isRequesting = false }
+    }
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in self.isRequesting = false }
     }
 }

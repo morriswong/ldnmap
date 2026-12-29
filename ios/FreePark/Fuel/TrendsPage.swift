@@ -8,14 +8,6 @@ struct TrendsPage: View {
     let pages: SheetPages
     @State private var range = FuelRange.oneYear
     @State private var selection: Date?
-    @State private var detent = Self.firstDetent
-    private static let tall = PresentationDetent.fraction(0.82)
-    private static var firstDetent: PresentationDetent {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["UI_PREVIEW_TALL"] != nil { return .large }
-        #endif
-        return tall
-    }
 
     private var family: FuelFamily { FuelFamily(fuel.kind) }
     private var sliced: [FuelWeek] { FuelTrendMath.slice(fuel.weeks, range: range, now: .now) }
@@ -25,18 +17,14 @@ struct TrendsPage: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                if fuel.isLoadingWeeks && fuel.weeks.isEmpty {
-                    ProgressView("Loading price history…").frame(maxWidth: .infinity).padding(.vertical, 40)
-                } else if fuel.weeks.isEmpty {
-                    errorView
-                } else {
-                    trends
-                }
+        SheetPage(title: "Fuel price trends", close: { pages.close() }) {
+            if fuel.isLoadingWeeks && fuel.weeks.isEmpty {
+                ProgressView("Loading price history…").frame(maxWidth: .infinity).padding(.vertical, 40)
+            } else if fuel.weeks.isEmpty {
+                errorView
+            } else {
+                trends
             }
-            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
         .task { await fuel.loadWeeks() }
         #if DEBUG
@@ -44,7 +32,6 @@ struct TrendsPage: View {
         // drops a chart selection in place so a screenshot can show it without a touch.
         .onAppear {
             let env = ProcessInfo.processInfo.environment
-            if env["UI_PREVIEW_TALL"] != nil { detent = .large }
             if let r = env["UI_PREVIEW_RANGE"].flatMap(FuelRange.init(rawValue:)) { range = r }
             if let n = env["UI_PREVIEW_SELECT_WEEKS_AGO"].flatMap(Int.init) {
                 selection = Calendar.gmtWeeks.date(byAdding: .weekOfYear, value: -n, to: .now)
@@ -53,25 +40,10 @@ struct TrendsPage: View {
         #endif
     }
 
-    private var header: some View {
-        HStack(alignment: .top) {
-            Text("Fuel price trends").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button { pages.close() } label: {
-                Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(.secondary)
-                    .frame(width: 30, height: 30).background(Circle().fill(Color(.secondarySystemBackground)))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, -6).padding(.trailing, -8)
-            .accessibilityLabel("Close")
-        }
-    }
-
     private var errorView: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(fuel.weeksError ?? "No price history yet.")
-            Button("Retry") { Task { await fuel.loadWeeks() } }.modifier(MainButton())
+            Button("Retry") { Task { await fuel.loadWeeks() } }.buttonStyle(.main)
         }
     }
 

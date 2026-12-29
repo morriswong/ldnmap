@@ -1,24 +1,18 @@
+import CoreLocation
 import SwiftUI
 
-/// The bottom of the map in fuel mode: pick a fuel, see the cheapest station in view against what's
-/// typical, and a way into the trend chart. Mirrors MapDock's parking rows so the dock stays the
-/// same rough height switching modes.
+/// The fuel part of the home page: a fuel type, the cheapest stations on the map now, how that
+/// compares with London typically, the colour key, and the way into the price trends. Lives
+/// inside the home page's own scroll view and margins, so it adds none of its own.
 struct FuelHome: View {
     let fuel: FuelModel
     let pages: SheetPages
+    private static let maxRows = 5
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            header
-            content
-        }
-    }
-
-    private var header: some View {
-        HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.item) {
             kindMenu
-            Spacer(minLength: 8)
-            trendsButton
+            content
         }
     }
 
@@ -49,34 +43,29 @@ struct FuelHome: View {
         .accessibilityHint("Choose a different fuel")
     }
 
-    private var trendsButton: some View {
-        Button { pages.open(.trends) } label: {
-            Label("Trends", systemImage: "chart.line.uptrend.xyaxis")
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(Capsule().fill(Color(.secondarySystemBackground)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Fuel price trends")
-        .accessibilityHint("Shows how prices have moved over recent weeks")
-    }
-
     @ViewBuilder private var content: some View {
         if fuel.isLoading && fuel.prices == nil {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Loading fuel prices…") }
                 .font(.subheadline).foregroundStyle(.secondary)
                 .frame(minHeight: 44)
         } else if let error = fuel.error {
-            HStack {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                Text(error).font(.subheadline)
-                Spacer(minLength: 8)
-                Button("Retry") { Task { await fuel.load() } }
-                    .buttonStyle(.borderedProminent).tint(Color(UIColor.brandYellow)).foregroundStyle(.black)
+            VStack(alignment: .leading, spacing: Space.item) {
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.subheadline)
+                Button("Retry") { Task { await fuel.load() } }.buttonStyle(.main)
             }
-        } else if let cheapest = fuel.inView.first {
-            stationRow(cheapest)
-            key
+        } else if !fuel.inView.isEmpty {
+            VStack(alignment: .leading, spacing: Space.item) {
+                RowGroup { ForEach(fuel.inView.prefix(Self.maxRows)) { stationRow($0) } }
+                if let typical = fuel.prices?.typical {
+                    Text("Typical in London: \(FuelText.pence(typical))").font(.subheadline).foregroundStyle(.secondary)
+                }
+                if fuel.prices?.isStale == true {
+                    Label("These prices may be out of date", systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                key
+                trendsButton
+            }
         } else if fuel.prices != nil {
             Text("No fuel stations in view.")
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -90,30 +79,42 @@ struct FuelHome: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    HStack(spacing: 4) {
-                        if let typical = fuel.prices?.typical {
-                            Text("Cheapest on this map. London typical: \(FuelText.pence(typical))").minimumScaleFactor(0.8).lineLimit(1)
-                        }
-                        if fuel.prices?.isStale == true {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .accessibilityLabel("Prices may be out of date")
-                        }
+                    if let distance = distance(to: s) {
+                        Text(RoadDistance.short(distance)).font(.caption).foregroundStyle(.secondary)
                     }
-                    .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 Text(FuelText.pence(s.pence))
-                    .font(.title3.weight(.bold)).monospacedDigit()
+                    .font(.headline).monospacedDigit()
                     .foregroundStyle(Color(level.uiColor))
                 Image(systemName: "chevron.right").font(.caption2.bold()).foregroundStyle(.secondary)
             }
-            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(s.name), cheapest on this map, \(FuelUIText.spokenPence(s.pence))")
+        .accessibilityLabel(accessibilityLabel(s))
         .accessibilityHint("Opens this station")
+    }
+
+    private func distance(to s: FuelStation) -> CLLocationDistance? {
+        guard let here = fuel.userCoordinate else { return nil }
+        return CLLocation(latitude: here.latitude, longitude: here.longitude)
+            .distance(from: CLLocation(latitude: s.latitude, longitude: s.longitude))
+    }
+
+    private func accessibilityLabel(_ s: FuelStation) -> String {
+        var parts = [s.name, FuelUIText.spokenPence(s.pence)]
+        if let distance = distance(to: s) { parts.append("\(RoadDistance.short(distance)) away") }
+        return parts.joined(separator: ". ")
+    }
+
+    private var trendsButton: some View {
+        Button { pages.open(.trends) } label: {
+            Label("Price trends", systemImage: "chart.line.uptrend.xyaxis")
+        }
+        .buttonStyle(.quiet)
+        .accessibilityHint("Shows how prices have moved over recent weeks")
     }
 
     private var key: some View {
