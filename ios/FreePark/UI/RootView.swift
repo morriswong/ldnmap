@@ -6,6 +6,7 @@ import SwiftUI
 struct RootView: View {
     let model: AppModel
     let navigator: Navigator
+    let fuel: FuelModel
     @State private var location = LocationPermission()
     @State private var showsLayers = false
     @Environment(\.scenePhase) private var scenePhase
@@ -13,11 +14,11 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            ParkingMapView(model: model, navigator: navigator).ignoresSafeArea()
+            ParkingMapView(model: model, navigator: navigator, fuel: fuel).ignoresSafeArea()
             if navigator.isDriving { DrivingView(model: model, navigator: navigator) } else { VStack(alignment: .leading, spacing: 8) {
                 // The dock says so too, but a sheet covers it.
                 if model.selection != nil { NotNowBanner(model: model) }
-                LoadingErrorBanner(model: model)
+                if !fuel.isOn { LoadingErrorBanner(model: model) }
                 HStack {
                     CongestionSignView(model: model)
                     Spacer()
@@ -31,7 +32,7 @@ struct RootView: View {
             if !navigator.isDriving {
                 VStack(alignment: .trailing, spacing: 12) {
                     MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers)
-                    MapDock(model: model, showsLayers: $showsLayers)
+                    MapDock(model: model, fuel: fuel, showsLayers: $showsLayers)
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 4)
@@ -46,15 +47,17 @@ struct RootView: View {
             await model.start()
         }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick(); if fuel.isOn { Task { await fuel.refresh() } } } }
         .onChange(of: navigator.phase) { _, phase in UIApplication.shared.isIdleTimerDisabled = phase == .driving }
-        // One sheet for all three: iOS can't show a second while the first is up.
+        // One sheet for all of them: iOS can't show a second while the first is up.
         .sheet(isPresented: Binding(
-            get: { showsLayers || model.selection != nil || navigator.showsSheet },
-            set: { if !$0 { showsLayers = false; model.selection = nil; navigator.closePlace() } }
+            get: { showsLayers || model.selection != nil || navigator.showsSheet || fuel.showsTrends || fuel.selectedID != nil },
+            set: { if !$0 { showsLayers = false; model.selection = nil; navigator.closePlace(); fuel.showsTrends = false; fuel.selectedID = nil } }
         )) {
             if showsLayers { LayersSheetView(model: model) }
             else if navigator.showsSheet { PlaceSheetView(model: model, navigator: navigator) }
+            else if fuel.showsTrends { FuelTrendsSheet(fuel: fuel) }
+            else if fuel.selectedID != nil { FuelStationSheet(fuel: fuel, navigator: navigator) }
             else { DetailsSheetView(model: model, navigator: navigator) }
         }
         #if DEBUG
@@ -110,6 +113,17 @@ struct RootView: View {
                 guard env["UI_PREVIEW_STAGE"] != "place" else { return }
                 await navigator.findRoutes()
                 if env["UI_PREVIEW_STAGE"] == "drive" { navigator.start() }
+            }
+        case "fuel":   // fuel mode at UI_PREVIEW_AT; UI_PREVIEW_STAGE: station (the cheapest on show) or trends
+            let env = ProcessInfo.processInfo.environment
+            let at = (env["UI_PREVIEW_AT"] ?? "51.5136,-0.1340").split(separator: ",").compactMap { Double($0) }
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                model.cameraTarget = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+                await fuel.show(.fuel)
+                try? await Task.sleep(for: .seconds(2))
+                if env["UI_PREVIEW_STAGE"] == "station" { fuel.selectedID = fuel.inView.first?.id }
+                if env["UI_PREVIEW_STAGE"] == "trends" { fuel.showsTrends = true }
             }
         case "layers":
             showsLayers = true

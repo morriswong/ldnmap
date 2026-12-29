@@ -9,6 +9,7 @@ import SwiftUI
 struct ParkingMapView: UIViewRepresentable {
     let model: AppModel
     let navigator: Navigator
+    let fuel: FuelModel
 
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
@@ -64,7 +65,7 @@ struct ParkingMapView: UIViewRepresentable {
         let streets = bays.isEmpty ? model.streets : model.streets.filter { !BayStore.hidesZoneColour($0) }
         let statuses = model.statuses
         let congestionZone = model.congestionZone
-        let showsParking = model.showsParking
+        let showsParking = model.showsParking && !fuel.isOn
         let showsCongestion = model.showsCongestion
         let selection = model.selection
         let cameraTarget = model.cameraTarget
@@ -72,6 +73,9 @@ struct ParkingMapView: UIViewRepresentable {
         context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
                                    congestionZone: congestionZone, showsParking: showsParking,
                                    showsCongestion: showsCongestion, selection: selection, to: mapView)
+
+        context.coordinator.fuelLayer.apply(stations: fuel.isOn && !navigator.isDriving ? fuel.stations : [], typical: fuel.prices?.typical,
+                                            selectedID: fuel.selectedID, to: mapView)
 
         context.coordinator.applyNavigation(to: mapView)
 
@@ -91,7 +95,7 @@ struct ParkingMapView: UIViewRepresentable {
         }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(model: model, navigator: navigator) }
+    func makeCoordinator() -> Coordinator { Coordinator(model: model, navigator: navigator, fuel: fuel) }
 
     // MARK: - Zoom-dependent styling (mirrors app.js's Mapbox GL `interpolate` stops)
 
@@ -122,6 +126,8 @@ struct ParkingMapView: UIViewRepresentable {
     @MainActor final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         let model: AppModel
         let navigator: Navigator?
+        let fuel: FuelModel?
+        let fuelLayer = FuelLayer()
         private var routeLines: [RouteLine] = []
         private var drawnRoutes: [UUID] = []
         private var pin: DestinationPin?
@@ -145,7 +151,7 @@ struct ParkingMapView: UIViewRepresentable {
         private var drawnSelection: MapSelection?
         private var labelAnnotations: [ZoneLabelAnnotation] = []
 
-        init(model: AppModel, navigator: Navigator? = nil) { self.model = model; self.navigator = navigator }
+        init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil) { self.model = model; self.navigator = navigator; self.fuel = fuel }
 
         // MARK: Directions
 
@@ -492,7 +498,7 @@ struct ParkingMapView: UIViewRepresentable {
             updateLineWidths(mapView)
             updateLabels(mapView, zones: model.zones, statuses: model.statuses)
             let box = GeoBox(mapView.region)
-            Task { await model.mapMoved(to: box) }
+            Task { fuel?.mapMoved(to: box); await model.mapMoved(to: box) }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
