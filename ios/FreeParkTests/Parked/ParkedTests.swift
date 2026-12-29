@@ -170,7 +170,7 @@ final class ParkedCarTests: XCTestCase {
         place.holds = true
         let run = Task { await model.parkHere() }
         while place.hold == nil { await Task.yield() }
-        model.closeSheet()
+        model.stopLooking()
         place.hold?.resume()
         await run.value
         XCTAssertNil(store.car); XCTAssertFalse(model.isSaving)

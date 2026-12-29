@@ -1,0 +1,48 @@
+#if DEBUG
+import CoreLocation
+import SwiftUI
+
+/// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
+/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, car, unpark, fuel, station, trends,
+/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark).
+enum PreviewFixtures {
+    static let env = ProcessInfo.processInfo.environment
+    static var isOn: Bool { env["UI_PREVIEW"] != nil }
+    static var height: PresentationDetent? {
+        switch env["UI_PREVIEW_HEIGHT"] { case "peek": SheetHeight.peek; case "half": SheetHeight.half; case "large": .large; default: nil }
+    }
+    static var look: Appearance? { env["UI_PREVIEW_LOOK"].flatMap(Appearance.init(rawValue:)) }
+
+    @MainActor static func apply(pages: SheetPages, model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel) async {
+        guard let state = env["UI_PREVIEW"], state != "home" else { return }
+        let at = (env["UI_PREVIEW_AT"] ?? "51.5556,-0.1746").split(separator: ",").compactMap { Double($0) }
+        let c = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+        try? await Task.sleep(for: .seconds(1))
+        switch state {
+        case "bay":
+            model.cameraTarget = c
+            try? await Task.sleep(for: .seconds(4))
+            if let bay = MapGeometry.nearestBay(in: model.bays, near: c, toleranceMapPoints: 2000) { model.selection = .bay(bay) }
+            else if let (s, p) = MapGeometry.nearestStreet(in: model.streets, near: c, toleranceMapPoints: 2000) { model.selection = .street(s, at: p) }
+        case "place", "routes", "drive":
+            model.cameraTarget = c
+            try? await Task.sleep(for: .seconds(3))
+            await navigator.pick(c)
+            guard state != "place" else { return }
+            await navigator.findRoutes()
+            if state == "drive" { navigator.start() }
+        case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
+        case "unpark": await parked.moved()
+        case "fuel", "station", "trends":
+            model.cameraTarget = c
+            await fuel.show(.fuel)
+            try? await Task.sleep(for: .seconds(2))
+            if state == "station" { fuel.selectedID = fuel.inView.first?.id }
+            if state == "trends" { pages.open(.trends) }
+        case "about": pages.open(.about)
+        case "sources": pages.open(.sources)
+        default: break
+        }
+    }
+}
+#endif

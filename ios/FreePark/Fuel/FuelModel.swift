@@ -93,7 +93,6 @@ protocol FuelDataProviding: AnyObject, Sendable {
     /// The part of the map on show.
     private(set) var box: GeoBox?
     var selectedID: String?
-    var showsTrends = false
 
     private var seq = 0          // the newest request wins
     private var loadedAt = Date.distantPast

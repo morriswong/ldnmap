@@ -3,8 +3,9 @@ import SwiftUI
 /// The bottom of the map in fuel mode: pick a fuel, see the cheapest station in view against what's
 /// typical, and a way into the trend chart. Mirrors MapDock's parking rows so the dock stays the
 /// same rough height switching modes.
-struct FuelDock: View {
+struct FuelHome: View {
     let fuel: FuelModel
+    let pages: SheetPages
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -49,7 +50,7 @@ struct FuelDock: View {
     }
 
     private var trendsButton: some View {
-        Button { fuel.showsTrends = true } label: {
+        Button { pages.open(.trends) } label: {
             Label("Trends", systemImage: "chart.line.uptrend.xyaxis")
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 14).frame(minHeight: 44)

@@ -13,7 +13,6 @@ import Observation
     private(set) var needsSettings = false
     private(set) var alertsDenied = false
     private(set) var now: Date
-    var showsSheet = false
 
     private let rules: RulesProviding
     private let data: ParkingDataProviding
@@ -47,7 +46,7 @@ import Observation
         guard !isSaving else { return }
         seq += 1
         let mine = seq
-        isSaving = true; error = nil; needsSettings = false; showsSheet = true
+        isSaving = true; error = nil; needsSettings = false
         defer { if mine == seq { isSaving = false } }
         do {
             let c = try await location.current()
@@ -78,7 +77,7 @@ import Observation
     func park(in selection: MapSelection) async {
         guard let (spot, c) = ParkedSpots.spot(for: selection, rules: rules, now: clock()) else { return }
         seq += 1; isSaving = false; error = nil; needsSettings = false
-        spots = [spot]; showsSheet = true
+        spots = [spot]
         await save(spot, at: c)
     }
 
@@ -112,14 +111,14 @@ import Observation
     func moved() async {
         seq += 1; isSaving = false
         guard store.save(nil) else { error = "Couldn’t clear your parking spot. Try again."; return }
-        car = nil; spots = []; spotID = nil; error = nil; showsSheet = false
+        car = nil; spots = []; spotID = nil; error = nil
         await alerts.set([])
         await display.show(nil)
     }
 
-    /// Closing the sheet drops a look-up still under way, so it can't save a spot unseen.
-    func closeSheet() {
-        showsSheet = false; error = nil; needsSettings = false
+    /// Closing the car's page drops a look-up still under way, so it can't save a spot unseen.
+    func stopLooking() {
+        error = nil; needsSettings = false
         if isSaving { seq += 1; isSaving = false }
     }
 

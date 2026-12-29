@@ -2,11 +2,11 @@ import MapKit
 import SwiftUI
 
 /// The parked car: what's next and when, which bay it's in, alerts, and the way back.
-struct ParkedSheetView: View {
+struct CarPage: View {
     let model: AppModel
     let parked: ParkedModel
+    let pages: SheetPages
     @State private var confirmsMoved = false
-    @State private var showsFeatures = false
     @State private var detent = Self.first
     private static let half = PresentationDetent.fraction(0.5)
     private static var first: PresentationDetent {
@@ -28,7 +28,7 @@ struct ParkedSheetView: View {
                     if parked.spots.count > 1 { spotPicker }
                     actions
                     times(car)
-                    Button { showsFeatures = true } label: {
+                    Button { pages.open(.about) } label: {
                         Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone").font(.callout.weight(.medium)).frame(minHeight: 44)
                     }
                     Text("The sign on the street is what counts. This comes from council data and can’t know about suspended bays.")
@@ -40,14 +40,9 @@ struct ParkedSheetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
-        .presentationDetents([Self.half, .large], selection: $detent)
-        .presentationDragIndicator(.visible)
-        .presentationBackgroundInteraction(.enabled)
-        .presentationBackground(Color(.systemBackground))
-        .sheet(isPresented: $showsFeatures) { IPhoneFeaturesView() }
         .sensoryFeedback(.success, trigger: parked.car?.parkedAt) { _, new in new != nil }
         .confirmationDialog("Have you moved your car?", isPresented: $confirmsMoved, titleVisibility: .visible) {
-            Button("I’ve moved it", role: .destructive) { Task { await parked.moved() } }
+            Button("I’ve moved it", role: .destructive) { Task { await parked.moved(); if parked.car == nil { pages.close() } } }
         } message: { Text("This clears the saved spot and its alerts.") }
     }
 
@@ -61,7 +56,7 @@ struct ParkedSheetView: View {
                 }
             }
             Spacer()
-            Button { parked.closeSheet() } label: {
+            Button { parked.stopLooking(); pages.close() } label: {
                 Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(.secondary)
                     .frame(width: 30, height: 30).background(Circle().fill(Color(.secondarySystemBackground)))
                     .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -133,7 +128,7 @@ struct ParkedSheetView: View {
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
             } label: { Label("Walk to my car", systemImage: "figure.walk").modifier(MainButton()) }
             HStack(spacing: 10) {
-                quiet("Show on map", "map") { model.cameraTarget = parked.coordinate; detent = Self.half }
+                quiet("Show on map", "map") { model.cameraTarget = parked.coordinate }
                 quiet("I’ve moved it", "car.side") { confirmsMoved = true }
             }
         }

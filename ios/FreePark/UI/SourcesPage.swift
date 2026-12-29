@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Where the map's data comes from, reachable from the Layers sheet.
-struct AttributionView: View {
-    @Environment(\.dismiss) private var dismiss
+struct SourcesPage: View {
+    let pages: SheetPages
 
     var body: some View {
         NavigationStack {
@@ -38,7 +38,7 @@ struct AttributionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") { pages.close() }
                 }
             }
         }

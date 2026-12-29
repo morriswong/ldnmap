@@ -3,8 +3,9 @@ import SwiftUI
 /// How pump prices have moved: the UK's weekly government figures (petrol and diesel, since
 /// 2018), with London's own price for the chosen fuel shown alongside as a separate, clearly
 /// labelled line — never merged into the government series.
-struct FuelTrendsSheet: View {
+struct TrendsPage: View {
     let fuel: FuelModel
+    let pages: SheetPages
     @State private var range = FuelRange.oneYear
     @State private var selection: Date?
     @State private var detent = Self.firstDetent
@@ -37,9 +38,6 @@ struct FuelTrendsSheet: View {
             }
             .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
-        .presentationDetents([Self.tall, .large], selection: $detent)
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Color(.systemBackground))
         .task { await fuel.loadWeeks() }
         #if DEBUG
         // QA-only: UI_PREVIEW_RANGE picks a starting range (FuelRange's raw value), UI_PREVIEW_SELECT_WEEKS_AGO
@@ -59,7 +57,7 @@ struct FuelTrendsSheet: View {
         HStack(alignment: .top) {
             Text("Fuel price trends").font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Spacer()
-            Button { fuel.showsTrends = false } label: {
+            Button { pages.close() } label: {
                 Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(.secondary)
                     .frame(width: 30, height: 30).background(Circle().fill(Color(.secondarySystemBackground)))
                     .frame(width: 44, height: 44).contentShape(Rectangle())

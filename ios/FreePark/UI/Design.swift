@@ -1,0 +1,136 @@
+import CoreLocation
+import SwiftUI
+
+/// The app's few building blocks. Every page is made of these, so they all look and work alike.
+///
+/// Rules: text styles only, never fixed sizes. Yellow is for the one main action on a page. Status colours (Palette)
+/// only ever mean a parking or price status. Everything else is the system's own colours and materials.
+enum Space {
+    static let edge = 20.0      // page margins
+    static let section = 24.0   // between groups
+    static let item = 12.0      // inside a group
+    static let radius = 16.0    // cards and buttons
+}
+
+/// A page of the sheet: title and close button that stay put, content that scrolls.
+struct SheetPage<Content: View>: View {
+    let title: String
+    var subtitle: String?
+    let close: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.section) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Space.edge).padding(.bottom, Space.section)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: Space.item) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.title2.bold()).lineLimit(2).accessibilityAddTraits(.isHeader)
+                    if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+                }
+                Spacer(minLength: 0)
+                CloseButton(action: close)
+            }
+            .padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
+        }
+    }
+}
+
+struct CloseButton: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.footnote.bold()).foregroundStyle(.secondary)
+                .frame(width: 30, height: 30).background(Circle().fill(Color(.tertiarySystemFill)))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).padding(.top, -7).padding(.trailing, -7)
+        .accessibilityLabel("Close")
+    }
+}
+
+/// `.main`: the page's one yellow button. `.quiet`: any other action beside or below it.
+struct ActionStyle: ButtonStyle {
+    enum Role { case main, quiet }
+    let role: Role
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(role == .main ? .headline : .subheadline.weight(.semibold))
+            .foregroundStyle(role == .main ? AnyShapeStyle(.black) : AnyShapeStyle(.primary))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Space.item)
+            .frame(maxWidth: .infinity, minHeight: role == .main ? 50 : 46)
+            .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous)
+                .fill(role == .main ? Color(UIColor.brandYellow) : Color(.tertiarySystemFill)))
+            .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.5)
+    }
+}
+extension ButtonStyle where Self == ActionStyle {
+    static var main: ActionStyle { ActionStyle(role: .main) }
+    static var quiet: ActionStyle { ActionStyle(role: .quiet) }
+}
+
+/// Rows that belong together, on one grouped card with dividers between them.
+struct RowGroup<Content: View>: View {
+    var title: String?
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let title { Text(title).font(.headline).accessibilityAddTraits(.isHeader) }
+            VStack(spacing: 0) { _VariadicView.Tree(Divided()) { content } }
+                .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
+        }
+    }
+    private struct Divided: _VariadicView.MultiViewRoot {
+        func body(children: _VariadicView.Children) -> some View {
+            ForEach(children) { child in
+                child.padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                if child.id != children.last?.id { Divider().padding(.leading, 14) }
+            }
+        }
+    }
+}
+
+/// The answer to a page's question, in the colour the map uses.
+struct StatusCard: View {
+    let status: ParkingStatus
+    let title: String
+    var detail: String?
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: status.symbolName).font(.title.weight(.semibold)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title3.bold())
+                if let detail { Text(detail).font(.subheadline.weight(.medium)) }
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Color(UIColor.onStatus))
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(status.uiColor)))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Apple Maps, and Google Maps and Waze when they're installed.
+struct OtherMapApps: View {
+    let coordinate: CLLocationCoordinate2D
+    var body: some View {
+        let links = DriveLinks.rows(to: coordinate) { URL(string: $0).map(UIApplication.shared.canOpenURL) ?? false }
+        Menu {
+            ForEach(links) { link in Button(link.label) { UIApplication.shared.open(link.url) } }
+        } label: { Label("Open in another app", systemImage: "arrow.up.forward.app") }
+        .buttonStyle(.quiet)
+    }
+}
+
+struct SettingsButton: View {
+    var body: some View {
+        Button("Open Settings") { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } }.buttonStyle(.quiet)
+    }
+}

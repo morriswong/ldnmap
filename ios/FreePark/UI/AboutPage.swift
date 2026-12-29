@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// What being an iPhone app, rather than a website in a wrapper, does for the driver. Shown once, then from Map options.
-struct IPhoneFeaturesView: View {
-    static let seenKey = "hasSeenIPhoneFeatures"
-    @Environment(\.dismiss) private var dismiss
+struct AboutPage: View {
+    let pages: SheetPages
 
     var body: some View {
         ScrollView {
@@ -22,10 +21,8 @@ struct IPhoneFeaturesView: View {
             .padding(.horizontal, 24).padding(.top, 36).padding(.bottom, 12)
         }
         .safeAreaInset(edge: .bottom) {
-            Button { dismiss() } label: { Text("Got it").modifier(MainButton()) }.padding(.horizontal, 24).padding(.vertical, 12).background(.bar)
+            Button { pages.close() } label: { Text("Got it").modifier(MainButton()) }.padding(.horizontal, 24).padding(.vertical, 12).background(.bar)
         }
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Color(.systemBackground))
     }
 
     private func row(_ icon: String, _ title: String, _ text: String) -> some View {

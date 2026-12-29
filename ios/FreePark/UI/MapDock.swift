@@ -4,12 +4,13 @@ import SwiftUI
 struct MapDock: View {
     let model: AppModel
     let fuel: FuelModel
+    let pages: SheetPages
     @Binding var showsLayers: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ModeSwitch(model: model, fuel: fuel)
-            if fuel.isOn { FuelDock(fuel: fuel) } else { parking }
+            if fuel.isOn { FuelHome(fuel: fuel, pages: pages) } else { parking }
         }
         // Kept from covering the map; Map options, one tap away, has the same key at any size.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)

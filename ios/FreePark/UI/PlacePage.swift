@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A long-pressed place: what parking there is like, then the ways to drive to it.
-struct PlaceSheetView: View {
+struct PlacePage: View {
     let model: AppModel
     let navigator: Navigator
+    let pages: SheetPages
     @State private var showsSteps = false
 
     var body: some View {
@@ -33,10 +34,6 @@ struct PlaceSheetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
-        .presentationDetents([.fraction(0.46), .large])
-        .presentationDragIndicator(.visible)
-        .presentationBackgroundInteraction(.enabled)
-        .presentationBackground(Color(.systemBackground))
     }
 
     private var directionsButton: some View {

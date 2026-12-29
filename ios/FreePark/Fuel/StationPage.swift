@@ -3,9 +3,10 @@ import SwiftUI
 
 /// The sheet for a tapped station: its price first, what that means against London's typical
 /// price, then the way there. Laid out like DetailsSheetView so fuel mode feels like the same app.
-struct FuelStationSheet: View {
+struct StationPage: View {
     let fuel: FuelModel
     let navigator: Navigator
+    let pages: SheetPages
     @State private var detent = Self.firstDetent
     // The price is a custom size, not a text style, so it needs its own scaling to grow with
     // Dynamic Type (SignPlateView's big "P" tile does the same for the same reason).
@@ -39,10 +40,6 @@ struct FuelStationSheet: View {
                 EmptyView()
             }
         }
-        .presentationDetents([Self.half, .large], selection: $detent)
-        .presentationDragIndicator(.visible)
-        .presentationBackgroundInteraction(.enabled)
-        .presentationBackground(Color(.systemBackground))
     }
 
     private func header(_ s: FuelStation) -> some View {

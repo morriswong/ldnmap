@@ -4,10 +4,11 @@ import SwiftUI
 /// The sheet for a tapped bay, street or zone. The answer comes first (can I park here, and until when),
 /// then the way there, then the rules. Reads the model directly, so tapping another street on the map
 /// behind it updates it in place.
-struct DetailsSheetView: View {
+struct BayPage: View {
     let model: AppModel
     let navigator: Navigator
     let parked: ParkedModel
+    let pages: SheetPages
     @State private var detent = Self.firstDetent
     private static let half = PresentationDetent.fraction(0.46)   // the answer and Directions, with the street still in view
     private static var firstDetent: PresentationDetent {
@@ -38,10 +39,6 @@ struct DetailsSheetView: View {
                 EmptyView()
             }
         }
-        .presentationDetents([Self.half, .large], selection: $detent)
-        .presentationDragIndicator(.visible)
-        .presentationBackgroundInteraction(.enabled)
-        .presentationBackground(Color(.systemBackground))   // the street lines would show through glass
     }
 
     private var coordinate: CLLocationCoordinate2D? {
@@ -82,7 +79,7 @@ struct DetailsSheetView: View {
     private var parkHere: some View {
         Button {
             guard let selection = model.selection else { return }
-            Task { await parked.park(in: selection); model.selection = nil }
+            Task { pages.open(.car); await parked.park(in: selection) }
         } label: {
             Label("I parked here", systemImage: "parkingsign.circle.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(.secondarySystemBackground)))

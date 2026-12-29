@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Over the map while driving: the next turn at the top, the arrival time and End at the bottom.
-struct DrivingView: View {
+struct DrivePage: View {
     let model: AppModel
     let navigator: Navigator
+    let parked: ParkedModel
+    let pages: SheetPages
 
     var body: some View {
         VStack(spacing: 10) {
@@ -99,4 +101,10 @@ struct DrivingView: View {
         }
         .accessibilityLabel("End navigation")
     }
+}
+
+/// The next turn, over the top of the map while driving.
+struct TurnBanner: View {
+    let navigator: Navigator
+    var body: some View { EmptyView() }
 }

@@ -49,8 +49,6 @@ struct LayersSheetView: View {
         }
         .presentationDetents([.medium, .large], selection: $detent)
         .presentationBackground(Color(.systemGroupedBackground))   // the map's labels would show through glass
-        .sheet(isPresented: $showsAttribution) { AttributionView() }
-        .sheet(isPresented: $showsFeatures) { IPhoneFeaturesView() }
         #if DEBUG
         .onAppear { if ProcessInfo.processInfo.environment["UI_PREVIEW_TALL"] != nil { detent = .large } }
         #endif
