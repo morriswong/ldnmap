@@ -12,6 +12,33 @@ enum Space {
     static let radius = 16.0    // cards and buttons
 }
 
+/// Every page's scrolling, as in Apple Maps: below full height a drag moves the sheet, never the content. The content
+/// scrolls once the sheet is all the way up, under a header that stays put, and is back at its top when it comes down.
+struct SheetScroll<Content: View, Header: View>: View {
+    @ViewBuilder let content: Content
+    @ViewBuilder let header: Header
+    @Environment(\.sheetIsFull) private var isFull
+    @Namespace private var top
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.section) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.edge).padding(.bottom, Space.section)
+                    .id(top)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) { header.background(isFull ? Color(.systemBackground) : .clear) }
+            .onChange(of: isFull) { _, isFull in if !isFull { withAnimation(.snappy) { scroll.scrollTo(top, anchor: .top) } } }
+        }
+    }
+}
+
+private struct SheetIsFullKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var sheetIsFull: Bool { get { self[SheetIsFullKey.self] } set { self[SheetIsFullKey.self] = newValue } }
+}
+
 /// A page of the sheet: title and close button that stay put, content that scrolls.
 struct SheetPage<Content: View>: View {
     let title: String
@@ -20,12 +47,7 @@ struct SheetPage<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.section) { content }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Space.edge).padding(.bottom, Space.section)
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        SheetScroll { content } header: {
             HStack(alignment: .top, spacing: Space.item) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.title2.bold()).lineLimit(2).accessibilityAddTraits(.isHeader)

@@ -17,22 +17,19 @@ struct HomePage: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.section) {
-                searchField
-                if isSearchFocused || !search.query.isEmpty {
-                    results
-                } else {
-                    ModeSwitch(model: model, fuel: fuel)
-                    CarRow(parked: parked, pages: pages)
-                    if fuel.isOn { FuelHome(fuel: fuel, pages: pages) } else { parkingMoment }
-                    mapSettings
-                    appearancePicker
-                    aboutRows
-                }
+        SheetScroll {
+            if isSearchFocused || !search.query.isEmpty {
+                results
+            } else {
+                ModeSwitch(model: model, fuel: fuel)
+                CarRow(parked: parked, pages: pages)
+                if fuel.isOn { FuelHome(fuel: fuel, pages: pages) } else { parkingMoment }
+                mapSettings
+                appearancePicker
+                aboutRows
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.edge).padding(.top, Space.item).padding(.bottom, Space.section)
+        } header: {
+            searchField.padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
         }
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: isSearchFocused) { _, focused in if focused { height = .large } }

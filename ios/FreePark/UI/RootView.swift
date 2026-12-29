@@ -56,7 +56,8 @@ struct RootView: View {
             .presentationDragIndicator(.visible)
             // It has to be a height the sheet can have now, or iOS dims the map and blocks it.
             .presentationBackgroundInteraction(.enabled(upThrough: navigator.phase == .driving ? SheetHeight.drive : SheetHeight.half))
-            .presentationContentInteraction(.scrolls)
+            .presentationContentInteraction(.resizes)     // a drag moves the sheet until it’s all the way up
+            .environment(\.sheetIsFull, height == .large)
             .interactiveDismissDisabled()
     }
 
