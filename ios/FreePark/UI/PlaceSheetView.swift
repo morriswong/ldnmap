@@ -14,7 +14,10 @@ struct PlaceSheetView: View {
                         Text(place.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                         if let s = place.subtitle { Text(s).font(.subheadline).foregroundStyle(.secondary) }
                     }
-                    ParkingLine(card: model.card(near: place.coordinate))
+                    if let card = model.card(near: place.coordinate) {
+                        AnswerView(card: card)
+                        Text("Parking on \(card.title)").font(.footnote).foregroundStyle(.secondary).padding(.top, -8)
+                    } else { ParkingLine(card: nil) }
                 }
                 if navigator.phase == .routes { routes } else { directionsButton }
                 if let error = navigator.error {
@@ -28,10 +31,9 @@ struct PlaceSheetView: View {
                 if let place = navigator.place { StreetPhotoView(coordinate: place.coordinate) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .padding(.top, 8)
+            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
         }
-        .presentationDetents([.fraction(0.45), .large])
+        .presentationDetents([.fraction(0.46), .large])
         .presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.enabled)
         .presentationBackground(Color(.systemBackground))
@@ -92,8 +94,8 @@ struct MainButton: ViewModifier {
         content
             .font(.headline)
             .foregroundStyle(.black)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color(UIColor.brandYellow)))
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(UIColor.brandYellow)))
     }
 }
 
@@ -103,10 +105,10 @@ struct ParkingLine: View {
     var body: some View {
         if let card {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Circle().fill(Color(card.status.uiColor)).frame(width: 12, height: 12)
+                StatusDot(status: card.status)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.statusText).font(.headline)
-                    Text([card.title, card.headline].compactMap { $0 }.joined(separator: " · "))
+                    Text([card.title, card.headline?.replacingOccurrences(of: " · ", with: ", ")].compactMap { $0 }.joined(separator: ": "))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }

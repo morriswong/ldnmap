@@ -14,7 +14,8 @@ struct RootView: View {
         ZStack {
             ParkingMapView(model: model, navigator: navigator).ignoresSafeArea()
             if navigator.isDriving { DrivingView(model: model, navigator: navigator) } else { VStack(alignment: .leading, spacing: 8) {
-                NotNowBanner(model: model)
+                // The dock says so too, but a sheet covers it.
+                if model.selection != nil { NotNowBanner(model: model) }
                 LoadingErrorBanner(model: model)
                 HStack {
                     CongestionSignView(model: model)
@@ -25,8 +26,15 @@ struct RootView: View {
             .padding(.horizontal)
             .padding(.top, 8) }
         }
-        .overlay(alignment: .bottomTrailing) {
-            if !navigator.isDriving { MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers) }
+        .overlay(alignment: .bottom) {
+            if !navigator.isDriving {
+                VStack(alignment: .trailing, spacing: 12) {
+                    MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers)
+                    MapDock(model: model, showsLayers: $showsLayers)
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 4)
+            }
         }
         .task {
             // The Layers sheet's switches survive a relaunch even if it's never opened again.

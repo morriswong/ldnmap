@@ -80,6 +80,37 @@ struct ParkingCard: Equatable, Sendable {
     var rows: [Row]             // hours, price, max stay, pay-by-phone, notes
     var sourceURL: URL?
     var checked: String?        // when the council's page was last checked
+    /// A bay's rules as its sign words them; nil for a zone, a street or a bay with no hours.
+    var sign: ParkingSign?
+    /// The chosen day from midnight to midnight.
+    var day: [DaySpan] = []
+    /// What a street's own bays are, for the ones loaded.
+    var bayCounts: [BayCount] = []
+
+    /// The rows the sign and the bay strip don't already say.
+    var otherRows: [Row] {
+        var said: Set<String> = bayCounts.isEmpty ? [] : ["Bays shown here"]
+        if let sign {
+            said.formUnion(["Bay", "Line", "Hours"])
+            if sign.maxStay != nil { said.insert("Max stay") }
+            if sign.noReturn != nil { said.insert("No return within") }
+            if sign.payCode != nil { said.insert("Pay by phone") }
+        }
+        return rows.filter { !said.contains($0.label) }
+    }
+}
+
+struct ParkingSign: Equatable, Sendable {
+    enum Symbol: Equatable, Sendable { case parking, noWaiting, named(String) }
+    var symbol: Symbol
+    var who: String
+    var hours: String
+    var maxStay, noReturn, payCode: String?
+}
+
+/// Minutes after midnight, `to` not included.
+struct DaySpan: Equatable, Sendable { let from, to: Int; let status: ParkingStatus }
+struct BayCount: Equatable, Sendable { let status: ParkingStatus; let count: Int
 }
 
 struct CongestionStatus: Equatable, Sendable {

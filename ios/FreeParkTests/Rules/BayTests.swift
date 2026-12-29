@@ -79,3 +79,39 @@ import XCTest
         XCTAssertFalse(rules.card(for: .zone(zone), at: at(2, 10)).rows.contains { $0.label.hasPrefix("bay:") })
     }
 }
+
+@MainActor final class CardDesignTests: XCTestCase {
+    private let rules = RulesEngine()
+    private func fitzroy() async throws -> BayFeature {
+        let all = await BayStore.shared.bays(in: GeoBox(west: -0.145, south: 51.518, east: -0.133, north: 51.527))
+        return try XCTUnwrap(all.first { $0.payCode == "13909" })
+    }
+
+    func testTheSignSaysWhatTheRowsSay() async throws {
+        let card = rules.card(for: .bay(try await fitzroy()), at: ParkingMoment(day: 2, minutes: 600))
+        XCTAssertEqual(card.sign, ParkingSign(symbol: .parking, who: "Pay here", hours: "Mon-Sat 08:30-18:30", maxStay: "2 hours", noReturn: nil, payCode: "13909"))
+        // Everything the sign doesn't show is still on the card.
+        XCTAssertEqual(card.otherRows.map(\.label), ["Price"])
+    }
+
+    func testDayBarCoversTheWholeDay() async throws {
+        let bay = try await fitzroy()
+        for day in 0...6 {
+            let spans = rules.card(for: .bay(bay), at: ParkingMoment(day: day, minutes: 600)).day
+            XCTAssertEqual(spans.first?.from, 0)
+            XCTAssertEqual(spans.last?.to, 1440)
+            XCTAssertTrue(zip(spans, spans.dropFirst()).allSatisfy { $0.to == $1.from })
+        }
+        XCTAssertEqual(rules.card(for: .bay(bay), at: ParkingMoment(day: 2, minutes: 600)).day.map(\.status), [.free, .ctrl, .free])
+    }
+
+    func testPricesSplitOnlyBetweenPrices() {
+        XCTAssertEqual(BayText.prices("EV: £7 / 1: £8 (Petrol: £2 / Diesel: £4) / 2: £9"), "EV: £7\n1: £8 (Petrol: £2 / Diesel: £4)\n2: £9")
+    }
+
+    func testAMissingMaxStayStaysOnTheCard() {
+        let sign = ParkingSign(symbol: .parking, who: "", hours: "")
+        let card = ParkingCard(title: "", status: .ctrl, statusText: "", rows: [.init(label: "Hours", value: "x"), .init(label: "Max stay", value: "Not in the data")], sign: sign)
+        XCTAssertEqual(card.otherRows.map(\.label), ["Max stay"])
+    }
+}

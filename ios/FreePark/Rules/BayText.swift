@@ -1,6 +1,26 @@
 import Foundation
 
 enum BayText {
+    /// One price a line: councils run them together with " / ", which also appears inside brackets.
+    static func prices(_ text: String) -> String {
+        var depth = 0, out = ""
+        let c = Array(text)
+        var i = 0
+        while i < c.count {
+            if c[i] == "(" { depth += 1 } else if c[i] == ")" { depth -= 1 }
+            if depth == 0, i + 2 < c.count, c[i] == " ", c[i + 1] == "/", c[i + 2] == " " { out += "\n"; i += 3; continue }
+            out.append(c[i]); i += 1
+        }
+        return out
+    }
+
+    /// Each set of days on its own line, as on a sign.
+    static func signHours(_ text: String) -> String {
+        hours(text.replacingOccurrences(of: #"^[Zz]one\s+[A-Z0-9]{1,4}\s+"#, with: "", options: .regularExpression))
+            .replacingOccurrences(of: ", ", with: "\n").replacingOccurrences(of: "; ", with: "\n")
+            .replacingOccurrences(of: " and ", with: "\nand ").replacingOccurrences(of: " & ", with: "\n& ")
+    }
+
     static func duration(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
         let hours = h == 0 ? nil : h == 1 ? "1 hour" : "\(h) hours"
@@ -30,6 +50,7 @@ enum StreetBays {
         let order: [ParkingStatus] = [.free, .ctrl, .permit, .reserved, .unknown, .tfl]
         let lines = order.compactMap { s in counts[s].map { "\($0) \(words[s]!)" } }
         var card = card
+        card.bayCounts = order.compactMap { s in counts[s].map { BayCount(status: s, count: $0) } }
         if !own.isEmpty {
             card.rows.insert(.init(label: "Bays shown here", value: lines.joined(separator: "\n") + "\nTap a bay for its rules"), at: 0)
             // The bays' own limits beat the zone's, which is often missing.

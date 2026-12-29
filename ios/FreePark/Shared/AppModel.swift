@@ -22,6 +22,8 @@ import Observation
     private(set) var isNow = true
     private(set) var loadError: String?
     private(set) var isLoadingStreets = false
+    /// Too far out for streets and bays to show.
+    private(set) var isZoomedOut = true
 
     var selection: MapSelection?
     var showsParking = true
@@ -83,6 +85,7 @@ import Observation
         streetSeq += 1
         let seq = streetSeq
         lastBox = box
+        isZoomedOut = box.east - box.west >= Self.streetSpan
         guard showsParking, box.east - box.west < Self.streetSpan else {
             streets = []; bays = []; isLoadingStreets = false
             if !zones.isEmpty { loadError = nil }   // no streets are wanted here, so none are missing

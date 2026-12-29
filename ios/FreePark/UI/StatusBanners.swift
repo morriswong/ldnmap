@@ -22,12 +22,7 @@ struct NotNowBanner: View {
         }
     }
 
-    private var momentText: String {
-        let m = model.moment
-        let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        let hh = m.minutes / 60, mm = m.minutes % 60
-        return "Showing \(names[m.day]) \(String(format: "%02d:%02d", hh, mm))"
-    }
+    private var momentText: String { "Showing " + ClockText.moment(model.moment) }
 }
 
 /// Loading and error states for the street tiles. A failed load never looks like "no

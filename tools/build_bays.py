@@ -68,6 +68,15 @@ def parts(g):
             'MultiLineString': lambda: c, 'Polygon': lambda: c, 'MultiPolygon': lambda: [r for p in c for r in p]}[t]()
 
 
+def is_area(g):
+    """A shape over 60 m both ways is a zone or an area, not a bay."""
+    if 'Polygon' not in g['type']:
+        return False
+    ps = [q for line in parts(g) for q in line]
+    span = lambda i, k: (max(q[i] for q in ps) - min(q[i] for q in ps)) * k
+    return min(span(0, KX), span(1, KY)) > 60
+
+
 def samples(line, step=6):
     for a, b in zip(line, line[1:]):
         n = max(1, int(math.hypot((b[0] - a[0]) * KX, (b[1] - a[1]) * KY) / step))
@@ -114,6 +123,10 @@ def main(folder):
         feats = json.load(open(path))['features'] if os.path.exists(path) else []
         if not feats or not check['valid']:
             print(f'{b}: NOT INCLUDED, ' + ('no public bay data' if not feats else 'its data failed the check'))
+            continue
+        if any(f['properties']['src'] in usable and is_area(f['geometry']) for f in feats):
+            # The rest of such a layer is slivers of zones, not bays either.
+            print(f"{b}: NOT INCLUDED, its council layer is zone shapes, not bays")
             continue
         cells, used, no_loading = set(), 0, 0
         for f in feats:

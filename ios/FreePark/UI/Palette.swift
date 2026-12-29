@@ -15,6 +15,9 @@ extension ParkingStatus {
 }
 
 extension UIColor {
+    /// Text on a status colour: those are deep in light mode and pale in dark.
+    static let onStatus = UIColor.themed(0xffffff, 0x000000)
+    static let signBlue = UIColor(hex: 0x1d4ed8)
     static let congestion = UIColor.themed(0xea580c, 0xfb923c)
     static let brandYellow = UIColor(hex: 0xffd100)
 

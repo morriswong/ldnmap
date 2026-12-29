@@ -21,6 +21,8 @@ struct ParkingMapView: UIViewRepresentable {
         mapView.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
         mapView.pointOfInterestFilter = .excludingAll
         mapView.showsCompass = true
+        // Keeps Apple's logo and Legal link, which must stay readable, above the dock.
+        mapView.layoutMargins = UIEdgeInsets(top: 0, left: 8, bottom: 128, right: 8)
         // Never triggers the permission prompt: CLLocationManager().authorizationStatus only
         // reads the current status, and the dot only turns on when it's already granted.
         let status = CLLocationManager().authorizationStatus
@@ -91,7 +93,7 @@ struct ParkingMapView: UIViewRepresentable {
 
     enum Style {
         static func zoneFillAlpha(atZoom zoom: Double) -> CGFloat {
-            CGFloat(MapGeometry.interpolate(zoom, [(9, 0.35), (12, 0.28), (15, 0.12), (17, 0.06)]))
+            CGFloat(MapGeometry.interpolate(zoom, [(9, 0.24), (12, 0.16), (15, 0.09), (17, 0.05)]))
         }
         static func zoneLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(9, 0.5), (12, 1), (16, 2.5)]))
@@ -99,8 +101,9 @@ struct ParkingMapView: UIViewRepresentable {
         static func streetLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (18, 9)]))
         }
-        static func bayLineWidth(atZoom zoom: Double) -> CGFloat {
-            CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (17, 5), (19, 7)]))
+        /// The bays you might use stand out; lines you can't park on sit back.
+        static func bayLineWidth(atZoom zoom: Double, _ status: ParkingStatus) -> CGFloat {
+            CGFloat(MapGeometry.interpolate(zoom, [(15, 3.5), (17, 6), (19, 8)])) * (status == .tfl ? 0.4 : status == .reserved ? 0.7 : 1)
         }
         static func cczLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(10, 1.5), (14, 2.5), (17, 4)]))
@@ -369,7 +372,7 @@ struct ParkingMapView: UIViewRepresentable {
                 if let o = streetOverlays[status] { order.append(o) }
             }
             if let o = redRouteOverlay { order.append(o) }
-            for status in ParkingStatus.allCases { if let o = bayOverlays[status] { order.append(o) } }
+            for status in [.tfl, .reserved, .unknown, .permit, .ctrl, .free] as [ParkingStatus] { if let o = bayOverlays[status] { order.append(o) } }
             if let o = cczOverlay { order.append(o) }
             if let o = selectionOverlay { order.append(o) }
             order += routeLines as [MKOverlay]
@@ -385,15 +388,15 @@ struct ParkingMapView: UIViewRepresentable {
                 guard let r = mapView.renderer(for: overlay) as? MKMultiPolygonRenderer else { continue }
                 r.fillColor = status.uiColor.withAlphaComponent(Style.zoneFillAlpha(atZoom: zoom))
                 // Among single bays, a bold zone edge would look like one of them.
-                r.strokeColor = status.uiColor.withAlphaComponent(bayOverlays.isEmpty ? 0.8 : 0.35)
+                r.strokeColor = status.uiColor.withAlphaComponent(bayOverlays.isEmpty ? 0.6 : 0.3)
                 r.lineWidth = bayOverlays.isEmpty ? Style.zoneLineWidth(atZoom: zoom) : 1
             }
             for (_, overlay) in streetOverlays {
                 guard let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer else { continue }
                 r.lineWidth = Style.streetLineWidth(atZoom: zoom)
             }
-            for (_, overlay) in bayOverlays {
-                (mapView.renderer(for: overlay) as? MKMultiPolylineRenderer)?.lineWidth = Style.bayLineWidth(atZoom: zoom)
+            for (status, overlay) in bayOverlays {
+                (mapView.renderer(for: overlay) as? MKMultiPolylineRenderer)?.lineWidth = Style.bayLineWidth(atZoom: zoom, status)
             }
             if let overlay = redRouteOverlay, let r = mapView.renderer(for: overlay) as? MKMultiPolylineRenderer {
                 r.lineWidth = Style.streetLineWidth(atZoom: zoom)
@@ -517,8 +520,8 @@ struct ParkingMapView: UIViewRepresentable {
                 return r
             case let o as BayStatusOverlay:
                 let r = MKMultiPolylineRenderer(multiPolyline: o)
-                r.strokeColor = o.status.uiColor
-                r.lineWidth = Style.bayLineWidth(atZoom: currentZoom)
+                r.strokeColor = o.status.uiColor.withAlphaComponent(o.status == .tfl ? 0.7 : 1)
+                r.lineWidth = Style.bayLineWidth(atZoom: currentZoom, o.status)
                 r.lineCap = .butt   // round ends would join neighbouring bays
                 r.lineJoin = .round
                 return r
@@ -595,8 +598,8 @@ final class ZoneLabelAnnotationView: MKAnnotationView {
         backgroundColor = .clear
         label.font = .systemFont(ofSize: 12, weight: .bold)
         label.textAlignment = .center
-        label.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.78)
-        label.layer.cornerRadius = 4
+        label.textColor = .onStatus
+        label.layer.cornerRadius = 5
         label.layer.masksToBounds = true
         addSubview(label)
         bounds = CGRect(x: 0, y: 0, width: 32, height: 18)
@@ -611,6 +614,6 @@ final class ZoneLabelAnnotationView: MKAnnotationView {
         // Wide enough for the whole name ("CA-F(N)"): a cut-off one could be any of several zones.
         bounds = CGRect(x: 0, y: 0, width: min(max(28, label.intrinsicContentSize.width + 10), 110), height: 18)
         label.frame = bounds
-        label.textColor = annotation.status.uiColor
+        label.backgroundColor = annotation.status.uiColor
     }
 }

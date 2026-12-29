@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Layers and Locate, bottom-trailing so they sit under a thumb and clear of Apple's Legal link,
-/// which MapKit draws bottom-leading inside the map itself.
+/// Layers and Locate, above the dock on the trailing side: under a thumb, and clear of Apple's Legal
+/// link, which MapKit draws on the leading side.
 struct MapFloatingButtons: View {
     let model: AppModel
     let location: LocationPermission
@@ -9,13 +9,13 @@ struct MapFloatingButtons: View {
     @State private var showsDeniedAlert = false
 
     var body: some View {
-        VStack(spacing: 12) {
-            fab(systemName: "square.3.layers.3d", label: "Map layers") { showsLayers = true }
-            fab(systemName: location.isLocating ? "location.fill" : "location",
-                label: "Use my location", action: tapLocate)
+        VStack(spacing: 0) {
+            button(systemName: "square.3.layers.3d", label: "Map layers") { showsLayers = true }
+            Divider().frame(width: 48)
+            button(systemName: location.isLocating ? "location.fill" : "location", label: "Use my location", action: tapLocate)
         }
-        .padding(.trailing, 16)
-        .padding(.bottom, 24)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         .alert("Location access needed", isPresented: $showsDeniedAlert) {
             Button("Settings") { openSettings() }
             Button("Cancel", role: .cancel) {}
@@ -37,14 +37,12 @@ struct MapFloatingButtons: View {
         UIApplication.shared.open(url)
     }
 
-    private func fab(systemName: String, label: String, action: @escaping () -> Void) -> some View {
+    private func button(systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 20, weight: .semibold))
-                .frame(width: 48, height: 48)
+            Image(systemName: systemName).font(.system(size: 19, weight: .semibold))
+                .frame(width: 48, height: 48).contentShape(Rectangle())
         }
-        .background(Circle().fill(Color(UIColor.brandYellow)))
-        .foregroundStyle(.black)
+        .foregroundStyle(.primary)
         .accessibilityLabel(label)
     }
 }

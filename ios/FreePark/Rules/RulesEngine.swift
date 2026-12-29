@@ -330,7 +330,7 @@ import JavaScriptCore
         if let max = bay.maxStayMin { rows.append(.init(label: "Max stay", value: BayText.duration(max))) }
         else if takesCars { rows.append(.init(label: "Max stay", value: "Not in the data")) }
         if let n = bay.noReturnMin { rows.append(.init(label: "No return within", value: BayText.duration(n))) }
-        if let price = bay.price { rows.append(.init(label: "Price", value: price)) }
+        if let price = bay.price { rows.append(.init(label: "Price", value: BayText.prices(price))) }
         if let code = bay.payCode { rows.append(.init(label: "Pay by phone", value: "Location \(code)")) }
         if let text = bay.text, text.caseInsensitiveCompare(bay.name) != .orderedSame {
             rows.append(.init(label: "Full wording", value: text))
@@ -344,7 +344,29 @@ import JavaScriptCore
         let place = [bay.zone.map { "Zone \($0)" }, borough?.name].compactMap { $0 }.joined(separator: " · ")
         return ParkingCard(title: bay.street ?? bay.name, subtitle: place, status: status, statusText: pill,
                            headline: headline.isEmpty ? nil : headline.prefix(1).uppercased() + headline.dropFirst(), rows: rows,
-                           sourceURL: BayStore.index?.sources[bay.source]?.url.flatMap(URL.init(string:)), checked: bay.asOf)
+                           sourceURL: BayStore.index?.sources[bay.source]?.url.flatMap(URL.init(string:)), checked: bay.asOf,
+                           sign: sign(for: bay), day: bay.ruleKey.map { daySpans($0, moment: moment, noParking: bay.isLine) } ?? [])
+    }
+
+    private func sign(for bay: BayFeature) -> ParkingSign? {
+        guard let hours = bay.hours, bay.kind != "other" else { return nil }
+        let symbols = ["disabled": "figure.roll", "loading": "shippingbox.fill", "motorcycle": "motorcycle.fill",
+                       "ev": "ev.charger.fill", "carclub": "car.2.fill", "taxi": "car.fill", "bus": "bus.fill"]
+        let who = ["paid": "Pay here", "shared": "Permit holders or pay here", "permit": "Permit holders only",
+                   "free": "Free parking", "limited": "Free, time limited", "single_yellow": "No parking"]
+        return ParkingSign(symbol: bay.isLine ? .noWaiting : symbols[bay.kind].map { .named($0) } ?? .parking,
+                           who: who[bay.kind] ?? (bay.isLine ? "No parking" : bay.name + " only"),
+                           hours: BayText.signHours(hours), maxStay: bay.maxStayMin.map(BayText.duration),
+                           noReturn: bay.noReturnMin.map(BayText.duration), payCode: bay.payCode)
+    }
+
+    private func daySpans(_ key: String, moment: ParkingMoment, noParking: Bool = false) -> [DaySpan] {
+        let spans = callJS("staySegments", [key, moment.day, 0, 1440, moment.isEventDay, bankHolidayArg(moment.bankHoliday)])?.toArray() ?? []
+        return spans.compactMap { any in
+            guard let d = any as? [String: Any], let from = (d["start"] as? NSNumber)?.intValue, let to = (d["end"] as? NSNumber)?.intValue,
+                  let status = (d["status"] as? String).flatMap(ParkingStatus.init(rawValue:)) else { return nil }
+            return DaySpan(from: from, to: to, status: noParking && status == .ctrl ? .tfl : status)
+        }
     }
 
     private func ruleCard(title: String, subtitle: String, ruleKey: String, zoneCode: String,
@@ -428,7 +450,8 @@ import JavaScriptCore
         else if let hoursUrl = borough?.hoursUrl { sourceURL = URL(string: hoursUrl) }
 
         return ParkingCard(title: title, subtitle: subtitle, status: status, statusText: Self.pills[status] ?? Self.pills[.unknown]!,
-            headline: headline.isEmpty ? nil : headline, rows: rows, sourceURL: sourceURL, checked: borough?.checked)
+            headline: headline.isEmpty ? nil : headline, rows: rows, sourceURL: sourceURL, checked: borough?.checked,
+            day: daySpans(ruleKey, moment: moment))
     }
 
     /// A borough with no (or only partial) zone boundaries: its council's zone list, as the site's

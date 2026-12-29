@@ -8,6 +8,7 @@ struct LayersSheetView: View {
     @State private var prefs = LayerPreferences()
     @State private var pick: DayTimePick
     @State private var showsAttribution = false
+    @Environment(\.dismiss) private var dismiss
 
     init(model: AppModel) {
         self.model = model
@@ -17,22 +18,25 @@ struct LayersSheetView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Map layers") {
-                    Toggle(isOn: parkingBinding) {
-                        Label("Parking zones", systemImage: "p.square.fill")
-                    }
-                    Toggle(isOn: congestionBinding) {
-                        Label("Congestion Charge zone", systemImage: "c.circle.fill")
-                    }
+                Section { dayTimeControls } header: { Text("Show parking for") } footer: {
+                    Text("Event days are match and concert days near some stadiums, which have their own hours.")
                 }
-                Section("Colour key") { legend }
-                Section("Day and time") { dayTimeControls }
+                Section("What the colours mean") { legend }
+                Section("On the map") {
+                    Toggle(isOn: parkingBinding) { Label("Parking", systemImage: "parkingsign") }
+                    Toggle(isOn: congestionBinding) { Label("Congestion Charge zone", systemImage: "c.circle") }
+                }
+                .tint(Color(UIColor.signBlue))
                 Section {
-                    Button("Data sources") { showsAttribution = true }
+                    Button("Where the data comes from") { showsAttribution = true }
                 }
             }
-            .navigationTitle("Map")
+            .navigationTitle("Map options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+        .presentationDetents([.medium, .large])
+        .presentationBackground(Color(.systemGroupedBackground))   // the map's labels would show through glass
         .sheet(isPresented: $showsAttribution) { AttributionView() }
     }
 
@@ -60,7 +64,7 @@ struct LayersSheetView: View {
             legendRow(.ctrl, "Pay to park")
             legendRow(.free, "Free")
             legendRow(.permit, "Permit holders only")
-            legendRow(.unknown, "Hours unknown")
+            legendRow(.unknown, "Hours unknown: check the sign")
             legendRow(.tfl, "No parking: red route or yellow line")
             legendRow(.reserved, "Special bays: Blue Badge, loading, car club")
         }
@@ -68,7 +72,7 @@ struct LayersSheetView: View {
 
     private func legendRow(_ status: ParkingStatus, _ text: String) -> some View {
         HStack(spacing: 8) {
-            Circle().fill(Color(status.uiColor)).frame(width: 12, height: 12)
+            Image(systemName: status.symbolName).foregroundStyle(Color(status.uiColor)).frame(width: 26)
             Text(text)
         }
         .accessibilityElement(children: .combine)
@@ -77,15 +81,15 @@ struct LayersSheetView: View {
     private var dayTimeControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(model.isNow ? "Showing now" : "Showing a chosen time")
-                    .foregroundStyle(.secondary)
+                Text(model.isNow ? "Now" : ClockText.moment(model.moment)).font(.headline)
                 Spacer()
-                Button("Now") {
-                    model.useNow()
-                    pick = DayTimePick(moment: model.moment)
+                if !model.isNow {
+                    Button("Back to now") {
+                        model.useNow()
+                        pick = DayTimePick(moment: model.moment)
+                    }
+                    .buttonStyle(.borderless)
                 }
-                .buttonStyle(.bordered)
-                .disabled(model.isNow)
             }
             Picker("Day", selection: Binding(get: { pick.day }, set: { pick.day = $0; apply() })) {
                 ForEach(DayTimePick.weekdays, id: \.day) { d in Text(d.label).tag(d.day) }
