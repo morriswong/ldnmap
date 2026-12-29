@@ -10,28 +10,27 @@ final class FakeFuelData: FuelDataProviding, @unchecked Sendable {
     private var priceCalls: [FuelKind] = []
 
     func queuePrices(_ kind: FuelKind, delayNanos: UInt64 = 0, _ result: Result<FuelPrices, Error>) {
-        lock.lock(); priceAnswers[kind, default: []].append((delayNanos, result)); lock.unlock()
+        lock.withLock { priceAnswers[kind, default: []].append((delayNanos, result)) }
     }
-    func setWeeks(_ result: Result<[FuelWeek], Error>) { lock.lock(); weeksAnswer = result; lock.unlock() }
-    func callCount(_ kind: FuelKind) -> Int { lock.lock(); defer { lock.unlock() }; return priceCalls.filter { $0 == kind }.count }
+    func setWeeks(_ result: Result<[FuelWeek], Error>) { lock.withLock { weeksAnswer = result } }
+    func callCount(_ kind: FuelKind) -> Int { lock.withLock { priceCalls.filter { $0 == kind }.count } }
 
+    // `withLock`, not manual lock()/unlock(): Swift 6 marks those unavailable from an async
+    // context. Its closure is synchronous, so the lock is still never held across an `await`.
     func prices(_ kind: FuelKind) async throws -> FuelPrices {
-        lock.lock()
-        priceCalls.append(kind)
-        guard var list = priceAnswers[kind], !list.isEmpty else {
-            lock.unlock()
-            throw FuelDataError.noStations
+        let next: (delayNanos: UInt64, result: Result<FuelPrices, Error>) = try lock.withLock {
+            priceCalls.append(kind)
+            guard var list = priceAnswers[kind], !list.isEmpty else { throw FuelDataError.noStations }
+            let next = list.removeFirst()
+            priceAnswers[kind] = list
+            return next
         }
-        let next = list.removeFirst()
-        priceAnswers[kind] = list
-        lock.unlock()
         if next.delayNanos > 0 { try await Task.sleep(nanoseconds: next.delayNanos) }
         return try next.result.get()
     }
 
     func weeks() async throws -> [FuelWeek] {
-        lock.lock(); let result = weeksAnswer; lock.unlock()
-        return try result.get()
+        try lock.withLock { weeksAnswer }.get()
     }
 }
 
