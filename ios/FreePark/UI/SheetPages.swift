@@ -38,9 +38,9 @@ import SwiftUI
     private func clearMap() { model.selection = nil; fuel.selectedID = nil; navigator.closePlace() }
 }
 
-/// The heights the sheet rests at.
+/// The heights the sheet rests at, as in Apple Maps: just the page's top row, half the screen, or all of it.
 enum SheetHeight {
-    static let peekPoints = 176.0, drivePoints = 108.0     // the map keeps its logo and legal link above these
+    static let peekPoints = min(150, UIFontMetrics.default.scaledValue(for: 82)), drivePoints = 108.0     // the map keeps its logo and legal link above these
     static let peek = PresentationDetent.height(peekPoints)
     static let half = PresentationDetent.fraction(0.5)
     static let drive = PresentationDetent.height(drivePoints)

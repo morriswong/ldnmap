@@ -7,7 +7,7 @@ struct RootView: View {
     let fuel: FuelModel
     let parked: ParkedModel
     @State private var pages: SheetPages
-    @State private var height = SheetHeight.peek
+    @State private var height = SheetHeight.half
     @State private var location = LocationPermission()
     @AppStorage("hasSeenIPhoneFeatures") private var hasSeenAbout = false
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
@@ -41,11 +41,10 @@ struct RootView: View {
                 UIApplication.shared.isIdleTimerDisabled = phase == .driving
                 if phase == .arrived { withAnimation(.snappy) { height = SheetHeight.half } }
             }
-            .onChange(of: pages.page) { old, new in
+            .onChange(of: pages.page) { _, new in
                 withAnimation(.snappy) {
                     if new == .drive { height = SheetHeight.drive }
-                    else if new == .home { height = SheetHeight.peek }
-                    else if height == SheetHeight.peek || old == .drive { height = SheetHeight.half }
+                    else if new == .home || height != .large { height = SheetHeight.half }
                 }
             }
     }

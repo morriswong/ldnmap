@@ -18,6 +18,7 @@ struct SheetScroll<Content: View, Header: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let header: Header
     @Environment(\.sheetIsFull) private var isFull
+    @State private var shown = 1.0
     @Namespace private var top
 
     var body: some View {
@@ -27,7 +28,10 @@ struct SheetScroll<Content: View, Header: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Space.edge).padding(.bottom, Space.section)
                     .id(top)
+                    .opacity(shown).accessibilityHidden(shown == 0)
             }
+            // At its lowest the sheet is only its header, so what's below fades out on the way down.
+            .onGeometryChange(for: Double.self) { min(1, max(0, ($0.size.height - SheetHeight.peekPoints) / 80)) } action: { shown = $0 }
             .safeAreaInset(edge: .top, spacing: 0) { header.background(isFull ? Color(.systemBackground) : .clear) }
             .onChange(of: isFull) { _, isFull in if !isFull { withAnimation(.snappy) { scroll.scrollTo(top, anchor: .top) } } }
         }

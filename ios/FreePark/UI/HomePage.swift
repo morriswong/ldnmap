@@ -10,6 +10,7 @@ struct HomePage: View {
     let parked: ParkedModel
     let pages: SheetPages
     @Binding var height: PresentationDetent
+    @State private var heightBeforeSearch = SheetHeight.half
     @State private var search = SearchModel(search: MapKitLocationSearch())
     @State private var showsMomentPicker = false
     @State private var prefs = LayerPreferences()
@@ -32,7 +33,7 @@ struct HomePage: View {
             searchField.padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
         }
         .scrollDismissesKeyboard(.immediately)
-        .onChange(of: isSearchFocused) { _, focused in if focused { height = .large } }
+        .onChange(of: isSearchFocused) { _, focused in if focused, height != .large { heightBeforeSearch = height; height = .large } }
         .onChange(of: height) { _, new in if new != .large { endSearch() } }
         #if DEBUG
         .task { if let text = PreviewFixtures.searchText { isSearchFocused = true; try? await Task.sleep(for: .seconds(1)); search.query = text } }
@@ -45,7 +46,7 @@ struct HomePage: View {
         HStack(spacing: Space.item) {
             field
             if isSearchFocused || !search.query.isEmpty {
-                Button("Cancel") { endSearch(); height = SheetHeight.peek }.frame(minHeight: 44)
+                Button("Cancel") { endSearch(); height = heightBeforeSearch }.frame(minHeight: 44)
             }
         }
     }
