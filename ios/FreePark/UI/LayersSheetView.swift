@@ -8,7 +8,9 @@ struct LayersSheetView: View {
     @State private var prefs = LayerPreferences()
     @State private var pick: DayTimePick
     @State private var showsAttribution = false
+    @State private var detent = PresentationDetent.medium
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Appearance.key) private var appearance = Appearance.automatic
 
     init(model: AppModel) {
         self.model = model
@@ -20,6 +22,14 @@ struct LayersSheetView: View {
             Form {
                 Section { dayTimeControls } header: { Text("Show parking for") } footer: {
                     Text("Event days are match and concert days near some stadiums, which have their own hours.")
+                }
+                Section {
+                    Picker("Light or dark", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                } header: { Text("Light or dark") } footer: {
+                    Text("Automatic follows your iPhone’s setting.")
                 }
                 Section("What the colours mean") { legend }
                 Section("On the map") {
@@ -35,9 +45,12 @@ struct LayersSheetView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $detent)
         .presentationBackground(Color(.systemGroupedBackground))   // the map's labels would show through glass
         .sheet(isPresented: $showsAttribution) { AttributionView() }
+        #if DEBUG
+        .onAppear { if ProcessInfo.processInfo.environment["UI_PREVIEW_TALL"] != nil { detent = .large } }
+        #endif
     }
 
     private var parkingBinding: Binding<Bool> {

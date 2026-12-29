@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var location = LocationPermission()
     @State private var showsLayers = false
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Appearance.key) private var appearance = Appearance.automatic
 
     var body: some View {
         ZStack {
@@ -36,6 +37,7 @@ struct RootView: View {
                 .padding(.bottom, 4)
             }
         }
+        .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
         .task {
             // The Layers sheet's switches survive a relaunch even if it's never opened again.
             let prefs = LayerPreferences()
@@ -65,6 +67,11 @@ struct RootView: View {
     /// shows a state that's otherwise only reachable by tapping the (stubbed) map or waiting on a
     /// slow network. Inert unless that env var is set.
     private func applyPreviewFixture() {
+        // UI_PREVIEW_LOOK=light,dark: start in the first, change to the second while running.
+        if let looks = ProcessInfo.processInfo.environment["UI_PREVIEW_LOOK"]?.split(separator: ",").compactMap({ Appearance(rawValue: String($0)) }), let first = looks.first {
+            appearance = first
+            if looks.count > 1 { Task { try? await Task.sleep(for: .seconds(8)); appearance = looks[1] } }
+        }
         switch ProcessInfo.processInfo.environment["UI_PREVIEW"] {
         case "street":
             model.selection = .street(

@@ -48,6 +48,10 @@ struct ParkingMapView: UIViewRepresentable {
             g.delegate = context.coordinator
             mapView.addGestureRecognizer(g)
         }
+        let coordinator = context.coordinator
+        mapView.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (map: MKMapView, _: UITraitCollection) in
+            coordinator?.repaint(map)
+        }
 
         return mapView
     }
@@ -384,11 +388,9 @@ struct ParkingMapView: UIViewRepresentable {
 
         private func updateLineWidths(_ mapView: MKMapView) {
             let zoom = currentZoom
-            for (status, overlay) in zoneOverlays {
+            for (_, overlay) in zoneOverlays {
                 guard let r = mapView.renderer(for: overlay) as? MKMultiPolygonRenderer else { continue }
-                r.fillColor = status.uiColor.withAlphaComponent(Style.zoneFillAlpha(atZoom: zoom))
-                // Among single bays, a bold zone edge would look like one of them.
-                r.strokeColor = status.uiColor.withAlphaComponent(bayOverlays.isEmpty ? 0.6 : 0.3)
+                paint(r, for: overlay, in: mapView)
                 r.lineWidth = bayOverlays.isEmpty ? Style.zoneLineWidth(atZoom: zoom) : 1
             }
             for (_, overlay) in streetOverlays {
@@ -494,25 +496,25 @@ struct ParkingMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            let r = makeRenderer(for: overlay)
+            paint(r, for: overlay, in: mapView)
+            return r
+        }
+
+        private func makeRenderer(for overlay: MKOverlay) -> MKOverlayRenderer {
             switch overlay {
             case let o as RouteLine: return o.renderer()
             case let o as ZoneStatusOverlay:
                 let r = MKMultiPolygonRenderer(multiPolygon: o)
-                r.fillColor = o.status.uiColor.withAlphaComponent(0.2)
-                r.strokeColor = o.status.uiColor.withAlphaComponent(0.8)
                 r.lineWidth = 1
                 return r
             case let o as BoroughOutlineOverlay:
                 let r = MKMultiPolygonRenderer(multiPolygon: o)
-                r.fillColor = ParkingStatus.unknown.uiColor.withAlphaComponent(0.06)
-                r.strokeColor = ParkingStatus.unknown.uiColor.withAlphaComponent(0.9)
                 r.lineWidth = 1.5
                 r.lineDashPattern = [3, 2]
                 return r
             case let o as CongestionZoneOverlay:
                 let r = MKMultiPolygonRenderer(multiPolygon: o)
-                r.fillColor = .clear
-                r.strokeColor = UIColor.congestion.withAlphaComponent(0.9)
                 r.lineWidth = 2
                 r.lineDashPattern = [8, 5]
                 r.lineCap = .butt   // round ends would fill the gaps
@@ -520,14 +522,12 @@ struct ParkingMapView: UIViewRepresentable {
                 return r
             case let o as BayStatusOverlay:
                 let r = MKMultiPolylineRenderer(multiPolyline: o)
-                r.strokeColor = o.status.uiColor.withAlphaComponent(o.status == .tfl ? 0.7 : 1)
                 r.lineWidth = Style.bayLineWidth(atZoom: currentZoom, o.status)
                 r.lineCap = .butt   // round ends would join neighbouring bays
                 r.lineJoin = .round
                 return r
             case let o as StreetStatusOverlay:
                 let r = MKMultiPolylineRenderer(multiPolyline: o)
-                r.strokeColor = (o.isRedRoute ? ParkingStatus.tfl.uiColor : o.status.uiColor).withAlphaComponent(0.85)
                 r.lineWidth = 3
                 r.lineCap = .round
                 r.lineJoin = .round
@@ -536,13 +536,10 @@ struct ParkingMapView: UIViewRepresentable {
                 switch o.shape {
                 case .zone(let p):
                     let r = MKMultiPolygonRenderer(multiPolygon: p)
-                    r.fillColor = .clear
-                    r.strokeColor = UIColor.label
                     r.lineWidth = 3
                     return r
                 case .street(let p):
                     let r = MKMultiPolylineRenderer(multiPolyline: p)
-                    r.strokeColor = UIColor.label
                     r.lineWidth = 3
                     r.lineCap = .round
                     r.lineJoin = .round
@@ -550,6 +547,36 @@ struct ParkingMapView: UIViewRepresentable {
                 }
             default:
                 return MKOverlayRenderer(overlay: overlay)
+            }
+        }
+
+        /// Colours are worked out from the map's own light or dark setting. Left dynamic, MapKit draws
+        /// them with the iPhone's setting, which is wrong when the app is set to the other one.
+        private func paint(_ renderer: MKOverlayRenderer, for overlay: MKOverlay, in mapView: MKMapView) {
+            guard let r = renderer as? MKOverlayPathRenderer else { return }
+            func set(fill: UIColor? = nil, _ fillAlpha: CGFloat = 1, stroke: UIColor, _ strokeAlpha: CGFloat = 1) {
+                r.fillColor = fill?.resolvedColor(with: mapView.traitCollection).withAlphaComponent(fillAlpha)
+                r.strokeColor = stroke.resolvedColor(with: mapView.traitCollection).withAlphaComponent(strokeAlpha)
+            }
+            switch overlay {
+            case let o as ZoneStatusOverlay:
+                // Among single bays, a bold zone edge would look like one of them.
+                set(fill: o.status.uiColor, Style.zoneFillAlpha(atZoom: currentZoom),
+                    stroke: o.status.uiColor, bayOverlays.isEmpty ? 0.6 : 0.3)
+            case is BoroughOutlineOverlay: set(fill: ParkingStatus.unknown.uiColor, 0.06, stroke: ParkingStatus.unknown.uiColor, 0.9)
+            case is CongestionZoneOverlay: set(stroke: .congestion, 0.9)
+            case let o as BayStatusOverlay: set(stroke: o.status.uiColor, o.status == .tfl ? 0.7 : 1)
+            case let o as StreetStatusOverlay: set(stroke: o.isRedRoute ? ParkingStatus.tfl.uiColor : o.status.uiColor, 0.85)
+            case is SelectionOverlay: set(stroke: .label)
+            default: break   // the route is the same yellow in both
+            }
+        }
+
+        func repaint(_ mapView: MKMapView) {
+            for overlay in mapView.overlays {
+                guard let r = mapView.renderer(for: overlay) else { continue }
+                paint(r, for: overlay, in: mapView)
+                r.setNeedsDisplay()
             }
         }
 
