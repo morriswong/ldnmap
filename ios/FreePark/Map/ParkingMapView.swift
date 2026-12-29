@@ -35,6 +35,7 @@ struct ParkingMapView: UIViewRepresentable {
         context.coordinator.currentZoom = MapGeometry.zoomLevel(span: region.span, viewWidthPoints: 390)
 
         mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)
+        mapView.register(FuelAnnotationView.self, forAnnotationViewWithReuseIdentifier: FuelAnnotationView.reuseID)
 
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         tap.delegate = context.coordinator
@@ -76,6 +77,7 @@ struct ParkingMapView: UIViewRepresentable {
 
         context.coordinator.fuelLayer.apply(stations: fuel.isOn && !navigator.isDriving ? fuel.stations : [], typical: fuel.prices?.typical,
                                             selectedID: fuel.selectedID, to: mapView)
+        context.coordinator.syncFuelTransition(isOn: fuel.isOn, mapView: mapView)
 
         context.coordinator.applyNavigation(to: mapView)
 
@@ -133,6 +135,7 @@ struct ParkingMapView: UIViewRepresentable {
         private var pin: DestinationPin?
         private var cameraFix: DriveFix?
         private var wasDriving = false
+        private var wasFuelOn = false
         var currentZoom: Double = 12
 
         private var zoneOverlays: [ParkingStatus: ZoneStatusOverlay] = [:]
@@ -152,6 +155,19 @@ struct ParkingMapView: UIViewRepresentable {
         private var labelAnnotations: [ZoneLabelAnnotation] = []
 
         init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil) { self.model = model; self.navigator = navigator; self.fuel = fuel }
+
+        // MARK: Fuel mode
+
+        /// Streets aren't loaded while fuel mode hides them (see `mapView(_:regionDidChangeAnimated:)`
+        /// below); switching back to parking needs a fresh fetch for wherever the map ended up, not
+        /// `model.reloadStreets()`'s stale `lastBox` from before fuel mode started.
+        func syncFuelTransition(isOn: Bool, mapView: MKMapView) {
+            if wasFuelOn, !isOn {
+                let box = GeoBox(mapView.region)
+                Task { await model.mapMoved(to: box) }
+            }
+            wasFuelOn = isOn
+        }
 
         // MARK: Directions
 
@@ -221,6 +237,7 @@ struct ParkingMapView: UIViewRepresentable {
             guard let navigator, !navigator.isDriving else { return }
             Task { await navigator.pick(c) }
             model.selection = nil
+            fuel?.selectedID = nil
         }
 
         @objc func handleDrag(_ gesture: UIGestureRecognizer) {
@@ -239,7 +256,8 @@ struct ParkingMapView: UIViewRepresentable {
             applySelection(selection, streets: model.streets.isEmpty ? streets : model.streets, to: mapView)
             reorderOverlays(mapView)
             updateLineWidths(mapView)
-            updateLabels(mapView, zones: zones, statuses: statuses)
+            // Fuel mode or Map options' parking toggle hides the colours; the letters follow.
+            updateLabels(mapView, zones: showsParking ? zones : [], statuses: statuses)
         }
 
         private func applyZones(_ zones: [ZoneFeature], statuses: [String: ParkingStatus],
@@ -463,6 +481,16 @@ struct ParkingMapView: UIViewRepresentable {
             // With routes up or a drive on, a stray tap mustn't throw them away.
             if let navigator, navigator.isDriving || navigator.phase == .routes { return }
             navigator?.closePlace()
+
+            if fuel?.isOn == true {
+                // Fuel mode has its own tap target (a tag or dot): never a parking street/zone/bay,
+                // never a zoom-into-zone. A tap that lands on nothing clears the selection.
+                let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
+                let tolerance = ParkingMapView.tapToleranceScreenPoints * mapPointsPerScreenPoint
+                fuel?.selectedID = fuelLayer.nearestStation(to: coordinate, toleranceMapPoints: tolerance)
+                return
+            }
+
             let zone = MapGeometry.zone(containing: coordinate, in: model.zones)
 
             // The same test the model uses to load streets, so whatever shows streets can be tapped.
@@ -495,10 +523,23 @@ struct ParkingMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
+            let fuelOn = fuel?.isOn == true
+            let showsParking = model.showsParking && !fuelOn
             updateLineWidths(mapView)
-            updateLabels(mapView, zones: model.zones, statuses: model.statuses)
+            updateLabels(mapView, zones: showsParking ? model.zones : [], statuses: model.statuses)
+            if fuelOn, let fuel {
+                // Re-thin for the new zoom/pan live, the way updateLabels re-thins zone letters —
+                // updateUIView only runs on a SwiftUI-observed change, not on every pan tick.
+                fuelLayer.apply(stations: navigator?.isDriving == true ? [] : fuel.stations,
+                                 typical: fuel.prices?.typical, selectedID: fuel.selectedID, to: mapView)
+            }
             let box = GeoBox(mapView.region)
-            Task { fuel?.mapMoved(to: box); await model.mapMoved(to: box) }
+            Task {
+                fuel?.mapMoved(to: box)
+                // Never load street tiles while fuel mode hides them; syncFuelTransition catches up
+                // on the live box once parking comes back.
+                if !fuelOn { await model.mapMoved(to: box) }
+            }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
@@ -595,9 +636,17 @@ struct ParkingMapView: UIViewRepresentable {
                 view.isEnabled = false
                 return view
             }
-            guard let label = annotation as? ZoneLabelAnnotation else { return nil }
-            let view = mapView.dequeueReusableAnnotationView(withIdentifier: ZoneLabelAnnotationView.reuseID, for: label)
-            (view as? ZoneLabelAnnotationView)?.configure(with: label)
+            if let label = annotation as? ZoneLabelAnnotation {
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: ZoneLabelAnnotationView.reuseID, for: label)
+                (view as? ZoneLabelAnnotationView)?.configure(with: label)
+                return view
+            }
+            guard let fuelAnnotation = annotation as? FuelAnnotation else { return nil }
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: FuelAnnotationView.reuseID, for: fuelAnnotation)
+            if let view = view as? FuelAnnotationView {
+                view.configure(with: fuelAnnotation)
+                view.onActivate = { [weak fuel] in fuel?.selectedID = fuelAnnotation.station.id }
+            }
             return view
         }
     }
