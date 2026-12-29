@@ -147,12 +147,20 @@ struct StatusCard: View {
 struct OtherMapApps: View {
     let coordinate: CLLocationCoordinate2D
     var body: some View {
-        let links = DriveLinks.rows(to: coordinate) { URL(string: $0).map(UIApplication.shared.canOpenURL) ?? false }
         Menu {
-            ForEach(links) { link in Button(link.label) { UIApplication.shared.open(link.url) } }
+            ForEach(DriveApp.installed, id: \.rawValue) { app in
+                Button(app.label) {
+                    UserDefaults.standard.set(app.rawValue, forKey: DriveApp.key)
+                    UIApplication.shared.open(app.url(to: coordinate))
+                }
+            }
         } label: { Label("Open in another app", systemImage: "arrow.up.forward.app") }
         .buttonStyle(.quiet)
     }
+}
+
+extension DriveApp {
+    @MainActor static var installed: [DriveApp] { installed { URL(string: $0).map(UIApplication.shared.canOpenURL) ?? false } }
 }
 
 struct SettingsButton: View {

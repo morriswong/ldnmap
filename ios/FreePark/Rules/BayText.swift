@@ -14,6 +14,19 @@ enum BayText {
         return out
     }
 
+    /// Camden's hourly prices, "EV: £4.05 / 1: £4.87 (AQ surcharge: Petrol: £1.21 / Diesel: £2.43)", from the cheapest car
+    /// to the dearest with its surcharge.
+    static func hourlyRate(_ text: String) -> HourlyRate? {
+        let bands = prices(text).split(separator: "\n").compactMap { line -> (Double, Double)? in
+            let parts = line.split(separator: "(", maxSplits: 1)
+            let amounts = parts.map { $0.matches(of: /£(\d+(?:\.\d+)?)/).compactMap { Double($0.1) } }
+            guard let base = amounts.first?.first else { return nil }
+            return (base, base + (amounts.dropFirst().first?.max() ?? 0))
+        }
+        guard let min = bands.map(\.0).min(), let max = bands.map(\.1).max() else { return nil }
+        return HourlyRate(min: min, max: max)
+    }
+
     /// Each set of days on its own line, as on a sign.
     static func signHours(_ text: String) -> String {
         hours(text.replacingOccurrences(of: #"^[Zz]one\s+[A-Z0-9]{1,4}\s+"#, with: "", options: .regularExpression))

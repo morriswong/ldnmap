@@ -5,35 +5,26 @@ final class DriveLinksTests: XCTestCase {
     private let point = CLLocationCoordinate2D(latitude: 51.507351, longitude: -0.127758)
 
     func testAppleMapsAlwaysShows() {
-        let rows = DriveLinks.rows(to: point) { _ in false }
-        XCTAssertEqual(rows.map(\.id), ["apple"])
-        XCTAssertEqual(rows[0].url.absoluteString,
+        XCTAssertEqual(DriveApp.installed { _ in false }, [.apple])
+        XCTAssertEqual(DriveApp.apple.url(to: point).absoluteString,
                         "https://maps.apple.com/?daddr=51.507351,-0.127758&dirflg=d")
     }
 
     func testGoogleAndWazeOnlyWhenInstalled() {
-        let rows = DriveLinks.rows(to: point) { scheme in
-            scheme == "comgooglemaps://" || scheme == "waze://"
-        }
-        XCTAssertEqual(rows.map(\.id), ["apple", "google", "waze"])
+        XCTAssertEqual(DriveApp.installed { ["comgooglemaps://", "waze://"].contains($0) }, [.apple, .google, .waze])
     }
 
     func testOnlyWazeInstalled() {
-        let rows = DriveLinks.rows(to: point) { $0 == "waze://" }
-        XCTAssertEqual(rows.map(\.id), ["apple", "waze"])
+        XCTAssertEqual(DriveApp.installed { $0 == "waze://" }, [.apple, .waze])
     }
 
     func testGoogleMapsURL() {
-        let rows = DriveLinks.rows(to: point) { $0 == "comgooglemaps://" }
-        let google = rows.first { $0.id == "google" }
-        XCTAssertEqual(google?.url.absoluteString,
+        XCTAssertEqual(DriveApp.google.url(to: point).absoluteString,
                         "https://www.google.com/maps/dir/?api=1&destination=51.507351,-0.127758&travelmode=driving")
     }
 
     func testWazeURL() {
-        let rows = DriveLinks.rows(to: point) { $0 == "waze://" }
-        let waze = rows.first { $0.id == "waze" }
-        XCTAssertEqual(waze?.url.absoluteString, "https://waze.com/ul?ll=51.507351,-0.127758&navigate=yes")
+        XCTAssertEqual(DriveApp.waze.url(to: point).absoluteString, "https://waze.com/ul?ll=51.507351,-0.127758&navigate=yes")
     }
 
     func testLabels() {

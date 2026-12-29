@@ -130,6 +130,11 @@ import JavaScriptCore
         rulesFile.rules[ruleKey]?.event != nil
     }
 
+    func rate(ruleKey: String) -> HourlyRate? {
+        guard let t = callJS("ruleTariff", [ruleKey])?.toDictionary(), let min = t["min"] as? Double else { return nil }
+        return HourlyRate(min: min, max: t["max"] as? Double)
+    }
+
     func congestion(at date: Date) -> CongestionStatus {
         guard let result = callJS("ccStatusAt", [date as NSDate]), let dict = result.toDictionary() else {
             return CongestionStatus(isCharging: false, text: "")

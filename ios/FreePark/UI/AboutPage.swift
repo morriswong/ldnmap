@@ -13,8 +13,8 @@ struct AboutPage: View {
                 row("bell.badge.fill", "Alerts that work offline",
                     "Set on your iPhone, 30 and 10 minutes before a time you need to move. They need no signal.")
                 row("mic.fill", "Ask Siri",
-                    "“I’ve parked with CanPark”, or “When do I move my car with CanPark”. The Action button can do it too: choose it in Settings, Action Button.")
-                row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark.")
+                    "“Find parking with CanPark”, “I’ve parked with CanPark”, or “When do I move my car with CanPark”. The Action button can do them too: choose one in Settings, Action Button.")
+                row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark: one shows your parked car, one finds parking in a tap.")
                 row("hand.raised.fill", "Private", "Your parking spot is saved only on this iPhone. No account, and no tracking in the background.")
             }
             Button("Got it", action: pages.close).buttonStyle(.main)

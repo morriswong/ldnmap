@@ -24,6 +24,8 @@ struct CanParkShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: ParkHereIntent(), phrases: ["I’ve parked with \(.applicationName)", "I parked with \(.applicationName)", "Save my parking in \(.applicationName)"],
                     shortTitle: "I’ve Parked", systemImageName: "parkingsign.circle.fill")
+        AppShortcut(intent: FindParkingIntent(), phrases: ["Find parking with \(.applicationName)", "Find parking near me with \(.applicationName)", "Where can I park with \(.applicationName)"],
+                    shortTitle: "Find Parking", systemImageName: "parkingsign")
         AppShortcut(intent: WhenToMoveIntent(), phrases: ["When do I move my car with \(.applicationName)", "When does my parking end in \(.applicationName)"],
                     shortTitle: "When to Move", systemImageName: "clock.fill")
     }

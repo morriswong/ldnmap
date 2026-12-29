@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var pages: SheetPages
     @State private var height = SheetHeight.half
     @State private var location = LocationPermission()
+    @State private var leftAt: Date?
     @AppStorage("hasSeenIPhoneFeatures") private var hasSeenAbout = false
     @AppStorage("isSatellite") private var isSatellite = false
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
@@ -29,14 +30,18 @@ struct RootView: View {
             .sheet(isPresented: .constant(true)) { sheet }
             .task { await start() }
             .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick(); parked.tick() }
-            .onReceive(NotificationCenter.default.publisher(for: .parkHere)) { _ in parkIfAsked() }
+            .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
-                if url == ParkedLink.park, parked.car == nil { ParkHereIntent.isWaiting = true; parkIfAsked() }
+                if url == ParkedLink.find { AskedFor.findParking.ask() }
+                else if url == ParkedLink.park, parked.car == nil { AskedFor.park.ask() }
                 else if url == ParkedLink.car || url == ParkedLink.park { show(.car); model.cameraTarget = parked.coordinate }
             }
             .onChange(of: scenePhase) { _, phase in
+                if phase == .background { leftAt = .now }
                 guard phase == .active else { return }
                 model.tick()
+                if let leftAt, -leftAt.timeIntervalSinceNow > 5 * 60 { startAgain() }
+                leftAt = nil
                 Task { await parked.refresh(); if fuel.isOn { await fuel.refresh() } }
             }
             .onChange(of: navigator.phase) { _, phase in
@@ -64,7 +69,7 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, pages: pages, height: $height, findParking: { nearby.startAfresh(); findParking() })
+        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, pages: pages, height: $height, findParking: findParkingAfresh)
         case .bay: BayPage(model: model, navigator: navigator, parked: parked, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, pages: pages)
         case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages, findParking: findParking)
@@ -87,7 +92,7 @@ struct RootView: View {
         #endif
         async let zones: () = model.start()
         await parked.refresh()
-        parkIfAsked()
+        doWhatWasAsked()
         startAtMyLocation()
         if !hasSeenAbout, pages.page == .home { hasSeenAbout = true; show(.about) }
         await zones
@@ -105,6 +110,19 @@ struct RootView: View {
         location.locate { if pages.page == .home || pages.page == .about { model.cameraTarget = $0 } }
     }
 
+    /// Back after a while, usually from driving with another map app: home, now and here, with Find parking in reach.
+    /// The car's page and the parking list stay, as they're about this moment already.
+    private func startAgain() {
+        guard !navigator.isDriving, ![.car, .nearby].contains(pages.page) else { return }
+        pages.goHome()
+        model.useNow()
+        if fuel.isOn { Task { await fuel.show(.parking) } }
+        withAnimation(.snappy) { height = SheetHeight.half }
+        startAtMyLocation()
+    }
+
+    private func findParkingAfresh() { nearby.startAfresh(); findParking() }
+
     /// The list is about now, so the map has to be too.
     private func findParking() {
         model.useNow()
@@ -112,12 +130,13 @@ struct RootView: View {
         show(.nearby)
     }
 
-    /// Siri, the Action button, a control or a widget said "I've parked".
-    private func parkIfAsked() {
-        guard ParkHereIntent.isWaiting else { return }
-        ParkHereIntent.isWaiting = false
-        show(.car)
-        Task { await parked.parkHere() }
+    /// Siri, the Action button, a control or a widget asked for something.
+    private func doWhatWasAsked() {
+        switch AskedFor.take() {
+        case .park: show(.car); Task { await parked.parkHere() }
+        case .findParking: findParkingAfresh()
+        case nil: break
+        }
     }
     /// From outside the app, so whatever was going on, a drive included, makes way.
     private func show(_ page: SheetPages.Page) {

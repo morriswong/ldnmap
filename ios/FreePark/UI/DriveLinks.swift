@@ -1,13 +1,6 @@
 import CoreLocation
 import Foundation
 
-/// One row of the "Drive here" list.
-struct DriveLink: Identifiable, Equatable {
-    let id: String       // the app's name, stable for a SwiftUI List row
-    let label: String
-    let url: URL
-}
-
 /// The three apps the website offers in navAppLinks (app.js). Apple Maps is always available;
 /// Google Maps and Waze only show up when they're installed.
 enum DriveApp: String, CaseIterable {
@@ -45,13 +38,10 @@ enum DriveApp: String, CaseIterable {
     }
 }
 
-enum DriveLinks {
+extension DriveApp {
+    /// Where the driver's last choice is kept, so the parking list opens the same one.
+    static let key = "directionsApp"
+
     /// Apple Maps always; Google Maps and Waze only when `canOpen` reports them installed.
-    /// `canOpen` is injected so this stays testable without `UIApplication`.
-    static func rows(to c: CLLocationCoordinate2D, canOpen: (String) -> Bool) -> [DriveLink] {
-        DriveApp.allCases.compactMap { app in
-            if let scheme = app.probeScheme, !canOpen(scheme) { return nil }
-            return DriveLink(id: app.rawValue, label: app.label, url: app.url(to: c))
-        }
-    }
+    static func installed(canOpen: (String) -> Bool) -> [DriveApp] { allCases.filter { $0.probeScheme.map(canOpen) ?? true } }
 }

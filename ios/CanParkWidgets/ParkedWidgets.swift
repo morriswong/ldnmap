@@ -107,6 +107,37 @@ struct ParkedWidgetView: View {
     }
 }
 
+/// One tap from the Home or Lock Screen to the list of places to park now.
+struct FindParkingWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "findParking", provider: ParkedProvider()) { _ in FindParkingWidgetView() }
+            .configurationDisplayName("Find parking near me")
+            .description("The closest streets you can park on right now.")
+            .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}
+
+struct FindParkingWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    var body: some View {
+        Group {
+            if family == .accessoryCircular {
+                ZStack { AccessoryWidgetBackground(); Image(systemName: "parkingsign").font(.title.bold()) }
+            } else {
+                VStack(alignment: .leading) {
+                    Image(systemName: "parkingsign").font(.largeTitle.bold())
+                    Spacer(minLength: 0)
+                    Text("Find parking near me").font(.headline)
+                }
+                .foregroundStyle(.black).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel("Find parking near me")
+        .widgetURL(ParkedLink.find)
+        .containerBackground(for: .widget) { yellow }
+    }
+}
+
 // MARK: - Lock Screen and Dynamic Island countdown
 
 struct ParkedCountdown: Widget {
@@ -184,5 +215,15 @@ struct CountdownView: View {
         }
         .displayName("I’ve Parked")
         .description("Saves where your car is.")
+    }
+}
+
+@available(iOS 18, *) struct FindParkingControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "findParking") {
+            ControlWidgetButton(action: FindParkingIntent()) { Label("Find Parking", systemImage: "parkingsign") }
+        }
+        .displayName("Find Parking")
+        .description("The closest streets you can park on right now.")
     }
 }

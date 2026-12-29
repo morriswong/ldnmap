@@ -35,6 +35,8 @@ import SwiftUI
         else { _ = opened.popLast() }
     }
 
+    func goHome() { clearMap(); opened = [] }
+
     private func clearMap() { model.selection = nil; fuel.selectedID = nil; navigator.closePlace() }
 }
 

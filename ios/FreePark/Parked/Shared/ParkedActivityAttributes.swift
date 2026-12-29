@@ -9,4 +9,5 @@ struct ParkedActivityAttributes: ActivityAttributes {
 enum ParkedLink {
     static let car = URL(string: "canpark://car")!
     static let park = URL(string: "canpark://park")!
+    static let find = URL(string: "canpark://find")!
 }
