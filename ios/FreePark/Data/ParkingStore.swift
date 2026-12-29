@@ -16,49 +16,61 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
     private let network: ParkingNetworking
     private let cache: ParkingDiskCache
     private let tileMemory: ParkingTileMemoryCache
+    private let bundleFeatures = BundleFeatureCache()
+    private let bundleData: @Sendable (_ name: String, _ ext: String) throws -> Data
     private let baseURL: URL
     private let tileConcurrency: Int
 
     /// Everything that can vary is injectable: the network, the cache folder, the clock the cache
-    /// judges freshness by, which site to hit, and how many tiles to fetch at once.
+    /// judges freshness by, which site to hit, how many tiles to fetch at once, and (for a test
+    /// counting how often it's asked) how the bundle's own GeoJSON is read.
     init(network: ParkingNetworking = URLSessionParkingNetworking(),
          cacheFolder: URL = ParkingStore.defaultCacheFolder,
          now: @escaping @Sendable () -> Date = { Date() },
          baseURL: URL = ParkingStore.liveBaseURL,
          tileConcurrency: Int = 6,
-         tileMemoryLimit: Int = 48) {
+         tileMemoryLimit: Int = 48,
+         bundleData: @escaping @Sendable (_ name: String, _ ext: String) throws -> Data = ParkingStore.readBundleData) {
         self.network = network
         self.cache = ParkingDiskCache(folder: cacheFolder, now: now)
         self.tileMemory = ParkingTileMemoryCache(limit: tileMemoryLimit)
+        self.bundleData = bundleData
         self.baseURL = baseURL
         self.tileConcurrency = tileConcurrency
     }
 
-    // MARK: - Bundle (no network, no cache)
+    // MARK: - Bundle (no network; parsed once per store and kept — AppModel loads zones on launch
+    // and ParkedModel loads them again for "I parked here", and both load no further than this).
 
     func loadZones() async throws -> [ZoneFeature] {
-        try await Task.detached(priority: .userInitiated) {
-            let data = try Self.bundleData("zones", "geojson")
-            return try parseZones(data)
-        }.value
+        let bundleData = self.bundleData
+        return try await bundleFeatures.zones {
+            try await Task.detached(priority: .userInitiated) {
+                let data = try bundleData("zones", "geojson")
+                return try parseZones(data)
+            }.value
+        }
     }
 
     func loadCongestionZone() async throws -> [[[CLLocationCoordinate2D]]] {
-        try await Task.detached(priority: .userInitiated) {
-            let data = try Self.bundleData("ccz", "geojson")
-            guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let features = obj["features"] as? [[String: Any]],
-                  let first = features.first,
-                  let geom = first["geometry"] as? [String: Any],
-                  let type = geom["type"] as? String,
-                  let coordinates = geom["coordinates"] else {
-                throw ParkingDataError.decode
-            }
-            return try polygonsFrom(type: type, coordinates: coordinates)
-        }.value
+        let bundleData = self.bundleData
+        return try await bundleFeatures.congestionZone {
+            try await Task.detached(priority: .userInitiated) {
+                let data = try bundleData("ccz", "geojson")
+                guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let features = obj["features"] as? [[String: Any]],
+                      let first = features.first,
+                      let geom = first["geometry"] as? [String: Any],
+                      let type = geom["type"] as? String,
+                      let coordinates = geom["coordinates"] else {
+                    throw ParkingDataError.decode
+                }
+                return try polygonsFrom(type: type, coordinates: coordinates)
+            }.value
+        }
     }
 
-    private static func bundleData(_ name: String, _ ext: String) throws -> Data {
+    private static let readBundleData: @Sendable (_ name: String, _ ext: String) throws -> Data = { name, ext in
         guard let url = Bundle.freePark.url(forResource: name, withExtension: ext) else {
             throw ParkingDataError.missingResource("\(name).\(ext)")
         }
@@ -160,5 +172,28 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         guard let ct = r.contentType?.lowercased(), ct.contains("json") else {
             throw ParkingDataError.wrongContentType(r.contentType)
         }
+    }
+}
+
+/// Keeps the one parse of zones.geojson and ccz.geojson a `ParkingStore` ever needs to do: both are
+/// fixed for the life of the process, bundled with the app, and more than one caller can ask for
+/// them in a session (the map on launch, a parked car's rules worked out before the map is even
+/// shown). A concurrent second caller shares the first's in-flight parse rather than starting its own.
+private actor BundleFeatureCache {
+    private var zonesTask: Task<[ZoneFeature], Error>?
+    private var congestionZoneTask: Task<[[[CLLocationCoordinate2D]]], Error>?
+
+    func zones(_ load: @escaping @Sendable () async throws -> [ZoneFeature]) async throws -> [ZoneFeature] {
+        if let zonesTask { return try await zonesTask.value }
+        let task = Task { try await load() }
+        zonesTask = task
+        do { return try await task.value } catch { zonesTask = nil; throw error }
+    }
+
+    func congestionZone(_ load: @escaping @Sendable () async throws -> [[[CLLocationCoordinate2D]]]) async throws -> [[[CLLocationCoordinate2D]]] {
+        if let congestionZoneTask { return try await congestionZoneTask.value }
+        let task = Task { try await load() }
+        congestionZoneTask = task
+        do { return try await task.value } catch { congestionZoneTask = nil; throw error }
     }
 }
