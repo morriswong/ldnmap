@@ -12,10 +12,12 @@ struct AboutPage: View {
                     "A countdown to the time you need to move, when there is one, in the Dynamic Island too if your iPhone has one. While you’re just paying, it shows where your car is instead.")
                 row("bell.badge.fill", "Alerts that work offline",
                     "Set on your iPhone, 30 and 10 minutes before a time you need to move. They need no signal.")
+                row("exclamationmark.shield.fill", "Reminders before a fine",
+                    "Add your number plate under My car for MOT and tax reminders, and tap when you drive through a charge so you don’t forget to pay.")
                 row("mic.fill", "Ask Siri",
                     "“Find parking with CanPark”, “I’ve parked with CanPark”, or “When do I move my car with CanPark”. The Action button can do them too: choose one in Settings, Action Button.")
                 row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark: one shows your parked car, one finds parking in a tap.")
-                row("hand.raised.fill", "Private", "Your parking spot is saved only on this iPhone. No account, and no tracking in the background.")
+                row("hand.raised.fill", "Private", "Your parking spot and your car are saved only on this iPhone. Your number plate is sent only to look it up with DVLA. No account, and no tracking in the background.")
             }
             Button("Got it", action: pages.close).buttonStyle(.main)
         }

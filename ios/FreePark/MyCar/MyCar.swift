@@ -1,0 +1,170 @@
+import Foundation
+
+/// The dates a driver gets fined for missing. DVLA knows the first two; the others are the driver's own.
+enum CarDate: String, CaseIterable, Identifiable {
+    case mot, tax, insurance, permit
+    var id: String { rawValue }
+    var name: String {
+        switch self { case .mot: "MOT"; case .tax: "Car tax"; case .insurance: "Insurance"; case .permit: "Parking permit" }
+    }
+    var isFromDVLA: Bool { self == .mot || self == .tax }
+    /// Where to sort it out, on GOV.UK.
+    var link: (name: String, url: URL)? {
+        switch self {
+        case .mot: ("MOT rules and history", URL(string: "https://www.gov.uk/getting-an-mot")!)
+        case .tax: ("Tax your car", URL(string: "https://www.gov.uk/vehicle-tax")!)
+        case .insurance, .permit: nil
+        }
+    }
+}
+
+/// A road charge driven through, or a ticket: something to pay by a certain day.
+struct Bill: Codable, Equatable, Identifiable {
+    /// The rules are from the official pages, checked on 29 Dec 2026. Where they could be read two ways, the earlier day is used.
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case congestion, ulez, tunnels, dartford, heathrow, gatwick, ticket
+        static let charges = allCases.filter { $0 != .ticket }
+        var id: String { rawValue }
+        var name: String {
+            switch self {
+            case .congestion: "Congestion Charge"
+            case .ulez: "ULEZ"
+            case .tunnels: "Blackwall or Silvertown Tunnel"
+            case .dartford: "Dartford Crossing"
+            case .heathrow: "Heathrow drop-off"
+            case .gatwick: "Gatwick drop-off"
+            case .ticket: "Parking or traffic ticket"
+            }
+        }
+        var url: URL {
+            switch self {
+            case .congestion, .ulez, .tunnels: URL(string: "https://tfl.gov.uk/modes/driving/pay-to-drive-in-london")!
+            case .dartford: URL(string: "https://www.gov.uk/pay-dartford-crossing-charge")!
+            case .heathrow: URL(string: "https://www.heathrow.com/dropoff")!
+            case .gatwick: URL(string: "https://www.gatwickairport.com/drop-off.html")!
+            case .ticket: URL(string: "https://www.gov.uk/pay-parking-fine")!
+            }
+        }
+        /// Pounds, where the official page says.
+        var penalty: Int? {
+            switch self {
+            case .congestion, .ulez, .tunnels: 180
+            case .dartford: 70
+            case .heathrow: 80
+            case .gatwick, .ticket: nil
+            }
+        }
+    }
+
+    var id = UUID()
+    let kind: Kind
+    /// The day it was driven, or the day the ticket was given or arrived.
+    var day: Date
+
+    /// The last days to pay. A ticket's 14 and 28 days count the day itself.
+    var lastDays: [Date] {
+        let days = switch kind {
+        case .congestion, .ulez, .tunnels: [3]
+        case .dartford, .heathrow, .gatwick: [1]
+        case .ticket: [13, 27]
+        }
+        return days.map { ParkedText.london.date(byAdding: .day, value: $0, to: ParkedText.london.startOfDay(for: day))! }
+    }
+    /// What to act on next; nil once every deadline has gone.
+    func nextDay(now: Date) -> Date? { lastDays.first { CarText.days(to: $0, from: now) >= 0 } }
+
+    func line(now: Date) -> String {
+        guard let next = nextDay(now: now) else {
+            return kind == .ticket ? "Past 28 days, so it may go up by half" : "The time to pay has passed. Look out for a letter"
+        }
+        let when = CarText.day(next, from: now)
+        guard kind == .ticket else { return "Pay by midnight \(when)" }
+        return next == lastDays[0] ? "Half price until \(when)" : "Full price until \(when)"
+    }
+}
+
+/// Everything kept about the driver's car, only on this phone.
+struct MyCar: Codable, Equatable {
+    var record: PlateRecord?
+    var checked: Date?
+    var ownDates: [String: Date] = [:]
+    var bills: [Bill] = []
+
+    /// DVLA's date when it has one, otherwise the driver's own.
+    func date(_ which: CarDate) -> Date? {
+        switch which {
+        case .mot: record?.motExpiry.flatMap(CarText.date) ?? ownDates[which.rawValue]
+        case .tax: record?.taxDue.flatMap(CarText.date) ?? ownDates[which.rawValue]
+        case .insurance, .permit: ownDates[which.rawValue]
+        }
+    }
+    func isEditable(_ which: CarDate) -> Bool { record == nil || !which.isFromDVLA }
+
+    func line(_ which: CarDate, now: Date) -> String {
+        if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status == "SORN" ? "Off the road (SORN)" : "Not taxed" }
+        if which == .mot, record?.motStatus == "Not valid" { return "No valid MOT" }
+        guard let date = date(which) else { return isEditable(which) ? "Add the date to be reminded" : "DVLA has no date for this" }
+        let left = CarText.days(to: date, from: now), when = CarText.day(date, from: now)
+        if which == .tax { return left < 0 ? "Was due \(when)" : "Due \(when)" }
+        return left < 0 ? "Ran out \(when)" : "Runs out \(when)"
+    }
+    func isUrgent(_ which: CarDate, now: Date) -> Bool {
+        if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status != "SORN" }
+        if which == .mot, record?.motStatus == "Not valid" { return true }
+        return date(which).map { CarText.days(to: $0, from: now) <= 30 } ?? false
+    }
+    func needsAttention(now: Date) -> Bool { !bills.isEmpty || CarDate.allCases.contains { isUrgent($0, now: now) } }
+
+    /// 30 days, 7 days and a day before each date; the evening before and the last evening for a charge;
+    /// three days before and the last morning for a ticket.
+    func alerts(now: Date) -> [ParkedAlert] {
+        var all: [(Date, String, String)] = []
+        func add(_ day: Date, _ before: Int, _ hour: Int, _ title: (Date) -> String, _ body: String) {
+            let cal = ParkedText.london
+            let at = cal.date(bySettingHour: hour, minute: 0, second: 0, of: cal.date(byAdding: .day, value: -before, to: day)!)!
+            if at > now { all.append((at, title(at), body)) }
+        }
+        for which in CarDate.allCases {
+            guard let day = date(which) else { continue }
+            for before in [30, 7, 1] { add(day, before, 9, { "\(which.name): \(line(which, now: $0).lowercasedFirst)" }, "Sort it out before then to avoid a fine.") }
+        }
+        for bill in bills {
+            for day in bill.lastDays {
+                for before in bill.kind == .ticket ? [3, 0] : [1, 0] {
+                    add(day, before, bill.kind == .ticket ? 9 : 18, { "\(bill.kind.name): \(bill.line(now: $0).lowercasedFirst)" },
+                        "Already done? Tap “\(bill.kind == .ticket ? "It’s dealt with" : "I’ve paid")” in CanPark.")
+                }
+            }
+        }
+        // iOS keeps 64 at most, and parking needs up to 40 of them.
+        return all.sorted { $0.0 < $1.0 }.prefix(24).enumerated().map { ParkedAlert(id: "mycar-\($0)", date: $1.0, title: $1.1, body: $1.2) }
+    }
+}
+
+enum CarText {
+    private static func formatter(_ format: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.calendar = ParkedText.london; f.timeZone = ParkedText.london.timeZone; f.locale = Locale(identifier: "en_GB"); f.dateFormat = format
+        return f
+    }
+    private static let dvla = formatter("yyyy-MM-dd"), near = formatter("EEE d MMM"), far = formatter("d MMM yyyy")
+
+    static func date(_ text: String) -> Date? { dvla.date(from: text) }
+    static func days(to date: Date, from now: Date) -> Int {
+        let cal = ParkedText.london
+        return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day!
+    }
+    /// "today", "tomorrow", "Thu 31 Dec", "14 Feb 2027".
+    static func day(_ date: Date, from now: Date) -> String {
+        switch days(to: date, from: now) {
+        case 0: "today"
+        case 1: "tomorrow"
+        case 2...30: near.string(from: date)
+        default: far.string(from: date)
+        }
+    }
+}
+
+private extension String {
+    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
+}

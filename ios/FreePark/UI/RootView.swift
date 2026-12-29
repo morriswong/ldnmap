@@ -7,6 +7,7 @@ struct RootView: View {
     let fuel: FuelModel
     let parked: ParkedModel
     let nearby: NearbyModel
+    let mine: MyCarModel
     @State private var pages: SheetPages
     @State private var height = SheetHeight.half
     @State private var location = LocationPermission()
@@ -16,8 +17,8 @@ struct RootView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.scenePhase) private var scenePhase
 
-    init(model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, nearby: NearbyModel) {
-        self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked; self.nearby = nearby
+    init(model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, nearby: NearbyModel, mine: MyCarModel) {
+        self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked; self.nearby = nearby; self.mine = mine
         _pages = State(initialValue: SheetPages(model: model, navigator: navigator, fuel: fuel))
     }
 
@@ -29,7 +30,7 @@ struct RootView: View {
             .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
             .sheet(isPresented: .constant(true)) { sheet }
             .task { await start() }
-            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick(); parked.tick() }
+            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick(); parked.tick(); mine.tick() }
             .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
                 if url == ParkedLink.find { AskedFor.findParking.ask() }
@@ -42,6 +43,7 @@ struct RootView: View {
                 model.tick()
                 if let leftAt, -leftAt.timeIntervalSinceNow > 5 * 60 { startAgain() }
                 leftAt = nil
+                Task { await mine.refresh() }
                 Task { await parked.refresh(); if fuel.isOn { await fuel.refresh() } }
             }
             .onChange(of: navigator.phase) { _, phase in
@@ -69,7 +71,7 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, pages: pages, height: $height, findParking: findParkingAfresh)
+        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, pages: pages, height: $height, findParking: findParkingAfresh)
         case .bay: BayPage(model: model, navigator: navigator, parked: parked, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, pages: pages)
         case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages, findParking: findParking)
@@ -92,6 +94,7 @@ struct RootView: View {
         #endif
         async let zones: () = model.start()
         await parked.refresh()
+        Task { await mine.refresh() }
         doWhatWasAsked()
         #if DEBUG
         if !PreviewFixtures.hasPlace { startAtMyLocation() }
@@ -101,7 +104,7 @@ struct RootView: View {
         if !hasSeenAbout, pages.page == .home { hasSeenAbout = true; show(.about) }
         await zones
         #if DEBUG
-        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked)
+        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine)
         if let h = PreviewFixtures.height { try? await Task.sleep(for: .seconds(1)); height = h }
         #endif
     }
@@ -117,7 +120,7 @@ struct RootView: View {
         guard !navigator.isDriving, ![.car, .nearby].contains(pages.page) else { return }
         pages.goHome()
         model.useNow()
-        if fuel.isOn { Task { await fuel.show(.parking) } }
+        if fuel.mode != .parking { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }
         startAtMyLocation()
     }
@@ -127,7 +130,7 @@ struct RootView: View {
     /// The list is about now, so the map has to be too.
     private func findParking() {
         model.useNow()
-        if fuel.isOn { Task { await fuel.show(.parking) } }
+        if fuel.mode != .parking { Task { await fuel.show(.parking) } }
         show(.nearby)
     }
 

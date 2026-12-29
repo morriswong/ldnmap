@@ -30,6 +30,9 @@ enum ParkedAlertPlan {
 
 @MainActor final class ParkedNotifications: ParkedAlerting {
     private let centre = UNUserNotificationCenter.current()
+    private let prefix: String      // each kind of alert replaces only its own
+
+    init(prefix: String = "parked") { self.prefix = prefix }
 
     func allow() async -> Bool {
         #if DEBUG
@@ -41,7 +44,7 @@ enum ParkedAlertPlan {
     func isDenied() async -> Bool { await centre.notificationSettings().authorizationStatus == .denied }
 
     func set(_ alerts: [ParkedAlert]) async {
-        centre.removePendingNotificationRequests(withIdentifiers: (0..<64).map { "parked-\($0)" })
+        centre.removePendingNotificationRequests(withIdentifiers: (0..<64).map { "\(prefix)-\($0)" })
         for a in alerts {
             let content = UNMutableNotificationContent()
             content.title = a.title; content.body = a.body; content.sound = .default

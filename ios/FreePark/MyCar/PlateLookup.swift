@@ -1,0 +1,50 @@
+import Foundation
+
+/// What DVLA says about a car today.
+struct PlateRecord: Codable, Equatable, Sendable {
+    let registration: String
+    let make, colour: String?
+    let year: Int?
+    let taxStatus, taxDue, motStatus, motExpiry: String?     // dates as "2027-02-14"
+}
+
+struct PlateLookupError: Error, Equatable {
+    let message: String
+    static let off = PlateLookupError(message: "Number plate lookup isn’t switched on yet. You can add your dates below for now.")
+    static let offline = PlateLookupError(message: "Couldn’t look up your car. Check your connection.")
+}
+
+protocol PlateLooking: Sendable {
+    func find(_ plate: String) async throws -> PlateRecord
+}
+
+/// Asks our own server, which holds DVLA's key. The plate goes in the body, never the address.
+struct PlateLookup: PlateLooking {
+    static let url = URL(string: "https://freeparkldn.pages.dev/api/vehicle")!
+    var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession(configuration: .ephemeral).data(for: $0) }
+
+    func find(_ plate: String) async throws -> PlateRecord {
+        var request = URLRequest(url: Self.url, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["registration": plate])
+        guard let (data, response) = try? await send(request) else { throw PlateLookupError.offline }
+        if (response as? HTTPURLResponse)?.statusCode == 200, let found = try? JSONDecoder().decode(PlateRecord.self, from: data) { return found }
+        struct Problem: Decodable { let error: String; let off: Bool? }
+        // A page instead of an answer means the server doesn't have the lookup yet.
+        guard let problem = try? JSONDecoder().decode(Problem.self, from: data), problem.off != true else { throw PlateLookupError.off }
+        throw PlateLookupError(message: problem.error)
+    }
+}
+
+enum Plate {
+    /// "ab12 cde" → "AB12CDE", or nil when it can't be a UK plate.
+    static func tidy(_ text: String) -> String? {
+        let p = text.uppercased().filter { !$0.isWhitespace && $0 != "-" }
+        return p.wholeMatch(of: /(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{2,7}/) == nil ? nil : p
+    }
+    /// As it's written on the car: "AB12 CDE".
+    static func spaced(_ plate: String) -> String {
+        plate.wholeMatch(of: /[A-Z]{2}[0-9]{2}[A-Z]{3}/) == nil ? plate : "\(plate.prefix(4)) \(plate.suffix(3))"
+    }
+}

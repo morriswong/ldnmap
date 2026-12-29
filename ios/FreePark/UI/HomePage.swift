@@ -8,6 +8,7 @@ struct HomePage: View {
     let navigator: Navigator
     let fuel: FuelModel
     let parked: ParkedModel
+    let mine: MyCarModel
     let pages: SheetPages
     @Binding var height: PresentationDetent
     let findParking: () -> Void
@@ -23,10 +24,19 @@ struct HomePage: View {
             if isSearchFocused || !search.query.isEmpty {
                 results
             } else {
-                ModeSwitch(model: model, fuel: fuel)
-                if !fuel.isOn { FindParkingButton(action: findParking).buttonStyle(.main) }
-                CarRow(parked: parked, pages: pages)
-                if fuel.isOn { FuelHome(fuel: fuel, pages: pages) } else { parkingMoment }
+                ModeSwitch(model: model, fuel: fuel, mine: mine)
+                switch fuel.mode {
+                case .parking:
+                    FindParkingButton(action: findParking).buttonStyle(.main)
+                    CarRow(parked: parked, pages: pages)
+                    parkingMoment
+                case .fuel:
+                    CarRow(parked: parked, pages: pages)
+                    FuelHome(fuel: fuel, pages: pages)
+                case .car:
+                    CarHome(mine: mine, height: $height)
+                    CarRow(parked: parked, pages: pages)
+                }
                 mapSettings
                 appearancePicker
                 aboutRows

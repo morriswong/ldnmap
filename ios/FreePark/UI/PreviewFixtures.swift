@@ -3,7 +3,7 @@ import CoreLocation
 import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
-/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, car, timer, unpark, fuel, station, trends,
+/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
 /// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
@@ -15,7 +15,17 @@ enum PreviewFixtures {
     static var searchText: String? { env["UI_PREVIEW"] == "search" ? env["UI_PREVIEW_TEXT"] ?? "" : nil }
     static var look: Appearance? { env["UI_PREVIEW_LOOK"].flatMap(Appearance.init(rawValue:)) }
 
-    @MainActor static func apply(pages: SheetPages, model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel) async {
+    /// A made-up car, looked up nowhere and saved nowhere.
+    @MainActor static func myCar() -> MyCarModel {
+        struct Sample: PlateLooking {
+            func find(_ plate: String) async throws -> PlateRecord {
+                PlateRecord(registration: plate, make: "VOLKSWAGEN", colour: "BLUE", year: 2019, taxStatus: "Taxed", taxDue: "2027-08-01", motStatus: "Valid", motExpiry: "2027-01-14")
+            }
+        }
+        return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), alerts: ParkedNotifications(prefix: "preview"))
+    }
+
+    @MainActor static func apply(pages: SheetPages, model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, mine: MyCarModel) async {
         guard let state = env["UI_PREVIEW"], state != "home" else { return }
         let at = (env["UI_PREVIEW_AT"] ?? "51.5556,-0.1746").split(separator: ",").compactMap { Double($0) }
         let c = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
@@ -33,6 +43,9 @@ enum PreviewFixtures {
             guard state != "place" else { return }
             await navigator.findRoutes()
             if state == "drive" { navigator.start() }
+        case "addcar": await fuel.show(.car)
+        case "mycar":
+            await fuel.show(.car); await mine.find("AB12 CDE"); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))

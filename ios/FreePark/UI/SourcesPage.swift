@@ -25,6 +25,10 @@ struct SourcesPage: View {
                 Text("Powered by TfL Open Data")
                 Text("Contains Ordnance Survey data © Crown copyright and database rights. Open Government Licence v2.0.")
             }
+            RowGroup(title: "Your car") {
+                Text("MOT and tax: DVLA. Contains public sector information licensed under the Open Government Licence v3.0.")
+                Text("Payment deadlines and penalties: TfL, GOV.UK, London Tribunals and Heathrow, checked on 29 December 2026.")
+            }
             RowGroup(title: "Bank holidays") {
                 Text("GOV.UK bank holidays, Open Government Licence.")
             }
