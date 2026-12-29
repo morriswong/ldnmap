@@ -1,6 +1,5 @@
 import MapKit
 import XCTest
-@testable import FreePark
 
 @MainActor final class AppearanceTests: XCTestCase {
     func testEachChoiceSetsTheWindow() {
