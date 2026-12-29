@@ -24,11 +24,7 @@ struct CongestionSignView: View {
                     Text(status.text)
                         .font(.footnote.weight(.medium))
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                // A fixed corner radius, not Capsule: at the largest Dynamic Type sizes the text
-                // wraps to two lines and a capsule's corner (half the height) would clip the sign.
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .mapChrome()
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Congestion Charge: \(status.text)")
             }

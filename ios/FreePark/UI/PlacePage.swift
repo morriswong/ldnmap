@@ -1,6 +1,8 @@
+import CoreLocation
 import SwiftUI
 
-/// A long-pressed place: what parking there is like, then the ways to drive to it.
+/// A long-pressed place or search result: what parking there is like, then the ways to drive to it,
+/// the route choice, its steps and Start, all in the one sheet.
 struct PlacePage: View {
     let model: AppModel
     let navigator: Navigator
@@ -8,31 +10,25 @@ struct PlacePage: View {
     @State private var showsSteps = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let place = navigator.place {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(place.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        if let s = place.subtitle { Text(s).font(.subheadline).foregroundStyle(.secondary) }
-                    }
-                    if let card = model.card(near: place.coordinate) {
-                        AnswerView(card: card)
-                        Text("Parking on \(card.title)").font(.footnote).foregroundStyle(.secondary).padding(.top, -8)
-                    } else { ParkingLine(card: nil) }
-                }
+        if let place = navigator.place {
+            SheetPage(title: place.title, subtitle: place.subtitle, close: pages.close) {
+                parking(near: place.coordinate)
                 if navigator.phase == .routes { routes } else { directionsButton }
-                if let error = navigator.error {
-                    Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout)
-                    if navigator.isDenied {
-                        Button("Open Settings") {
-                            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                        }
-                    }
-                }
-                if let place = navigator.place { StreetPhotoView(coordinate: place.coordinate) }
+                if let error = navigator.error { errorNote(error) }
+                StreetPhotoView(coordinate: place.coordinate)
+                OtherMapApps(coordinate: place.coordinate)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 20)
+        }
+    }
+
+    @ViewBuilder private func parking(near c: CLLocationCoordinate2D) -> some View {
+        if let card = model.card(near: c) {
+            VStack(alignment: .leading, spacing: 4) {
+                StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
+                Text("Parking on \(card.title)").font(.footnote).foregroundStyle(.secondary)
+            }
+        } else {
+            ParkingLine(card: nil)
         }
     }
 
@@ -42,47 +38,49 @@ struct PlacePage: View {
                 if navigator.isBusy { ProgressView().tint(.black) } else { Image(systemName: "arrow.triangle.turn.up.right.diamond.fill") }
                 Text(navigator.isBusy ? "Finding routes…" : "Directions")
             }
-            .modifier(MainButton())
         }
+        .buttonStyle(.main)
         .disabled(navigator.isBusy)
     }
 
     @ViewBuilder private var routes: some View {
-        VStack(spacing: 8) {
-            ForEach(navigator.routes) { r in
-                let isOn = r.id == navigator.selectedID
-                Button { navigator.choose(r.id) } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(DriveText.duration(r.expectedTime)).font(.headline)
-                            Text("\(RoadDistance.short(r.length)) via \(r.name)" + (r.hasTolls ? " · tolls" : ""))
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if isOn { Image(systemName: "checkmark.circle.fill") }
-                    }
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.primary, lineWidth: isOn ? 2 : 0))
+        RowGroup { ForEach(navigator.routes, content: routeRow) }
+        Button { navigator.start() } label: { Label("Start", systemImage: "location.north.fill") }.buttonStyle(.main)
+        if let plan = navigator.selected { steps(plan) }
+    }
+
+    private func routeRow(_ r: RoutePlan) -> some View {
+        let isOn = r.id == navigator.selectedID
+        return Button { navigator.choose(r.id) } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(DriveText.duration(r.expectedTime)).font(.headline)
+                    Text("\(RoadDistance.short(r.length)) via \(r.name)" + (r.hasTolls ? ", tolls" : ""))
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Spacer()
+                if isOn { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(UIColor.brandYellow)) }
             }
         }
-        Button { navigator.start() } label: {
-            Label("Start", systemImage: "location.north.fill").modifier(MainButton())
-        }
-        if let plan = navigator.selected {
-            DisclosureGroup("Steps", isExpanded: $showsSteps) {
-                ForEach(Array(plan.steps.enumerated()), id: \.offset) { _, step in
-                    Label(step.instruction, systemImage: TurnIcon.name(for: step.instruction))
-                        .font(.callout)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 4)
-                }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func steps(_ plan: RoutePlan) -> some View {
+        DisclosureGroup("Steps", isExpanded: $showsSteps) {
+            ForEach(Array(plan.steps.enumerated()), id: \.offset) { _, step in
+                Label(step.instruction, systemImage: TurnIcon.name(for: step.instruction))
+                    .font(.callout)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
             }
-            .tint(.primary)
         }
+        .tint(.primary)
+    }
+
+    @ViewBuilder private func errorNote(_ message: String) -> some View {
+        Label(message, systemImage: "exclamationmark.triangle.fill").font(.callout)
+        if navigator.isDenied { SettingsButton() }
     }
 }
 
@@ -96,7 +94,8 @@ struct MainButton: ViewModifier {
     }
 }
 
-/// "Pay to park · Up to 4 hours", with the zone or street it's about.
+/// "Pay to park, up to 4 hours", with the zone or street it's about. For when there's no status to
+/// put in a `StatusCard`: a compact line beside something smaller, like the arrived screen.
 struct ParkingLine: View {
     let card: ParkingCard?
     var body: some View {
@@ -105,7 +104,7 @@ struct ParkingLine: View {
                 StatusDot(status: card.status)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.statusText).font(.headline)
-                    Text([card.title, card.headline?.replacingOccurrences(of: " · ", with: ", ")].compactMap { $0 }.joined(separator: ": "))
+                    Text([card.title, card.headline?.asSentence].compactMap { $0 }.joined(separator: ": "))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
