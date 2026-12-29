@@ -9,6 +9,9 @@ enum ParkedKind: String, Codable, Sendable {
     /// The stay can't go on past this.
     var endsStay: Bool { self != .free && self != .pay }
 
+    /// Something the council’s pay app doesn’t already tell the driver.
+    var needsAction: Bool { self != .free && self != .maxStay }
+
     /// "Move by 8:30am tomorrow".
     func title(_ when: String) -> String {
         switch self {
@@ -129,7 +132,11 @@ struct ParkedCar: Codable, Hashable, Sendable {
     /// already times those, so they're said as plain facts (`detail(at:)`) instead.
     func deadline(after now: Date) -> ParkedStep? {
         guard reminder != .off, let step = next(after: now) else { return nil }
-        return [.free, .maxStay].contains(step.kind) ? nil : step
+        return step.kind.needsAction ? step : nil
+    }
+    /// What there will be alerts for, in order: also those that come after paid time that's running now.
+    func reminders(after now: Date) -> [ParkedStep] {
+        reminder == .off || mustMove(at: now) ? [] : steps.filter { $0.date > now && $0.kind.needsAction }
     }
 
     /// The state in a few words, before any countdown.
@@ -168,7 +175,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         switch step.kind {
         case .free: return "Free from \(ParkedText.when(step.date, from: now))."
         case .maxStay: return maxStayFact(step, from: now)
-        default: return nil
+        default: return step.kind.title(ParkedText.when(step.date, from: now)) + "."     // reminders are off: still worth saying
         }
     }
 

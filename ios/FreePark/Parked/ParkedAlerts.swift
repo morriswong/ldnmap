@@ -7,12 +7,9 @@ struct ParkedAlert: Equatable { let id: String; let date: Date; let title: Strin
 
 enum ParkedAlertPlan {
     /// 30 and 10 minutes before each thing to act on, or at the time itself when it's sooner than that.
-    /// Every future one is set now, even a paid-hours-start the page won't count down to until it's free —
-    /// becoming free and a paid bay's own longest stay are never alerted on, same as `deadline(after:)`.
     static func alerts(for car: ParkedCar, now: Date) -> [ParkedAlert] {
-        guard car.reminder != .off, !car.mustMove(at: now) else { return [] }
         var out: [ParkedAlert] = []
-        for step in car.steps where step.date > now && step.kind != .free && step.kind != .maxStay {
+        for step in car.reminders(after: now) {
             var times = [30.0, 10].map { step.date.addingTimeInterval(-$0 * 60) }.filter { $0 > now }
             if times.isEmpty { times = [step.date] }
             for t in times {

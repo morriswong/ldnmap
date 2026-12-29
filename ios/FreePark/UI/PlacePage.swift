@@ -84,16 +84,6 @@ struct PlacePage: View {
     }
 }
 
-struct MainButton: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .font(.headline)
-            .foregroundStyle(.black)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(UIColor.brandYellow)))
-    }
-}
-
 /// "Pay to park, up to 4 hours", with the zone or street it's about. For when there's no status to
 /// put in a `StatusCard`: a compact line beside something smaller, like the arrived screen.
 struct ParkingLine: View {

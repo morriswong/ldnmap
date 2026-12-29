@@ -100,8 +100,16 @@ struct CarPage: View {
                 .pickerStyle(.segmented).labelsHidden()
                 Text(reminderSubtitle(car)).font(.footnote).foregroundStyle(.secondary)
             }
+            if let deadline = car.deadline(after: parked.now), deadline.date.timeIntervalSince(parked.now) < 86400 {
+                HStack {
+                    Text("Time left")
+                    Spacer()
+                    Text(timerInterval: parked.now...deadline.date, countsDown: true).font(.headline).monospacedDigit().multilineTextAlignment(.trailing)
+                }
+                .accessibilityElement(children: .combine)
+            }
             if case let .own(at) = car.reminder {
-                DatePicker("Remind me at", selection: ownTimeBinding(at), in: car.parkedAt...car.parkedAt.addingTimeInterval(7 * 86400))
+                DatePicker("Move by", selection: ownTimeBinding(at), in: car.parkedAt...car.parkedAt.addingTimeInterval(7 * 86400))
                     .environment(\.timeZone, ParkedText.london.timeZone)
             }
             if car.reminder != .off, parked.alertsDenied {
@@ -134,8 +142,8 @@ struct CarPage: View {
     private func reminderSubtitle(_ car: ParkedCar) -> String {
         if car.reminder == .off { return "You won’t be reminded about this car." }
         if car.mustMove(at: parked.now) { return "Your reminder has passed." }
-        guard let d = car.deadline(after: parked.now) else { return "Nothing to remind you about yet." }
-        return d.kind.title(ParkedText.when(d.date, from: parked.now)) + "."
+        guard let next = car.reminders(after: parked.now).first else { return "Nothing to remind you about here." }
+        return next.kind.title(ParkedText.when(next.date, from: parked.now)) + ". You’ll get an alert 30 and 10 minutes before."
     }
 
     private func notes(_ car: ParkedCar) -> some View {
