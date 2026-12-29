@@ -461,6 +461,9 @@ final class ZoneLabelAnnotationView: MKAnnotationView {
     func configure(with annotation: ZoneLabelAnnotation) {
         self.annotation = annotation
         label.text = annotation.text
+        // Wide enough for the whole name ("CA-F(N)"): a cut-off one could be any of several zones.
+        bounds = CGRect(x: 0, y: 0, width: min(max(28, label.intrinsicContentSize.width + 10), 110), height: 18)
+        label.frame = bounds
         label.textColor = annotation.status.uiColor
     }
 }
