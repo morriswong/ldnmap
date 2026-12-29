@@ -32,6 +32,10 @@ targets:
         buildPhase: resources
       - path: ../data/bank-holidays.json
         buildPhase: resources
+      # Last-resort fallback for the weekly fuel price trend, when there's no saved copy and the
+      # network (or gov.uk's content API) is unreachable.
+      - path: ../data/fuel/weekly.csv
+        buildPhase: resources
     info:
       path: FreePark/Info.plist
       properties:
@@ -86,6 +90,8 @@ targets:
       - path: ../data/ccz.geojson
         buildPhase: resources
       - path: ../data/bank-holidays.json
+        buildPhase: resources
+      - path: ../data/fuel/weekly.csv
         buildPhase: resources
     settings:
       base:

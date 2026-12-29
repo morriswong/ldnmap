@@ -29,6 +29,10 @@ struct AttributionView: View {
                 Section("Bank holidays") {
                     Text("GOV.UK bank holidays, Open Government Licence.")
                 }
+                Section("Fuel prices") {
+                    Text("GOV.UK Fuel Finder station prices, Open Government Licence v3.0.")
+                    Text("Department for Energy Security and Net Zero weekly road fuel prices, Open Government Licence v3.0.")
+                }
             }
             .navigationTitle("Data sources")
             .navigationBarTitleDisplayMode(.inline)
