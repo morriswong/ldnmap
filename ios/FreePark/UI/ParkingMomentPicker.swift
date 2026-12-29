@@ -1,6 +1,7 @@
 import Foundation
+import SwiftUI
 
-/// The Layers sheet's day/time picker state, kept separate from ParkingMoment so the UI can hold
+/// The home page's day/time picker state, kept separate from ParkingMoment so the UI can hold
 /// a half-picked value (e.g. a day with no time yet) without it being a bank holiday's "" meaning
 /// anything odd. Converts both ways with ParkingMoment.
 struct DayTimePick: Equatable {
@@ -39,4 +40,34 @@ extension DayTimePick {
         let c = Calendar.current.dateComponents([.hour, .minute], from: date)
         minutes = (c.hour ?? 0) * 60 + (c.minute ?? 0)
     }
+}
+
+/// The day, time, event day and bank holiday controls, inline on the home page so changing the
+/// moment the map shows never needs a sheet of its own.
+struct ParkingMomentControls: View {
+    let model: AppModel
+    @State private var pick: DayTimePick
+
+    init(model: AppModel) {
+        self.model = model
+        _pick = State(initialValue: DayTimePick(moment: model.moment))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Day", selection: Binding(get: { pick.day }, set: { pick.day = $0; apply() })) {
+                ForEach(DayTimePick.weekdays, id: \.day) { d in Text(d.label).tag(d.day) }
+            }
+            .pickerStyle(.segmented)
+            DatePicker("Time", selection: Binding(get: { pick.time }, set: { pick.setTime($0); apply() }),
+                       displayedComponents: .hourAndMinute)
+            Toggle("Event day", isOn: Binding(get: { pick.isEventDay }, set: { pick.isEventDay = $0; apply() }))
+            Toggle("Bank holiday", isOn: Binding(get: { pick.isBankHoliday }, set: { pick.isBankHoliday = $0; apply() }))
+            Text("Event days are match and concert days near some stadiums, which have their own hours.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        .onChange(of: model.isNow) { _, isNow in if isNow { pick = DayTimePick(moment: model.moment) } }
+    }
+
+    private func apply() { model.pick(pick.moment) }
 }
