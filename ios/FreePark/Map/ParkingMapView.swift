@@ -32,6 +32,12 @@ struct ParkingMapView: UIViewRepresentable {
         let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278),
                                          span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
         mapView.setRegion(region, animated: false)
+        #if DEBUG
+        // QA-only: UI_PREVIEW_SPAN, in degrees, opens the map further out or in.
+        if let span = ProcessInfo.processInfo.environment["UI_PREVIEW_SPAN"].flatMap(Double.init) {
+            mapView.setRegion(MKCoordinateRegion(center: region.center, span: MKCoordinateSpan(latitudeDelta: span, longitudeDelta: span)), animated: false)
+        }
+        #endif
         context.coordinator.currentZoom = MapGeometry.zoomLevel(span: region.span, viewWidthPoints: 390)
 
         mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)

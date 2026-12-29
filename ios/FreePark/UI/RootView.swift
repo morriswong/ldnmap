@@ -120,7 +120,7 @@ struct RootView: View {
             let at = (env["UI_PREVIEW_AT"] ?? "51.5136,-0.1340").split(separator: ",").compactMap { Double($0) }
             Task {
                 try? await Task.sleep(for: .seconds(1))
-                model.cameraTarget = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+                if env["UI_PREVIEW_SPAN"] == nil { model.cameraTarget = CLLocationCoordinate2D(latitude: at[0], longitude: at[1]) }
                 await fuel.show(.fuel)
                 try? await Task.sleep(for: .seconds(2))
                 if env["UI_PREVIEW_STAGE"] == "station" { fuel.selectedID = fuel.inView.first?.id }
