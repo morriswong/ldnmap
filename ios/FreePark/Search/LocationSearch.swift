@@ -38,6 +38,10 @@ enum LocationSearchError: Error { case notFound }
         completer.resultTypes = [.address, .pointOfInterest]     // no "Search Nearby": it isn’t one place
         completer.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5072, longitude: -0.1276),
                                                latitudinalMeters: 70_000, longitudinalMeters: 70_000)
+        if #available(iOS 18, *) {     // before that, London only comes first
+            completer.regionPriority = .required
+            completer.addressFilter = MKAddressFilter(excluding: .country)
+        }
         completer.delegate = self
     }
 

@@ -15,7 +15,7 @@ struct CarPage: View {
             if parked.isSaving {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
-                StatusCard(status: car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
+                StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
                 if parked.spots.count > 1 { spotPicker }     // just parked and unsure which bay: ahead of everything else
                 actions
                 reminder(car)
