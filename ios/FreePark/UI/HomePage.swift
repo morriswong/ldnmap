@@ -37,6 +37,9 @@ struct HomePage: View {
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: isSearchFocused) { _, focused in if focused { height = .large } }
         .onChange(of: height) { _, new in if new != .large { endSearch() } }
+        #if DEBUG
+        .task { if let text = PreviewFixtures.searchText { isSearchFocused = true; try? await Task.sleep(for: .seconds(1)); search.query = text } }
+        #endif
     }
 
     // MARK: Search

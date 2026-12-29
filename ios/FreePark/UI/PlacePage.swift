@@ -55,7 +55,7 @@ struct PlacePage: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(DriveText.duration(r.expectedTime)).font(.headline)
-                    Text("\(RoadDistance.short(r.length)) via \(r.name)" + (r.hasTolls ? ", tolls" : ""))
+                    Text("\(RoadDistance.short(r.length)) \(r.name.isEmpty ? "" : "via " + r.name)" + (r.hasTolls ? ", tolls" : ""))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()

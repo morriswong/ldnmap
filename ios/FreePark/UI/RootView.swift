@@ -37,7 +37,10 @@ struct RootView: View {
                 model.tick()
                 Task { await parked.refresh(); if fuel.isOn { await fuel.refresh() } }
             }
-            .onChange(of: navigator.phase) { _, phase in UIApplication.shared.isIdleTimerDisabled = phase == .driving }
+            .onChange(of: navigator.phase) { _, phase in
+                UIApplication.shared.isIdleTimerDisabled = phase == .driving
+                if phase == .arrived { withAnimation(.snappy) { height = SheetHeight.half } }
+            }
             .onChange(of: pages.page) { old, new in
                 withAnimation(.snappy) {
                     if new == .drive { height = SheetHeight.drive }
@@ -49,7 +52,7 @@ struct RootView: View {
 
     private var sheet: some View {
         page
-            .presentationDetents(pages.page == .drive ? [SheetHeight.drive] : SheetHeight.all, selection: $height)
+            .presentationDetents(navigator.phase == .driving ? [SheetHeight.drive] : SheetHeight.all, selection: $height)
             .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled(upThrough: SheetHeight.half))
             .presentationContentInteraction(.scrolls)

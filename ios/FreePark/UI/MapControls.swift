@@ -21,7 +21,8 @@ struct MapControls: View {
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
             .alert("Location is off", isPresented: $needsSettings) {
-                SettingsButton(); Button("Cancel", role: .cancel) {}
+                Button("Open Settings") { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } }
+                Button("Cancel", role: .cancel) {}
             } message: { Text("Turn on location for CanPark in Settings to find yourself on the map.") }
         }
     }
