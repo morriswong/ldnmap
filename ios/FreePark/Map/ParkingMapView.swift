@@ -8,6 +8,7 @@ import SwiftUI
 /// can be drawn as a handful of grouped overlays instead of one per street — see ParkingOverlays.
 struct ParkingMapView: UIViewRepresentable {
     let model: AppModel
+    let navigator: Navigator
 
     /// How far a finger's tap can land from a street and still select it, in screen points.
     static let tapToleranceScreenPoints = 22.0
@@ -35,6 +36,16 @@ struct ParkingMapView: UIViewRepresentable {
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         tap.delegate = context.coordinator
         mapView.addGestureRecognizer(tap)
+        let press = UILongPressGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePress(_:)))
+        press.delegate = context.coordinator
+        mapView.addGestureRecognizer(press)
+        tap.require(toFail: press)
+        // Dragging or zooming by hand lets go of the car while driving.
+        for g in [UIPanGestureRecognizer(), UIPinchGestureRecognizer()] {
+            g.addTarget(context.coordinator, action: #selector(Coordinator.handleDrag(_:)))
+            g.delegate = context.coordinator
+            mapView.addGestureRecognizer(g)
+        }
 
         return mapView
     }
@@ -55,6 +66,8 @@ struct ParkingMapView: UIViewRepresentable {
                                    congestionZone: congestionZone, showsParking: showsParking,
                                    showsCongestion: showsCongestion, selection: selection, to: mapView)
 
+        context.coordinator.applyNavigation(to: mapView)
+
         let status = CLLocationManager().authorizationStatus
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
 
@@ -71,7 +84,7 @@ struct ParkingMapView: UIViewRepresentable {
         }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+    func makeCoordinator() -> Coordinator { Coordinator(model: model, navigator: navigator) }
 
     // MARK: - Zoom-dependent styling (mirrors app.js's Mapbox GL `interpolate` stops)
 
@@ -97,6 +110,12 @@ struct ParkingMapView: UIViewRepresentable {
 
     @MainActor final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         let model: AppModel
+        let navigator: Navigator?
+        private var routeLines: [RouteLine] = []
+        private var drawnRoutes: [UUID] = []
+        private var pin: DestinationPin?
+        private var cameraFix: DriveFix?
+        private var wasDriving = false
         var currentZoom: Double = 12
 
         private var zoneOverlays: [ParkingStatus: ZoneStatusOverlay] = [:]
@@ -113,7 +132,81 @@ struct ParkingMapView: UIViewRepresentable {
         private var drawnSelection: MapSelection?
         private var labelAnnotations: [ZoneLabelAnnotation] = []
 
-        init(model: AppModel) { self.model = model }
+        init(model: AppModel, navigator: Navigator? = nil) { self.model = model; self.navigator = navigator }
+
+        // MARK: Directions
+
+        func applyNavigation(to mapView: MKMapView) {
+            guard let navigator else { return }
+            applyPin(navigator.place?.coordinate, to: mapView)
+            applyRoutes(navigator, to: mapView)
+            let isDriving = navigator.isDriving
+            if isDriving, navigator.isFollowing, let fix = navigator.fix, fix != cameraFix {
+                cameraFix = fix
+                // Look ahead of the car, so it sits below the middle of the screen.
+                let ahead = fix.coordinate.moved(120, towards: navigator.bearing)
+                mapView.setCamera(MKMapCamera(lookingAtCenter: ahead, fromDistance: 700, pitch: 45, heading: navigator.bearing),
+                                  animated: mapView.window != nil)
+            }
+            if !navigator.isFollowing { cameraFix = nil }     // so Re-centre moves straight away
+            if wasDriving, !isDriving {
+                cameraFix = nil
+                mapView.setCamera(MKMapCamera(lookingAtCenter: mapView.centerCoordinate, fromDistance: 1500, pitch: 0, heading: 0),
+                                  animated: mapView.window != nil)
+            }
+            wasDriving = isDriving
+        }
+
+        private func applyPin(_ c: CLLocationCoordinate2D?, to mapView: MKMapView) {
+            if let pin, let c, pin.coordinate.latitude == c.latitude, pin.coordinate.longitude == c.longitude { return }
+            if let pin { mapView.removeAnnotation(pin) }
+            pin = nil
+            guard let c else { return }
+            let new = DestinationPin()
+            new.coordinate = c
+            mapView.addAnnotation(new)
+            pin = new
+            // The sheet covers the lower half: bring a pin from there up into view.
+            let at = mapView.convert(c, toPointTo: mapView), size = mapView.bounds.size
+            if at.y > size.height * 0.45 {
+                let centre = CGPoint(x: size.width / 2, y: size.height / 2 + at.y - size.height * 0.3)
+                mapView.setCenter(mapView.convert(centre, toCoordinateFrom: mapView), animated: mapView.window != nil)
+            }
+        }
+
+        private func applyRoutes(_ navigator: Navigator, to mapView: MKMapView) {
+            let shown = navigator.routes.map(\.id) + [navigator.selectedID].compactMap { $0 }
+            guard shown != drawnRoutes else { return }
+            let isNew = Set(shown) != Set(drawnRoutes)
+            drawnRoutes = shown
+            let old = routeLines
+            routeLines = navigator.routes.filter { $0.id != navigator.selectedID }.map { .make($0.coordinates, .alternate) }
+            if let on = navigator.selected { routeLines += [.make(on.coordinates, .casing), .make(on.coordinates, .line)] }
+            mapView.addOverlays(routeLines, level: .aboveRoads)
+            mapView.removeOverlays(old)
+            reorderOverlays(mapView)
+            if isNew, navigator.phase == .routes, let first = routeLines.first {
+                let all = routeLines.dropFirst().reduce(first.boundingMapRect) { $0.union($1.boundingMapRect) }
+                mapView.setVisibleMapRect(all, edgePadding: UIEdgeInsets(top: 90, left: 40, bottom: mapView.bounds.height * 0.48, right: 40),
+                                          animated: mapView.window != nil)
+            }
+        }
+
+        @objc func handlePress(_ gesture: UILongPressGestureRecognizer) {
+            guard gesture.state == .began, let mapView = gesture.view as? MKMapView, navigator?.isDriving == false else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            pressed(at: mapView.convert(gesture.location(in: mapView), toCoordinateFrom: mapView))
+        }
+
+        func pressed(at c: CLLocationCoordinate2D) {
+            guard let navigator, !navigator.isDriving else { return }
+            Task { await navigator.pick(c) }
+            model.selection = nil
+        }
+
+        @objc func handleDrag(_ gesture: UIGestureRecognizer) {
+            if gesture.state == .began, navigator?.phase == .driving { navigator?.isFollowing = false }
+        }
 
         // MARK: Applying model state to the map
 
@@ -251,6 +344,7 @@ struct ParkingMapView: UIViewRepresentable {
             if let o = redRouteOverlay { order.append(o) }
             if let o = cczOverlay { order.append(o) }
             if let o = selectionOverlay { order.append(o) }
+            order += routeLines as [MKOverlay]
             guard !order.elementsEqual(mapView.overlays(in: .aboveRoads), by: { $0 === $1 }) else { return }
             for (i, o) in order.enumerated() { mapView.insertOverlay(o, at: i, level: .aboveRoads) }
         }
@@ -323,6 +417,9 @@ struct ParkingMapView: UIViewRepresentable {
         }
 
         func tapped(at coordinate: CLLocationCoordinate2D, in mapView: MKMapView) {
+            // With routes up or a drive on, a stray tap mustn't throw them away.
+            if let navigator, navigator.isDriving || navigator.phase == .routes { return }
+            navigator?.closePlace()
             let zone = MapGeometry.zone(containing: coordinate, in: model.zones)
 
             // The same test the model uses to load streets, so whatever shows streets can be tapped.
@@ -361,6 +458,7 @@ struct ParkingMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             switch overlay {
+            case let o as RouteLine: return o.renderer()
             case let o as ZoneStatusOverlay:
                 let r = MKMultiPolygonRenderer(multiPolygon: o)
                 r.fillColor = o.status.uiColor.withAlphaComponent(0.2)
@@ -412,6 +510,14 @@ struct ParkingMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if annotation is DestinationPin {
+                let view = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
+                view.markerTintColor = .black
+                view.glyphTintColor = .brandYellow
+                view.displayPriority = .required
+                view.isEnabled = false
+                return view
+            }
             guard let label = annotation as? ZoneLabelAnnotation else { return nil }
             let view = mapView.dequeueReusableAnnotationView(withIdentifier: ZoneLabelAnnotationView.reuseID, for: label)
             (view as? ZoneLabelAnnotationView)?.configure(with: label)

@@ -20,7 +20,7 @@ struct MapFloatingButtons: View {
             Button("Settings") { openSettings() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Turn on location for FreePark LDN in Settings to find yourself on the map.")
+            Text("Turn on location for CanPark in Settings to find yourself on the map.")
         }
     }
 

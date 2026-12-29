@@ -142,3 +142,12 @@ extension GeoBox {
                    north: region.center.latitude + region.span.latitudeDelta / 2)
     }
 }
+
+extension CLLocationCoordinate2D {
+    /// The point `metres` away in the direction `bearing` (degrees). Good enough for street distances.
+    func moved(_ metres: Double, towards bearing: Double) -> CLLocationCoordinate2D {
+        let r = bearing * .pi / 180
+        return CLLocationCoordinate2D(latitude: latitude + metres * cos(r) / 111_320,
+                                      longitude: longitude + metres * sin(r) / (111_320 * cos(latitude * .pi / 180)))
+    }
+}

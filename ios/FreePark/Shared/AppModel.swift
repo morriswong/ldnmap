@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import MapKit
 import Observation
 
 /// The app's state. Views read it; only its methods change what's loaded.
@@ -36,6 +37,15 @@ import Observation
     }
 
     var card: ParkingCard? { selection.map { rules.card(for: $0, at: moment) } }
+
+    /// The card for a place rather than a tap: the street within 30 m, if streets are loaded, or its zone.
+    func card(near c: CLLocationCoordinate2D) -> ParkingCard? {
+        let reach = 30 * MKMapPointsPerMeterAtLatitude(c.latitude)
+        if let (street, at) = MapGeometry.nearestStreet(in: streets, near: c, toleranceMapPoints: reach) {
+            return rules.card(for: .street(street, at: at), at: moment)
+        }
+        return MapGeometry.zone(containing: c, in: zones).map { rules.card(for: .zone($0), at: moment) }
+    }
 
     func start() async {
         do {

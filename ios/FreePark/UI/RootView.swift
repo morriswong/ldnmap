@@ -5,14 +5,15 @@ import SwiftUI
 /// floating buttons, and the banners that keep "not now", loading and error states visible.
 struct RootView: View {
     let model: AppModel
+    let navigator: Navigator
     @State private var location = LocationPermission()
     @State private var showsLayers = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
-            ParkingMapView(model: model).ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 8) {
+            ParkingMapView(model: model, navigator: navigator).ignoresSafeArea()
+            if navigator.isDriving { DrivingView(model: model, navigator: navigator) } else { VStack(alignment: .leading, spacing: 8) {
                 NotNowBanner(model: model)
                 LoadingErrorBanner(model: model)
                 HStack {
@@ -22,10 +23,10 @@ struct RootView: View {
                 Spacer()
             }
             .padding(.horizontal)
-            .padding(.top, 8)
+            .padding(.top, 8) }
         }
         .overlay(alignment: .bottomTrailing) {
-            MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers)
+            if !navigator.isDriving { MapFloatingButtons(model: model, location: location, showsLayers: $showsLayers) }
         }
         .task {
             // The Layers sheet's switches survive a relaunch even if it's never opened again.
@@ -36,12 +37,15 @@ struct RootView: View {
         }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { model.tick() } }
-        // One sheet for both: iOS can't show a second while the first is up.
+        .onChange(of: navigator.phase) { _, phase in UIApplication.shared.isIdleTimerDisabled = phase == .driving }
+        // One sheet for all three: iOS can't show a second while the first is up.
         .sheet(isPresented: Binding(
-            get: { showsLayers || model.selection != nil },
-            set: { if !$0 { showsLayers = false; model.selection = nil } }
+            get: { showsLayers || model.selection != nil || navigator.showsSheet },
+            set: { if !$0 { showsLayers = false; model.selection = nil; navigator.closePlace() } }
         )) {
-            if showsLayers { LayersSheetView(model: model) } else { DetailsSheetView(model: model) }
+            if showsLayers { LayersSheetView(model: model) }
+            else if navigator.showsSheet { PlaceSheetView(model: model, navigator: navigator) }
+            else { DetailsSheetView(model: model, navigator: navigator) }
         }
         #if DEBUG
         .onAppear { applyPreviewFixture() }
@@ -74,6 +78,19 @@ struct RootView: View {
                 guard ProcessInfo.processInfo.environment["UI_PREVIEW_PICK"] != nil else { return }
                 try? await Task.sleep(for: .seconds(4))
                 if let (s, p) = MapGeometry.nearestStreet(in: model.streets, near: c, toleranceMapPoints: 2000) { model.selection = .street(s, at: p) }
+            }
+        case "navigate":   // to UI_PREVIEW_AT, as far as UI_PREVIEW_STAGE: place, routes or drive
+            let env = ProcessInfo.processInfo.environment
+            let at = (env["UI_PREVIEW_AT"] ?? "51.5136,-0.1340").split(separator: ",").compactMap { Double($0) }
+            let c = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                model.cameraTarget = c
+                try? await Task.sleep(for: .seconds(4))
+                await navigator.pick(c)
+                guard env["UI_PREVIEW_STAGE"] != "place" else { return }
+                await navigator.findRoutes()
+                if env["UI_PREVIEW_STAGE"] == "drive" { navigator.start() }
             }
         case "layers":
             showsLayers = true

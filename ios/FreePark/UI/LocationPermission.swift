@@ -39,7 +39,7 @@ extension CLAuthorizationStatus {
 }
 
 /// Asks for when-in-use permission only when the Locate button is tapped, then reports one
-/// location and stops. Location is read on the phone only and never sent anywhere.
+/// location and stops. It isn't sent anywhere; only directions (DriveLocation) send Apple the start of the route.
 @MainActor @Observable final class LocationPermission: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private(set) var state: LocationPermissionState

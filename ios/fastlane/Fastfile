@@ -22,7 +22,7 @@ platform :ios do
     if Spaceship::ConnectAPI::BundleId.find("com.chw.FreePark")
       UI.success("com.chw.FreePark is already registered")
     else
-      Spaceship::ConnectAPI::BundleId.create(name: "FreePark LDN", platform: "IOS", identifier: "com.chw.FreePark")
+      Spaceship::ConnectAPI::BundleId.create(name: "CanPark", platform: "IOS", identifier: "com.chw.FreePark")
       UI.success("Registered com.chw.FreePark")
     end
   end

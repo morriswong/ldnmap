@@ -6,6 +6,7 @@ import SwiftUI
 /// another street on the map (left visible behind this sheet) updates it in place.
 struct DetailsSheetView: View {
     let model: AppModel
+    let navigator: Navigator
 
     var body: some View {
         Group {
@@ -78,7 +79,12 @@ struct DetailsSheetView: View {
             return UIApplication.shared.canOpenURL(url)
         }
         VStack(alignment: .leading, spacing: 8) {
-            Text("Drive here").font(.headline)
+            Button {
+                let title = model.card?.title
+                Task { await navigator.pick(c, title: title); model.selection = nil; await navigator.findRoutes() }
+            } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill").modifier(MainButton()) }
+            StreetPhotoView(coordinate: c).padding(.top, 8)
+            Text("Or drive with another app").font(.headline).padding(.top, 8)
             ForEach(links) { link in
                 Button {
                     UIApplication.shared.open(link.url)

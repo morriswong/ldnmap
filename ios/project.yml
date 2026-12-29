@@ -31,11 +31,14 @@ targets:
     info:
       path: FreePark/Info.plist
       properties:
-        CFBundleDisplayName: FreePark LDN
+        CFBundleDisplayName: CanPark
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
-        NSLocationWhenInUseUsageDescription: Shows where you are on the map, so you can see the parking rules around you.
+        NSLocationWhenInUseUsageDescription: Shows where you are on the map, so you can see the parking rules around you, and gives you directions as you drive.
+        NSLocationTemporaryUsageDescriptionDictionary:
+          Directions: Turn-by-turn directions need your exact position.
+        UIBackgroundModes: [location, audio]
         LSApplicationQueriesSchemes: [comgooglemaps, waze]
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
