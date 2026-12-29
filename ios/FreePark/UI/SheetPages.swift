@@ -34,7 +34,6 @@ import SwiftUI
         else if navigator.showsSheet || model.selection != nil || fuel.selectedID != nil { clearMap() }
         else { _ = opened.popLast() }
     }
-    func home() { clearMap(); opened = [] }
 
     private func clearMap() { model.selection = nil; fuel.selectedID = nil; navigator.closePlace() }
 }

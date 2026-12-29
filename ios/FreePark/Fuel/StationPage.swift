@@ -14,7 +14,7 @@ struct StationPage: View {
         // fuel.selectedID can go nil out from under this sheet (another tap, mode switch); with
         // no `else` this leaves nothing standing in its place.
         if let station = fuel.selected {
-            SheetPage(title: station.name, subtitle: brand(station), close: { fuel.selectedID = nil }) {
+            SheetPage(title: station.name, subtitle: brand(station), close: pages.close) {
                 priceCard(station)
                 directions(to: station)
                 if let address = addressText(station) { addressRow(address) }

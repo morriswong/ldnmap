@@ -8,13 +8,11 @@ enum FuelFamily: Sendable {
     case petrol, diesel
     init(_ kind: FuelKind) { self = kind.isDiesel ? .diesel : .petrol }
     var name: String { self == .petrol ? "Petrol" : "Diesel" }
-    /// What the government calls it, for the chart's source line.
-    var govName: String { self == .petrol ? "ordinary unleaded petrol" : "ordinary diesel" }
 }
 
 extension FuelFamily {
-    /// Indigo and teal: apart for colour-blind readers in both themes (validated with the dataviz
-    /// skill's palette checker), and neither one is FuelLevel's green/orange or a parking status colour.
+    /// Indigo and teal: apart for colour-blind readers in both themes
+    /// and neither one is FuelLevel's green/orange or a parking status colour.
     var uiColor: UIColor {
         switch self {
         case .petrol: return .themed(0x4338ca, 0x818cf8)

@@ -12,7 +12,6 @@ final class FakeFuelData: FuelDataProviding, @unchecked Sendable {
     func queuePrices(_ kind: FuelKind, delayNanos: UInt64 = 0, _ result: Result<FuelPrices, Error>) {
         lock.withLock { priceAnswers[kind, default: []].append((delayNanos, result)) }
     }
-    func setWeeks(_ result: Result<[FuelWeek], Error>) { lock.withLock { weeksAnswer = result } }
     func callCount(_ kind: FuelKind) -> Int { lock.withLock { priceCalls.filter { $0 == kind }.count } }
 
     // `withLock`, not manual lock()/unlock(): Swift 6 marks those unavailable from an async
