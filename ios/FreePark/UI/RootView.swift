@@ -16,8 +16,9 @@ struct RootView: View {
         ZStack {
             ParkingMapView(model: model, navigator: navigator, fuel: fuel).ignoresSafeArea()
             if navigator.isDriving { DrivingView(model: model, navigator: navigator) } else { VStack(alignment: .leading, spacing: 8) {
-                // The dock says so too, but a sheet covers it.
-                if model.selection != nil { NotNowBanner(model: model) }
+                // The dock says so too, but a sheet covers it. Hidden in fuel mode: "Parking at a
+                // set time" would mislead, and fuel's own dock has nothing to do with the clock.
+                if model.selection != nil && !fuel.isOn { NotNowBanner(model: model) }
                 if !fuel.isOn { LoadingErrorBanner(model: model) }
                 HStack {
                     CongestionSignView(model: model)
