@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// On the map itself: the Congestion Charge sign, what's loading or wrong, and Locate. All at the top, clear of the sheet.
+/// On the map itself: the Congestion Charge sign, what's loading or wrong, and Locate. All at the
+/// top, clear of the sheet, sharing one look with everything else floating over the map.
 struct MapControls: View {
     let model: AppModel
     let navigator: Navigator
@@ -11,16 +12,12 @@ struct MapControls: View {
     var body: some View {
         if !navigator.isDriving {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.item) {
                     CongestionSignView(model: model)
                     if !fuel.isOn { LoadingErrorBanner(model: model) }
                 }
                 Spacer()
-                Button { if location.state == .denied { needsSettings = true } else { location.locate { model.cameraTarget = $0 } } } label: {
-                    Image(systemName: location.isLocating ? "location.fill" : "location").font(.title3.weight(.semibold))
-                        .frame(width: 48, height: 48).background(.regularMaterial, in: Circle())
-                }
-                .buttonStyle(.plain).accessibilityLabel("Use my location")
+                locateButton
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
             .alert("Location is off", isPresented: $needsSettings) {
@@ -28,4 +25,27 @@ struct MapControls: View {
             } message: { Text("Turn on location for CanPark in Settings to find yourself on the map.") }
         }
     }
+
+    private var locateButton: some View {
+        Button {
+            if location.state == .denied { needsSettings = true } else { location.locate { model.cameraTarget = $0 } }
+        } label: {
+            Image(systemName: location.isLocating ? "location.fill" : "location").font(.title3.weight(.semibold))
+                .frame(width: 48, height: 48).background(.thinMaterial, in: Circle())
+        }
+        .buttonStyle(.plain).accessibilityLabel("Use my location")
+    }
+}
+
+/// The look every floating note and sign on the map shares: frosted glass, the app's own corner
+/// radius, and nothing else. `TurnBanner` uses it too, for the same reason. A rounded rectangle,
+/// not a capsule: at the largest Dynamic Type sizes the text can wrap, and a capsule's corner
+/// (half the height) would then clip it.
+struct MapChrome: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(10).background(.thinMaterial, in: RoundedRectangle(cornerRadius: Space.radius, style: .continuous))
+    }
+}
+extension View {
+    func mapChrome() -> some View { modifier(MapChrome()) }
 }
