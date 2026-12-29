@@ -43,6 +43,8 @@ enum LocationSearchError: Error { case notFound }
 
     func suggestions(for query: String) async throws -> [SearchSuggestion] {
         answer(.failure(CancellationError()))
+        // Asked for what it already has, the completer never calls back.
+        if completer.queryFragment == query, !completer.isSearching { return listed() }
         return try await withCheckedThrowingContinuation {
             waiting = $0
             completer.queryFragment = query
@@ -56,6 +58,15 @@ enum LocationSearchError: Error { case notFound }
         return SearchResult(title: suggestion.title, coordinate: item.placemark.coordinate)
     }
 
+    private func listed() -> [SearchSuggestion] {
+        completions = [:]
+        return completer.results.enumerated().map { i, c in
+            let id = "\(i)/\(c.title)/\(c.subtitle)"
+            completions[id] = c
+            return SearchSuggestion(id: id, title: c.title, subtitle: c.subtitle.isEmpty ? nil : c.subtitle)
+        }
+    }
+
     private func answer(_ r: Result<[SearchSuggestion], Error>) {
         let w = waiting
         waiting = nil
@@ -66,14 +77,7 @@ enum LocationSearchError: Error { case notFound }
 extension MapKitLocationSearch: MKLocalSearchCompleterDelegate {
     nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
         Task { @MainActor in
-            var found: [String: MKLocalSearchCompletion] = [:]
-            let suggestions = completer.results.enumerated().map { i, c -> SearchSuggestion in
-                let id = "\(i)/\(c.title)/\(c.subtitle)"
-                found[id] = c
-                return SearchSuggestion(id: id, title: c.title, subtitle: c.subtitle.isEmpty ? nil : c.subtitle)
-            }
-            completions = found
-            answer(.success(suggestions))
+            answer(.success(listed()))
         }
     }
     nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {

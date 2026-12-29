@@ -42,6 +42,15 @@ struct HomePage: View {
     // MARK: Search
 
     private var searchField: some View {
+        HStack(spacing: Space.item) {
+            field
+            if isSearchFocused || !search.query.isEmpty {
+                Button("Cancel") { endSearch(); height = SheetHeight.peek }.frame(minHeight: 44)
+            }
+        }
+    }
+
+    private var field: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
             TextField("Search a street, place or postcode", text: $search.query)
@@ -67,7 +76,7 @@ struct HomePage: View {
         } else if let error = search.error {
             Label(error, systemImage: "exclamationmark.triangle.fill").font(.subheadline).frame(minHeight: 44, alignment: .leading)
         } else if search.suggestions.isEmpty {
-            Text("No results for “\(search.query)”").font(.subheadline).foregroundStyle(.secondary).frame(minHeight: 44, alignment: .leading)
+            Text(search.query.isEmpty ? "Find somewhere, then see the parking there." : "No results for “\(search.query)”").font(.subheadline).foregroundStyle(.secondary).frame(minHeight: 44, alignment: .leading)
         } else {
             RowGroup { ForEach(search.suggestions) { resultRow($0) } }
         }
@@ -124,9 +133,7 @@ struct HomePage: View {
                 .accessibilityHint("Change the day or time")
                 if !model.isNow {
                     Button("Now") { model.useNow(); showsMomentPicker = false }
-                        .font(.headline).foregroundStyle(.black)
-                        .padding(.horizontal, 16).frame(minHeight: 44)
-                        .background(Capsule().fill(Color(UIColor.brandYellow)))
+                        .buttonStyle(.quiet).fixedSize()
                         .accessibilityLabel("Back to now")
                 }
             }
