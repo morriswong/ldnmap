@@ -15,7 +15,7 @@ struct RootView: View {
     @State private var search = SearchModel(search: MapKitLocationSearch())
     @State private var location = LocationPermission()
     @State private var leftAt: Date?
-    @AppStorage("hasSeenIPhoneFeatures") private var hasSeenAbout = false
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @AppStorage("isSatellite") private var isSatellite = false
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.scenePhase) private var scenePhase
@@ -58,6 +58,7 @@ struct RootView: View {
                 withAnimation(.snappy) { height = next }
                 // The list's streets are on the parking map, wherever it was opened from.
                 if new == .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
+                if old == .welcome, new == .home, location.state == .notDetermined { startAtMyLocation() }
             }
             // Prices are for the driver's own car once it's known.
             .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
@@ -92,6 +93,7 @@ struct RootView: View {
         case .car: CarPage(model: model, parked: parked, pages: pages)
         case .mycar: MyCarPage(mine: mine, pages: pages)
         case .addcar: AddCarPage(mine: mine, pages: pages)
+        case .welcome: WelcomePage(model: model, pages: pages)
         case .about: AboutPage(pages: pages)
         case .sources: SourcesPage(pages: pages)
         }
@@ -104,19 +106,21 @@ struct RootView: View {
         model.showsULEZ = prefs.showsULEZ
         #if DEBUG
         if let look = PreviewFixtures.look { appearance = look }
-        if PreviewFixtures.isOn { hasSeenAbout = true }
+        if PreviewFixtures.isOn { hasSeenWelcome = true }
         #endif
         async let zones: () = model.start()
         Task { await ULEZZone.shared.load() }
         await parked.refresh()
         Task { await mine.refresh() }
         doWhatWasAsked()
+        if !hasSeenWelcome, pages.page == .home { hasSeenWelcome = true; show(.welcome) }
+        // The first time, the question about location waits until the app has said what it's for.
+        let asksLater = pages.page == .welcome && location.state == .notDetermined
         #if DEBUG
-        if !PreviewFixtures.hasPlace { startAtMyLocation() }
+        if !PreviewFixtures.hasPlace, !asksLater { startAtMyLocation() }
         #else
-        startAtMyLocation()
+        if !asksLater { startAtMyLocation() }
         #endif
-        if !hasSeenAbout, pages.page == .home { hasSeenAbout = true; show(.about) }
         await zones
         #if DEBUG
         await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine)
@@ -129,7 +133,7 @@ struct RootView: View {
     private func startAtMyLocation() {
         let asked = Date.now
         location.locate { here in
-            guard pages.page == .home || pages.page == .about else { return }
+            guard [.home, .welcome, .about].contains(pages.page) else { return }
             if let touched = model.mapTouchedAt, touched > asked { return }
             model.cameraTarget = here
         }

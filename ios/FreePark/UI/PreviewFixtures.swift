@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
-/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
+/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -69,6 +69,7 @@ enum PreviewFixtures {
             try? await Task.sleep(for: .seconds(2))
             if state == "station" { fuel.selectedID = fuel.inView.first?.id }
             if state == "trends" { pages.open(.trends) }
+        case "welcome": pages.open(.welcome)
         case "about": pages.open(.about)
         case "sources": pages.open(.sources)
         default: break

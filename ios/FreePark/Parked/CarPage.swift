@@ -32,14 +32,12 @@ struct CarPage: View {
             }
         }
         .sensoryFeedback(.success, trigger: parked.car?.parkedAt) { _, new in new != nil }
-        .confirmationDialog("Have you moved your car?", isPresented: $confirmsMoved, titleVisibility: .visible) {
-            Button("I’ve moved it", role: .destructive) { Task { await parked.moved(); if parked.car == nil { pages.close() } } }
-        } message: { Text("This clears the saved spot and its reminder.") }
+        .asksIfMoved(isPresented: $confirmsMoved) { Task { await parked.moved(); if parked.car == nil { pages.close() } } }
     }
 
     private var subtitle: String? {
         guard let car = parked.car else { return nil }
-        return [car.area, "parked " + ParkedText.parked(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", ")
+        return [car.area, "parked at " + ParkedText.past(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", ")
     }
 
     private func problem(_ error: String) -> some View {
@@ -54,7 +52,7 @@ struct CarPage: View {
         if car.needsRules {
             return parked.isLookingUp ? "Your spot is saved. Looking up the hours here…" : "Your spot is saved, but the hours here couldn’t load. Check your connection."
         }
-        return car.detail(at: parked.now) ?? (car.mustMove(at: parked.now) || car.start != .check || !car.rules.isEmpty ? nil
+        return car.overdue(at: parked.now) ?? car.detail(at: parked.now) ?? (car.mustMove(at: parked.now) || car.start != .check || !car.rules.isEmpty ? nil
             : "There are no clear hours for this spot, so set your own time below.")
     }
 
@@ -186,8 +184,3 @@ extension ParkedSpot {
     }
 }
 
-extension ParkedText {
-    static func parked(_ date: Date, now: Date) -> String {
-        london.isDate(date, inSameDayAs: now) ? clock(date) : clock(date) + " " + london.shortWeekdaySymbols[london.component(.weekday, from: date) - 1]
-    }
-}

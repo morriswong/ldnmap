@@ -62,6 +62,18 @@ final class ParkedCarTests: XCTestCase {
     private func car(_ rules: [ParkedStep], start: ParkedKind = .free, reminder: ParkedReminder = .automatic) -> ParkedCar {
         ParkedCar(latitude: 51.5, longitude: -0.1, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: start, rules: rules, reminder: reminder)
     }
+    /// "Time to move your car" on its own doesn't say why, or that it may be an old spot.
+    func testOnceTimeIsUpItSaysWhyAndSinceWhen() {
+        let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)])
+        XCTAssertNil(c.overdue(at: at(2026, 12, 30, 9, 59)))
+        XCTAssertEqual(c.overdue(at: at(2026, 12, 30, 13)), "Permit holders only from 10am.")
+        XCTAssertEqual(c.overdue(at: at(2026, 12, 31, 9)), "Permit holders only from 10am yesterday.")
+        XCTAssertEqual(c.overdue(at: at(2027, 1, 2, 9)), "Permit holders only from 10am on Wed.")
+        XCTAssertEqual(c.overdue(at: at(2027, 1, 8, 9)), "Permit holders only from 10am on 30 Dec.")
+        XCTAssertEqual(car([.init(date: at(2026, 12, 29, 22), kind: .maxStay)], start: .pay).overdue(at: at(2026, 12, 29, 23)), "The longest stay here ended at 10pm.")
+        XCTAssertEqual(car([], reminder: .own(at(2026, 12, 29, 22))).overdue(at: at(2026, 12, 29, 23)), "You chose 10pm.")
+        XCTAssertNil(car([.init(date: at(2026, 12, 29, 22), kind: .pay)]).overdue(at: at(2026, 12, 29, 23)))
+    }
     func testWords() {
         let now = at(2026, 12, 29, 20)
         XCTAssertEqual(ParkedText.when(at(2026, 12, 29, 22, 30), from: now), "10:30pm")

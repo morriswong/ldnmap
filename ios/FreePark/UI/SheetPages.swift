@@ -4,7 +4,7 @@ import SwiftUI
 /// What the one pull-up sheet is showing. A bay, a place, a station and a drive come from what's picked on the
 /// map; the rest are opened from the sheet itself and wait underneath, so closing a bay goes back to them.
 @MainActor @Observable final class SheetPages {
-    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, addcar, trends, about, sources }
+    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, addcar, trends, welcome, about, sources }
 
     private let model: AppModel
     private let navigator: Navigator
@@ -65,8 +65,8 @@ struct SheetHeights {
         }
         if new == .home { covered = []; return SheetHeight.half }
         covered.append((page: old, height: SheetHeight.all.contains(height) ? height : SheetHeight.half))
-        // Adding a car starts with typing, so it has the whole screen, keyboard and all.
-        return height == .large || new == .addcar ? .large : SheetHeight.half
+        // Adding a car starts with typing, so it has the whole screen, keyboard and all. How the app works is read in one go.
+        return height == .large || new == .addcar || new == .welcome ? .large : SheetHeight.half
     }
 
     /// Home afresh, not back to how it was.

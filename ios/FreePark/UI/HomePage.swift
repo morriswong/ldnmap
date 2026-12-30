@@ -269,6 +269,9 @@ struct HomePage: View {
 
     private var aboutRows: some View {
         RowGroup {
+            Button { pages.open(.welcome) } label: {
+                Label("How CanPark works", systemImage: "questionmark.circle").frame(maxWidth: .infinity, alignment: .leading)
+            }
             Button { pages.open(.about) } label: {
                 Label("Made for iPhone: Siri, widgets, Lock Screen", systemImage: "iphone").frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -184,6 +184,20 @@ struct ParkedCar: Codable, Hashable, Sendable {
         }
     }
 
+    /// Once the stay is over: why, and since when. "The longest stay here ended at 3pm."
+    func overdue(at now: Date) -> String? {
+        guard let over = steps.first(where: { $0.date <= now && $0.kind.endsStay }) else { return nil }
+        let when = ParkedText.past(over.date, now: now)
+        switch over.kind {
+        case .permit: return "Permit holders only from \(when)."
+        case .noParking: return "No parking from \(when)."
+        case .maxStay: return "The longest stay here ended at \(when)."
+        case .check: return "The hours aren’t clear from \(when)."
+        case .ticket: return "You chose \(when)."
+        case .free, .pay: return nil
+        }
+    }
+
     /// "Up to 2 hours, until 3pm.": the length of the run that `step` cuts off, from when it began.
     private func maxStayFact(_ step: ParkedStep, from now: Date) -> String {
         let runStart = rules.firstIndex(of: step).flatMap { $0 > 0 ? rules[$0 - 1].date : nil } ?? parkedAt
@@ -215,6 +229,15 @@ enum ParkedText {
         let h = p.hour!, m = p.minute!
         if h == 0, m == 0 { return "midnight" }
         return "\(h % 12 == 0 ? 12 : h % 12)" + (m == 0 ? "" : String(format: ":%02d", m)) + (h < 12 ? "am" : "pm")
+    }
+
+    /// A time that has gone: "3pm", "3pm yesterday", "3pm on Mon", "3pm on 22 Dec".
+    static func past(_ date: Date, now: Date) -> String {
+        let gap = london.dateComponents([.day], from: london.startOfDay(for: date), to: london.startOfDay(for: now)).day!
+        if gap <= 0 { return clock(date) }
+        if gap == 1 { return clock(date) + " yesterday" }
+        if gap < 7 { return clock(date) + " on " + london.shortWeekdaySymbols[london.component(.weekday, from: date) - 1] }
+        return clock(date) + " on \(london.component(.day, from: date)) " + london.shortMonthSymbols[london.component(.month, from: date) - 1]
     }
 
     /// "8:30am", "8:30am tomorrow", "8:30am Mon". Midnight belongs to the evening before it.

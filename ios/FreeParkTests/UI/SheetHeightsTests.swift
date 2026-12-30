@@ -26,6 +26,12 @@ import XCTest
         XCTAssertEqual(heights.change(from: .addcar, to: .mycar, at: .large), SheetHeight.half)
     }
 
+    func testHowItWorksIsFullHeightAndClosingItGoesBack() {
+        var heights = SheetHeights()
+        XCTAssertEqual(heights.change(from: .home, to: .welcome, at: SheetHeight.half), .large)
+        XCTAssertEqual(heights.change(from: .welcome, to: .home, at: .large), SheetHeight.half)
+    }
+
     /// Directions from a bay: its page makes way for the place's, and closing that goes straight home.
     func testAPageReplacedByAnotherIsSkippedOnTheWayBack() {
         var heights = SheetHeights()
