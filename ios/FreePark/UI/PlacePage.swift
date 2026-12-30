@@ -14,30 +14,37 @@ struct PlacePage: View {
         if let place = navigator.place {
             SheetPage(title: place.title, subtitle: place.subtitle, close: pages.close) {
                 VStack(alignment: .leading, spacing: Space.item) {
-                    ParkingThere(card: model.card(near: place.coordinate))
-                    if let line = model.congestionNote(at: place.coordinate) {
-                        Label(line, systemImage: "c.circle.fill").font(.subheadline.weight(.medium))
-                    }
-                    if let line = model.ulezNote(at: place.coordinate) {
-                        Label(line, systemImage: "leaf.circle.fill").font(.subheadline.weight(.medium))
-                    }
+                    parking(at: place)
+                    ChargeNotes(model: model, coordinate: place.coordinate)
                     if !model.isNow {
                         Text("For \(ClockText.moment(model.moment)), the time set for the map.").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 if navigator.phase == .routes { routes; parkNear(place) } else {
-                    VStack(spacing: Space.item) { parkNear(place); directionsButton }
+                    actions(for: place) { $0() }
                 }
                 if let error = navigator.error { errorNote(error) }
-                StreetPhotoView(coordinate: place.coordinate)
                 OtherMapApps(coordinate: place.coordinate)
             }
         }
     }
 
+    /// Choosing a route needs the room, so the photo is only there before that.
+    private func parking(at place: Navigator.Place) -> some View {
+        let card = model.card(near: place.coordinate)
+        return StreetPhotoCard(coordinate: navigator.phase == .routes ? nil : place.coordinate, title: place.title,
+                               note: StreetPhotoNote.place(parking: card.flatMap(ParkingThere.street)), height: StreetPhoto.aboveCharges) { isUnderPhoto in
+            ParkingThere(card: card, place: place.title, isUnderPhoto: isUnderPhoto)
+        } actions: { leave in actions(for: place, leave) }
+    }
+
+    private func actions(for place: Navigator.Place, _ leave: @escaping Leave) -> some View {
+        ActionPair { parkNear(place, leave); directionsButton(leave) }
+    }
+
     /// The page's main action, until there's a route to start.
-    private func parkNear(_ place: Navigator.Place) -> some View {
-        Button { findParking(near: place) } label: { Label("Park near here", systemImage: "parkingsign") }
+    private func parkNear(_ place: Navigator.Place, _ leave: @escaping Leave = { $0() }) -> some View {
+        Button { leave { findParking(near: place) } } label: { Label("Park near here", systemImage: "parkingsign") }
             .buttonStyle(ActionStyle(role: navigator.phase == .routes ? .quiet : .main))
     }
 
@@ -50,8 +57,8 @@ struct PlacePage: View {
         model.cameraTarget = place.coordinate
     }
 
-    private var directionsButton: some View {
-        Button { Task { await navigator.findRoutes() } } label: {
+    private func directionsButton(_ leave: @escaping Leave) -> some View {
+        Button { leave { Task { await navigator.findRoutes() } } } label: {
             HStack {
                 if navigator.isBusy { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.triangle.turn.up.right.diamond.fill") }
                 Text(navigator.isBusy ? "Finding routes…" : "Directions")
@@ -106,16 +113,24 @@ struct PlacePage: View {
 /// What parking is like at a place: its nearest bay, street or zone.
 struct ParkingThere: View {
     let card: ParkingCard?
+    /// The page's title. "Parking on Wardour Street" adds nothing under "98 Wardour Street".
+    var place = ""
+    var isUnderPhoto = false
+
+    /// Some bays have no street name in the council's data.
+    static func street(_ card: ParkingCard) -> String? {
+        card.title.isEmpty ? nil : "Parking \(card.title.hasPrefix("Zone") ? "in" : "on") \(card.title)"
+    }
+
     var body: some View {
         if let card {
             VStack(alignment: .leading, spacing: 4) {
-                StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
-                if !card.title.isEmpty {     // some bays have no street name in the council's data
-                    Text("Parking \(card.title.hasPrefix("Zone") ? "in" : "on") \(card.title)").font(.footnote).foregroundStyle(.secondary)
-                }
+                StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence, isUnderPhoto: isUnderPhoto)
+                if !place.hasSuffix(card.title), let street = Self.street(card) { Text(street).font(.footnote).foregroundStyle(.secondary) }
             }
         } else {
             Text("No parking details for this spot. Check the signs.").font(.subheadline).foregroundStyle(.secondary)
+                .padding(.top, isUnderPhoto ? Space.item : 0)
         }
     }
 }

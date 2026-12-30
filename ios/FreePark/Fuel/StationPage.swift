@@ -15,13 +15,17 @@ struct StationPage: View {
         // no `else` this leaves nothing standing in its place.
         if let station = fuel.selected {
             SheetPage(title: station.name, subtitle: brand(station), close: pages.close) {
-                priceCard(station)
-                directions(to: station)
+                StreetPhotoCard(coordinate: station.coordinate, title: station.name, note: StreetPhotoNote.station) { isUnderPhoto in
+                    if isUnderPhoto {
+                        priceCard(station).padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color(.quaternarySystemFill), in: .cardUnder(photo: true))
+                    } else { priceCard(station) }
+                } actions: { leave in directions(to: station, leave) }
+                directions(to: station) { $0() }
                 if let address = addressText(station) { addressRow(address) }
                 if let updated = FuelUIText.updated(station.updated, now: Date()) {
                     Text(updated).font(.footnote).foregroundStyle(.secondary)
                 }
-                StreetPhotoView(coordinate: station.coordinate)
                 OtherMapApps(coordinate: station.coordinate)
                 footer
             }
@@ -75,10 +79,10 @@ struct StationPage: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func directions(to s: FuelStation) -> some View {
+    private func directions(to s: FuelStation, _ leave: @escaping Leave) -> some View {
         Button {
             let title = s.name
-            Task { await navigator.pick(s.coordinate, title: title); fuel.selectedID = nil; await navigator.findRoutes() }
+            leave { Task { await navigator.pick(s.coordinate, title: title); fuel.selectedID = nil; await navigator.findRoutes() } }
         } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
         .buttonStyle(.main)
     }

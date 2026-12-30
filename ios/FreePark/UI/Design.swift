@@ -106,14 +106,16 @@ struct ActionStyle: ButtonStyle {
     enum Role { case main, quiet }
     let role: Role
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isBesideAnother) private var isBeside
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(role == .main ? .headline : .subheadline.weight(.semibold))
             .foregroundStyle(role == .main ? AnyShapeStyle(.black) : AnyShapeStyle(.primary))
             .multilineTextAlignment(.center)
-            .padding(.horizontal, Space.item)
-            .frame(maxWidth: .infinity, minHeight: role == .main ? 50 : 46)
+            .lineLimit(isBeside ? 1 : nil).minimumScaleFactor(isBeside ? 0.8 : 1)
+            .padding(.horizontal, isBeside ? 8 : Space.item)
+            .frame(maxWidth: .infinity, minHeight: role == .main || isBeside ? 50 : 46)
             .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous)
                 .fill(role == .main ? Color(UIColor.brandYellow) : Color(.tertiarySystemFill)))
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.5)
@@ -122,6 +124,21 @@ struct ActionStyle: ButtonStyle {
 extension ButtonStyle where Self == ActionStyle {
     static var main: ActionStyle { ActionStyle(role: .main) }
     static var quiet: ActionStyle { ActionStyle(role: .quiet) }
+}
+
+/// A page's two actions side by side, or one above the other when the text is large.
+struct ActionPair<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        let isBeside = typeSize < .xxLarge
+        let layout = isBeside ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: Space.item))
+        layout { content }.environment(\.isBesideAnother, isBeside)
+    }
+}
+private struct IsBesideAnotherKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var isBesideAnother: Bool { get { self[IsBesideAnotherKey.self] } set { self[IsBesideAnotherKey.self] = newValue } }
 }
 
 /// Rows that belong together, on one grouped card with dividers between them.
@@ -166,6 +183,8 @@ struct StatusCard: View {
     var detail: String?
     /// Tapping it opens more, so it gets the arrow that says so.
     var opens = false
+    /// A photo sits right on top of it, so its top corners are square.
+    var isUnderPhoto = false
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: status.symbolName).font(.title.weight(.semibold)).accessibilityHidden(true)
@@ -179,8 +198,15 @@ struct StatusCard: View {
         }
         .foregroundStyle(Color(UIColor.onStatus))
         .padding(.horizontal, 16).padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(status.uiColor)))
+        .background(Color(status.uiColor), in: .cardUnder(photo: isUnderPhoto))
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension Shape where Self == UnevenRoundedRectangle {
+    static func cardUnder(photo: Bool) -> UnevenRoundedRectangle {
+        let r = Space.radius, top = photo ? 0 : r
+        return .rect(topLeadingRadius: top, bottomLeadingRadius: r, bottomTrailingRadius: r, topTrailingRadius: top, style: .continuous)
     }
 }
 

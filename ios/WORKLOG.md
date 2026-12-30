@@ -2,6 +2,23 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: street view on top
+
+State: on `feat/ios-street-photo`, from build 16. Not in a build yet.
+
+Done
+- Apple's street photo sits on top of the answer on the street, place and fuel station pages, so it shows without scrolling.
+- A tap opens it full screen, where you can look around, with the answer and the page's buttons under it.
+- No photo there: only the answer, as before. Didn't load: "Try again".
+- The two buttons are side by side, and one above the other at large text sizes.
+- The photo is 100 points high on the parking pages. Shorter, and Apple leaves its Maps mark off it.
+
+Checked
+- 440 tests pass. All three pages, dark mode, large text, no photo and a failed load, looked at on an iPhone 17 simulator.
+
+Not checked
+- A real iPhone, iOS 17 (it opens without the growing animation), and small phones, where the buttons may need a scroll.
+
 ## 30 December 2026: build 16
 
 State: build 16 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-smoother` at `f8be0f8`.

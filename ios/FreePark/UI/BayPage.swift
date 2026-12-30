@@ -14,19 +14,21 @@ struct BayPage: View {
         if let card = model.card {
             SheetPage(title: card.title, subtitle: card.subtitle?.asSentence, close: pages.close) {
                 VStack(alignment: .leading, spacing: Space.item) {
-                    StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence)
-                    if let c = chargePoint { chargeNotes(at: c) }
+                    StreetPhotoCard(coordinate: coordinate, title: card.title, note: StreetPhotoNote.street(hours: card.sign?.hours), height: StreetPhoto.aboveCharges) { isUnderPhoto in
+                        StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence, isUnderPhoto: isUnderPhoto)
+                    } actions: { leave in
+                        if let c = coordinate { actions(at: c, leave) }
+                    }
+                    if let c = chargePoint { ChargeNotes(model: model, coordinate: c) }
                 }
-                if let c = coordinate {
-                    VStack(spacing: Space.item) { directions(to: c); parkHere }
-                }
+                if let c = coordinate { actions(at: c) { $0() } }
                 if !card.day.isEmpty { DayBarView(spans: card.day, moment: model.moment) }
                 if let sign = card.sign { SignPlateView(sign: sign) }
                 if !card.bayCounts.isEmpty { BayStripView(counts: card.bayCounts, areDrawn: !model.bays.isEmpty) }
                 if !card.otherRows.isEmpty {
                     RowGroup { ForEach(Array(card.otherRows.enumerated()), id: \.offset) { _, row in factRow(row) } }
                 }
-                if let c = coordinate { StreetPhotoView(coordinate: c); OtherMapApps(coordinate: c) }
+                if let c = coordinate { OtherMapApps(coordinate: c) }
                 footer(card)
             }
         }
@@ -46,28 +48,22 @@ struct BayPage: View {
         return coordinate
     }
 
-    /// What driving here can cost on top of the parking.
-    @ViewBuilder private func chargeNotes(at c: CLLocationCoordinate2D) -> some View {
-        if let line = model.congestionNote(at: c) {
-            Label(line, systemImage: "c.circle.fill").font(.subheadline.weight(.medium))
-        }
-        if let line = model.ulezNote(at: c) {
-            Label(line, systemImage: "leaf.circle.fill").font(.subheadline.weight(.medium))
-        }
+    private func actions(at c: CLLocationCoordinate2D, _ leave: @escaping Leave) -> some View {
+        ActionPair { directions(to: c, leave); parkHere(leave) }
     }
 
-    private func directions(to c: CLLocationCoordinate2D) -> some View {
+    private func directions(to c: CLLocationCoordinate2D, _ leave: @escaping Leave) -> some View {
         Button {
             let title = model.card?.title
-            Task { await navigator.pick(c, title: title); model.selection = nil; await navigator.findRoutes() }
+            leave { Task { await navigator.pick(c, title: title); model.selection = nil; await navigator.findRoutes() } }
         } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
         .buttonStyle(.main)
     }
 
-    private var parkHere: some View {
+    private func parkHere(_ leave: @escaping Leave) -> some View {
         Button {
             guard let selection = model.selection else { return }
-            Task { pages.open(.car); await parked.park(in: selection) }
+            leave { Task { pages.open(.car); await parked.park(in: selection) } }
         } label: { Label("I parked here", systemImage: "parkingsign.circle.fill") }
         .buttonStyle(.quiet)
     }
@@ -95,6 +91,22 @@ struct BayPage: View {
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
+    }
+}
+
+/// What driving somewhere can cost on top of the parking.
+struct ChargeNotes: View {
+    let model: AppModel
+    let coordinate: CLLocationCoordinate2D
+    var body: some View {
+        let congestion = model.congestionNote(at: coordinate), ulez = model.ulezNote(at: coordinate)
+        if congestion != nil || ulez != nil {
+            VStack(alignment: .leading, spacing: 4) {
+                if let congestion { Label(congestion, systemImage: "c.circle.fill") }
+                if let ulez { Label(ulez, systemImage: "leaf.circle.fill") }
+            }
+            .font(.subheadline.weight(.medium))
+        }
     }
 }
 
