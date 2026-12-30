@@ -1,33 +1,24 @@
 import Foundation
 import Observation
-import UIKit
 
-/// The driver's own car: what the lookup says about it, its photo, their dates and what they still have to pay.
+/// The driver's own car: what the lookup says about it, their dates and what they still have to pay.
 @MainActor @Observable final class MyCarModel {
     private(set) var car: MyCar
-    private(set) var photo: CarPhoto? { didSet { image = photo.flatMap { UIImage(data: $0.jpeg) } } }
-    private(set) var image: UIImage?
     private(set) var isLooking = false
     private(set) var error: String?
     private(set) var alertsDenied = false
     private(set) var now: Date
 
     private let lookup: PlateLooking
-    private let photos: CarPhotoFinding
     private let alerts: ParkedAlerting
     private let store: (MyCar?) -> Bool
-    private let storePhoto: (CarPhoto?) -> Void
     private let clock: () -> Date
     private var seq = 0      // the newest request wins
-    private var hasNoPhoto = false
 
-    init(saved: MyCar?, store: @escaping (MyCar?) -> Bool, photo: CarPhoto? = nil, storePhoto: @escaping (CarPhoto?) -> Void = { _ in },
-         lookup: PlateLooking, photos: CarPhotoFinding, alerts: ParkedAlerting, clock: @escaping () -> Date = Date.init) {
+    init(saved: MyCar?, store: @escaping (MyCar?) -> Bool, lookup: PlateLooking, alerts: ParkedAlerting, clock: @escaping () -> Date = Date.init) {
         car = saved ?? MyCar()
         self.store = store; self.lookup = lookup; self.alerts = alerts; self.clock = clock
-        self.photos = photos; self.storePhoto = storePhoto
         now = clock()
-        self.photo = photo; image = photo.flatMap { UIImage(data: $0.jpeg) }     // didSet doesn't run in an init
     }
 
     var needsAttention: Bool { car.needsAttention(now: now) }
@@ -36,30 +27,14 @@ import UIKit
         guard let plate = Plate.tidy(text) else { error = "That doesn’t look like a UK number plate."; return }
         isLooking = true; error = nil
         await look(up: plate) { self.error = $0 }
-        await findPhoto()
     }
-
-    /// One of the same model, until the driver picks their own.
-    private func findPhoto() async {
-        guard let record = car.record, photo == nil, !hasNoPhoto else { return }
-        do {
-            let found = try await photos.photo(of: record)
-            guard car.record?.registration == record.registration, photo == nil else { return }
-            if found == nil { hasNoPhoto = true } else { use(found) }
-        } catch {}      // busy or offline: the next time the app opens
-    }
-    func use(_ photo: CarPhoto?) { self.photo = photo; storePhoto(photo) }
 
     /// MOT and tax change when they're renewed, so the lookup is asked again, at most once a day.
     func refresh() async {
         now = clock()
         alertsDenied = await alerts.isDenied()
-        guard let record = car.record, !isLooking else { return }
-        // A car saved without its model came from an older version, so it's asked about again straight away.
-        if record.model == nil || now.timeIntervalSince(car.checked ?? .distantPast) > 20 * 3600 {
-            await look(up: record.registration) { _ in }      // what's saved still stands
-        }
-        await findPhoto()
+        guard let record = car.record, !isLooking, now.timeIntervalSince(car.checked ?? .distantPast) > 20 * 3600 else { return }
+        await look(up: record.registration) { _ in }      // what's saved still stands
     }
     func tick() { now = clock() }
 
@@ -87,8 +62,7 @@ import UIKit
     /// Takes the plate and its dates away. What's still to pay stays.
     func removeCar() async {
         seq += 1
-        isLooking = false; error = nil; hasNoPhoto = false
-        use(nil)
+        isLooking = false; error = nil
         await change { $0 = MyCar(bills: $0.bills) }
     }
 

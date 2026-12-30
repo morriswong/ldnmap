@@ -5,10 +5,6 @@ import XCTest
         var result: Result<PlateRecord, Error> = .success(MyCarTests.golf), asked: [String] = []
         func find(_ plate: String) async throws -> PlateRecord { asked.append(plate); return try result.get() }
     }
-    private final class Photos: CarPhotoFinding, @unchecked Sendable {
-        var result: Result<CarPhoto?, Error> = .success(CarPhoto(jpeg: Data([1]), credit: .init(text: "Photo: Someone", page: URL(string: "https://commons.wikimedia.org")!))), asked = 0
-        func photo(of car: PlateRecord) async throws -> CarPhoto? { asked += 1; return try result.get() }
-    }
     private final class Alerts: ParkedAlerting {
         var allowed = true, set: [ParkedAlert] = []
         func allow() async -> Bool { allowed }
@@ -21,11 +17,10 @@ import XCTest
     }
     private func at(_ y: Int, _ mo: Int, _ d: Int, _ h: Int = 12) -> Date { ParkedText.london.date(from: DateComponents(year: y, month: mo, day: d, hour: h))! }
 
-    private let lookup = Lookup(), photos = Photos(), alerts = Alerts()
-    private var saved: MyCar?, savedPhoto: CarPhoto?, saves = true
+    private let lookup = Lookup(), alerts = Alerts()
+    private var saved: MyCar?, saves = true
     private lazy var clock = at(2026, 12, 29)
-    private lazy var model = MyCarModel(saved: nil, store: { [unowned self] in if saves { saved = $0 }; return saves }, storePhoto: { [unowned self] in savedPhoto = $0 },
-                                              lookup: lookup, photos: photos, alerts: alerts, clock: { [unowned self] in clock })
+    private lazy var model = MyCarModel(saved: nil, store: { [unowned self] in if saves { saved = $0 }; return saves }, lookup: lookup, alerts: alerts, clock: { [unowned self] in clock })
 
     func testPlates() {
         XCTAssertEqual(Plate.tidy(" ab12 cde"), "AB12CDE"); XCTAssertEqual(Plate.tidy("A1"), "A1")
@@ -128,49 +123,21 @@ import XCTest
         XCTAssertEqual(model.car.line(.tax, now: clock), "Due 1 Aug 2027"); XCTAssertFalse(model.car.isEditable(.tax))
     }
 
-    func testPhoto() async {
-        photos.result = .failure(URLError(.timedOut))
-        await model.find("AB12CDE")
-        XCTAssertNil(model.photo); XCTAssertNil(model.error)
-        photos.result = .success(CarPhoto(jpeg: Data([1]), credit: .init(text: "Photo: Someone", page: URL(string: "https://commons.wikimedia.org")!)))
-        await model.refresh()
-        XCTAssertNotNil(savedPhoto?.credit)
-        let own = CarPhoto(own: UIGraphicsImageRenderer(size: CGSize(width: 2000, height: 1000)).jpegData(withCompressionQuality: 0.5) { $0.fill(CGRect(x: 0, y: 0, width: 2000, height: 1000)) })
-        model.use(own); await model.refresh()
-        XCTAssertNil(savedPhoto!.credit); XCTAssertEqual(photos.asked, 2); XCTAssertLessThanOrEqual(model.image!.size.width * model.image!.scale, 1200)
-        await model.removeCar()
-        XCTAssertNil(savedPhoto); XCTAssertNil(model.image)
-        photos.result = .success(nil)
-        await model.find("AB12CDE"); await model.refresh()
-        XCTAssertEqual(photos.asked, 3)      // none to be had: not asked again and again
+    func testNamesAndColours() {
+        func name(_ make: String?, _ model: String?) -> String? {
+            PlateRecord(registration: "A1", make: make, model: model, colour: nil, year: nil, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil).name
+        }
+        XCTAssertEqual(name("BMW", "320D SPORT"), "BMW 320D Sport"); XCTAssertEqual(name("FORD", nil), "Ford"); XCTAssertNil(name(nil, nil))
+        XCTAssertEqual(CarPaint.colour("BLUE"), CarPaint.colour("Blue")); XCTAssertNotEqual(CarPaint.colour("Blue"), CarPaint.colour(nil))
     }
 
-    func testChoosingAPhoto() {
-        for (model, name) in ["GOLF GTD TDI S-A": "GOLF", "A 180 AMG LINE": "A 180", "MODEL 3 LONG RANGE": "MODEL 3", "3 SERIES": "3 SERIES", "320D M SPORT": "320D", "500 LOUNGE": "500", "KA": "KA"] {
-            XCTAssertEqual(CommonsPhotos.modelName(model), name)
+    func testBodies() {
+        for (make, model, body) in [("KIA", "SPORTAGE 2 CRDI ISG", CarBody.suv), ("FORD", "FIESTA ZETEC", .hatchback), ("BMW", "320D M SPORT", .saloon), ("BMW", "320D TOURING", .estate), ("BMW", "118I", .hatchback),
+                                    ("MERCEDES-BENZ", "C 220 AMG LINE", .saloon), ("MERCEDES-BENZ", "A 180", .hatchback), ("FORD", "TRANSIT CUSTOM", .van), ("FIAT", "500 LOUNGE", .small), ("MINI", "COUNTRYMAN", .suv),
+                                    ("MAZDA", "MX-5", .sports), ("TESLA", "MODEL Y", .suv), ("TESLA", "MODEL 3", .saloon), ("LAND ROVER", "RANGE ROVER EVOQUE", .suv), ("PEUGEOT", "SOMETHING NEW", .hatchback)] {
+            XCTAssertEqual(CarBody(PlateRecord(registration: "A1", make: make, model: model, colour: nil, year: nil, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil)), body, model)
         }
-        XCTAssertNil(CommonsPhotos.modelName(nil))
-        func best(_ titles: [String]) -> String? { CommonsPhotos.best(titles, make: "FORD", model: "FIESTA", year: 2015) }
-        XCTAssertEqual(best(["File:Ford Fiesta.jpg", "File:2016 Ford Fiesta Front.jpg", "File:2015 Ford Fiesta Zetec Rear.jpg", "File:2015 Ford Fiesta Zetec 1.2 Front.jpg"]), "File:2015 Ford Fiesta Zetec 1.2 Front.jpg")
-        XCTAssertEqual(best(["File:1998 Ford Fiesta front.jpg", "File:Ford Fiesta front.jpg"]), "File:Ford Fiesta front.jpg")
-        XCTAssertNil(best(["File:1998 Ford Fiesta front.jpg", "File:2015 Ford Focus Front.jpg", "File:Opel Corsa.jpg"]))
-        XCTAssertEqual(PlateRecord(registration: "A1", make: "BMW", model: "320D SPORT", colour: nil, year: nil, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil).name, "BMW 320D Sport")
-    }
-
-    func testWikimediaNeverSeesThePlate() async throws {
-        let picture = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).jpegData(withCompressionQuality: 0.5) { $0.fill(CGRect(x: 0, y: 0, width: 4, height: 4)) }
-        func finder(_ body: String) -> CommonsPhotos {
-            CommonsPhotos(send: { request in
-                XCTAssertFalse(request.url!.absoluteString.contains("AB12"))
-                let isSearch = request.url!.path().contains("api.php")
-                return (isSearch ? Data(body.utf8) : picture, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
-            })
-        }
-        let found = try await finder(#"{"query":{"pages":{"7":{"title":"File:2019 Volkswagen Golf Front.jpg","index":1,"imageinfo":[{"thumburl":"https://upload.wikimedia.org/g.jpg","descriptionurl":"https://commons.wikimedia.org/wiki/g","extmetadata":{"Artist":{"value":"<a href=\"x\">Jo &amp; Co</a>"},"LicenseShortName":{"value":"CC BY-SA 4.0"}}}]}}}}"#).photo(of: Self.golf)
-        XCTAssertEqual(found?.credit?.text, "Photo: Jo & Co, CC BY-SA 4.0"); XCTAssertEqual(found?.jpeg, picture)
-        let none = try await finder(#"{"batchcomplete":""}"#).photo(of: Self.golf)
-        XCTAssertNil(none)
-        do { _ = try await finder(#"{"error":{"code":"cirrussearch-too-busy-error"}}"#).photo(of: Self.golf); XCTFail("should try again later") } catch {}
+        XCTAssertEqual(CarBody(nil), .hatchback)
     }
 
     func testServerAnswers() async throws {

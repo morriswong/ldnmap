@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
-/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark).
+/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MODEL and UI_PREVIEW_COLOUR (My car).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -19,10 +19,10 @@ enum PreviewFixtures {
     @MainActor static func myCar() -> MyCarModel {
         struct Sample: PlateLooking {
             func find(_ plate: String) async throws -> PlateRecord {
-                PlateRecord(registration: plate, make: "FORD", model: "FIESTA", colour: "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14")
+                PlateRecord(registration: plate, make: "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14")
             }
         }
-        return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), photos: CommonsPhotos(), alerts: ParkedNotifications(prefix: "preview"))
+        return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), alerts: ParkedNotifications(prefix: "preview"))
     }
 
     @MainActor static func apply(pages: SheetPages, model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, mine: MyCarModel) async {
