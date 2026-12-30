@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
-/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR and _YEAR (My car).
+/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -46,7 +46,7 @@ enum PreviewFixtures {
         case "addcar": pages.open(.mycar)
         case "mycar":
             if env["UI_PREVIEW_AT"] == nil { pages.open(.mycar) }
-            await mine.find("AB12 CDE"); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
+            await mine.find("AB12 CDE"); await mine.pick(shape: env["UI_PREVIEW_SHAPE"]); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))

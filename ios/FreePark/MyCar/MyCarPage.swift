@@ -11,10 +11,11 @@ struct MyCarPage: View {
 
     var body: some View {
         SheetPage(title: mine.car.record?.name ?? "My car", subtitle: subtitle, close: pages.close) {
-            CarPicture(record: mine.car.record)
-                .frame(maxWidth: .infinity).aspectRatio(1.9, contentMode: .fit)
-                .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
-                .accessibilityHidden(true)
+            if shapes.count > 1, mine.car.shape == nil { pickShape } else {
+                CarPicture(record: mine.car.record, shape: mine.car.shape)
+                    .frame(maxWidth: .infinity).aspectRatio(1.9, contentMode: .fit).background(pictureBack)
+                    .accessibilityHidden(true)
+            }
             if mine.car.record == nil { setUp }
             if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
             toPay
@@ -29,6 +30,27 @@ struct MyCarPage: View {
     }
 
     // MARK: The car
+
+    private var pictureBack: some View { RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)) }
+    private var shapes: [CarPhoto] { mine.car.record.map(CarPhoto.choices) ?? [] }
+
+    private var pickShape: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Which one is yours?").font(.headline)
+            HStack(spacing: 10) {
+                ForEach(shapes) { photo in
+                    Button { Task { await mine.pick(shape: photo.body) } } label: {
+                        VStack(spacing: 6) {
+                            CarPicture(record: mine.car.record, shape: photo.body, keepsTurning: false).aspectRatio(2.2, contentMode: .fit)
+                            Text(photo.body ?? "").font(.subheadline.weight(.semibold))
+                        }
+                        .padding(12).frame(maxWidth: .infinity).background(pictureBack).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
 
     private var setUp: some View {
         VStack(alignment: .leading, spacing: Space.item) {
@@ -125,8 +147,9 @@ struct MyCarPage: View {
             }
         }
         Text(note).font(.footnote).foregroundStyle(.secondary)
-        if let photo = mine.car.record.flatMap(CarPhoto.of) { Link(photo.credit, destination: photo.page).font(.footnote).frame(minHeight: 44) }
+        if let photo = mine.car.record.flatMap({ CarPhoto.of($0, body: mine.car.shape) }) { Link(photo.credit, destination: photo.page).font(.footnote).frame(minHeight: 44) }
         if mine.car.record != nil {
+            if mine.car.shape != nil { Button("Change \(shapes.map { ($0.body ?? "").lowercased() }.joined(separator: " or "))") { Task { await mine.pick(shape: nil) } }.buttonStyle(.quiet) }
             Button("Remove my car") { confirmsRemoval = true }.buttonStyle(.quiet)
                 .confirmationDialog("Remove your car?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
                     Button("Remove", role: .destructive) { plate = ""; Task { await mine.removeCar() } }
@@ -148,7 +171,7 @@ struct MyCarButton: View {
 
     var body: some View {
         Button(action: open) {
-            CarPicture(record: mine.car.record, keepsTurning: false)
+            CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false)
                 .frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: Circle()).clipShape(Circle())
             .overlay(alignment: .topTrailing) {
                 if mine.needsAttention {

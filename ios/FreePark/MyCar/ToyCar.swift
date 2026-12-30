@@ -4,10 +4,11 @@ import SwiftUI
 /// The driver's car, or a question mark until its number plate has found it: a photo, or a toy car when there isn't one.
 struct CarPicture: View {
     let record: PlateRecord?
+    var shape: String?
     var keepsTurning = true
 
     var body: some View {
-        if let photo = record.flatMap(CarPhoto.of)?.image {
+        if let photo = record.flatMap({ CarPhoto.of($0, body: shape) })?.image {
             Image(uiImage: photo).resizable().scaledToFit().padding(keepsTurning ? 20 : 3).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let record {
             ToyCar(record: record, keepsTurning: keepsTurning)

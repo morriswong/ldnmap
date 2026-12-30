@@ -44,7 +44,7 @@ import Observation
         do {
             let found = try await lookup.find(plate)
             guard mine == seq else { return }
-            await change { $0.record = found; $0.checked = clock() }
+            await change { if $0.record?.registration != found.registration { $0.shape = nil }; $0.record = found; $0.checked = clock() }
         } catch {
             guard mine == seq else { return }
             failed((error as? PlateLookupError ?? .offline).message)
@@ -52,6 +52,7 @@ import Observation
         if mine == seq { isLooking = false }
     }
 
+    func pick(shape: String?) async { await change { $0.shape = shape } }
     func set(_ which: CarDate, to date: Date?) async { await change { $0.ownDates[which.rawValue] = date } }
     func add(_ kind: Bill.Kind) async { await change { $0.bills.insert(Bill(kind: kind, day: clock()), at: 0) } }
     func move(_ bill: Bill, to day: Date) async {

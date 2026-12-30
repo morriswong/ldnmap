@@ -8,7 +8,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-red",
@@ -19,7 +20,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-blue",
@@ -30,7 +32,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-white",
@@ -41,7 +44,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-black",
@@ -52,7 +56,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-grey",
@@ -63,7 +68,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-green",
@@ -74,7 +80,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-orange",
@@ -85,7 +92,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-yellow",
@@ -96,7 +104,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2014-brown",
@@ -107,7 +116,8 @@
   "author": "Trop86",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
-  "to": 2018
+  "to": 2018,
+  "body": "Hatchback"
  },
  {
   "file": "mazda-3-2019-silver",
@@ -208,5 +218,125 @@
   "author": "Vauxford",
   "licence": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2014-saloon-silver",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "SILVER",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-red",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "RED",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-blue",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "BLUE",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-white",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "WHITE",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-black",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "BLACK",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-grey",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "GREY",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-green",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "GREEN",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-orange",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "ORANGE",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-yellow",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "YELLOW",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
+ },
+ {
+  "file": "mazda-3-2014-saloon-brown",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "BROWN",
+  "author": "Sardaka",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_001.jpg",
+  "to": 2018,
+  "body": "Saloon"
  }
 ]

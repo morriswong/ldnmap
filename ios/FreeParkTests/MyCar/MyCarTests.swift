@@ -151,6 +151,18 @@ import XCTest
         for photo in CarPhoto.all { XCTAssertNotNil(photo.image, photo.file) }
     }
 
+    func testPickingTheShape() async throws {
+        func mazda(_ plate: String, _ year: Int) -> PlateRecord { PlateRecord(registration: plate, make: "MAZDA", model: "3", colour: "Red", year: year, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil) }
+        XCTAssertEqual(CarPhoto.choices(for: mazda("A1", 2017)).map(\.file), ["mazda-3-2014-red", "mazda-3-2014-saloon-red"])
+        XCTAssertEqual(CarPhoto.choices(for: mazda("A1", 2020)).count, 1, "nothing to ask")
+        XCTAssertEqual(CarPhoto.of(mazda("A1", 2017), body: "Saloon")?.file, "mazda-3-2014-saloon-red")
+        await model.find("ab12 cde"); await model.pick(shape: "Saloon")
+        XCTAssertEqual(saved?.shape, "Saloon")
+        await model.find("ab12 cde"); XCTAssertEqual(model.car.shape, "Saloon", "the same car, looked up again")
+        lookup.result = .success(mazda("CD34EFG", 2017)); await model.find("cd34 efg"); XCTAssertNil(model.car.shape, "another car, so it's asked again")
+        XCTAssertNil(try JSONDecoder().decode(MyCar.self, from: Data(#"{"ownDates":{},"bills":[]}"#.utf8)).shape, "a car saved by an older build")
+    }
+
     func testServerAnswers() async throws {
         func ask(_ status: Int, _ body: String) async -> Result<PlateRecord, Error> {
             let look = PlateLookup(send: { request in

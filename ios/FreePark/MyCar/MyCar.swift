@@ -85,6 +85,8 @@ struct Bill: Codable, Equatable, Identifiable {
 /// Everything kept about the driver's car, only on this phone.
 struct MyCar: Codable, Equatable {
     var record: PlateRecord?
+    /// Hatchback or saloon, picked by the driver: the lookup doesn't know.
+    var shape: String?
     var checked: Date?
     var ownDates: [String: Date] = [:]
     var bills: [Bill] = []
