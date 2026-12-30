@@ -10,6 +10,10 @@ import JavaScriptCore
 @MainActor final class RulesEngine: RulesProviding {
     private let ctx: JSContext
     private let rulesFile: RulesFile
+    /// Rules whose hours differ on match or event days, whether or not the data says how.
+    private let eventKeys: Set<String>
+    /// Prices already worked out for the car last asked about: a search asks for the same few hundreds of times.
+    private var tariffs: (car: CarFacts?, found: [String: Tariff?]) = (nil, [:])
     /// Set by the exception handler; cleared (and asserted on in debug) the next time it's read.
     private var jsErrorFlag = false
 
@@ -60,12 +64,38 @@ import JavaScriptCore
         """)
 
         let rulesData = (try? Data(contentsOf: scriptURL("rules", "json"))) ?? Data()
+        let decoded = (try? JSONDecoder().decode(RulesFile.self, from: rulesData)) ?? RulesFile(bankHolidays: [], boroughs: [:], rules: [:])
+        // Many councils only say in words that match or event days are different.
+        var withEvents: Set<String> = [], inWordsOnly: Set<String> = []
+        for (key, rule) in decoded.rules {
+            if rule.event != nil { withEvents.insert(key) }
+            else if BayText.mentionsEventDays(rule.hours) || BayText.mentionsEventDays(rule.note) { inWordsOnly.insert(key) }
+        }
         var rulesJSON = jsonObject("rules", "json")
-        // Each bay's hours are a rule too, so its status comes from the same JS as the zones'.
-        if let url = BayStore.folder?.appendingPathComponent("index.json"), let data = try? Data(contentsOf: url),
-           let bayRules = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["rules"] as? [String: Any],
-           var all = rulesJSON as? [String: Any], let zoneRules = all["rules"] as? [String: Any] {
-            all["rules"] = zoneRules.merging(bayRules) { zone, _ in zone }
+        if var all = rulesJSON as? [String: Any], var rules = all["rules"] as? [String: Any] {
+            // Each bay's hours are a rule too, so its status comes from the same JS as the zones'.
+            if let url = BayStore.folder?.appendingPathComponent("index.json"), let data = try? Data(contentsOf: url),
+               let bayRules = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["rules"] as? [String: Any] {
+                rules.merge(bayRules) { zone, _ in zone }
+                for (key, value) in bayRules {
+                    guard let rule = value as? [String: Any], rule["event"] is [String: Any] else { continue }
+                    withEvents.insert(key)
+                    // "Zone N Mon-Fri 7.30am-6.30pm and QEOP Stadium events": true of the zone, whose own entry can leave it out.
+                    let words = (rule["hours"] as? String ?? "").split(separator: " ")
+                    if words.count > 1, words[0] == "Zone", let borough = rule["borough"] as? String {
+                        let zone = "\(borough):\(words[1])"
+                        if let known = decoded.rules[zone], known.event == nil { inWordsOnly.insert(zone) }
+                    }
+                }
+            }
+            // The JS then answers "unknown" for an event day it has no hours for, as it does for such bays,
+            // instead of an ordinary day's "free".
+            for key in inWordsOnly {
+                guard var rule = rules[key] as? [String: Any] else { continue }
+                rule["event"] = ["hours": "Different on event days: check the sign", "periods": NSNull()] as [String: Any]
+                rules[key] = rule
+            }
+            all["rules"] = rules
             rulesJSON = all
         }
         if let setParkingRules = context.objectForKeyedSubscript("setParkingRules"),
@@ -86,7 +116,8 @@ import JavaScriptCore
             ccSetBankHolidays.call(withArguments: [bhValue])
         }
 
-        self.rulesFile = (try? JSONDecoder().decode(RulesFile.self, from: rulesData)) ?? RulesFile(bankHolidays: [], boroughs: [:], rules: [:])
+        self.rulesFile = decoded
+        self.eventKeys = withEvents.union(inWordsOnly)
 
         // Now self exists: every later call sets jsErrorFlag instead of silently losing the exception.
         context.exceptionHandler = { [weak self] ctx, exception in
@@ -126,13 +157,59 @@ import JavaScriptCore
         return out
     }
 
-    func hasEventDays(ruleKey: String) -> Bool {
-        rulesFile.rules[ruleKey]?.event != nil
+    func hasEventDays(ruleKey: String) -> Bool { eventKeys.contains(ruleKey) }
+
+    func rate(ruleKey: String) -> HourlyRate? { tariff(ruleKey: ruleKey, car: nil)?.rate }
+
+    func tariff(ruleKey: String, car: CarFacts?) -> Tariff? {
+        if tariffs.car != car { tariffs = (car, [:]) }
+        if let known = tariffs.found[ruleKey] { return known }
+        let found = findTariff(ruleKey: ruleKey, car: car)
+        tariffs.found[ruleKey] = .some(found)
+        return found
     }
 
-    func rate(ruleKey: String) -> HourlyRate? {
-        guard let t = callJS("ruleTariff", [ruleKey])?.toDictionary(), let min = t["min"] as? Double else { return nil }
-        return HourlyRate(min: min, max: t["max"] as? Double)
+    private func findTariff(ruleKey: String, car: CarFacts?) -> Tariff? {
+        guard let rule = rulesFile.rules[ruleKey] else {
+            // A zone the council splits by hours ("E (1)", "E (2)") has a price of its own only when its parts agree.
+            let parts = (1...9).map { "\(ruleKey) (\($0))" }.filter { rulesFile.rules[$0] != nil }.map { findTariff(ruleKey: $0, car: car) }
+            guard let first = parts.first, parts.allSatisfy({ $0 == first }) else { return nil }
+            return first
+        }
+        guard let t = tariffFacts(ruleKey: ruleKey, car: car), let min = (t["min"] as? NSNumber)?.doubleValue else { return nil }
+        let charges = rulesFile.boroughs[rule.borough]?.charges
+        let isForCar = (t["forCar"] as? NSNumber)?.boolValue ?? false
+        return Tariff(min: min, max: (t["max"] as? NSNumber)?.doubleValue, exact: (t["exact"] as? NSNumber)?.boolValue ?? false,
+                      by: t["by"] as? String, forCar: isForCar, dieselsPayMore: !isForCar && Self.dieselsPayMore(charges) && !coversDiesels(ruleKey, upTo: (t["max"] as? NSNumber)?.doubleValue))
+    }
+
+    /// tariffForCar() when there's a car to ask about and the bundled script has it, else ruleTariff().
+    private func tariffFacts(ruleKey: String, car: CarFacts?) -> [AnyHashable: Any]? {
+        if let car, let fn = ctx.objectForKeyedSubscript("tariffForCar"), !fn.isUndefined {
+            var facts: [String: Any] = [:]
+            if let v = car.fuel { facts["fuel"] = v }
+            if let v = car.engineSize { facts["engineSize"] = v }
+            if let v = car.firstUsed { facts["firstUsed"] = v }
+            if let v = car.co2 { facts["co2"] = v }
+            if let v = car.euro { facts["euro"] = v }
+            if let found = callJS("tariffForCar", [ruleKey, facts])?.toDictionary() { return found }
+        }
+        return callJS("ruleTariff", [ruleKey])?.toDictionary()
+    }
+
+    /// Some councils' ranges already go up to what a diesel pays, so there's no more to warn of.
+    private func coversDiesels(_ ruleKey: String, upTo max: Double?) -> Bool {
+        // No "forCar" is ruleTariff() answering, which leaves diesel surcharges out.
+        guard let max, let diesel = tariffFacts(ruleKey: ruleKey, car: CarFacts(fuel: "DIESEL")), diesel["forCar"] != nil,
+              let most = (diesel["max"] as? NSNumber)?.doubleValue else { return false }
+        return most <= max
+    }
+
+    /// Some councils give the diesel surcharge as a number, others only in their note. "No diesel surcharge" isn't one.
+    private static func dieselsPayMore(_ charges: ChargesData?) -> Bool {
+        if charges?.dieselPerHour != nil { return true }
+        return (charges?.note ?? "").replacingOccurrences(of: #"\bno\b[^.]*"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .range(of: "diesel", options: .caseInsensitive) != nil
     }
 
     func congestion(at date: Date) -> CongestionStatus {
@@ -151,13 +228,64 @@ import JavaScriptCore
         return CongestionStatus(isCharging: false, text: "No Congestion Charge now")
     }
 
+    func congestionLine(for moment: ParkingMoment) -> String? { congestionStatus(for: moment)?.text }
+    func congestionStatus(for moment: ParkingMoment) -> CongestionStatus? { congestionStatus(for: moment, now: Date()) }
+
+    /// A picked time is a day of the week with no date, but the charge depends on the date: there's none from Christmas to
+    /// New Year, and bank holidays start later. So this is about the next such day (today's own time included), and passes
+    /// over a bank holiday the moment isn't on.
+    func congestionStatus(for moment: ParkingMoment, now: Date) -> CongestionStatus? {
+        let london = ParkedText.london, today = london.startOfDay(for: now)
+        var next: Date?
+        for offset in 0...21 {
+            // The app's "now" can be a little behind the clock.
+            guard let day = london.date(byAdding: .day, value: offset, to: today),
+                  let date = london.date(bySettingHour: moment.minutes / 60, minute: moment.minutes % 60, second: 0, of: day),
+                  date > now.addingTimeInterval(-1800) else { continue }
+            let there = self.moment(for: date)
+            guard there.day == moment.day else { continue }
+            if next == nil { next = date }
+            guard let holiday = moment.bankHoliday else {
+                if there.bankHoliday == nil { return chargeStatus(at: date) }
+                continue
+            }
+            if offset <= 7, let found = there.bankHoliday, holiday.isEmpty || holiday == found { return chargeStatus(at: date) }
+        }
+        // A bank holiday ticked by hand on a day that isn't one: the charge keeps its bank holiday hours.
+        guard moment.bankHoliday != nil, let next, let iso = callJS("londonDate", [next as NSDate])?.toString() else { return nil }
+        guard callJS("ccChargingHours", [iso]) != nil,
+              let start = scriptNumber("CCZ_HOURS", "weekend", "start"), let end = scriptNumber("CCZ_HOURS", "weekend", "end")
+        else { return chargeStatus(at: next) }
+        let minutes = Double(moment.minutes)
+        if minutes >= start, minutes < end { return charged }
+        return minutes < start ? CongestionStatus(isCharging: false, text: "No Congestion Charge until " + clockText(Int(start))) : chargeStatus(at: next)
+    }
+
+    /// Only ever "until": coming in free and leaving in charging hours still costs the day's charge.
+    private func chargeStatus(at date: Date) -> CongestionStatus? {
+        guard let dict = callJS("ccStatusAt", [date as NSDate])?.toDictionary(), let charging = (dict["charging"] as? NSNumber)?.boolValue else { return nil }
+        if charging { return charged }
+        guard let next = dict["next"] as? Date else { return nil }
+        // "Tomorrow" would be read from today, not from the time picked.
+        var word = ccDayWordText(next, from: date)
+        if word == "tomorrow" { word = Self.days[moment(for: next).day] }
+        return CongestionStatus(isCharging: false, text: "No Congestion Charge until " + ccClockText(next) + (word.isEmpty ? "" : " " + word))
+    }
+
+    private var charged: CongestionStatus {
+        let price = scriptNumber("CCZ_PRICES", "standard", "daily").map { moneyText($0) + " " } ?? ""
+        return CongestionStatus(isCharging: true, text: "+ \(price)Congestion Charge")
+    }
+
     func isInCongestionZone(_ c: CLLocationCoordinate2D) -> Bool {
         callJS("ccInZone", [c.longitude, c.latitude])?.toBool() ?? false
     }
 
-    func card(for selection: MapSelection, at moment: ParkingMoment) -> ParkingCard {
+    func card(for selection: MapSelection, at moment: ParkingMoment) -> ParkingCard { card(for: selection, at: moment, car: nil) }
+
+    func card(for selection: MapSelection, at moment: ParkingMoment, car: CarFacts?) -> ParkingCard {
         switch selection {
-        case .bay(let bay): return bayCard(bay, moment: moment)
+        case .bay(let bay): return bayCard(bay, moment: moment, car: car)
         case .zone(let zone):
             if zone.isOutline { return boroughCard(for: zone, at: moment) }
             let boroughName = rulesFile.boroughs[zone.borough]?.name
@@ -168,7 +296,7 @@ import JavaScriptCore
                     checked: rulesFile.boroughs[zone.borough]?.checked)
             }
             return ruleCard(title: "Zone \(zone.zone)", subtitle: subtitle, ruleKey: ruleKey, zoneCode: zone.zone,
-                isRedRoute: false, isZoneCard: true, moment: moment)
+                isRedRoute: false, isZoneCard: true, moment: moment, car: car)
         case .street(let street, _):
             let boroughName = rulesFile.boroughs[street.borough]?.name
             let rule = rulesFile.rules[street.ruleKey]
@@ -178,7 +306,7 @@ import JavaScriptCore
             if let bn = boroughName { subtitle += " · \(bn)" }
             let title = street.name ?? "Unnamed street"
             return ruleCard(title: title, subtitle: subtitle, ruleKey: street.ruleKey, zoneCode: street.zone,
-                isRedRoute: street.isRedRoute, isZoneCard: false, moment: moment)
+                isRedRoute: street.isRedRoute, isZoneCard: false, moment: moment, car: car)
         }
     }
 
@@ -230,6 +358,17 @@ import JavaScriptCore
         return result
     }
 
+    /// A number from the scripts' own tables; nil when it isn't there.
+    private func scriptNumber(_ path: String...) -> Double? {
+        var value: JSValue? = ctx.globalObject
+        for name in path {
+            guard let table = value, !table.isUndefined, !table.isNull else { return nil }
+            value = table.objectForKeyedSubscript(name)
+        }
+        guard let value, value.isNumber else { return nil }
+        return value.toDouble()
+    }
+
     private func bankHolidayArg(_ bh: String?) -> Any {
         guard let bh else { return false }
         return bh.isEmpty ? true : bh
@@ -265,7 +404,7 @@ import JavaScriptCore
         return callJS("bankHolidayPolicy", [ruleObj])?.toString()
     }
 
-    // MARK: - Card wording (ported from app.js's parkingClock/Money/PriceLabel/HolidayExcept/MaxStay/Headline,
+    // MARK: - Card wording (ported from app.js's parkingClock/Money/HolidayExcept/MaxStay/Headline,
     // which aren't part of the shared parking-rules.js; the day/time facts they're built from still
     // come from the JS calls above.)
 
@@ -306,41 +445,59 @@ import JavaScriptCore
         return ""
     }
 
-    private func priceLabelText(rule: RuleData, borough: BoroughData?) -> String {
-        if let p = rule.price?.perHour { return moneyText(p) + "/hour" }
-        guard let c = borough?.charges else { return "" }
-        if c.model == "flat", let p = c.perHour { return moneyText(p) + "/hour" }
-        var rates: [Double] = []
-        if let bands = c.bands { rates = bands.compactMap(\.perHour) }
-        else if c.model == "fuel", let byFuel = c.byFuel { rates = Array(byFuel.values) }
-        guard let lo = rates.min(), let hi = rates.max() else { return "" }
-        return (lo == hi ? "" : "from ") + moneyText(lo) + "/hour"
+    /// The price for a headline, nil when the data has none. A single price is what the council gives for the zone or the
+    /// whole borough, and streets inside it can differ, so it's "about", or "from" where diesels pay more.
+    private func priceText(_ t: Tariff?, isBay: Bool) -> String? {
+        guard let t else { return nil }
+        let text = BayText.hourly(t.rate), car = t.forCar ? " for your car" : ""
+        if t.max != t.min || (t.forCar && t.exact && !isBay) { return text + car }
+        return (t.dieselsPayMore ? "from " : "about ") + text + car
     }
 
-    private func headlineText(ruleKey: String, rule: RuleData, borough: BoroughData?, status: ParkingStatus,
-                               usingEvent: Bool, moment: ParkingMoment) -> String {
+    /// The same for a row of its own, with what it depends on.
+    private func priceRow(_ t: Tariff, isBay: Bool) -> ParkingCard.Row? {
+        guard var text = priceText(t, isBay: isBay) else { return nil }
+        if t.max != t.min, let by = t.by { text += ", by \(by)" }
+        if t.dieselsPayMore, t.by != "fuel" { text += "\nDiesel cars can pay more" }
+        text += isBay ? "\nThis is the zone’s rate. The sign has this bay’s own." : "\nStreets can differ, so check the sign"
+        return .init(label: "Price", value: Self.sentence(text))
+    }
+
+    private static func sentence(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+
+    /// Said beside the answer itself: on a match or event day the answer can be wrong.
+    private func eventLine(hasEventDays: Bool, knowsEventHours: Bool, moment: ParkingMoment) -> String? {
+        guard hasEventDays else { return nil }
+        guard moment.isEventDay else { return "Hours can differ on match or event days: check the sign" }
+        return knowsEventHours ? nil : "The event-day hours aren’t in the data: check the sign"
+    }
+
+    private func headline(_ bits: [String], eventLine: String?) -> String? {
+        let lines = [Self.sentence(bits.joined(separator: " · ")), eventLine ?? ""].filter { !$0.isEmpty }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    private func headlineBits(ruleKey: String, rule: RuleData, borough: BoroughData?, status: ParkingStatus,
+                              usingEvent: Bool, tariff: Tariff?, moment: ParkingMoment) -> [String] {
         var bits: [String] = []
         if status == .ctrl {
             var max = maxStayText(rule: rule, borough: borough, usingEvent: usingEvent)
             let suffix = " (council default)"
             if max.hasSuffix(suffix) { max = String(max.dropLast(suffix.count)) }
             if !max.isEmpty, max.count <= 16 { bits.append("up to " + max) }
-            let price = priceLabelText(rule: rule, borough: borough)
-            if !price.isEmpty { bits.append(price) }
+            bits.append(priceText(tariff, isBay: false) ?? BayText.seePrice)
         }
         if status != .unknown, let nx = nextChangeFor(ruleKey: ruleKey, moment: moment), let word = Self.nextWord[nx.status] {
             let dayPrefix = nx.inDays != 0 ? Self.days[nx.day] + " " : ""
             bits.append(word + " from " + dayPrefix + clockText(nx.minutes))
         }
-        let s = bits.joined(separator: " · ")
-        guard !s.isEmpty else { return "" }
-        return s.prefix(1).uppercased() + s.dropFirst()
+        return bits
     }
 
     // MARK: - Card building
 
     /// What the bay's own sign should say. Anything the council's data leaves out is said to be missing.
-    private func bayCard(_ bay: BayFeature, moment: ParkingMoment) -> ParkingCard {
+    private func bayCard(_ bay: BayFeature, moment: ParkingMoment, car: CarFacts?) -> ParkingCard {
         let status = bay.status(bay.ruleKey.map { [$0: statusFor(ruleKey: $0, moment: moment)] } ?? [:])
         let borough = rulesFile.boroughs[bay.borough]
         var pill = Self.pills[status]!
@@ -348,24 +505,34 @@ import JavaScriptCore
         if status == .unknown { pill = "Check the sign" }
         if status == .reserved { pill = "\(bay.name) only" }
 
+        let isPaid = ["paid", "shared"].contains(bay.kind)
+        let zoneTariff = isPaid && bay.price == nil ? bay.zone.flatMap { tariff(ruleKey: "\(bay.borough):\($0)", car: car) } : nil
         var bits: [String] = []
-        if let max = bay.maxStayMin, status == .ctrl || bay.kind == "limited" { bits.append("Up to " + BayText.duration(max)) }
+        if let max = bay.maxStayMin, status == .ctrl || bay.kind == "limited" { bits.append("up to " + BayText.duration(max)) }
+        if isPaid, status == .ctrl {
+            let own = bay.price.flatMap(BayText.hourlyRate).map(BayText.hourly)
+            bits.append(own ?? priceText(zoneTariff, isBay: true) ?? BayText.seePrice)
+        }
         if let key = bay.ruleKey, status != .unknown, let next = nextChangeFor(ruleKey: key, moment: moment),
            let word = bay.isLine && next.status == "ctrl" ? "no parking" : Self.nextWord[next.status] {
             bits.append(word + " from " + (next.inDays != 0 ? Self.days[next.day] + " " : "") + clockText(next.minutes))
         }
-        let headline = bits.joined(separator: " · ")
+        // The bay's own wording often leaves out what its zone's says.
+        let hasEventDays = bay.ruleKey != nil && (BayText.mentionsEventDays(bay.hours) || BayText.mentionsEventDays(bay.text)
+            || bay.zone.map { self.hasEventDays(ruleKey: "\(bay.borough):\($0)") } ?? false)
 
         var rows = [ParkingCard.Row(label: bay.isLine ? "Line" : "Bay", value: bay.name)]
         if let hours = bay.hours { rows.append(.init(label: "Hours", value: BayText.hours(hours))) }
         let takesCars = ["paid", "shared", "limited"].contains(bay.kind)
-        if bay.ruleKey != nil, let hours = bay.hours?.lowercased(), hours.contains("event") || hours.contains("match") {
+        if hasEventDays {
             rows.append(.init(label: "Event days", value: "Hours differ: check the sign"))
         }
         if let max = bay.maxStayMin { rows.append(.init(label: "Max stay", value: BayText.duration(max))) }
         else if takesCars { rows.append(.init(label: "Max stay", value: "Not in the data")) }
         if let n = bay.noReturnMin { rows.append(.init(label: "No return within", value: BayText.duration(n))) }
         if let price = bay.price { rows.append(.init(label: "Price", value: BayText.prices(price))) }
+        else if let t = zoneTariff, let row = priceRow(t, isBay: true) { rows.append(row) }
+        else if isPaid { rows.append(.init(label: "Price", value: "Not in the data")) }
         if let code = bay.payCode { rows.append(.init(label: "Pay by phone", value: "Location \(code)")) }
         if let text = bay.text, text.caseInsensitiveCompare(bay.name) != .orderedSame {
             rows.append(.init(label: "Full wording", value: text))
@@ -378,7 +545,7 @@ import JavaScriptCore
         }
         let place = [bay.zone.map { "Zone \($0)" }, borough?.name].compactMap { $0 }.joined(separator: " · ")
         return ParkingCard(title: bay.street ?? bay.name, subtitle: place, status: status, statusText: pill,
-                           headline: headline.isEmpty ? nil : headline.prefix(1).uppercased() + headline.dropFirst(), rows: rows,
+                           headline: headline(bits, eventLine: eventLine(hasEventDays: hasEventDays, knowsEventHours: false, moment: moment)), rows: rows,
                            sourceURL: BayStore.index?.sources[bay.source]?.url.flatMap(URL.init(string:)), checked: bay.asOf,
                            sign: sign(for: bay), day: bay.ruleKey.map { daySpans($0, moment: moment, noParking: bay.isLine) } ?? [])
     }
@@ -405,7 +572,7 @@ import JavaScriptCore
     }
 
     private func ruleCard(title: String, subtitle: String, ruleKey: String, zoneCode: String,
-                           isRedRoute: Bool, isZoneCard: Bool, moment: ParkingMoment) -> ParkingCard {
+                           isRedRoute: Bool, isZoneCard: Bool, moment: ParkingMoment, car: CarFacts?) -> ParkingCard {
         if isRedRoute {
             return ParkingCard(title: title, subtitle: subtitle, status: .tfl, statusText: Self.pills[.tfl]!,
                 headline: nil, rows: [.init(label: "Note", value: "TfL red route: red route signs apply, not zone times.")],
@@ -420,7 +587,9 @@ import JavaScriptCore
         let zoneRule = rulesFile.rules[zoneRuleKey]
         let status = statusFor(ruleKey: ruleKey, moment: moment)
         let usingEvent = moment.isEventDay && rule.event != nil
-        let headline = headlineText(ruleKey: ruleKey, rule: rule, borough: borough, status: status, usingEvent: usingEvent, moment: moment)
+        let tariff = status == .ctrl ? self.tariff(ruleKey: ruleKey, car: car) : nil
+        let knowsEventHours = rule.event?.periods != nil
+        let bits = headlineBits(ruleKey: ruleKey, rule: rule, borough: borough, status: status, usingEvent: usingEvent, tariff: tariff, moment: moment)
 
         var rows: [ParkingCard.Row] = []
         if usingEvent, let eh = rule.event?.hours {
@@ -436,14 +605,13 @@ import JavaScriptCore
             } else if let h = rule.hours {
                 rows.append(.init(label: "Other days", value: h))
             }
+        } else if !hasEventDays(ruleKey: ruleKey), let note = Self.eventNote(borough) {
+            rows.append(.init(label: "Event days", value: note))     // the borough has them, but not which zones
         }
-        if status == .unknown {
-            rows.append(.init(label: "Note", value: "This map couldn’t turn the council’s hours into a colour, so check the signs."))
+        if status == .unknown, !moment.isEventDay || knowsEventHours || !hasEventDays(ruleKey: ruleKey) {
+            rows.append(.init(label: "Note", value: BayText.noColour))
         }
-        let price = priceLabelText(rule: rule, borough: borough)
-        if status == .ctrl, !price.isEmpty {
-            rows.append(.init(label: "Price", value: price))
-        }
+        if let tariff, let row = priceRow(tariff, isBay: false) { rows.append(row) }
         let max = maxStayText(rule: rule, borough: borough, usingEvent: usingEvent)
         let maxDisplay = !max.isEmpty ? max : (rule.periods != nil ? "No limit listed" : "")
         if !maxDisplay.isEmpty {
@@ -485,8 +653,17 @@ import JavaScriptCore
         else if let hoursUrl = borough?.hoursUrl { sourceURL = URL(string: hoursUrl) }
 
         return ParkingCard(title: title, subtitle: subtitle, status: status, statusText: Self.pills[status] ?? Self.pills[.unknown]!,
-            headline: headline.isEmpty ? nil : headline, rows: rows, sourceURL: sourceURL, checked: borough?.checked,
+            headline: headline(bits, eventLine: eventLine(hasEventDays: hasEventDays(ruleKey: ruleKey), knowsEventHours: knowsEventHours, moment: moment)),
+            rows: rows, sourceURL: sourceURL, checked: borough?.checked,
             day: daySpans(ruleKey, moment: moment))
+    }
+
+    /// What a borough says about match and event days without naming the zones: "Zones near Wembley Stadium have extra…".
+    private static func eventNote(_ borough: BoroughData?) -> String? {
+        let said = (borough?.notes ?? "").components(separatedBy: ". ").filter { BayText.mentionsEventDays($0) }
+        guard !said.isEmpty else { return nil }
+        let text = said.joined(separator: ". ")
+        return text.hasSuffix(".") ? text : text + "."
     }
 
     /// A borough with no (or only partial) zone boundaries: its council's zone list, as the site's
@@ -506,7 +683,8 @@ import JavaScriptCore
             let status = statusFor(ruleKey: k, moment: moment)
             let pill = Self.pills[status] ?? Self.pills[.unknown]!
             let label = (r.name != nil && r.name != r.zone) ? "\(r.zone) · \(r.name!)" : r.zone
-            rows.append(.init(label: label, value: pill + " · " + (r.hours ?? "")))
+            let event = eventLine(hasEventDays: hasEventDays(ruleKey: k), knowsEventHours: r.event?.periods != nil, moment: moment)
+            rows.append(.init(label: label, value: pill + " · " + (r.hours ?? "") + (event.map { "\n" + $0 } ?? "")))
         }
         let sourceURL = borough?.hoursUrl.flatMap(URL.init(string:))
         return ParkingCard(title: title, subtitle: subtitle, status: .unknown, statusText: Self.pills[.unknown]!,
@@ -534,13 +712,9 @@ private struct BoroughData: Decodable {
 }
 
 private struct ChargesData: Decodable {
-    let model: String?
-    let perHour: Double?
-    let bands: [BandData]?
-    let byFuel: [String: Double]?
+    let dieselPerHour: Double?
+    let note: String?
 }
-
-private struct BandData: Decodable { let perHour: Double? }
 
 private struct RuleData: Decodable {
     let borough: String
@@ -555,12 +729,10 @@ private struct RuleData: Decodable {
     let bankHolidays: String?
     let bankHolidayExcept: [String]?
     let payCode: PayCodeData?
-    let price: PriceData?
     let event: EventData?
     let streets: [String]?
 }
 
 private struct PeriodData: Decodable { let days: [Int]; let from: String; let to: String }
 private struct PayCodeData: Decodable { let provider: String; let code: String }
-private struct PriceData: Decodable { let perHour: Double? }
-private struct EventData: Decodable { let hours: String; let maxStay: String? }
+private struct EventData: Decodable { let hours: String; let maxStay: String?; let periods: [PeriodData]? }

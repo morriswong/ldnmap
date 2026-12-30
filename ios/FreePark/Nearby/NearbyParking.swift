@@ -4,7 +4,7 @@ import MapKit
 /// Pounds an hour. It often depends on the car, so it's a range; `max` is nil when the council only says "from".
 struct HourlyRate: Equatable, Sendable { let min: Double; let max: Double? }
 
-/// A street where the car can stay for as long as asked, starting now, and the nearest point on it to drive to.
+/// A street where the car can stay for as long as asked, from when it gets there, and the nearest point on it to drive to.
 struct NearbySpot: Identifiable {
     let id: String
     let street: String
@@ -15,6 +15,8 @@ struct NearbySpot: Identifiable {
     let rate: HourlyRate?       // nil when it isn't in the data
     let stay: String            // "Move by 9am tomorrow"
     let hasEventDays: Bool
+    let selection: MapSelection     // to show it on the map instead of driving there
+    var isForCar = false            // the rate is the driver's own car's, not the council's whole range
 
     var isFree: Bool { paidMinutes == 0 }
     /// What the paid part of the stay comes to.
@@ -23,52 +25,132 @@ struct NearbySpot: Identifiable {
     }
 }
 
+/// What each rule means for one stay, worked out once however many streets share it and however far out the search goes.
+/// A week's plan is slow, and it's done on the main thread, so only the rules that could matter get one.
+@MainActor final class NearbyPlans {
+    let start: Date, minutes: Int
+    fileprivate let rules: RulesProviding
+    private let car: CarFacts?
+    private lazy var statuses = rules.statuses(at: rules.moment(for: start))     // every rule at once, quickly
+    private var plans: [String: (start: ParkedKind, steps: [ParkedStep])] = [:]
+    private var paid: [String: Int?] = [:]
+    private var tariffs: [String: Tariff?] = [:]
+
+    init(rules: RulesProviding, start: Date, minutes: Int, car: CarFacts? = nil) { self.rules = rules; self.start = start; self.minutes = minutes; self.car = car }
+
+    /// What it is on arriving; no plan is needed to leave out the streets a car can't stop on.
+    func status(_ key: String) -> ParkingStatus { statuses[key] ?? .unknown }
+
+    fileprivate func plan(_ c: NearbyCandidate) -> (start: ParkedKind, steps: [ParkedStep]) {
+        if let found = plans[c.planKey] { return found }
+        let new = rules.stay(ruleKey: c.ruleKey, isLine: false, maxStayMin: c.maxStayMin, usesRuleMaxStay: !c.isBay, from: start)
+        plans[c.planKey] = new
+        return new
+    }
+    /// How much of the stay is paid for; nil when it isn't allowed all the way through.
+    fileprivate func paidMinutes(_ c: NearbyCandidate) -> Int? {
+        if let found = paid[c.planKey] { return found }
+        let plan = plan(c), new = NearbyParking.paidMinutes(start: plan.start, steps: plan.steps, from: start, minutes: minutes)
+        paid[c.planKey] = .some(new)
+        return new
+    }
+    /// The same price as on the street's own page: for the driver's car, once it's known.
+    fileprivate func tariff(_ key: String) -> Tariff? {
+        if let found = tariffs[key] { return found }
+        let new = rules.tariff(ruleKey: key, car: car)
+        tariffs[key] = .some(new)
+        return new
+    }
+}
+
+/// A bay or a piece of a street within reach, before anything is known about the stay.
+private struct NearbyCandidate {
+    let street, name, ruleKey: String       // `street` is the borough and the name: one row
+    let maxStayMin: Int?
+    let distance: Double                    // map points
+    let point: CLLocationCoordinate2D
+    let selection: MapSelection
+    let planKey: String
+
+    var isBay: Bool { if case .bay = selection { return true } else { return false } }
+
+    init(street: String, name: String, ruleKey: String, maxStayMin: Int?, hit: MapGeometry.NearestOnLine, selection: MapSelection) {
+        self.street = street; self.name = name; self.ruleKey = ruleKey; self.maxStayMin = maxStayMin
+        distance = hit.distance; point = hit.coordinate; self.selection = selection
+        if case .bay = selection { planKey = "\(ruleKey)|\(maxStayMin ?? 0)" } else { planKey = "\(ruleKey)|zone" }
+    }
+}
+
 @MainActor enum NearbyParking {
     static let most = 5     // of each
 
-    /// One row a street: the free ones nearest first, and the paid ones cheapest first. Only what's clearly allowed for
-    /// the whole stay: no yellow lines, special bays or unclear hours.
+    /// One row a street: the free ones nearest first, and the paid ones cheapest first, or nearest too. Only what's clearly
+    /// allowed for the whole stay: no yellow lines, special bays or unclear hours.
+    /// `now` is when the stay starts; `asked` is the real time, for a stay that starts later. `plans` is shared by the
+    /// passes of one search; `wantsPaid` is false when only free ones are still being looked for.
     static func near(_ c: CLLocationCoordinate2D, within reach: Double, minutes: Int, bays: [BayFeature], streets: [StreetFeature],
-                     rules: RulesProviding, now: Date) -> (free: [NearbySpot], paid: [NearbySpot]) {
+                     rules: RulesProviding, now: Date, asked: Date? = nil, cheapestFirst: Bool = true,
+                     plans shared: NearbyPlans? = nil, wantsPaid: Bool = true) -> (free: [NearbySpot], paid: [NearbySpot]) {
+        let plans = shared ?? NearbyPlans(rules: rules, start: now, minutes: minutes)
         let scale = MKMapPointsPerMeterAtLatitude(c.latitude)
-        var known: [String: Int?] = [:]     // many bays share a rule, and working one out is slow
-        func paidMinutes(_ key: String, max: Int?, isZone: Bool) -> Int? {
-            let id = "\(key)|\(max ?? 0)|\(isZone)"
-            if let found = known[id] { return found }
-            let s = rules.stay(ruleKey: key, isLine: false, maxStayMin: max, usesRuleMaxStay: isZone, from: now)
-            let paid = self.paidMinutes(start: s.start, steps: s.steps, from: now, minutes: minutes)
-            known[id] = .some(paid)
-            return paid
+        /// Free on arriving, or paid when that's wanted: nothing else can end up in the list.
+        func isPossible(_ key: String) -> Bool {
+            let status = plans.status(key)
+            return status == .free || (status == .ctrl && wantsPaid)
         }
         func nearest(_ lines: [[CLLocationCoordinate2D]]) -> MapGeometry.NearestOnLine? {
             MapGeometry.nearestPoint(on: lines, to: c).flatMap { $0.distance <= reach * scale ? $0 : nil }
         }
 
-        struct Stretch { let id, street: String; let hit: MapGeometry.NearestOnLine; let paid: Int; let rate: HourlyRate?; let selection: MapSelection }
-        var stretches: [Stretch] = []
+        var candidates: [NearbyCandidate] = []
         for bay in bays where bay.takesCars {
-            guard let key = bay.ruleKey, let street = bay.street, let hit = nearest(bay.lines),
-                  let paid = paidMinutes(key, max: bay.maxStayMin, isZone: false) else { continue }
-            let rate = paid == 0 ? nil : bay.price.flatMap(BayText.hourlyRate) ?? bay.zone.flatMap { rules.rate(ruleKey: "\(bay.borough):\($0)") }
-            stretches.append(Stretch(id: "\(bay.borough)|\(street.lowercased())", street: street, hit: hit, paid: paid, rate: rate, selection: .bay(bay)))
+            guard let key = bay.ruleKey, isPossible(key), let street = bay.street, let hit = nearest(bay.lines) else { continue }
+            candidates.append(NearbyCandidate(street: "\(bay.borough)|\(street.lowercased())", name: street, ruleKey: key, maxStayMin: bay.maxStayMin,
+                                              hit: hit, selection: .bay(bay)))
         }
-        for s in streets where hasLikelyBays(s) && !BayStore.hidesZoneColour(s) {
-            guard let name = s.name, !name.isEmpty, let hit = nearest(s.lines), let paid = paidMinutes(s.ruleKey, max: nil, isZone: true) else { continue }
-            stretches.append(Stretch(id: "\(s.borough)|\(name.lowercased())", street: name, hit: hit, paid: paid,
-                                     rate: paid == 0 ? nil : rules.rate(ruleKey: s.ruleKey), selection: .street(s, at: hit.coordinate)))
+        for s in streets where hasLikelyBays(s) && isPossible(s.ruleKey) && !BayStore.hidesZoneColour(s) {
+            guard let name = s.name, !name.isEmpty, let hit = nearest(s.lines) else { continue }
+            candidates.append(NearbyCandidate(street: "\(s.borough)|\(name.lowercased())", name: name, ruleKey: s.ruleKey, maxStayMin: nil,
+                                              hit: hit, selection: .street(s, at: hit.coordinate)))
         }
 
-        let rows = Dictionary(grouping: stretches) { $0.id + ($0.paid == 0 ? "|free" : "|paid") }.compactMap { id, all -> (NearbySpot)? in
-            guard let s = all.min(by: { $0.hit.distance < $1.hit.distance }),
-                  let spot = ParkedSpots.spot(for: s.selection, rules: rules, now: now)?.0 else { return nil }
-            let bays = all.filter { if case .bay = $0.selection { true } else { false } }.count
-            return NearbySpot(id: id, street: s.street, coordinate: s.hit.coordinate, distance: s.hit.distance / scale, bays: bays,
-                              paidMinutes: s.paid, rate: s.rate, stay: stay(spot, now: now), hasEventDays: spot.hasEventDays)
-        }.sorted { ($0.distance, $0.id) < ($1.distance, $1.id) }
-        // The dearest it could be, so a low "from" for electric cars doesn't win; no price goes last.
-        func price(_ s: NearbySpot) -> Double { s.cost.map { $0.max ?? $0.min } ?? .infinity }
-        let paid = rows.filter { !$0.isFree }.sorted { (price($0), $0.distance) < (price($1), $1.distance) }
-        return (Array(rows.filter(\.isFree).prefix(most)), Array(paid.prefix(most)))
+        // Outwards from the middle, so the first of a street is its nearest, and it can stop once the list is full. Only the
+        // cheapest paid ones need everything within reach looked at.
+        var free: [NearbyCandidate] = [], paid: [NearbyCandidate] = [], seen = Set<String>()
+        for c in candidates.sorted(by: { ($0.distance, $0.street) < ($1.distance, $1.street) }) {
+            let needsFree = free.count < most, needsPaid = wantsPaid && (cheapestFirst || paid.count < most)
+            if !needsFree, !needsPaid { break }
+            // One that's paid from the start can't add to the free ones, nor a second piece of a street to either.
+            if plans.status(c.ruleKey) == .ctrl, !needsPaid || seen.contains(c.street + "|paid") { continue }
+            guard let minutes = plans.paidMinutes(c), seen.insert(c.street + (minutes == 0 ? "|free" : "|paid")).inserted else { continue }
+            if minutes == 0 { if needsFree { free.append(c) } } else if needsPaid { paid.append(c) }
+        }
+
+        func price(_ c: NearbyCandidate) -> (rate: HourlyRate?, isForCar: Bool) {
+            if case let .bay(bay) = c.selection, let own = bay.price.flatMap(BayText.hourlyRate) { return (own, false) }
+            var key: String? = c.ruleKey
+            if case let .bay(bay) = c.selection { key = bay.zone.map { "\(bay.borough):\($0)" } }
+            let tariff = key.flatMap { plans.tariff($0) }
+            return (tariff?.rate, tariff?.forCar ?? false)
+        }
+        if cheapestFirst {
+            // The dearest it could be, so a low "from" for electric cars doesn't win; no price goes last.
+            let priced = paid.map { c -> (candidate: NearbyCandidate, price: Double) in
+                let hourly = price(c).rate.map { $0.max ?? $0.min } ?? .infinity
+                return (c, hourly * Double(plans.paidMinutes(c) ?? 0) / 60)
+            }
+            paid = priced.sorted { ($0.price, $0.candidate.distance) < ($1.price, $1.candidate.distance) }.prefix(most).map { $0.candidate }
+        }
+
+        func row(_ c: NearbyCandidate) -> NearbySpot {
+            let minutes = plans.paidMinutes(c) ?? 0, plan = plans.plan(c), cost = minutes == 0 ? (rate: nil, isForCar: false) : price(c)
+            let bays = candidates.filter { $0.isBay && $0.street == c.street && plans.paidMinutes($0).map { ($0 == 0) == (minutes == 0) } ?? false }.count
+            return NearbySpot(id: c.street + (minutes == 0 ? "|free" : "|paid"), street: c.name, coordinate: c.point, distance: c.distance / scale, bays: bays,
+                              paidMinutes: minutes, rate: cost.rate,
+                              stay: stay(plan.start, plan.steps) { ArrivalTime.change($0, arriving: now, now: asked ?? now) },
+                              hasEventDays: ParkedSpots.hasEventDays(c.selection, rules: rules), selection: c.selection, isForCar: cost.isForCar)
+        }
+        return (free.map(row), paid.map(row))
     }
 
     /// How much of the stay is paid for, or nil when the car would have to move, or the hours stop being clear, before it's over.
@@ -89,9 +171,9 @@ struct NearbySpot: Identifiable {
     private static func hasLikelyBays(_ s: StreetFeature) -> Bool { !s.isRedRoute && (2...4).contains(s.roadClass) }
 
     /// What happens next: "Move by 9am tomorrow", "Pay until 6:30pm, then free". The price beside it says what it is now.
-    static func stay(_ spot: ParkedSpot, now: Date) -> String {
-        guard let next = spot.steps.first else { return spot.start == .free ? "Free" : "Pay to park" }
-        let when = ParkedText.when(next.date, from: now)
+    private static func stay(_ start: ParkedKind, _ steps: [ParkedStep], when words: (Date) -> String) -> String {
+        guard let next = steps.first else { return start == .free ? "Free" : "Pay to park" }
+        let when = words(next.date)
         return next.kind == .free ? "Pay until \(when), then free" : next.kind.title(when)
     }
 

@@ -128,6 +128,16 @@ enum MapGeometry {
         return log2(360 * (viewWidthPoints / 256) / span.longitudeDelta)
     }
 
+    /// How wide the map is across its middle, in degrees of longitude. The region's span is the box around everything in
+    /// view, so it grows when the map is turned or tilted, and changes as a drive turns corners; this doesn't.
+    @MainActor static func width(of mapView: MKMapView) -> Double {
+        let b = mapView.bounds
+        guard b.width > 0 else { return mapView.region.span.longitudeDelta }
+        let left = MKMapPoint(mapView.convert(CGPoint(x: b.minX, y: b.midY), toCoordinateFrom: mapView))
+        let right = MKMapPoint(mapView.convert(CGPoint(x: b.maxX, y: b.midY), toCoordinateFrom: mapView))
+        return planarDistance(left, right) / MKMapSize.world.width * 360
+    }
+
     /// Mapbox GL's `interpolate` with `linear`, between zoom stops sorted by zoom.
     static func interpolate(_ zoom: Double, _ stops: [(Double, Double)]) -> Double {
         guard var prev = stops.first else { return 0 }
@@ -151,6 +161,8 @@ extension GeoBox {
                    east: region.center.longitude + region.span.longitudeDelta / 2,
                    north: region.center.latitude + region.span.latitudeDelta / 2)
     }
+
+    func contains(_ o: GeoBox) -> Bool { west <= o.west && east >= o.east && south <= o.south && north >= o.north }
 }
 
 extension CLLocationCoordinate2D {

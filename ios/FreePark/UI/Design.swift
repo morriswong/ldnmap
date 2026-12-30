@@ -43,6 +43,15 @@ extension EnvironmentValues {
     var sheetIsFull: Bool { get { self[SheetIsFullKey.self] } set { self[SheetIsFullKey.self] = newValue } }
 }
 
+/// A new page fades in. Only the new one: a bay's or a place's page is blank the moment it closes, so there's nothing
+/// to fade out. Nothing moves, so it's the same with Reduce Motion. It starts again when the page has a new `id`.
+struct FadeIn: ViewModifier {
+    @State private var isShown = false
+    func body(content: Content) -> some View {
+        content.opacity(isShown ? 1 : 0).onAppear { withAnimation(.easeOut(duration: 0.18)) { isShown = true } }
+    }
+}
+
 /// A page of the sheet: title and close button that stay put, content that scrolls.
 struct SheetPage<Content: View>: View {
     let title: String
@@ -127,6 +136,8 @@ struct StatusCard: View {
     let status: ParkingStatus
     let title: String
     var detail: String?
+    /// Tapping it opens more, so it gets the arrow that says so.
+    var opens = false
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: status.symbolName).font(.title.weight(.semibold)).accessibilityHidden(true)
@@ -134,7 +145,9 @@ struct StatusCard: View {
                 Text(title).font(.title3.bold())
                 if let detail { Text(detail).font(.subheadline.weight(.medium)) }
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
+            if opens { Image(systemName: "chevron.right").font(.footnote.bold()).accessibilityHidden(true) }
         }
         .foregroundStyle(Color(UIColor.onStatus))
         .padding(.horizontal, 16).padding(.vertical, 14)

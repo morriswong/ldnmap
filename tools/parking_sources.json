@@ -1417,6 +1417,12 @@
     "fields": [
      "controlled_hours"
     ],
+    "replace": [
+     [
+      "<br>(?=(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\b)",
+      "; "
+     ]
+    ],
     "noteAfter": "<br>"
    },
    "notes": "Outside the controlled hours you don’t need a permit, but yellow lines and disabled bays still apply. Some streets have different restrictions; match-day and bank holiday rules differ. Check the sign on the street.",
@@ -1426,145 +1432,436 @@
     "G": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
+     },
+     "note": "Event days are Arsenal home games at the Emirates Stadium. On a bank holiday that is also an event day the council’s event hours are 12 noon to 4.30pm; the map uses that weekday’s event hours, so check the signs.",
+     "event": {
+      "hours": "Emirates Stadium event days: Mon–Fri 8.30am–8.30pm, Sat, Sun and bank holidays 12 noon–4.30pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "08:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         0,
+         6
+        ],
+        "from": "12:00",
+        "to": "16:30"
+       }
+      ]
      }
     },
     "G2": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
+     },
+     "note": "Event days are Arsenal home games at the Emirates Stadium. On a bank holiday that is also an event day the council’s event hours are 12 noon to 4.30pm; the map uses that weekday’s event hours, so check the signs.",
+     "event": {
+      "hours": "Emirates Stadium event days: Mon–Fri 8.30am–8.30pm, Sat 8.30am–6.30pm, Sun and bank holidays 12 noon–4.30pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "08:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         6
+        ],
+        "from": "08:30",
+        "to": "18:30"
+       },
+       {
+        "days": [
+         0
+        ],
+        "from": "12:00",
+        "to": "16:30"
+       }
+      ]
      }
     },
     "M": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
+     },
+     "note": "Event days are Arsenal home games at the Emirates Stadium. On a bank holiday that is also an event day the council’s event hours are 12 noon to 4.30pm; the map uses that weekday’s event hours, so check the signs. The event hours are only for roads west of Milton Grove; they are shown for all of the zone.",
+     "event": {
+      "hours": "Emirates Stadium event days: Mon–Fri 8.30am–8.30pm, Sat 8.30am–4.30pm, Sun and bank holidays 12 noon–4.30pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "08:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         6
+        ],
+        "from": "08:30",
+        "to": "16:30"
+       },
+       {
+        "days": [
+         0
+        ],
+        "from": "12:00",
+        "to": "16:30"
+       }
+      ]
      }
     },
     "K": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
+     },
+     "note": "Event days are West Ham home games and other large events at the Queen Elizabeth Olympic Park. On a bank holiday that is also an event day the council’s event hours are 12 noon to 6pm; the map uses that weekday’s event hours, so check the signs.",
+     "event": {
+      "hours": "Olympic Park event days: Mon–Fri 8.30am–8.30pm, Sat, Sun and bank holidays 12 noon–6pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "08:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         0,
+         6
+        ],
+        "from": "12:00",
+        "to": "18:00"
+       }
+      ]
      }
     },
     "N": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 3.85
+      "range": {
+       "min": 1.95,
+       "max": 5.9,
+       "by": "street and fuel"
+      }
+     },
+     "note": "Event days are West Ham home games and other large events at the Queen Elizabeth Olympic Park. On a bank holiday that is also an event day the council’s event hours are 12 noon to 6pm; the map uses that weekday’s event hours, so check the signs. The council’s map shows only part of the zone in the event area; its event hours are shown for all of it.",
+     "event": {
+      "hours": "Olympic Park event days: Mon–Fri 7.30am–8.30pm, Sat, Sun and bank holidays 12 noon–6pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "07:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         0,
+         6
+        ],
+        "from": "12:00",
+        "to": "18:00"
+       }
+      ]
      }
     },
     "Q": {
      "bankHolidays": "unknown",
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
+     },
+     "note": "Event days are West Ham home games and other large events at the Queen Elizabeth Olympic Park. On a bank holiday that is also an event day the council’s event hours are 12 noon to 6pm; the map uses that weekday’s event hours, so check the signs. The council’s map shows only part of the zone in the event area; its event hours are shown for all of it.",
+     "event": {
+      "hours": "Olympic Park event days: Mon–Fri 8.30am–8.30pm, Sat, Sun and bank holidays 12 noon–6pm",
+      "periods": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "from": "08:30",
+        "to": "20:30"
+       },
+       {
+        "days": [
+         0,
+         6
+        ],
+        "from": "12:00",
+        "to": "18:00"
+       }
+      ]
      }
     },
     "A": {
      "price": {
-      "perHour": 5.7
+      "byFuel": {
+       "electric": 4.65,
+       "petrol": 5.7,
+       "diesel": 6.75,
+       "other": 7.9
+      }
      }
     },
     "B (1)": {
      "price": {
-      "perHour": 5.7
+      "byFuel": {
+       "electric": 4.65,
+       "petrol": 5.7,
+       "diesel": 6.75,
+       "other": 7.9
+      }
      }
     },
     "B (2)": {
      "price": {
-      "perHour": 5.7
+      "byFuel": {
+       "electric": 4.65,
+       "petrol": 5.7,
+       "diesel": 6.75,
+       "other": 7.9
+      }
      }
     },
     "C": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "E (1)": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "E (2)": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "F": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "H": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "J (1)": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "J (2)": {
      "price": {
-      "perHour": 4.65
+      "byFuel": {
+       "electric": 3.65,
+       "petrol": 4.65,
+       "diesel": 5.7,
+       "other": 6.75
+      }
      }
     },
     "L": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "P (1)": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "P (2)": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "R": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "S": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "T": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "U (1)": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "U (2)": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "W": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     },
     "Y": {
      "price": {
-      "perHour": 3.85
+      "byFuel": {
+       "electric": 2.7,
+       "petrol": 3.85,
+       "diesel": 4.9,
+       "other": 5.9
+      }
      }
     }
    },
    "charges": {
     "model": "zone",
-    "note": "Hackney charges by price band (zone) and vehicle type. Band 1 = A, B; Band 2 = C, D (central), E, F, G, G2, H, J; Band 3 = D (south), K–Y. Band 4 around Homerton Hospital (part of N): £1.95 / £2.50 / £3.65 / £4.65. One-hour minimum charge. Zone D left out because the app's D (1)/D (2) don't map clearly to the council's D (central)/D (south) price bands.",
+    "note": "Hackney charges by price band (zone) and vehicle type. Per hour, zero-emission / petrol registered from 2005 / diesel registered from 2015 / any other vehicle: Band 1 (A, B) £4.65 / £5.70 / £6.75 / £7.90; Band 2 (C, D central, E, F, G, G2, H, J) £3.65 / £4.65 / £5.70 / £6.75; Band 3 (D south, K–Y) £2.70 / £3.85 / £4.90 / £5.90; Band 4, around Homerton Hospital (part of N), £1.95 / £2.50 / £3.65 / £4.65. One-hour minimum charge. Zone D left out because the app's D (1)/D (2) don't map clearly to the council's D (central)/D (south) price bands.",
     "url": "https://www.hackney.gov.uk/parking-streets-and-transport/where-park/paying-short-stay-parking",
-    "checked": "2026-11-18"
+    "checked": "2026-12-30"
    },
    "payProvider": "RingGo"
   },
@@ -2134,7 +2431,39 @@
     "Highgate Station A": {
      "price": {
       "perHour": 4.1
-     }
+     },
+     "note": "Priory Gardens is controlled Monday to Saturday 8am to 6.30pm (council CPZ hours page, checked 2026-12-30); those extra hours show as unknown across the zone.",
+     "unsure": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "12:00",
+       "to": "18:30"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ]
     },
     "Highgate Station Outer": {
      "price": {
@@ -3598,9 +3927,14 @@
      "petrol": 2.5,
      "diesel": 2.9
     },
-    "note": "Hourly PayByPhone rates depend on the street's tariff area (Basic/Low/Medium/High, shown on the council's March 2026 tariff-area map; these areas are not the residents' control areas) and fuel type. Diesel costs £0.40–£1.00/hr more than petrol depending on tier. PayByPhone adds 10p per session. No visitor vouchers are issued.",
+    "range": {
+     "min": 1.9,
+     "max": 8.4,
+     "by": "street and fuel"
+    },
+    "note": "Electric / petrol / diesel an hour: Basic area £1.90 / £2.50 / £2.90, Low £3.10 / £4.10 / £4.70, Medium £4.40 / £5.90 / £6.60, High £5.60 / £7.40 / £8.40. Hourly PayByPhone rates depend on the street's tariff area (Basic/Low/Medium/High, shown on the council's March 2026 tariff-area map; these areas are not the residents' control areas) and fuel type. Diesel costs £0.40–£1.00/hr more than petrol depending on tier. PayByPhone adds 10p per session. No visitor vouchers are issued.",
     "url": "https://www.rbkc.gov.uk/parking-permissions/visitor-parking-and-pay-phone/paybyphone",
-    "checked": "2026-11-18"
+    "checked": "2026-12-30"
    },
    "payProvider": "PayByPhone",
    "zones": {
@@ -3633,6 +3967,48 @@
        "to": "17:00"
       }
      ]
+    },
+    "8": {
+     "hours": "8:30am - 10:00pm Monday to Friday; 8:30am - 6:30pm Saturday; 8:30am - 10:00pm Saturday and Sunday on event days",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:30",
+       "to": "22:00"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "08:30",
+       "to": "18:30"
+      }
+     ],
+     "note": "Event days are those with an event at the former Earl’s Court Exhibition Centre site that the council says will affect parking. Its order in force since 12 January 2023 sets 8:30am to 10pm on event-day weekends; its zone map still says 5pm, so check the sign.",
+     "event": {
+      "hours": "On event days: 8:30am to 10pm, Saturday and Sunday too",
+      "periods": [
+       {
+        "days": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "from": "08:30",
+        "to": "22:00"
+       }
+      ]
+     }
     }
    }
   },
@@ -4403,15 +4779,13 @@
    "charges": {
     "model": "note",
     "range": {
-     "min": 4.25,
+     "min": 4.35,
      "max": null,
-     "by": "street and fuel"
+     "by": "zone and fuel (from £4.95 in 2027)"
     },
-    "dieselPerHour": 7.45,
-    "visitorFromPerHour": 2.25,
-    "note": "Base price is £4.25–£7.30/hour depending on location (per-street RingGo tariffs; e.g. Agdon Street 61001 is £7.30/hour). Mon–Fri 10am–1pm adds up to £1.05 peak surcharge (not in zones G, HE, TW, U, Z). Fuel surcharge per hour on top: petrol/hybrid 1–185g/km £2.30, 186–225g/km £2.85, over 226g/km £4.26, diesel £7.45; EVs pay the base price. Zone C standard tariff £6.90/hour. Match-day controlled bays £14.15/hour. Visitor e-vouchers £4.55/hour (£2.25 discounted for residents) plus fuel surcharge.",
+    "note": "From 1 January 2027 the base price is £4.95–£8.30 an hour by zone; until then it is £4.35–£7.30. From 1 January 2027 (before it in brackets), per hour: zone R £4.95 (£4.35); W, Z £5.50 (£4.85); HE, Q, T, TW, V, Y £6.55 (£5.75); D, H, J, P, S £6.80 (£6.00); F, K, N £7.45 (£6.55); A, B, C, E, G, L, U £8.30 (£7.30). Mon–Fri 10am–1pm adds up to £1.10 (£1.05), not in zones G, HE, TW, U, Z. Fuel surcharge per hour on top: petrol/hybrid 1–185g/km £2.40 (£2.30), 186–225g/km £2.95 (£2.85), 226g/km and over £4.40 (£4.26), diesel £7.70 (£7.45); EVs pay the base price. Match-day controlled bays £16.05 (£14.15). Match-day visitor e-vouchers £4.80 (£4.55), or £2.40 (£2.25) discounted, plus fuel surcharge. Source: the council's notice of 4 December 2026 (Gazette 5268242).",
     "url": "https://www.islington.gov.uk/parking/where-to-park/pay-for-short-stay-parking",
-    "checked": "2026-11-18"
+    "checked": "2026-12-30"
    },
    "payProvider": "RingGo",
    "reviewedNotices": [
@@ -6796,7 +7170,38 @@
       }
      ],
      "permitOnly": true,
-     "note": "The council’s map draws Alma Terrace (zone D5b: 9.30am to 4pm Monday to Saturday) inside this zone, so it isn’t shown apart."
+     "note": "The council’s map draws Alma Terrace (zone D5b: 9.30am to 4pm Monday to Saturday) inside this zone, so it isn’t shown apart and those extra hours show as unknown across the zone.",
+     "unsure": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "16:00"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "09:30",
+       "to": "16:00"
+      }
+     ]
     },
     "D5b": {
      "name": "Alma Terrace",
@@ -7038,7 +7443,17 @@
        "to": "16:30"
       }
      ],
-     "maxStay": "4 hours"
+     "maxStay": "4 hours",
+     "note": "All parking bays in Garratt Lane operate Monday to Saturday between 10am and 4pm, most of them for one hour at most, so Saturday 10am to 4pm shows as unknown across the zone. Check the signs.",
+     "unsure": [
+      {
+       "days": [
+        6
+       ],
+       "from": "10:00",
+       "to": "16:00"
+      }
+     ]
     },
     "L2a": {
      "name": "Earlsfield",
@@ -7056,7 +7471,17 @@
        "to": "16:30"
       }
      ],
-     "maxStay": "4 hours"
+     "maxStay": "4 hours",
+     "note": "All parking bays in Garratt Lane operate Monday to Saturday between 10am and 4pm, most of them for one hour at most, so Saturday 10am to 4pm shows as unknown across the zone. Check the signs.",
+     "unsure": [
+      {
+       "days": [
+        6
+       ],
+       "from": "10:00",
+       "to": "16:00"
+      }
+     ]
     },
     "L2b": {
      "name": "Earlsfield",
@@ -7199,7 +7624,32 @@
        "to": "14:30"
       }
      ],
-     "maxStay": "4 hours"
+     "maxStay": "4 hours",
+     "note": "Replingham Road’s extra hours show as unknown across the zone.",
+     "unsure": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "13:30"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "14:30",
+       "to": "16:30"
+      }
+     ]
     },
     "S3": {
      "name": "Southfields",
@@ -7364,7 +7814,31 @@
       }
      ],
      "permitOnly": true,
-     "note": "Important Note: In Barmouth Road near the junction with Killarney Road there are some pay and display only bays which operate from 9.30am to 4.30pm Monday to Friday. The maximum stay allowed in these bays is 2 hours."
+     "note": "Important Note: In Barmouth Road near the junction with Killarney Road there are some pay and display only bays which operate from 9.30am to 4.30pm Monday to Friday. The maximum stay allowed in these bays is 2 hours. Those extra hours show as unknown across the zone.",
+     "unsure": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "10:30"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:30",
+       "to": "16:30"
+      }
+     ]
     },
     "W3b": {
      "name": "Wandsworth Town",
@@ -9972,9 +10446,14 @@
       "perHour": 2.01
      }
     ],
+    "range": {
+     "min": 1.14,
+     "max": 5.19,
+     "by": "street and emissions"
+    },
     "note": "Each PayByPhone location has one of three on-street hourly tariffs ('Hourly rate 2', '5' or '6'; 352/255/46 locations). Bands above are rate 2, the commonest. Per band 1–4: rate 5 £1.87/£2.43/£2.99/£3.36, rate 6 £2.60/£3.88/£4.11/£4.86. Pre-Euro-6 diesels pay a NOx-charge column instead (rate 2: £1.35/£1.68/£2.01/£2.28; rate 6 top £5.19), i.e. roughly +£0.21–£0.38/hour. tierByZone = the tariff of locations whose street matches the zone's street list (approximate). Spreadsheet's tariff sheet is headed 'New Traiff From 21th Oct 2026'. Council: 'Discounts of up to 50%' via PayByPhone/PayPoint for all but the most polluting vehicles.",
     "url": "https://www.ealing.gov.uk/download/downloads/id/16797/parking_tariffs.xlsx",
-    "checked": "2026-11-18"
+    "checked": "2026-12-30"
    },
    "payProvider": "PayByPhone",
    "notDrawn": {
@@ -10433,9 +10912,14 @@
       "perHour": 2.1
      }
     ],
-    "note": "From 7 April 2026. Other bay types, per hour Band 1/2/3: Central/East Inner/East Outer/West 2-hour bays £3.18/£3.61/£4.25 (plus Sunday & 6pm–midnight £1.76/£1.99/£2.35 in Central); Croydon CPZ 4-hour £2.36/£2.67/£3.15; District 2-hour £1.91/£2.16/£2.55; 8-hour standard £1.12/£1.27/£1.50; 2-hour 'first hour free' bays £0 for the first hour. Non-Euro-6 diesels pay Band 3 (no separate surcharge). RingGo displays the Band 3 price. Visitor half-day permits: inner zones £2.60–£3.40, outer zones £1.60–£2.20.",
+    "range": {
+     "min": 1.12,
+     "max": 4.25,
+     "by": "bay type and emissions"
+    },
+    "note": "The price depends on the bay: standard 8-hour bays are £1.12–£1.50 an hour and 2-hour bays in and around the centre £3.18–£4.25, by CO2 band. The bands listed (£1.57–£2.10) are for 8-hour premium and 12-hour bays. From 7 April 2026. Other bay types, per hour Band 1/2/3: Central/East Inner/East Outer/West 2-hour bays £3.18/£3.61/£4.25 (plus Sunday & 6pm–midnight £1.76/£1.99/£2.35 in Central); Croydon CPZ 4-hour £2.36/£2.67/£3.15; District 2-hour £1.91/£2.16/£2.55; 8-hour standard £1.12/£1.27/£1.50; 2-hour 'first hour free' bays £0 for the first hour. Non-Euro-6 diesels pay Band 3 (no separate surcharge). RingGo displays the Band 3 price. Visitor half-day permits: inner zones £2.60–£3.40, outer zones £1.60–£2.20.",
     "url": "https://www.croydon.gov.uk/sites/default/files/2026-04/Permit-and-on-street-parking-carparks-2026.pdf",
-    "checked": "2026-11-18"
+    "checked": "2026-12-30"
    },
    "payProvider": "RingGo",
    "ringgo": {

@@ -200,6 +200,7 @@ final class ParkedCarMigrationTests: XCTestCase {
         let legacy = LegacyCar(latitude: 51.55, longitude: -0.17, place: "Rosslyn Hill", parkedAt: at(2026, 12, 29, 20), start: .free,
                                rules: [], ticketEnds: nil, alertsOn: true)
         XCTAssertEqual(try decode(legacy).reminder, .automatic)
+        XCTAssertFalse(try decode(legacy).needsRules)
     }
 }
 
@@ -218,17 +219,25 @@ final class ParkedCarMigrationTests: XCTestCase {
         }
     }
     private final class Alerts: ParkedAlerting {
-        var allowed = true, set: [ParkedAlert] = []
+        var allowed = true
+        var set: [ParkedAlert] = [] { didSet { if !set.isEmpty { timesSet += 1 } } }
+        private(set) var timesSet = 0
         func allow() async -> Bool { allowed }
         func isDenied() async -> Bool { !allowed }
         func set(_ a: [ParkedAlert]) async { set = a }
     }
     private final class Display: ParkedShowing { var shown: [ParkedCar?] = []; func show(_ c: ParkedCar?) async { shown.append(c) } }
+    /// Holds up the street data, as a poor connection does.
+    private actor Gate {
+        private var isOpen = false, waiting: CheckedContinuation<Void, Never>?
+        func wait() async { if !isOpen { await withCheckedContinuation { waiting = $0 } } }
+        func open() { isOpen = true; waiting?.resume(); waiting = nil }
+    }
     private final class Data: ParkingDataProviding, @unchecked Sendable {
-        var bays: [BayFeature] = []
+        var bays: [BayFeature] = [], gate: Gate?
         func loadZones() async throws -> [ZoneFeature] { try await ParkingStore().loadZones() }
         func loadCongestionZone() async throws -> [[[CLLocationCoordinate2D]]] { [] }
-        func streets(in box: GeoBox) async throws -> [StreetFeature] { throw URLError(.notConnectedToInternet) }
+        func streets(in box: GeoBox) async throws -> [StreetFeature] { await gate?.wait(); throw URLError(.notConnectedToInternet) }
         func bays(in box: GeoBox) async -> [BayFeature] { bays }
     }
     private let store = Store(), place = Place(), alerts = Alerts(), display = Display(), data = Data(), rules = RulesEngine()
@@ -242,10 +251,23 @@ final class ParkedCarMigrationTests: XCTestCase {
     }
 
     func testParkingOfflineUsesTheZone() async {
+        place.result = .success(.init(latitude: 51.5450, longitude: -0.1050))     // Islington: no single bays in the data
         await model.parkHere()
         XCTAssertNotNil(store.car); XCTAssertTrue(store.car!.place.hasPrefix("Zone "))
         XCTAssertFalse(alerts.set.isEmpty); XCTAssertEqual(display.shown.last??.place, store.car?.place)
         XCTAssertFalse(model.isSaving)
+    }
+    /// Every bay in Camden is known, so with none here the zone's hours would be a guess.
+    func testWhereBaysAreKnownTheZonesHoursAreNeverUsed() async {
+        await model.parkHere()
+        XCTAssertEqual(store.car?.start, .check); XCTAssertEqual(store.car?.rules, []); XCTAssertEqual(alerts.set, [])
+        let gower = StreetFeature(id: "camden:x", borough: "camden", name: "Gower Street", zone: "CAE", ruleKey: "camden:CAE", isRedRoute: false,
+                                  roadClass: 3, lines: [[.init(latitude: 51.5399, longitude: -0.1349), .init(latitude: 51.5399, longitude: -0.1345)]],
+                                  box: GeoBox(west: -0.1349, south: 51.5399, east: -0.1345, north: 51.5399))
+        let near = ParkedSpots.near(.init(latitude: 51.5399, longitude: -0.1347), bays: [], streets: [gower], zones: [], rules: rules, now: at(2026, 12, 29, 11))
+        XCTAssertEqual(near.map(\.place), ["Gower Street"]); XCTAssertEqual(near.first?.start, .check)
+        await model.park(in: .street(gower, at: .init(latitude: 51.5399, longitude: -0.1347)))
+        XCTAssertEqual(store.car?.place, "Gower Street"); XCTAssertEqual(store.car?.start, .check); XCTAssertEqual(store.car?.rules, [])
     }
     func testNearestUsableBayThenACorrection() async {
         data.bays = [bay(1, "double_yellow", metresNorth: 1, rule: nil), bay(2, "paid", metresNorth: 6, rule: "hf:E"), bay(3, "disabled", metresNorth: 50, rule: nil)]
@@ -278,6 +300,67 @@ final class ParkedCarMigrationTests: XCTestCase {
         await run.value
         XCTAssertNil(store.car); XCTAssertFalse(model.isSaving)
     }
+    // MARK: Saved first, the rules after
+
+    /// Parked, with the rules still on their way.
+    private func parkSlowly() async -> (gate: Gate, run: Task<Void, Never>) {
+        let gate = Gate()
+        data.gate = gate
+        let run = Task { await model.parkHere() }
+        while store.car == nil { await Task.yield() }
+        return (gate, run)
+    }
+    func testTheSpotIsSavedBeforeItsRules() async {
+        place.result = .success(.init(latitude: 51.5450, longitude: -0.1050))     // Islington: the zone's hours are all there is
+        alerts.set = [ParkedAlert(id: "old", date: at(2026, 12, 29, 21), title: "", body: "")]
+        let (gate, run) = await parkSlowly()
+        XCTAssertEqual(store.car?.latitude, 51.5450); XCTAssertEqual(store.car?.needsRules, true)
+        XCTAssertFalse(model.isSaving); XCTAssertTrue(model.isLookingUp)
+        XCTAssertEqual(store.car?.headline(at: at(2026, 12, 29, 20)), "Check the sign")
+        while !alerts.set.isEmpty { await Task.yield() }     // the last car's
+        await gate.open(); await run.value
+        XCTAssertEqual(store.car?.place.hasPrefix("Zone "), true); XCTAssertEqual(store.car?.needsRules, false)
+        XCTAssertFalse(model.isLookingUp)
+        XCTAssertEqual(alerts.timesSet, 2)     // the old car's above, then this one's once
+    }
+    func testClosedBeforeTheRulesCameTheyAreLookedUpNextTime() async {
+        let parkedAt = at(2026, 12, 29, 18)
+        store.car = ParkedCar(latitude: 51.5399, longitude: -0.1347, place: "Your car", parkedAt: parkedAt, start: .check, rules: [], needsRules: true)
+        await model.refresh()
+        while model.isLookingUp { await Task.yield() }
+        XCTAssertEqual(store.car?.needsRules, false); XCTAssertEqual(store.car?.place.hasPrefix("Zone "), true)
+        XCTAssertEqual(store.car?.parkedAt, parkedAt)
+    }
+    func testRulesThatComeLateNeverBringBackACarThatsMoved() async {
+        let (gate, run) = await parkSlowly()
+        await model.moved()
+        await gate.open(); await run.value
+        XCTAssertNil(store.car); XCTAssertNil(model.car); XCTAssertEqual(alerts.set, []); XCTAssertFalse(model.isLookingUp)
+    }
+    func testRulesThatComeLateNeverReplaceANewerSpot() async {
+        let (gate, run) = await parkSlowly()
+        await model.park(in: .bay(bay(7, "paid", metresNorth: 400, rule: "hf:E")))
+        await gate.open(); await run.value
+        XCTAssertEqual(store.car?.place, "Test Street"); XCTAssertEqual(model.spotID, "bay-7")
+    }
+    func testAReminderSetMeanwhileIsKept() async {
+        let (gate, run) = await parkSlowly()
+        await model.setReminder(.off)
+        await gate.open(); await run.value
+        XCTAssertEqual(store.car?.reminder, .off); XCTAssertEqual(store.car?.needsRules, false); XCTAssertEqual(alerts.set, [])
+    }
+    func testClosingThePageKeepsASavedSpotAndItsRules() async {
+        let (gate, run) = await parkSlowly()
+        model.stopLooking()
+        await gate.open(); await run.value
+        XCTAssertEqual(store.car?.needsRules, false)
+    }
+    func testABayInAMatchDayZoneWarnsWhenItsOwnWordsDont() {
+        let quiet = BayFeature(id: 1, borough: "hackney", kind: "shared", ruleKey: "hf:E", street: "Test Street", zone: "G", hours: "mon-fri 08:30-18:30", maxStayMin: nil,
+                               noReturnMin: nil, price: nil, payCode: nil, text: nil, asOf: nil, source: "x", lines: [], box: GeoBox(west: 0, south: 0, east: 0, north: 0))
+        XCTAssertTrue(ParkedSpots.spot(quiet, rules: rules, now: at(2026, 12, 29, 20)).hasEventDays)
+    }
+
     func testAlertsRefusedIsShown() async {
         alerts.allowed = false
         await model.parkHere()

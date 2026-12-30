@@ -72,7 +72,10 @@ final class ParkingStreetTileTests: XCTestCase {
         do {
             _ = try await store.streets(in: box)
             XCTFail("one tile failing should surface as an error")
-        } catch { }
+        } catch let error as StreetsIncomplete {
+            XCTAssertEqual(error.streets.map(\.id), ["hf:1"], "the tile that loaded isn't lost with the other")
+            XCTAssertEqual(error.missing, 1)
+        }
         let okCallsAfterFirst = await net.callCount(okURL)
         XCTAssertEqual(okCallsAfterFirst, 1)
 
@@ -90,28 +93,76 @@ final class ParkingStreetTileTests: XCTestCase {
 
     // MARK: - Disk cache: staleness, offline fallback, corruption
 
-    func testAStaleTileIsRevalidatedAgainstTheNetwork() async throws {
-        let net = FakeParkingNetwork()
-        let url = base.appendingPathComponent("hf/t/0_0.json")
-        let singleTileIndex: [String: Any] = ["lng": 1, "lat": 1, "b": ["hf": ["0_0"]]]
-        await net.set(base.appendingPathComponent("tiles.json"), json: singleTileIndex)
-        await net.set(url, json: tileBody([streetFeature(1, name: "Old Street")]))
-
-        let folder = makeTempCacheFolder()
-        let clock = TestClock()
-        let box0 = GeoBox(west: 0, south: 0, east: 0.5, north: 0.5)   // -> "0_0" only
-
-        let first = try await makeStore(network: net, folder: folder, clock: clock).streets(in: box0)
-        XCTAssertEqual(first.first?.name, "Old Street")
-
-        // Past the tile's freshness window: a new store (fresh in-memory cache) sharing the same
-        // disk folder and clock must go back to the network rather than trust the old bytes.
+    /// One tile saved as `name`, then four days pass: a new store on the same folder finds an old copy.
+    private func agedStore(_ net: FakeParkingNetwork, name: String) async throws -> ParkingStore {
+        await net.set(base.appendingPathComponent("tiles.json"), json: ["lng": 1, "lat": 1, "b": ["hf": ["0_0"]]] as [String: Any])
+        await net.set(tile, json: tileBody([streetFeature(1, name: name)]))
+        let folder = makeTempCacheFolder(), clock = TestClock()
+        _ = try await makeStore(network: net, folder: folder, clock: clock).streets(in: oneTile)
         clock.advance(by: 60 * 60 * 24 * 4)
-        await net.set(url, json: tileBody([streetFeature(1, name: "New Street")]))
-        let second = try await makeStore(network: net, folder: folder, clock: clock).streets(in: box0)
-        XCTAssertEqual(second.first?.name, "New Street")
-        let revalidateCalls = await net.callCount(url)
-        XCTAssertEqual(revalidateCalls, 2)
+        return makeStore(network: net, folder: folder, clock: clock)
+    }
+    private var tile: URL { base.appendingPathComponent("hf/t/0_0.json") }
+    private let oneTile = GeoBox(west: 0, south: 0, east: 0.5, north: 0.5)   // -> "0_0" only
+
+    func testAnOldTileShowsAtOnceThenItsNewerCopyFollows() async throws {
+        let net = FakeParkingNetwork()
+        let store = try await agedStore(net, name: "Old Street")
+        await net.set(tile, json: tileBody([streetFeature(1, name: "New Street")]))
+        await net.hold()
+
+        var seen: [String?] = []
+        for try await update in store.streetUpdates(in: oneTile) {
+            XCTAssertTrue(update.isComplete)
+            seen.append(update.streets.first?.name)
+            await net.release()     // only once the old copy is in hand: showing it never waited for the network
+        }
+        XCTAssertEqual(seen, ["Old Street", "New Street"])
+        let again = try await store.streets(in: oneTile)
+        XCTAssertEqual(again.first?.name, "New Street")
+        let calls = await net.callCount(tile)
+        XCTAssertEqual(calls, 2)
+    }
+
+    func testARefreshThatBringsNothingNewSaysNothing() async throws {
+        let net = FakeParkingNetwork()
+        let store = try await agedStore(net, name: "Same Street")
+        var updates = 0
+        for try await _ in store.streetUpdates(in: oneTile) { updates += 1 }
+        XCTAssertEqual(updates, 1, "the same streets again would only make the map draw them again")
+        for try await _ in store.streetUpdates(in: oneTile) { updates += 1 }
+        XCTAssertEqual(updates, 2)
+        let calls = await net.callCount(tile)
+        XCTAssertEqual(calls, 2, "it counts as fresh once it's been checked")
+    }
+
+    func testAFailedRefreshIsNotTriedAgainStraightAway() async throws {
+        let net = FakeParkingNetwork()
+        let store = try await agedStore(net, name: "Cached Street")
+        await net.set(tile, [.html])
+        for _ in 0..<3 {
+            for try await update in store.streetUpdates(in: oneTile) { XCTAssertEqual(update.streets.first?.name, "Cached Street") }
+        }
+        let calls = await net.callCount(tile)
+        XCTAssertEqual(calls, 2)
+    }
+
+    func testTilesShowAsTheyArrive() async throws {
+        let net = FakeParkingNetwork()
+        await net.set(base.appendingPathComponent("tiles.json"), json: twoTileIndex)
+        await net.set(base.appendingPathComponent("hf/t/0_0.json"), json: tileBody([streetFeature(1)]))
+        await net.set(base.appendingPathComponent("hf/t/1_0.json"), json: tileBody([streetFeature(2)]))
+        let store = makeStore(network: net)
+        _ = try await store.streets(in: oneTile)     // 0_0 is on the phone
+        await net.hold()
+
+        var seen: [[String]] = []
+        for try await update in store.streetUpdates(in: box) {
+            seen.append(update.streets.map(\.id).sorted())
+            XCTAssertEqual(update.isComplete, seen.count == 2)
+            await net.release()
+        }
+        XCTAssertEqual(seen, [["hf:1"], ["hf:1", "hf:2"]])
     }
 
     func testAStaleTileIsServedFromCacheWhenOffline() async throws {

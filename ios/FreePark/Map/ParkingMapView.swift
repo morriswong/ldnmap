@@ -28,10 +28,12 @@ struct ParkingMapView: UIViewRepresentable {
     static let turnBannerHeight: CGFloat = 120
     /// Room for the map buttons (top right, hidden while driving; see MapControls), so the
     /// compass never lands under them.
-    static let mapButtonsClearance: CGFloat = 112
+    static let mapButtonsClearance: CGFloat = 160
 
     func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView()
+        // The size it's about to be given, so it can open in the right place rather than move there.
+        let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds
+        let mapView = MKMapView(frame: screen ?? CGRect(x: 0, y: 0, width: 393, height: 852))
         mapView.delegate = context.coordinator
         mapView.showsCompass = true
         // We work the margins out ourselves (see `layoutMargins(isDriving:safeArea:)`), in
@@ -46,7 +48,9 @@ struct ParkingMapView: UIViewRepresentable {
         let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5074, longitude: -0.1278),
                                          span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
         mapView.setRegion(region, animated: false)
-        context.coordinator.currentZoom = MapGeometry.zoomLevel(span: region.span, viewWidthPoints: 390)
+        // Where you were a moment ago is nearly always where you are: open there, not in the middle of London.
+        if let here = LocationPermission.lastKnown(to: CLLocationManager()) { context.coordinator.moveCamera(to: here, mapView: mapView) }
+        context.coordinator.currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
 
         mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)
         mapView.register(FuelAnnotationView.self, forAnnotationViewWithReuseIdentifier: FuelAnnotationView.reuseID)
@@ -58,8 +62,8 @@ struct ParkingMapView: UIViewRepresentable {
         press.delegate = context.coordinator
         mapView.addGestureRecognizer(press)
         tap.require(toFail: press)
-        // Dragging or zooming by hand lets go of the car while driving.
-        for g in [UIPanGestureRecognizer(), UIPinchGestureRecognizer()] {
+        // Dragging, zooming or turning the map by hand lets go of the car while driving.
+        for g in [UIPanGestureRecognizer(), UIPinchGestureRecognizer(), UIRotationGestureRecognizer()] as [UIGestureRecognizer] {
             g.addTarget(context.coordinator, action: #selector(Coordinator.handleDrag(_:)))
             g.delegate = context.coordinator
             mapView.addGestureRecognizer(g)
@@ -77,12 +81,13 @@ struct ParkingMapView: UIViewRepresentable {
         // SwiftUI's observation call this again when any of them change.
         let zones = model.zones
         let bays = model.bays
-        let streets = bays.isEmpty ? model.streets : model.streets.filter { !BayStore.hidesZoneColour($0) }
+        let streets = model.streets
         let statuses = model.statuses
         let congestionZone = model.congestionZone
         let isDriving = navigator.isDriving
         let showsParking = model.showsParking && !fuel.isOn
         let showsCongestion = model.showsCongestion
+        let ulez = model.showsULEZ ? ULEZZone.shared.polygons : []
         let selection = model.selection
         let cameraTarget = model.cameraTarget
 
@@ -90,7 +95,7 @@ struct ParkingMapView: UIViewRepresentable {
         mapView.layoutMargins = Self.layoutMargins(isDriving: isDriving, safeArea: mapView.safeAreaInsets)
 
         context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
-                                   congestionZone: congestionZone, showsParking: showsParking,
+                                   congestionZone: congestionZone, ulez: ulez, showsParking: showsParking,
                                    showsCongestion: showsCongestion, selection: selection, to: mapView)
 
         context.coordinator.fuelLayer.apply(stations: fuel.isOn && !isDriving ? fuel.stations : [], typical: fuel.prices?.typical,
@@ -131,6 +136,7 @@ struct ParkingMapView: UIViewRepresentable {
         let fuelLayer = FuelLayer()
         var currentZoom: Double = 12
         private var wasFuelOn = false
+        private var checkedAt: CFTimeInterval = 0
         var isSatellite: Bool?     // Owned by MapOverlays: nil until a style is set
 
         // Owned by MapDriving.
@@ -138,6 +144,8 @@ struct ParkingMapView: UIViewRepresentable {
         var drawnRoutes: [UUID] = []
         var cameraFix: DriveFix?
         var wasDriving = false
+        // Owned by MapTaps: a tap that may turn out to be the first half of a double-tap.
+        var pendingTap: Task<Void, Never>?
         // Owned by MapPins.
         var pin: DestinationPin?
         var carPin: ParkedCarPin?
@@ -145,18 +153,27 @@ struct ParkingMapView: UIViewRepresentable {
         // borough never means thousands of MKOverlay objects, plus the zone letters.
         var zoneOverlays: [ParkingStatus: ZoneStatusOverlay] = [:]
         var zoneSignatures: [ParkingStatus: Int] = [:]
+        var zoneShapes: [Int: [MKPolygon]] = [:]     // by zone id
+        var drawnFrom: DrawnFrom?
         var outlineOverlay: BoroughOutlineOverlay?
         var outlineSignature: Int?
-        var streetOverlays: [ParkingStatus: StreetStatusOverlay] = [:]
-        var streetSignatures: [ParkingStatus: Int] = [:]
+        var streetOverlays: [StreetGroup: StreetStatusOverlay] = [:]
+        var streetSignatures: [StreetGroup: Int] = [:]
         var bayOverlays: [ParkingStatus: BayStatusOverlay] = [:]
         var baySignatures: [ParkingStatus: Int] = [:]
         var redRouteOverlay: StreetStatusOverlay?
         var redRouteSignature: Int?
         var cczOverlay: CongestionZoneOverlay?
         var cczSignature: Int?
-        var selectionOverlay: SelectionOverlay?
+        var ulezOverlay: ULEZOverlay?
+        var showsULEZ = false
+        var streetEdge: EdgeOverlay?
+        var streetEdgeSignature: Int?
+        var bayEdge: EdgeOverlay?
+        var bayEdgeSignature: Int?
+        var selectionOverlays: [SelectionOverlay] = []
         var drawnSelection: MapSelection?
+        var drawnSelectionStatus: ParkingStatus?
         var labelAnnotations: [ZoneLabelAnnotation] = []
 
         init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil) { self.model = model; self.navigator = navigator; self.fuel = fuel }
@@ -168,13 +185,22 @@ struct ParkingMapView: UIViewRepresentable {
         /// `model.reloadStreets()`'s stale `lastBox` from before fuel mode started.
         func syncFuelTransition(isOn: Bool, mapView: MKMapView) {
             if wasFuelOn, !isOn {
-                let box = GeoBox(mapView.region)
-                Task { await model.mapMoved(to: box) }
+                let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
+                Task { await model.mapMoved(to: box, width: width) }
             }
             wasFuelOn = isOn
         }
 
         // MARK: MKMapViewDelegate — every pan or zoom
+
+        /// Called for every frame of a move. Now and then is enough to load streets before they're in view.
+        func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+            let now = CACurrentMediaTime()
+            guard fuel?.isOn != true, now - checkedAt > 0.15 else { return }
+            checkedAt = now
+            let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
+            Task { await model.mapMoved(to: box, width: width, isMoving: true) }
+        }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
@@ -188,12 +214,12 @@ struct ParkingMapView: UIViewRepresentable {
                 fuelLayer.apply(stations: navigator?.isDriving == true ? [] : fuel.stations,
                                  typical: fuel.prices?.typical, selectedID: fuel.selectedID, to: mapView)
             }
-            let box = GeoBox(mapView.region)
+            let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
             Task {
                 fuel?.mapMoved(to: box)
                 // Never load street tiles while fuel mode hides them; syncFuelTransition catches up
                 // on the live box once parking comes back.
-                if !fuelOn { await model.mapMoved(to: box) }
+                if !fuelOn { await model.mapMoved(to: box, width: width) }
             }
         }
     }

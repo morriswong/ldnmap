@@ -6,6 +6,10 @@ struct PlateRecord: Codable, Equatable, Sendable {
     let make, model, colour: String?
     let year: Int?
     let taxStatus, taxDue, motStatus, motExpiry: String?     // dates as "2027-02-14"
+    // Newer answers only, and any of them can be missing (PlateDetails.swift).
+    var fuel: String? = nil, engineSize: Int? = nil, firstUsed: String? = nil, co2: Int? = nil, euro: String? = nil
+    var recall: Bool? = nil      // nil when DVSA hasn't said
+    var lastTest: MOTTest? = nil
 
     /// "Volkswagen Golf", "BMW 320D": short names and ones with numbers stay as they are.
     var name: String? {

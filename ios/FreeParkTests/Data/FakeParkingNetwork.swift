@@ -13,6 +13,11 @@ actor FakeParkingNetwork: ParkingNetworking {
 
     private var queued: [String: [Answer]] = [:]
     private(set) var calls: [String] = []
+    private var held: [CheckedContinuation<Void, Never>]?
+
+    /// From here on nothing answers until `release()`, as on a weak signal.
+    func hold() { held = [] }
+    func release() { let waiting = held ?? []; held = nil; waiting.forEach { $0.resume() } }
 
     func set(_ url: URL, _ answers: [Answer]) { queued[url.absoluteString] = answers }
     func set(_ url: URL, json object: Any) { set(url, [.json(try! JSONSerialization.data(withJSONObject: object))]) }
@@ -21,6 +26,7 @@ actor FakeParkingNetwork: ParkingNetworking {
 
     func fetchData(_ url: URL) async throws -> ParkingResponse {
         calls.append(url.absoluteString)
+        if held != nil { await withCheckedContinuation { held?.append($0) } }
         guard var list = queued[url.absoluteString], !list.isEmpty else {
             throw Offline()
         }

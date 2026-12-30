@@ -113,6 +113,8 @@ struct DayBarView: View {
 /// How a street's bays split, widest first to use.
 struct BayStripView: View {
     let counts: [BayCount]
+    /// The bays themselves only show close in; their counts, from further out.
+    var areDrawn = true
 
     var body: some View {
         let total = max(1, counts.reduce(0) { $0 + $1.count })
@@ -139,7 +141,7 @@ struct BayStripView: View {
                 .font(.callout)
                 .accessibilityElement(children: .combine)
             }
-            Text("Tap a bay on the map for its own rules.").font(.footnote).foregroundStyle(.secondary)
+            Text(areDrawn ? "Tap a bay on the map for its own rules." : "Zoom in and tap a bay for its own rules.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 }

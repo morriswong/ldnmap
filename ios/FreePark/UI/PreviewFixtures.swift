@@ -19,7 +19,11 @@ enum PreviewFixtures {
     @MainActor static func myCar() -> MyCarModel {
         struct Sample: PlateLooking {
             func find(_ plate: String) async throws -> PlateRecord {
-                PlateRecord(registration: plate, make: "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14")
+                PlateRecord(registration: plate, make: "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14",
+                            fuel: "Petrol", engineSize: 1242, firstUsed: "2015-03-14", co2: 120, euro: "EURO 6 AD", recall: true,
+                            lastTest: MOTTest(date: "2026-01-14", passed: true, mileage: 48211, mileageUnit: "mi", advisories: [
+                                "Nearside Front Tyre worn close to legal limit/worn on edge (5.2.3 (e))", "Offside Rear Brake pipe corroded, covered in grease or other material (1.1.11 (c))",
+                                "Front Brake disc worn, pitted or scored, but not seriously weakened both (1.1.14 (a) (ii))", "Oil leak, but not excessive (8.4.1 (a) (i))"]))
             }
         }
         return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), alerts: ParkedNotifications(prefix: "preview"))

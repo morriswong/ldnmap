@@ -24,6 +24,33 @@ import XCTest
         XCTAssertNotNil(model.selection)
     }
 
+    func testADoubleTapSelectsNothing() async throws {
+        let (model, coordinator, map) = await setUpMap(span: 0.01)
+        await model.mapMoved(to: GeoBox(map.region))
+        coordinator.tapSoon(at: soho, in: map)
+        coordinator.forgetTap()     // what the second finger-down does
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertNil(model.selection)
+        coordinator.tapSoon(at: soho, in: map)
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertNotNil(model.selection)
+    }
+
+    func testAPickBehindTheSheetComesUpAndOneInViewStaysPut() async {
+        let (model, coordinator, map) = await setUpMap(span: 0.01)
+        await model.mapMoved(to: GeoBox(map.region))
+        func tap(_ height: Double) -> Double {
+            let c = map.convert(CGPoint(x: 195, y: 844 * height), toCoordinateFrom: map)
+            coordinator.tapped(at: c, in: map)
+            XCTAssertNotNil(model.selection)
+            return Double(map.convert(c, toPointTo: map).y) / 844
+        }
+        XCTAssertEqual(tap(0.4), 0.4, accuracy: 0.01)
+        XCTAssertEqual(tap(0.8), 0.8, accuracy: 0.01, "something is picked already, so the sheet won't come up over this")
+        model.selection = nil
+        XCTAssertLessThan(tap(0.8), 0.45)
+    }
+
     func testAFingersReachIsScreenPointsNotTenTimesThat() async throws {
         let (model, _, map) = await setUpMap(span: 0.01)
         await model.mapMoved(to: GeoBox(map.region))

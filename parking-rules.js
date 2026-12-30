@@ -170,8 +170,11 @@ function tariffOver(basis, options, note, url) {
 //   range depends on), bands ([{label, perHour}] for bands/fuel, else null), note, url }.
 // Precedence: the rule's own price.bands, then its price.perHour (exact unless the borough prices
 // by emissions band or fuel, when it's the cheapest band: a 'from' price), then the borough's flat
-// rate, its emissions bands, its fuel rates, its published range (charges.range: basis 'range', or
-// 'from' with no top, `by` its own words). 'zone'/'note' boroughs without any of these: null.
+// rate, its published range (charges.range: basis 'range', or 'from' with no top, `by` its own
+// words), its emissions bands, its fuel rates. A range comes first because a borough with both has
+// streets its bands or fuel rates leave out (Croydon, Ealing, Kensington & Chelsea). A rule's own
+// price.range or price.byFuel (Hackney) is used in place of the borough's prices. 'zone'/'note'
+// boroughs without any of these: null.
 function ruleTariff(ruleKey) {
   var rule = parkingRule(ruleKey);
   if (!rule) return null;
@@ -180,6 +183,7 @@ function ruleTariff(ruleKey) {
   var c = borough.charges || {};
   var own = rule.price || {};
   var note = own.note || c.note, url = own.url || c.url;
+  if (own.byFuel || own.range) c = { byFuel: own.byFuel, range: own.range };
   var bBands = (c.bands || []).filter(function(b) { return b && tariffRate(b.perHour); });
   var bFuel = c.byFuel ? Object.keys(c.byFuel).filter(function(k) { return tariffRate(c.byFuel[k]); }) : [];
   if (own.bands && own.bands.length) {
@@ -195,6 +199,13 @@ function ruleTariff(ruleKey) {
     return { min: c.perHour, max: c.perHour, exact: true, basis: 'flat', by: null, bands: null,
       note: note || null, url: url || null };
   }
+  // Prices that go by street, with a published lowest (and maybe highest) hourly rate:
+  // charges.range { min, max (null: a 'from' price), by (what it depends on, in words) }.
+  if (c.range && tariffRate(c.range.min)) {
+    var hi = tariffRate(c.range.max) ? c.range.max : null;
+    return { min: c.range.min, max: hi, exact: false, basis: hi === null ? 'from' : 'range',
+      by: c.range.by || 'location', bands: null, note: note || null, url: url || null };
+  }
   if (bBands.length) {
     return tariffOver('bands', bBands.map(function(b, i) { return { label: tariffBandLabel(b, i), perHour: b.perHour }; }), note, url);
   }
@@ -205,14 +216,296 @@ function ruleTariff(ruleKey) {
       return { label: TARIFF_FUEL_LABELS[k] || k.charAt(0).toUpperCase() + k.slice(1), perHour: c.byFuel[k] };
     }), note, url);
   }
-  // A borough that prices street by street but publishes its lowest (and maybe highest) hourly
-  // rate: charges.range { min, max (null: a 'from' price), by (what it depends on, in words) }.
-  if (c.range && tariffRate(c.range.min)) {
-    var hi = tariffRate(c.range.max) ? c.range.max : null;
-    return { min: c.range.min, max: hi, exact: false, basis: hi === null ? 'from' : 'range',
-      by: c.range.by || 'location', bands: null, note: note || null, url: url || null };
-  }
   return null;
+}
+
+// ---- The price for one car ----
+
+// Fuel names as DVSA and DVLA write them, in capitals, to the kinds the councils' prices tell apart.
+// DVLA's own code list (in its V55 guide) says "Hybrid Electric" is electric and petrol, "Electric
+// Diesel" electric and diesel, "Gas Diesel" diesel and gas together, and "Heavy Oil" diesel.
+// Any other name is unknown, never a guess.
+var CAR_FUELS = {
+  'PETROL': 'petrol', 'DIESEL': 'diesel', 'HEAVY OIL': 'diesel',
+  'ELECTRIC': 'electric', 'ELECTRICITY': 'electric',
+  'FUEL CELL': 'hydrogen', 'FUEL CELLS': 'hydrogen',
+  'HYBRID ELECTRIC': 'hybrid', 'HYBRID ELECTRIC CLEAN': 'hybrid',
+  'ELECTRIC DIESEL': 'dieselmix', 'GAS DIESEL': 'dieselmix',
+  'GAS': 'gas', 'GAS BI FUEL': 'gas', 'LPG': 'gas', 'CNG': 'gas', 'LNG': 'gas'
+};
+
+// What councils charge by car beyond what rules.json holds as numbers. Each was read on the council's
+// own page (`url`) on `checked`; tests/parking.test.mjs fails if rules.json moves away from these.
+//   who: the diesels that pay more: 'all', 'pre2015' (first registered before 2015), 'pre6' (not
+//        Euro 6), 'unsure6' (older ones do; the council doesn't say about Euro 6 ones).
+//   extra: 'dieselPerHour' (the borough's figure in rules.json) more an hour; times: that multiple.
+//   totals: a diesel's whole price, by the standard one. areas: hourly prices per CO2 band, as rows
+//        of [standard, diesel], by the rule's own price ('any': wherever it is); only the lowest and
+//        highest rows where the council's data doesn't say which one a street has.
+//   by: what the price still depends on once the car is known. edges: CO2 figures its bands both claim.
+//   columns: 'byFuel' (the rule's or borough's figures in rules.json), or rows of [electric, petrol,
+//        diesel, any other] for every rule ('any'); zoneColumns: rows for one zone instead.
+//   same: every car pays the same, so a diesel's price is as certain as anyone's.
+// A borough that isn't here (Enfield, whose site refuses to be read) never gets an exact diesel price.
+var CAR_PRICES = {
+  hf: { who: 'all', extra: 'dieselPerHour', edges: [120, 186, 225], checked: '2026-12-30',
+    url: 'https://www.lbhf.gov.uk/parking/pay-and-display/parking-zone-times-and-charges' },
+  hounslow: { who: 'all', extra: 'dieselPerHour', checked: '2026-12-30',
+    url: 'https://forms2.hounslow.gov.uk/info/20011/parking_transport_and_streets/2627/emissions-based_parking_charges/2' },
+  newham: { who: 'all', extra: 'dieselPerHour', checked: '2026-12-30',   // engine size counts only when the V5C has no CO2, which we can't tell
+    url: 'https://www.newham.gov.uk/parking-permits/find-park-newham/4' },
+  westminster: { who: 'pre2015', times: 1.5, checked: '2026-12-30',
+    url: 'https://www.westminster.gov.uk/sites/default/files/media/documents/hours-of-control-parking-tariffs-from-march-2026.pdf' },
+  lewisham: { who: 'pre6', extra: 'dieselPerHour', checked: '2026-12-30',
+    url: 'https://lewisham.gov.uk/myservices/parking/changes-to-pay-and-display-parking',
+    areas: { '2.32': [[[1.74, 2.32, 2.78, 3.35, 3.83, 4.64]]], '3.36': [[[2.79, 3.36, 3.83, 4.4, 4.87, 5.69]]] } },
+  haringey: { who: 'all', times: 1.3, checked: '2026-12-30', url: 'https://haringey.gov.uk/parking/ringgo-parking-pay-by-phone' },
+  southwark: { who: 'unsure6', totals: { '8.6': 13.4, '5.7': 9.2 }, checked: '2026-12-30',   // its permits charge only diesels that fail the ULEZ
+    url: 'https://www.southwark.gov.uk/parking-streets-and-transport/parking/places-park/paying-parking' },
+  towerhamlets: { who: 'all', totals: { '6.8': 10.2, '6': 9, '5.5': 8.5 }, checked: '2026-12-30',
+    url: 'https://www.towerhamlets.gov.uk/lgnl/transport_and_streets/Parking/Parking-charges-2026-to-2027-New.aspx' },
+  croydon: { who: 'pre6', topBand: true, by: 'bay type', checked: '2026-12-30',   // those diesels, and cars from before March 2001, are in the top band
+    url: 'https://www.croydon.gov.uk/sites/default/files/2026-04/Permit-and-on-street-parking-carparks-2026.pdf',
+    areas: { any: [[[1.12, 1.27, 1.5]], [[3.18, 3.61, 4.25]]] } },
+  ealing: { who: 'pre6', by: 'street', checked: '2026-12-30', url: 'https://www.ealing.gov.uk/download/downloads/id/16797/parking_tariffs.xlsx',
+    areas: { any: [[[1.14, 1.45, 1.8, 2.01], [1.35, 1.68, 2.01, 2.28]], [[2.6, 3.88, 4.11, 4.86], [2.99, 3.74, 4.48, 5.19]]] } },
+  // By time of day: before 10am and after 1pm, then the peak between them.
+  lambeth: { who: 'all', by: 'time of day', zones: { U: 4.66 }, checked: '2026-12-30',
+    url: 'https://www.lambeth.gov.uk/parking/emission-based-parking-charges/street-parking-charges',
+    areas: {
+      '7.55': [[[7.55, 7.97, 8.38, 8.83, 9.27, 9.74, 10.23, 10.88, 11.75, 12.66, 13.61, 14.62, 15.65],
+                [13.21, 13.95, 14.67, 15.44, 16.22, 17.05, 17.9, 19.05, 20.56, 22.16, 23.81, 25.58, 27.39]],
+               [[8.3, 8.77, 9.22, 9.71, 10.2, 10.72, 11.25, 11.97, 12.92, 13.93, 14.97, 16.08, 17.22],
+                [14.53, 15.34, 16.14, 16.99, 17.84, 18.76, 19.69, 20.95, 22.62, 24.37, 26.2, 28.14, 30.13]]],
+      '6.3': [[[6.3, 6.64, 6.99, 7.36, 7.73, 8.13, 8.52, 9.07, 9.78, 10.54, 11.35, 12.17, 13.04],
+               [11.02, 11.62, 12.22, 12.88, 13.53, 14.23, 14.91, 15.88, 17.12, 18.45, 19.87, 21.3, 22.82]],
+              [[6.93, 7.31, 7.68, 8.09, 8.5, 8.94, 9.37, 9.98, 10.76, 11.59, 12.49, 13.39, 14.34],
+               [12.12, 12.79, 13.45, 14.16, 14.88, 15.65, 16.4, 17.46, 18.83, 20.29, 21.85, 23.43, 25.1]]],
+      '5.68': [[[5.68, 5.96, 6.25, 6.55, 6.85, 7.17, 7.49, 7.96, 8.53, 9.15, 9.82, 10.49, 11.2],
+                [9.94, 10.43, 10.94, 11.46, 11.98, 12.54, 13.1, 13.93, 14.92, 16.02, 17.18, 18.36, 19.61]],
+               [[6.25, 6.56, 6.88, 7.2, 7.53, 7.88, 8.24, 8.76, 9.38, 10.07, 10.8, 11.54, 12.32],
+                [10.94, 11.48, 12.03, 12.6, 13.18, 13.8, 14.41, 15.33, 16.42, 17.62, 18.9, 20.2, 21.57]]],
+      '4.66': [[[4.66, 4.92, 5.19, 5.45, 5.74, 6.03, 6.33, 6.72, 7.27, 7.85, 8.42, 9.05, 9.71],
+                [8.16, 8.62, 9.08, 9.55, 10.05, 10.55, 11.08, 11.77, 12.73, 13.73, 14.74, 15.84, 17]],
+               [[5.13, 5.42, 5.71, 6, 6.32, 6.63, 6.96, 7.4, 8, 8.63, 9.27, 9.96, 10.68],
+                [8.98, 9.48, 9.99, 10.5, 11.05, 11.6, 12.19, 12.94, 14, 15.11, 16.22, 17.43, 18.69]]]
+    } },
+  // Its page gives £2 in all three price areas for 111–130 g/km, which can only be right in the
+  // cheapest, so the top there is the next band's.
+  greenwich: { who: 'none', by: 'street', checked: '2026-12-30',
+    url: 'https://www.royalgreenwich.gov.uk/parking-transport-and-streets/find-and-pay-parking/check-pay-phone-and-pay-and-display-parking',
+    co2: ['0 g/km', '1–50 g/km', '51–75 g/km', '76–90 g/km', '91–100 g/km', '101–110 g/km', '111–130 g/km', '131–150 g/km',
+      '151–170 g/km', '171–190 g/km', '191–225 g/km', '226–255 g/km', 'over 255 g/km'],
+    areas: { any: [[[1.1, 1.2, 1.4, 1.6, 1.7, 1.9, 2, 2.2, 2.3, 2.5, 2.6, 2.8, 3.1]], [[2.9, 3.3, 3.7, 4.2, 4.6, 5, 5.8, 5.8, 6.2, 6.6, 7.1, 7.5, 8.3]]] } },
+  // On top of the zone's own price. Every diesel pays; electric cars pay nothing more. These are 2026's: from
+  // 1 January 2027 they are 2.40, 2.95, 4.40 and 7.70 on a base from 4.95, not 4.35 (Gazette notice 5268242), and
+  // nothing here holds a start date, so 'from' the 2026 price is what is true on both sides of it.
+  islington: { who: 'all', by: 'zone (more in 2027)', checked: '2026-12-30', url: 'https://www.thegazette.co.uk/notice/5268242',
+    co2: ['0 g/km (electric only)', '1–185 g/km', '186–225 g/km', '226+ g/km'], onTop: [[0, 2.3, 2.85, 4.26], [7.45, 7.45, 7.45, 7.45]] },
+  city: { columns: 'byFuel', hybrids: 'electric', cutoffs: true, checked: '2026-12-30', url: 'https://www.cityoflondon.gov.uk/services/parking/on-street-parking' },
+  // Four price areas; only the Basic one's prices are in rules.json's byFuel, and the areas aren't drawn.
+  rbkc: { columns: { any: [[1.9, 2.5, 2.9], [5.6, 7.4, 8.4]] }, hybrids: 'petrol', by: 'street', checked: '2026-12-30',
+    url: 'https://www.rbkc.gov.uk/parking-permissions/visitor-parking-and-pay-phone/paybyphone' },
+  // Each rule has its own byFuel. The streets around Homerton Hospital, in zone N, are cheaper than the rest of it.
+  hackney: { columns: 'byFuel', cutoffs: true, by: 'street', zoneColumns: { N: [[2.7, 3.85, 4.9, 5.9], [1.95, 2.5, 3.65, 4.65]] }, checked: '2026-12-30',
+    url: 'https://www.hackney.gov.uk/parking-streets-and-transport/where-park/paying-short-stay-parking' },
+  bexley: { same: true, checked: '2026-12-30', url: 'https://www.bexley.gov.uk/services/parking-transport-and-streets/parking-bexley/car-parks-and-street-parking' },
+  brent: { same: true, checked: '2026-12-30', url: 'https://www.brent.gov.uk/parking-roads-and-travel/parking/where-you-can-park/pay-and-display-parking' },
+  bromley: { same: true, checked: '2026-12-30', url: 'https://www.bromley.gov.uk/directory-record/2538/south-street-bromley' },
+  harrow: { same: true, checked: '2026-12-30', url: 'https://www.harrow.gov.uk/downloads/file/23743/parking-charges-on-street-pay-and-display-guide.pdf' },
+  havering: { same: true, checked: '2026-12-30', url: 'https://www.havering.gov.uk/downloads/file/6565/havering-on-street-and-car-park-charges-locations-and-operating-hours' },
+  hillingdon: { same: true, checked: '2026-12-30', url: 'https://pre.hillingdon.gov.uk/parking/street-parking-charges' },
+  kingston: { same: true, checked: '2026-12-30', url: 'https://www.kingston.gov.uk/parking/how-to-pay-for-parking/on-street-parking-charges' },
+  merton: { same: true, checked: '2026-12-30', url: 'https://www.merton.gov.uk/sites/default/files/2026-03/Parking%20Charges%202026%20-%20On%20Street%20North_0.pdf' },
+  richmond: { same: true, checked: '2026-12-30', url: 'https://www2.richmond.gov.uk/docs/PublicNotices/26_113_various_streets.pdf' },
+  walthamforest: { same: true, checked: '2026-12-30', url: 'https://www.walthamforest.gov.uk/parking-roads-and-travel/car-parks-and-street-parking/street-and-visitor-parking' },
+  wandsworth: { same: true, checked: '2026-12-30', url: 'https://www.wandsworth.gov.uk/parking/parking-bays/paying-to-park/parking-tariffs/' }
+};
+
+// The CO2 figures a band's text covers as [lowest, highest] whole g/km, or null when it can't be read:
+// '0 g/km (<1)', '1–138 g/km', '1 to 75g/km', '>138 g/km, pre-March-2001 …', 'Over 225 g/km', '226+ g/km (or 2501cc+)'.
+function co2Range(text) {
+  if (typeof text !== 'string') return null;
+  var s = text.replace(/\([^()]*\)/g, ' ').split(/[,;]/)[0].trim().toLowerCase();
+  var m = /^(over\s+|>\s*)?(\d+)\s*(\+|(?:–|-|to)\s*(\d+))?\s*g\/km$/.exec(s);
+  if (!m || (m[1] && m[3])) return null;
+  var n = Number(m[2]);
+  if (m[1]) return [n + 1, Infinity];
+  if (m[3] === '+') return [n, Infinity];
+  return [n, m[4] ? Number(m[4]) : n];
+}
+
+// co2Range() for a council's bands together, or null when any can't be read. 'Over 226' straight
+// after a band that ends at 225 means 226 and over (Hounslow, Islington): nothing else covers 226.
+function co2Ranges(texts) {
+  var ranges = texts.map(co2Range);
+  if (ranges.indexOf(null) !== -1) return null;
+  ranges.forEach(function(r, i) {
+    if (i && r[1] === Infinity && r[0] === ranges[i - 1][1] + 2) r[0]--;
+  });
+  return ranges;
+}
+
+// What is known of a car, from {fuel, engineSize, firstUsed, co2, euro}: { kind (CAR_FUELS, or null),
+// co2 (g/km or null), first ('yyyy-MM' or 'yyyy', or null), euro (the standard's number, or null) }.
+// An electric or hydrogen car is 0 g/km whatever the record says; for any other, 0 means not recorded.
+function carKnown(car) {
+  car = car || {};
+  var name = typeof car.fuel === 'string' ? car.fuel.toUpperCase().replace(/[^A-Z]+/g, ' ').trim() : '';
+  var kind = Object.prototype.hasOwnProperty.call(CAR_FUELS, name) ? CAR_FUELS[name] : null;
+  var co2 = typeof car.co2 === 'number' && car.co2 > 0 && car.co2 === Math.floor(car.co2) ? car.co2 : null;
+  if (kind === 'electric' || kind === 'hydrogen') co2 = 0;
+  var first = /^\d{4}(-\d\d)?/.exec(typeof car.firstUsed === 'string' ? car.firstUsed : '');
+  var euro = /^\s*EURO\s*([1-6]|IV|VI|V|I{1,3})(?![0-9IV])/i.exec(typeof car.euro === 'string' ? car.euro : '');
+  var roman = euro ? ['I', 'II', 'III', 'IV', 'V', 'VI'].indexOf(euro[1].toUpperCase()) + 1 : 0;
+  return { kind: kind, co2: co2, first: first ? first[0] : null, euro: euro ? roman || Number(euro[1]) : null };
+}
+
+// Whether the car was first used before a 'yyyy-MM' month: true, false, or null when not known.
+function carBefore(known, month) {
+  if (!known.first) return null;
+  var year = known.first.slice(0, 4);
+  if (year !== month.slice(0, 4)) return year < month.slice(0, 4);
+  if (month.slice(5) === '01') return false;
+  return known.first.length > 4 ? known.first < month : null;
+}
+
+// Whether the car may pay a council's diesel price: [false], [true], or both when it isn't certain.
+function carDiesel(known, who) {
+  if (who === 'none' || (known.kind && known.kind !== 'diesel' && known.kind !== 'dieselmix')) return [false];
+  var pays = true;
+  if (who === 'pre2015') pays = carBefore(known, '2015-01');
+  else if (who !== 'all') {
+    // The rules for Euro 6 were made in 2007: nothing first used before 2008 meets it. Its age alone
+    // can't show that a newer one does.
+    pays = known.euro !== null ? known.euro < 6 : carBefore(known, '2008-01') || null;
+    if (who === 'unsure6' && !pays) pays = null;
+  }
+  // Councils don't say whether a diesel hybrid counts as a diesel.
+  if (pays === null || (pays && known.kind !== 'diesel')) return [false, true];
+  return [pays];
+}
+
+// The columns of a price table [electric, petrol, diesel, any other] the car may be in.
+function carColumns(known, council) {
+  var newer = function(col, month) {   // 'Petrol vehicles registered from 2005', else any other
+    var old = council.cutoffs ? carBefore(known, month) : false;
+    return old === null ? [col, 3] : [old ? 3 : col];
+  };
+  var petrol = newer(1, '2005-01'), diesel = newer(2, '2015-01');
+  var unsure = council.cutoffs ? [3] : [];
+  switch (known.kind) {
+    case 'electric': case 'hydrogen': return [0];
+    case 'petrol': return petrol;
+    case 'diesel': return diesel;
+    case 'hybrid': return council.hybrids === 'electric' ? [0] : council.hybrids === 'petrol' ? petrol : petrol.concat(unsure);
+    case 'dieselmix': return (council.hybrids === 'electric' ? [0] : []).concat(diesel, unsure);
+    case 'gas': return petrol.concat(unsure);
+  }
+  return council.cutoffs ? [0, 1, 2, 3] : [0, 1, 2];
+}
+
+// Every hourly price the council's rules allow for the car, as { prices, open, by (what it still
+// depends on, in words) }: `open` when there's no known top. Null when they can't be worked out.
+function carPrices(rule, council, charges, base, known) {
+  var own = rule.price || {}, by = [], prices = [];
+  var pence = function(x) { return Math.round(x * 100) / 100; };
+  var add = function(p) { if (tariffRate(p)) prices.push(pence(p)); };
+  var key = own.perHour != null ? own.perHour : council.zones && council.zones[rule.zone];
+  var result = function(open) { return prices.length ? { prices: prices, open: !!open, by: by.join(', ').replace(/, ([^,]*)$/, ' and $1') || null } : null; };
+
+  if (council.columns) {
+    var f = own.byFuel || charges.byFuel || {};
+    var rows = council.zoneColumns && council.zoneColumns[rule.zone] || council.columns.any || [[f.electric, f.petrol, f.diesel, f.other]];
+    var cols = carColumns(known, council);
+    rows.forEach(function(row) { cols.forEach(function(c) { add(row[c]); }); });
+    if (rows.length > 1) by.push(council.by);
+    if (cols.length > 1) by.push(known.kind && known.kind !== 'dieselmix' && !known.first ? 'age' : 'fuel');
+    return result();
+  }
+
+  var diesel = carDiesel(known, council.who);
+  var bands = own.bands || charges.bands;
+  var texts = council.co2 || (bands || []).map(function(b) { return b.co2; });
+  var ranges = co2Ranges(texts);
+  if (!ranges) return null;
+  var at = [];   // the bands the car may be in
+  ranges.forEach(function(r, i) {
+    var electricOnly = /electric only/i.test(texts[i]);
+    if (known.co2 === null ? !(electricOnly && known.kind) :
+        (known.co2 >= r[0] && known.co2 <= r[1]) || (known.kind === 'hydrogen' && i === 1 && /electric only/i.test(texts[0]))) at.push(i);
+    else if ((council.edges || []).indexOf(known.co2) !== -1 && (known.co2 === r[1] + 1 || known.co2 === r[0] - 1)) at.push(i);
+  });
+
+  if (council.onTop) {
+    diesel.forEach(function(d) { at.forEach(function(i) { add(base.min + council.onTop[d ? 1 : 0][i]); }); });
+    if (known.kind === 'gas' || known.kind === 'hydrogen') add(base.min);   // the council names neither
+    by.push(council.by);
+    return result(true);
+  }
+
+  var areas;
+  if (council.areas && (council.areas.any || key != null)) areas = council.areas.any || council.areas[key];
+  else if (own.bands || (bands && own.perHour == null)) areas = [[bands.map(function(b) { return b.perHour; })]];
+  else if (!bands && tariffRate(own.perHour)) { areas = [[[own.perHour]]]; at = [0]; }
+  if (!areas || !at.length || (council.totals && !council.totals[own.perHour])) return null;
+  var before2001 = council.topBand ? carBefore(known, '2001-03') : false;
+  areas.forEach(function(rows) {
+    diesel.forEach(function(d) {
+      at.forEach(function(i) {
+        var top = rows[0].length - 1;
+        if (council.topBand) {
+          if (!d && (before2001 !== true || known.co2 === 0)) add(rows[0][i]);
+          if (d || before2001 || (before2001 === null && known.co2 !== 0)) add(rows[0][top]);
+        } else if (!d) add(rows[0][i]);
+        else if (rows[1]) add(rows[1][i]);
+        else if (council.totals) add(council.totals[own.perHour]);
+        else if (council.times) add(Math.round(Math.round(rows[0][i] * 100) * council.times) / 100);
+        else if (tariffRate(charges[council.extra])) add(rows[0][i] + charges[council.extra]);
+      });
+    });
+  });
+  if (areas.length > 1) by.push(council.by);
+  if (at.length > 1) by.push('emissions');
+  if (diesel.length > 1) by.push(known.kind === 'diesel' ? (council.who === 'pre2015' ? 'age' : 'Euro standard') : 'fuel');
+  return result();
+}
+
+// The hourly price for a rule and one car: ruleTariff()'s answer, plus `forCar`, true when knowing
+// the car settled or changed it. `car` is { fuel, engineSize, firstUsed ('yyyy-MM-dd' or 'yyyy-MM'), co2,
+// euro } as DVSA or DVLA writes them, any of them missing or null. With no car, or nothing known
+// of it that matters here, it is exactly what ruleTariff() returns, with forCar false.
+// `exact` only when the council's own page leaves one price for that car; otherwise the range (or
+// 'from' price) it leaves. Where a council's diesel rules couldn't be confirmed, a diesel's price
+// is a 'from' price. It can be higher than ruleTariff()'s, which leaves out diesel surcharges.
+function tariffForCar(ruleKey, car) {
+  var base = ruleTariff(ruleKey);
+  if (!base) return null;
+  base.forCar = false;
+  var known = carKnown(car), rule = parkingRule(ruleKey);
+  var id = rule.borough || String(ruleKey).split(':')[0];
+  var council = CAR_PRICES[id];
+  if (council && council.same) return base;
+  var charges = ((parkingRules.boroughs || {})[id] || {}).charges || {};
+  var diesel = known.kind === 'diesel' || known.kind === 'dieselmix';
+  var answer = function(min, max, by, forCar) {
+    var exact = min === max;
+    return { min: min, max: max, exact: exact, basis: exact ? 'zone' : max === null ? 'from' : 'range', by: exact ? null : by,
+      bands: null, note: base.note, url: base.url, forCar: forCar };
+  };
+  var spread = function(p) { return [Math.min.apply(null, p.prices), p.open ? null : Math.max.apply(null, p.prices)]; };
+  var found = council ? carPrices(rule, council, charges, base, known) : null;
+  if (!found) {
+    return base.exact && diesel ? answer(base.min, null, 'fuel', false) : base;
+  }
+  var mine = spread(found), any = spread(carPrices(rule, council, charges, base, carKnown(null)));
+  if (mine[0] === any[0] && mine[1] === any[1]) {
+    // Nothing known that narrows it, but a diesel is never left with a price that ignores what diesels may pay.
+    var hides = diesel && base.max !== null && mine[1] > base.max;
+    return hides ? answer(mine[0], mine[1], found.by, true) : base;
+  }
+  if (mine[0] === base.min && mine[1] === base.max && !base.exact) return base;
+  return answer(mine[0], mine[1], found.by, true);
 }
 
 // The status of a rule from London `day` (0 = Sun … 6 = Sat) at `minutes` after midnight for

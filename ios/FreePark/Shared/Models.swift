@@ -113,6 +113,21 @@ struct DaySpan: Equatable, Sendable { let from, to: Int; let status: ParkingStat
 struct BayCount: Equatable, Sendable { let status: ParkingStatus; let count: Int
 }
 
+/// What paying comes to, from the website's ruleTariff() or tariffForCar(). It often depends on the car, so it's a range.
+struct Tariff: Equatable, Sendable {
+    var min: Double
+    var max: Double?        // nil when only the lowest price is known
+    /// One price, and the council says so. Never true for an estimate.
+    var exact: Bool
+    var by: String?         // what a range depends on: "emissions", "fuel", "street and fuel"
+    /// Knowing the driver's car made this narrower than the council's whole range.
+    var forCar = false
+    /// The council charges diesels more than this says.
+    var dieselsPayMore = false
+
+    var rate: HourlyRate { HourlyRate(min: min, max: max) }
+}
+
 struct CongestionStatus: Equatable, Sendable {
     var isCharging: Bool
     var text: String

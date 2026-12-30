@@ -1,23 +1,20 @@
 import SwiftUI
 
-/// Parking or fuel, at the top of the dock: unmistakable and one tap. Starts on Parking at launch
-/// (FuelModel's own default) and never changes that without the user tapping here.
+/// Between parking and fuel prices: one button that always says where it goes. The app starts on parking (FuelModel's
+/// own default) and only leaves it when this is tapped.
 struct ModeSwitch: View {
     let model: AppModel
     let fuel: FuelModel
 
     var body: some View {
-        Picker("Show on the map", selection: Binding(get: { fuel.mode }, set: { mode in
+        Button {
             model.selection = nil
-            Task { await fuel.show(mode) }
-        })) {
-            Text("Parking").tag(MapMode.parking)
-            Text("Fuel").tag(MapMode.fuel)
+            let next: MapMode = fuel.isOn ? .parking : .fuel
+            Task { await fuel.show(next) }
+        } label: {
+            if fuel.isOn { Label("Back to parking", systemImage: "parkingsign") } else { Label("Fuel prices", systemImage: "fuelpump.fill") }
         }
-        .pickerStyle(.segmented)
-        // UISegmentedControl (what .segmented bridges to) stretches to fill a given height, so this
-        // is a real 44pt target, not just padding around a smaller one.
-        .frame(height: 44)
-        .accessibilityHint("Switches what the map and dock below show")
+        .buttonStyle(.quiet)
+        .accessibilityHint("Changes what the map shows")
     }
 }

@@ -35,7 +35,7 @@ final class RulesEngineTests: XCTestCase {
         XCTAssertEqual(card.subtitle, "Controlled parking zone · Hammersmith & Fulham")
         XCTAssertEqual(card.checked, "2026-11-18")
         // Node: isControlled → "ctrl"; nextChange → {day:1, minutes:1380 (23:00), status:"free", inDays:0}
-        XCTAssertEqual(card.headline, "Up to 90 minutes · from £2.80/hour · free from 11pm")
+        XCTAssertEqual(card.headline, "Up to 90 minutes · £2.80–£7/hour · free from 11pm")
         XCTAssertTrue(card.rows.contains { $0.label == "Hours" && $0.value == "Mon–Sun 8:30am–11pm" })
         XCTAssertTrue(card.rows.contains { $0.label == "Max stay" && $0.value == "90 minutes" })
         XCTAssertTrue(card.rows.contains { $0.label == "Pay by RingGo" && $0.value == "Location 17500" })

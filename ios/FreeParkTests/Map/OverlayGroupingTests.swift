@@ -14,17 +14,17 @@ final class OverlayGroupingTests: XCTestCase {
         ]
         let statuses: [String: ParkingStatus] = ["b:a": .free, "b:b": .ctrl]
         let g = ParkingOverlayGrouping.groupZones(zones, statuses: statuses)
-        XCTAssertEqual(Set(g.idsByStatus[.free] ?? []), [1])
-        XCTAssertEqual(Set(g.idsByStatus[.ctrl] ?? []), [2])
-        XCTAssertEqual(Set(g.idsByStatus[.unknown] ?? []), [3])
-        XCTAssertNil(g.idsByStatus[.permit])
+        XCTAssertEqual(Set((g.byStatus[.free] ?? []).map(\.id)), [1])
+        XCTAssertEqual(Set((g.byStatus[.ctrl] ?? []).map(\.id)), [2])
+        XCTAssertEqual(Set((g.byStatus[.unknown] ?? []).map(\.id)), [3])
+        XCTAssertNil(g.byStatus[.permit])
     }
 
     func testOutlineZonesAreKeptApartFromStatusGroups() {
         let zones = [zone(id: 1, ruleKey: "b:", isOutline: true), zone(id: 2, ruleKey: "b:a")]
         let g = ParkingOverlayGrouping.groupZones(zones, statuses: ["b:a": .free])
-        XCTAssertEqual(g.outlineIds, [1])
-        XCTAssertFalse((g.idsByStatus.values.flatMap { $0 }).contains(1))
+        XCTAssertEqual(g.outlines.map(\.id), [1])
+        XCTAssertFalse((g.byStatus.values.flatMap { $0 }).contains { $0.id == 1 })
     }
 
     // MARK: - Red route overrides
@@ -35,9 +35,65 @@ final class OverlayGroupingTests: XCTestCase {
             street(id: "b:2", ruleKey: "b:a", isRedRoute: false),
         ]
         let g = ParkingOverlayGrouping.groupStreets(streets, statuses: ["b:a": .free])
-        XCTAssertEqual(g.redIds, ["b:1"])
-        XCTAssertEqual(g.idsByStatus[.free], ["b:2"])
-        XCTAssertFalse((g.idsByStatus.values.flatMap { $0 }).contains("b:1"))
+        XCTAssertEqual(g.red.map(\.id), ["b:1"])
+        XCTAssertEqual(g.byStatus[.free]?.map(\.id), ["b:2"])
+        XCTAssertFalse((g.byStatus.values.flatMap { $0 }).contains { $0.id == "b:1" })
+    }
+
+    // MARK: - Streets whose own bays are known
+
+    func testAStreetsOwnBaysDecideItsColourAndDifferingOnesShowTwo() {
+        let streets = ["alike", "mixed", "none", "zone"].map { street(id: $0, ruleKey: "b:a", isRedRoute: false) }
+        let own: [String: Set<ParkingStatus>] = ["alike": [.permit], "mixed": [.permit, .ctrl, .unknown], "none": []]
+        let g = ParkingOverlayGrouping.groupStreets(streets, statuses: ["b:a": .free], bayStatuses: { own[$0.id] })
+        XCTAssertEqual(g.byStatus.mapValues { $0.map(\.id) }, [.permit: ["alike"], .unknown: ["mixed"], .free: ["zone"]])
+        XCTAssertEqual(g.dashedByStatus.mapValues { $0.map(\.id) }, [.ctrl: ["mixed"]])
+    }
+
+    // MARK: - Selection and satellite edges
+
+    @MainActor
+    func testASelectedStreetIsOutlinedUnderItsOwnColour() {
+        let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
+        let mapView = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let s = street(id: "b:1", ruleKey: "b:a", isRedRoute: false)
+        coordinator.apply(zones: [], streets: [s], statuses: ["b:a": .free], congestionZone: [], showsParking: true, showsCongestion: false,
+                          selection: .street(s, at: s.lines[0][0]), to: mapView)
+        let drawn = mapView.overlays(in: .aboveRoads)
+        XCTAssertEqual(drawn.map { ($0 as? SelectionOverlay)?.part }, [.ring, .gap, nil])
+        XCTAssertEqual((drawn.last as? StreetStatusOverlay)?.status, .free)
+    }
+
+    @MainActor
+    func testASelectedBayKeepsItsColourAsTheTimeChanges() {
+        let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
+        let mapView = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let bay = self.bay(1, "b:a")
+        for status in [ParkingStatus.ctrl, .free] {
+            coordinator.apply(zones: [], streets: [], bays: [bay], statuses: ["b:a": status], congestionZone: [], showsParking: true,
+                              showsCongestion: false, selection: .bay(bay), to: mapView)
+            let outline = mapView.overlays(in: .aboveRoads).compactMap { $0 as? SelectionOverlay }
+            XCTAssertEqual(outline.map(\.part), [.ring, .gap, .colour])
+            guard case let .bay(_, shown)? = outline.last?.shape else { return XCTFail("expected a bay") }
+            XCTAssertEqual(shown, status)
+        }
+    }
+
+    @MainActor
+    func testOnlySatelliteGetsEdgesAndOneForAllTheStreets() {
+        let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
+        let mapView = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let streets = (1...5).map { street(id: "b:\($0)", ruleKey: "b:\($0 % 2)", isRedRoute: $0 == 5) }
+        func edges(_ isSatellite: Bool) -> [EdgeOverlay] {
+            coordinator.applyStyle(isSatellite: isSatellite, to: mapView)
+            coordinator.apply(zones: [], streets: streets, statuses: ["b:0": .free, "b:1": .ctrl], congestionZone: [], showsParking: true,
+                              showsCongestion: false, selection: nil, to: mapView)
+            return mapView.overlays.compactMap { $0 as? EdgeOverlay }
+        }
+        XCTAssertEqual(edges(false).count, 0)
+        XCTAssertEqual(edges(true).map(\.polylines.count), [5])
+        XCTAssertTrue(mapView.overlays(in: .aboveRoads).first is EdgeOverlay, "under every colour")
+        XCTAssertEqual(edges(false).count, 0)
     }
 
     // MARK: - Signature: order-independent, sensitive to real membership changes
@@ -50,6 +106,93 @@ final class OverlayGroupingTests: XCTestCase {
     func testSignatureChangesWithMembership() {
         XCTAssertNotEqual(ParkingOverlayGrouping.signature(["a", "b"]), ParkingOverlayGrouping.signature(["a"]))
         XCTAssertNotEqual(ParkingOverlayGrouping.signature([1, 2]), ParkingOverlayGrouping.signature([1, 3]))
+    }
+
+    func testSignatureOfNothingIsNil() {
+        XCTAssertNil(ParkingOverlayGrouping.signature([String]()))
+        XCTAssertNil(ParkingOverlayGrouping.signature(of: []))
+    }
+
+    func testAStreetThatMovedCountsAsChanged() {
+        let old = street(id: "b:1", ruleKey: "b:a", isRedRoute: false)
+        let new = StreetFeature(id: old.id, borough: old.borough, name: old.name, zone: old.zone, ruleKey: old.ruleKey, isRedRoute: false,
+                                roadClass: 1, lines: old.lines, box: GeoBox(west: 0, south: 0, east: 0, north: 0.002))
+        XCTAssertEqual(ParkingOverlayGrouping.signature(of: [old]), ParkingOverlayGrouping.signature(of: [old]))
+        XCTAssertNotEqual(ParkingOverlayGrouping.signature(of: [old]), ParkingOverlayGrouping.signature(of: [new]))
+    }
+
+    // MARK: - Drawing order, and leaving alone what hasn't changed
+
+    /// Where each kind of overlay belongs, from the bottom up.
+    @MainActor private func level(_ overlay: MKOverlay, _ coordinator: ParkingMapView.Coordinator) -> Int {
+        switch overlay {
+        case is BoroughOutlineOverlay: return 0
+        case is ZoneStatusOverlay: return 1
+        case let o as EdgeOverlay: return o === coordinator.streetEdge ? 2 : 7
+        case let o as SelectionOverlay: return (o.isUnderStreets ? 3 : 11) + (o.part == .ring ? 0 : o.part == .gap ? 1 : 2)
+        case let o as StreetStatusOverlay: return o.isRedRoute ? 6 : 5
+        case is BayStatusOverlay: return 8
+        case is ULEZOverlay: return 9
+        case is CongestionZoneOverlay: return 10
+        case is RouteLine: return 14
+        default: return -1
+        }
+    }
+
+    @MainActor
+    func testEverythingStaysInOrderAndOnlyWhatChangedIsPutOnTheMap() {
+        let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
+        let mapView = RecordingMap(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let square = [street(id: "x", ruleKey: "", isRedRoute: false).lines[0] + [CLLocationCoordinate2D(latitude: 0, longitude: 0.001)]]
+        let zones = [zone(id: 1, ruleKey: "b:a"), zone(id: 2, ruleKey: "b:b"), zone(id: 3, ruleKey: "b:", isOutline: true)]
+        let streets = [street(id: "b:1", ruleKey: "b:a", isRedRoute: false), street(id: "b:2", ruleKey: "b:b", isRedRoute: false),
+                       street(id: "b:3", ruleKey: "b:a", isRedRoute: true)]
+        var bays = [bay(1, "b:a"), bay(2, "b:b")]
+        var statuses: [String: ParkingStatus] = ["b:a": .free, "b:b": .ctrl]
+        var selection: MapSelection? = .street(streets[0], at: streets[0].lines[0][0])
+        var ulez = [square]
+
+        /// Applies it all, checks the order, and gives back what was newly put on the map.
+        func apply(isSatellite: Bool = true, line: UInt = #line) -> [MKOverlay] {
+            mapView.added = []
+            coordinator.applyStyle(isSatellite: isSatellite, to: mapView)
+            coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses, congestionZone: [square], ulez: ulez,
+                              showsParking: true, showsCongestion: true, selection: selection, to: mapView)
+            let levels = mapView.overlays(in: .aboveRoads).map { level($0, coordinator) }
+            XCTAssertEqual(levels, levels.sorted(), line: line)
+            XCTAssertFalse(levels.contains(-1), line: line)
+            return mapView.added
+        }
+
+        coordinator.routeLines = [.make(square[0], .casing), .make(square[0], .line)]
+        XCTAssertEqual(apply().count, mapView.overlays.count)
+        XCTAssertEqual(Set(mapView.overlays.map { level($0, coordinator) }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14], "one of everything")
+        XCTAssertEqual(apply().count, 0, "nothing changed")
+
+        bays.append(bay(3, "b:b"))
+        XCTAssertEqual(apply().map { level($0, coordinator) }, [7, 8], "the pay bays, and the edge under all the bays")
+
+        selection = .bay(bays[0])
+        XCTAssertEqual(apply().map { level($0, coordinator) }, [11, 12, 13])
+
+        statuses["b:b"] = .permit
+        XCTAssertEqual(Set(apply().map { level($0, coordinator) }), [1, 2, 5, 7, 8], "not the red route, the outlines, the route or the selected bay")
+
+        XCTAssertEqual(apply(isSatellite: false).count, 0)
+        XCTAssertFalse(mapView.overlays.contains { $0 is EdgeOverlay })
+        XCTAssertEqual(apply().map { level($0, coordinator) }, [2, 7])
+
+        let outline = coordinator.ulezOverlay
+        ulez = []
+        XCTAssertEqual(apply().count, 0)
+        XCTAssertFalse(mapView.overlays.contains { $0 is ULEZOverlay })
+        ulez = [square]
+        let back = apply()
+        XCTAssertEqual(back.count, 1)
+        XCTAssertTrue(back.first === outline, "built once")
+
+        selection = nil; bays = []
+        XCTAssertEqual(apply().count, 0)
     }
 
     // MARK: - Only changed groups replaced (through the real Coordinator and a real MKMapView)
@@ -120,11 +263,32 @@ final class OverlayGroupingTests: XCTestCase {
                             box: GeoBox(west: -0.001, south: Double(id) - 0.001, east: 0.001, north: Double(id) + 0.001))
     }
 
+    private func bay(_ id: Int, _ ruleKey: String) -> BayFeature {
+        let s = street(id: "x", ruleKey: ruleKey, isRedRoute: false)
+        return BayFeature(id: id, borough: "b", kind: "paid", ruleKey: ruleKey, street: nil, zone: nil, hours: nil, maxStayMin: nil, noReturnMin: nil,
+                          price: nil, payCode: nil, text: nil, asOf: nil, source: "", lines: s.lines, box: s.box)
+    }
+
     private func street(id: String, ruleKey: String, isRedRoute: Bool) -> StreetFeature {
         let line = [CLLocationCoordinate2D(latitude: 0, longitude: 0), CLLocationCoordinate2D(latitude: 0.001, longitude: 0)]
         return StreetFeature(id: id, borough: "b", name: "Test St \(id)", zone: "a", ruleKey: ruleKey,
                               isRedRoute: isRedRoute, roadClass: 1, lines: [line],
                               box: GeoBox(west: 0, south: 0, east: 0, north: 0.001))
+    }
+}
+
+/// Notes every overlay put on the map, or put back: MapKit draws each of those again from nothing.
+private final class RecordingMap: MKMapView {
+    var added: [MKOverlay] = []
+    /// Once, though MapKit may do one of these by way of the other.
+    private func note(_ overlay: MKOverlay) { if added.last !== overlay { added.append(overlay) } }
+    override func insertOverlay(_ overlay: MKOverlay, above sibling: MKOverlay) {
+        note(overlay)
+        super.insertOverlay(overlay, above: sibling)
+    }
+    override func insertOverlay(_ overlay: MKOverlay, at index: Int, level: MKOverlayLevel) {
+        note(overlay)
+        super.insertOverlay(overlay, at: index, level: level)
     }
 }
 

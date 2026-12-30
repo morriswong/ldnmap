@@ -10,6 +10,9 @@ struct RootView: View {
     let mine: MyCarModel
     @State private var pages: SheetPages
     @State private var height = SheetHeight.half
+    @State private var heights = SheetHeights()
+    /// Here, not on the home page, so what's typed is still there after a look at a bay.
+    @State private var search = SearchModel(search: MapKitLocationSearch())
     @State private var location = LocationPermission()
     @State private var leftAt: Date?
     @AppStorage("hasSeenIPhoneFeatures") private var hasSeenAbout = false
@@ -50,16 +53,19 @@ struct RootView: View {
                 UIApplication.shared.isIdleTimerDisabled = phase == .driving
                 if phase == .arrived { withAnimation(.snappy) { height = SheetHeight.half } }
             }
-            .onChange(of: pages.page) { _, new in
-                withAnimation(.snappy) {
-                    if new == .drive { height = SheetHeight.drive }
-                    else if new == .home || height != .large { height = SheetHeight.half }
-                }
+            .onChange(of: pages.page) { old, new in
+                let next = heights.change(from: old, to: new, at: height)
+                withAnimation(.snappy) { height = next }
+                // The list's streets are on the parking map, wherever it was opened from.
+                if new == .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
             }
+            // Prices are for the driver's own car once it's known.
+            .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
     }
 
     private var sheet: some View {
         page
+            .modifier(FadeIn()).id(pages.page)
             .presentationDetents(navigator.phase == .driving ? [SheetHeight.drive] : SheetHeight.all, selection: $height)
             .presentationDragIndicator(.visible)
             // It has to be a height the sheet can have now, or iOS dims the map and blocks it.
@@ -67,13 +73,18 @@ struct RootView: View {
             .presentationContentInteraction(.resizes)     // a drag moves the sheet until it’s all the way up
             .environment(\.sheetIsFull, height == .large)
             .interactiveDismissDisabled()
+            // From inside the sheet: it's always up, so an alert from the map behind it can't show.
+            .alert("Location is off", isPresented: $location.needsSettings) {
+                Button("Open Settings") { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } }
+                Button("Cancel", role: .cancel) {}
+            } message: { Text("Turn on location for CanPark in Settings to find yourself on the map.") }
     }
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, pages: pages, height: $height, findParking: findParkingAfresh)
+        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, search: search, pages: pages, height: $height, findParking: findParkingAfresh)
         case .bay: BayPage(model: model, navigator: navigator, parked: parked, pages: pages)
-        case .place: PlacePage(model: model, navigator: navigator, pages: pages)
+        case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages, findParking: findParking)
         case .nearby: NearbyPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
@@ -89,11 +100,13 @@ struct RootView: View {
         let prefs = LayerPreferences()
         model.showsParking = prefs.showsParking
         model.showsCongestion = prefs.showsCongestion
+        model.showsULEZ = prefs.showsULEZ
         #if DEBUG
         if let look = PreviewFixtures.look { appearance = look }
         if PreviewFixtures.isOn { hasSeenAbout = true }
         #endif
         async let zones: () = model.start()
+        Task { await ULEZZone.shared.load() }
         await parked.refresh()
         Task { await mine.refresh() }
         doWhatWasAsked()
@@ -110,9 +123,15 @@ struct RootView: View {
         #endif
     }
 
-    /// The map opens where you are, unless something else was asked for while the phone was working that out.
+    /// The map opens where you are, unless something else was asked for, or the map was touched, while the phone was
+    /// working that out.
     private func startAtMyLocation() {
-        location.locate { if pages.page == .home || pages.page == .about { model.cameraTarget = $0 } }
+        let asked = Date.now
+        location.locate { here in
+            guard pages.page == .home || pages.page == .about else { return }
+            if let touched = model.mapTouchedAt, touched > asked { return }
+            model.cameraTarget = here
+        }
     }
 
     /// Back after a while, usually from driving with another map app: home, now and here, with Find parking in reach.
@@ -120,6 +139,8 @@ struct RootView: View {
     private func startAgain() {
         guard !navigator.isDriving, ![.car, .nearby].contains(pages.page) else { return }
         pages.goHome()
+        heights.forget()
+        search.clear()     // or old results would be in the way of Find parking
         model.useNow()
         if fuel.isOn { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }
@@ -128,8 +149,9 @@ struct RootView: View {
 
     private func findParkingAfresh() { nearby.startAfresh(); findParking() }
 
-    /// The list is about now, so the map has to be too.
+    /// The list is about here and now, so the map has to be too.
     private func findParking() {
+        nearby.lookAroundPhone()
         model.useNow()
         if fuel.isOn { Task { await fuel.show(.parking) } }
         show(.nearby)

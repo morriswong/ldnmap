@@ -21,13 +21,15 @@ struct SourcesPage: View {
                     }
                 }
             }
-            RowGroup(title: "Congestion Charge") {
+            RowGroup(title: "Congestion Charge and ULEZ") {
                 Text("Powered by TfL Open Data")
                 Text("Contains Ordnance Survey data © Crown copyright and database rights. Open Government Licence v2.0.")
+                Text("ULEZ boundary: Transport for London, Open Government Licence v3.0.")
             }
             RowGroup(title: "Your car") {
-                Text("MOT: DVSA. Tax: DVLA. Contains public sector information licensed under the Open Government Licence v3.0.")
+                Text("MOT, mileage and safety recalls: DVSA. Tax: DVLA. Fuel, age and emissions: both. Contains public sector information licensed under the Open Government Licence v3.0.")
                 Text("Payment deadlines and penalties: TfL, GOV.UK, London Tribunals and Heathrow, checked on 29 December 2026.")
+                Text("ULEZ standards and price: TfL, checked on 30 December 2026. The app only estimates whether your car meets them.")
             }
             RowGroup(title: "Bank holidays") {
                 Text("GOV.UK bank holidays, Open Government Licence.")

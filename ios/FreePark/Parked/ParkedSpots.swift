@@ -21,8 +21,11 @@ import MapKit
         let open = streets.filter { !BayStore.hidesZoneColour($0) }
         if let (street, _) = MapGeometry.nearestStreet(in: open, near: c, toleranceMapPoints: reach * scale) {
             out.append(spot(street, rules: rules, now: now))
+        } else if out.isEmpty, let (street, _) = MapGeometry.nearestStreet(in: streets, near: c, toleranceMapPoints: reach * scale) {
+            out.append(spot(street, rules: rules, now: now))
         } else if out.isEmpty, let zone = MapGeometry.zone(containing: c, in: zones), !zone.isOutline, let key = zone.ruleKey {
-            let s = rules.stay(ruleKey: key, isLine: false, maxStayMin: nil, usesRuleMaxStay: true, from: now)
+            let s = BayStore.knowsBays(in: zone.borough) ? unclear
+                : rules.stay(ruleKey: key, isLine: false, maxStayMin: nil, usesRuleMaxStay: true, from: now)
             out.append(ParkedSpot(id: "zone-\(zone.id)", name: "Zone \(zone.zone) hours", place: "Zone \(zone.zone)", area: nil,
                                   start: s.start, steps: s.steps, hasEventDays: rules.hasEventDays(ruleKey: key)))
         }
@@ -31,17 +34,32 @@ import MapKit
 
     static func spot(_ bay: BayFeature, rules: RulesProviding, now: Date) -> ParkedSpot {
         let s = rules.stay(ruleKey: bay.ruleKey, isLine: bay.isLine, maxStayMin: bay.maxStayMin, usesRuleMaxStay: false, from: now)
-        let hours = bay.hours?.lowercased() ?? ""
         return ParkedSpot(id: "bay-\(bay.id)", name: bay.name, place: bay.street ?? bay.name, area: bay.zone.map { "Zone \($0)" },
-                          start: s.start, steps: s.steps, hasEventDays: hours.contains("event") || hours.contains("match"))
+                          start: s.start, steps: s.steps, hasEventDays: hasEventDays(.bay(bay), rules: rules))
     }
 
+    /// Where the council's bays are known, only a bay's own hours will do: the zone's could promise paid parking in a permit
+    /// or loading bay. So the driver is asked to go by the sign, and can set their own time.
+    private static let unclear = (start: ParkedKind.check, steps: [ParkedStep]())
+
     static func spot(_ street: StreetFeature, rules: RulesProviding, now: Date) -> ParkedSpot {
-        let s = street.isRedRoute ? (start: ParkedKind.noParking, steps: [])
+        let s = street.isRedRoute ? (start: ParkedKind.noParking, steps: []) : BayStore.hidesZoneColour(street) ? unclear
             : rules.stay(ruleKey: street.ruleKey, isLine: false, maxStayMin: nil, usesRuleMaxStay: true, from: now)
         return ParkedSpot(id: "street-\(street.id)", name: street.isRedRoute ? "Red route" : "Zone \(street.zone) hours",
                           place: street.name ?? "Zone \(street.zone)", area: "Zone \(street.zone)", start: s.start, steps: s.steps,
                           hasEventDays: rules.hasEventDays(ruleKey: street.ruleKey))
+    }
+
+    static func hasEventDays(_ selection: MapSelection, rules: RulesProviding) -> Bool {
+        switch selection {
+        case let .bay(bay):
+            guard bay.ruleKey != nil else { return false }
+            // The bay's own wording often leaves out what its zone's says.
+            let zoneHas = bay.zone.map { rules.hasEventDays(ruleKey: "\(bay.borough):\($0)") } ?? false
+            return zoneHas || BayText.mentionsEventDays(bay.hours) || BayText.mentionsEventDays(bay.text)
+        case let .street(street, _): return rules.hasEventDays(ruleKey: street.ruleKey)
+        case let .zone(zone): return zone.ruleKey.map { rules.hasEventDays(ruleKey: $0) } ?? false
+        }
     }
 
     static func spot(for selection: MapSelection, rules: RulesProviding, now: Date) -> (ParkedSpot, CLLocationCoordinate2D)? {

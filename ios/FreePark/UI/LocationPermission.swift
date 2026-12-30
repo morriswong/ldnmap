@@ -44,6 +44,8 @@ extension CLAuthorizationStatus {
     private let manager = CLLocationManager()
     private(set) var state: LocationPermissionState
     private(set) var isLocating = false
+    /// Locate was tapped with location off: the sheet says how to turn it on.
+    var needsSettings = false
     private var onLocation: ((CLLocationCoordinate2D) -> Void)?
 
     override init() {
@@ -52,7 +54,20 @@ extension CLAuthorizationStatus {
         manager.delegate = self
     }
 
-    /// Tap handler. `.denied` is not acted on here: the caller shows the Settings alert.
+    /// Where the phone last was, without asking for anything: nil unless that's allowed already and still worth showing.
+    var lastKnown: CLLocationCoordinate2D? { Self.lastKnown(to: manager) }
+
+    static func lastKnown(to manager: CLLocationManager) -> CLLocationCoordinate2D? {
+        guard manager.authorizationStatus.permissionState == .authorized, let last = manager.location, isUseful(last) else { return nil }
+        return last.coordinate
+    }
+
+    /// Half an hour is a drive across town, and a kilometre is further than the map shows.
+    nonisolated static func isUseful(_ l: CLLocation, now: Date = Date()) -> Bool {
+        l.horizontalAccuracy >= 0 && l.horizontalAccuracy <= 1000 && now.timeIntervalSince(l.timestamp) < 30 * 60
+    }
+
+    /// Tap handler. `.denied` is not acted on here: the caller sets `needsSettings`.
     func locate(onLocation: @escaping (CLLocationCoordinate2D) -> Void) {
         self.onLocation = onLocation
         switch state.tapAction {

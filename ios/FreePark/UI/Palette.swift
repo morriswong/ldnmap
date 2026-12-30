@@ -1,12 +1,13 @@
 import UIKit
 
-/// The website's map colours (PARKING_PALETTES in app.js). They are data colours: never for buttons.
+/// The website's map colours (PARKING_PALETTES in app.js), but for pay and permit: those two are told apart by light and
+/// dark as well as by hue, so they stay different to someone who is colour-blind. They are data colours: never for buttons.
 extension ParkingStatus {
     var uiColor: UIColor {
         switch self {
-        case .ctrl: return .themed(0x1d4ed8, 0x60a5fa)
+        case .ctrl: return .themed(0x1e3a8a, 0x3b82f6)
         case .free: return .themed(0x15803d, 0x4ade80)
-        case .permit: return .themed(0xa21caf, 0xe879f9)
+        case .permit: return .themed(0xc026d3, 0xf0abfc)
         case .unknown: return .themed(0x6b7280, 0x9ca3af)
         case .tfl: return .themed(0xdc2626, 0xf87171)
         case .reserved: return .themed(0x92400e, 0xd9a066)

@@ -69,16 +69,19 @@ struct ParkedCar: Codable, Hashable, Sendable {
     var reminder: ParkedReminder = .automatic
     /// Match or event days have other hours here, and the app doesn't know their dates.
     var hasEventDays = false
+    /// Saved the moment the phone knew where it was; the rules there are still to be looked up.
+    var needsRules = false
 
     init(latitude: Double, longitude: Double, place: String, area: String? = nil, parkedAt: Date, start: ParkedKind,
-         rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false) {
+         rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false, needsRules: Bool = false) {
         self.latitude = latitude; self.longitude = longitude; self.place = place; self.area = area
         self.parkedAt = parkedAt; self.start = start; self.rules = rules; self.reminder = reminder; self.hasEventDays = hasEventDays
+        self.needsRules = needsRules
     }
 
     /// Kept only to read a car saved by a build with separate "ticket" and "alerts" settings.
     private enum CodingKeys: String, CodingKey {
-        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, alertsOn, ticketEnds
+        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, needsRules, alertsOn, ticketEnds
     }
 
     init(from decoder: Decoder) throws {
@@ -91,6 +94,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         start = try c.decode(ParkedKind.self, forKey: .start)
         rules = try c.decode([ParkedStep].self, forKey: .rules)
         hasEventDays = try c.decodeIfPresent(Bool.self, forKey: .hasEventDays) ?? false
+        needsRules = try c.decodeIfPresent(Bool.self, forKey: .needsRules) ?? false
         if let reminder = try c.decodeIfPresent(ParkedReminder.self, forKey: .reminder) {
             self.reminder = reminder
         } else if let ticketEnds = try c.decodeIfPresent(Date.self, forKey: .ticketEnds) {
@@ -113,6 +117,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         try c.encode(rules, forKey: .rules)
         try c.encode(reminder, forKey: .reminder)
         try c.encode(hasEventDays, forKey: .hasEventDays)
+        try c.encode(needsRules, forKey: .needsRules)
     }
 
     /// The rules with the driver's own reminder time standing in for the automatic one: it covers the

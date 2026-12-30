@@ -31,6 +31,7 @@ enum LocationSearchError: Error { case notFound }
 @MainActor final class MapKitLocationSearch: NSObject, LocationSearching {
     private let completer = MKLocalSearchCompleter()
     private var waiting: CheckedContinuation<[SearchSuggestion], Error>?
+    /// Every one listed so far: an older list stays on screen, and can be picked from, while a new one loads.
     private var completions: [String: MKLocalSearchCompletion] = [:]
 
     override init() {
@@ -63,8 +64,7 @@ enum LocationSearchError: Error { case notFound }
     }
 
     private func listed() -> [SearchSuggestion] {
-        completions = [:]
-        return completer.results.enumerated().map { i, c in
+        completer.results.enumerated().map { i, c in
             let id = "\(i)/\(c.title)/\(c.subtitle)"
             completions[id] = c
             return SearchSuggestion(id: id, title: c.title, subtitle: c.subtitle.isEmpty ? nil : c.subtitle)

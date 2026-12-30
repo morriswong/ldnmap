@@ -13,11 +13,11 @@ struct AboutPage: View {
                 row("bell.badge.fill", "Alerts that work offline",
                     "Set on your iPhone, 30 and 10 minutes before a time you need to move. They need no signal.")
                 row("exclamationmark.shield.fill", "Reminders before a fine",
-                    "Tap the car button beside the search box and add your number plate for MOT reminders, and tap when you drive through a charge so you don’t forget to pay.")
+                    "Tap the car button beside the search box and add your number plate for MOT reminders and any outstanding safety recall, and tap when you drive through a charge so you don’t forget to pay.")
                 row("mic.fill", "Ask Siri",
                     "“Find parking with CanPark”, “I’ve parked with CanPark”, or “When do I move my car with CanPark”. The Action button can do them too: choose one in Settings, Action Button.")
                 row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark: one shows your parked car, one finds parking in a tap.")
-                row("hand.raised.fill", "Private", "Your parking spot and your car are saved only on this iPhone. Your number plate is sent only to look it up with DVSA and DVLA. No account, and no tracking in the background.")
+                row("hand.raised.fill", "Private", "Your parking spot, your car and the last five places you searched for are saved only on this iPhone. Your number plate is sent only to look it up with DVSA and DVLA. No account, and no tracking in the background.")
             }
             Button("Got it", action: pages.close).buttonStyle(.main)
         }

@@ -48,3 +48,26 @@ enum SheetHeight {
     static let drive = PresentationDetent.height(drivePoints)
     static let all: Set<PresentationDetent> = [peek, half, .large]
 }
+
+/// Which height the sheet takes as its page changes. A page opened over another remembers the height it covered, so
+/// closing it puts the sheet back as it was. A drive starts afresh: it ends at half height, whatever was open before.
+struct SheetHeights {
+    private var covered: [(page: SheetPages.Page, height: PresentationDetent)] = []
+
+    mutating func change(from old: SheetPages.Page, to new: SheetPages.Page, at height: PresentationDetent) -> PresentationDetent {
+        if new == .drive { covered = []; return SheetHeight.drive }
+        if old == .drive { covered = []; return SheetHeight.half }
+        // Back to a page under this one, maybe past others in between.
+        if let i = covered.firstIndex(where: { $0.page == new }) {
+            let before = covered[i].height
+            covered.removeSubrange(i...)
+            return before
+        }
+        if new == .home { covered = []; return SheetHeight.half }
+        covered.append((page: old, height: SheetHeight.all.contains(height) ? height : SheetHeight.half))
+        return height == .large ? .large : SheetHeight.half
+    }
+
+    /// Home afresh, not back to how it was.
+    mutating func forget() { covered = [] }
+}

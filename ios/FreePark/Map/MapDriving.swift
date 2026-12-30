@@ -11,10 +11,15 @@ extension ParkingMapView.Coordinator {
         let isDriving = navigator.isDriving
         if isDriving, navigator.isFollowing, let fix = navigator.fix, fix != cameraFix {
             cameraFix = fix
-            // Look ahead of the car, so it sits below the middle of the screen.
-            let ahead = fix.coordinate.moved(120, towards: navigator.bearing)
-            mapView.setCamera(MKMapCamera(lookingAtCenter: ahead, fromDistance: 700, pitch: 45, heading: navigator.bearing),
-                              animated: mapView.window != nil)
+            if navigator.phase == .arrived {
+                // The sheet comes up over where the car was: flat, close in, and with the car above it.
+                moveCamera(to: fix.coordinate, mapView: mapView, width: AppModel.baySpan * 0.5)
+            } else {
+                // Look ahead of the car, so it sits below the middle of the screen.
+                let ahead = fix.coordinate.moved(120, towards: navigator.bearing)
+                mapView.setCamera(MKMapCamera(lookingAtCenter: ahead, fromDistance: 700, pitch: 45, heading: navigator.bearing),
+                                  animated: mapView.window != nil)
+            }
         }
         if !navigator.isFollowing { cameraFix = nil }     // so Re-centre moves straight away
         if wasDriving, !isDriving {
@@ -30,15 +35,13 @@ extension ParkingMapView.Coordinator {
         guard shown != drawnRoutes else { return }
         let isNew = Set(shown) != Set(drawnRoutes)
         drawnRoutes = shown
-        let old = routeLines
         routeLines = navigator.routes.filter { $0.id != navigator.selectedID }.map { .make($0.coordinates, .alternate) }
         if let on = navigator.selected { routeLines += [.make(on.coordinates, .casing), .make(on.coordinates, .line)] }
-        mapView.addOverlays(routeLines, level: .aboveRoads)
-        mapView.removeOverlays(old)
-        reorderOverlays(mapView)
+        showOverlays(on: mapView)
         if isNew, navigator.phase == .routes, let first = routeLines.first {
             let all = routeLines.dropFirst().reduce(first.boundingMapRect) { $0.union($1.boundingMapRect) }
-            mapView.setVisibleMapRect(all, edgePadding: UIEdgeInsets(top: 90, left: 40, bottom: mapView.bounds.height * 0.48, right: 40),
+            // On top of the map's own margins, which already clear the buttons at the top.
+            mapView.setVisibleMapRect(all, edgePadding: UIEdgeInsets(top: 42, left: 40, bottom: mapView.bounds.height * 0.48, right: 40),
                                       animated: mapView.window != nil)
         }
     }

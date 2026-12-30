@@ -22,6 +22,18 @@ a 2,700 m² strip by Green Park, near Hyde Park Corner, that the source keeps as
 
 The zone's rules (hours, prices, the Christmas break) are in `congestion.js`.
 
+## ulez.geojson: the Ultra Low Emission Zone
+
+London's ULEZ, as it has been since 29 August 2023, as one GeoJSON Feature (a MultiPolygon in WGS84), about
+48 KB. Only the iPhone app uses it: it draws the zone and says whether a parking place is in it.
+
+- **Source:** the "Ultra Low Emission Zone" feature service from Transport for London's own ArcGIS account,
+  `https://services1.arcgis.com/YswvgzOodUvqkoCN/arcgis/rest/services/Ultra_Low_Emission_Zone/FeatureServer/0`
+- **Licence:** Open Government Licence v3.0
+- **Built by:** `python3 tools/build_ulez.py` (no dependencies), which simplifies each ring at 8 m. Checked on
+  30 December 2026 against TfL's Low Emission Zone boundary, which covers the same area: 5,999 of 6,000 random
+  points in and around London gave the same answer. It can't tell which side of a boundary road a car is on.
+
 ## bank-holidays.json
 
 England and Wales bank holidays (`dates`, `YYYY-MM-DD`), used by the Congestion Charge's weekend

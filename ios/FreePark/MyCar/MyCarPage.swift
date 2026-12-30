@@ -17,8 +17,10 @@ struct MyCarPage: View {
                 .accessibilityHidden(true)
             if mine.car.record == nil { setUp }
             if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
+            RecallNotice(record: mine.car.record)
             toPay
             dates
+            CarDetails(record: mine.car.record, now: mine.now)
             footer
         }
     }

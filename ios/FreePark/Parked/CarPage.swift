@@ -16,10 +16,17 @@ struct CarPage: View {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
                 StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
+                if car.hasEventDays {     // beside the answer, as it can be wrong on those days
+                    Label("Match and event days have other hours here, and CanPark doesn’t know when they are. Check the sign.", systemImage: "sportscourt.fill")
+                        .font(.footnote.weight(.medium))
+                }
+                if car.needsRules, !parked.isLookingUp {
+                    Button("Look up the hours again") { Task { await parked.refresh() } }.buttonStyle(.quiet)
+                }
                 if parked.spots.count > 1 { spotPicker }     // just parked and unsure which bay: ahead of everything else
                 actions
                 reminder(car)
-                notes(car)
+                notes
             } else if parked.error != nil {
                 Button { Task { await parked.parkHere() } } label: { Text("Try again") }.buttonStyle(.main)
             }
@@ -44,7 +51,10 @@ struct CarPage: View {
 
     /// The headline's own reason, or — paying, with nothing to act on yet — the plain fact of what changes.
     private func detail(_ car: ParkedCar) -> String? {
-        car.detail(at: parked.now) ?? (car.mustMove(at: parked.now) || car.start != .check || !car.rules.isEmpty ? nil
+        if car.needsRules {
+            return parked.isLookingUp ? "Your spot is saved. Looking up the hours here…" : "Your spot is saved, but the hours here couldn’t load. Check your connection."
+        }
+        return car.detail(at: parked.now) ?? (car.mustMove(at: parked.now) || car.start != .check || !car.rules.isEmpty ? nil
             : "There are no clear hours for this spot, so set your own time below.")
     }
 
@@ -146,11 +156,8 @@ struct CarPage: View {
         return next.kind.title(ParkedText.when(next.date, from: parked.now)) + ". You’ll get an alert 30 and 10 minutes before."
     }
 
-    private func notes(_ car: ParkedCar) -> some View {
+    private var notes: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if car.hasEventDays {
-                Label("Match and event days have other hours here. Check the sign for them.", systemImage: "sportscourt.fill").font(.footnote)
-            }
             Button { pages.open(.about) } label: { Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone") }
                 .buttonStyle(.plain).font(.callout.weight(.medium)).frame(minHeight: 44)
             Text("The sign on the street is what counts. This comes from council data and can’t know about suspended bays.")

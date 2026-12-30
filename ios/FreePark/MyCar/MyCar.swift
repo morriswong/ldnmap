@@ -88,6 +88,8 @@ struct MyCar: Codable, Equatable {
     var checked: Date?
     var ownDates: [String: Date] = [:]
     var bills: [Bill] = []
+    /// Missing on a car saved before the lookup gave recalls, the last MOT and the engine.
+    var hasAskedForDetails: Bool? = nil
 
     /// The lookup's date when it has one, otherwise the driver's own.
     func date(_ which: CarDate) -> Date? {
@@ -118,7 +120,7 @@ struct MyCar: Codable, Equatable {
         if which == .mot, record?.motStatus == "Not valid" { return true }
         return date(which).map { CarText.days(to: $0, from: now) <= 30 } ?? false
     }
-    func needsAttention(now: Date) -> Bool { !bills.isEmpty || CarDate.allCases.contains { isUrgent($0, now: now) } }
+    func needsAttention(now: Date) -> Bool { !bills.isEmpty || record?.recall == true || CarDate.allCases.contains { isUrgent($0, now: now) } }
 
     /// 30 days, 7 days and a day before each date; the evening before and the last evening for a charge;
     /// three days before and the last morning for a ticket.
@@ -155,6 +157,7 @@ enum CarText {
     private static let dvla = formatter("yyyy-MM-dd"), near = formatter("EEE d MMM"), far = formatter("d MMM yyyy")
 
     static func date(_ text: String) -> Date? { dvla.date(from: text) }
+    static func full(_ date: Date) -> String { far.string(from: date) }
     static func days(to date: Date, from now: Date) -> Int {
         let cal = ParkedText.london
         return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day!

@@ -74,10 +74,14 @@ actor BayStore {
     /// Ids of street pieces whose bays are known: their zone's colour is left out where bays show.
     static let coveredStreets: Set<String> = Set((index?.covered ?? [:]).flatMap { b, ns in ns.map { "\(b):\($0)" } })
 
-    /// Where bays show, a street's zone colour would contradict them, or promise bays that aren't there.
+    /// Where bays are known, a street's zone colour would contradict them, or promise bays that aren't there. Close in the
+    /// bays show instead of the street; further out it's coloured by its own bays (`AppModel.bayStatuses(on:)`).
     static func hidesZoneColour(_ s: StreetFeature) -> Bool {
         !s.isRedRoute && (coveredStreets.contains(s.id) || index?.complete.contains(s.borough) == true)
     }
+
+    /// Every street's bays are known here, not just some.
+    static func knowsBays(in borough: String) -> Bool { index?.complete.contains(borough) == true }
 
     private var loaded: [String: [BayFeature]] = [:]
 

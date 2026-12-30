@@ -10,6 +10,7 @@ const ctx = { Intl };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('parking-rules.js', root), 'utf8'), ctx);
 const rules = JSON.parse(readFileSync(new URL('data/parking/rules.json', root), 'utf8'));
+const parkingSources = JSON.parse(readFileSync(new URL('tools/parking_sources.json', root), 'utf8')).boroughs;
 ctx.setParkingRules(rules);
 const { isControlled, londonDayTime, parkingCost, nextChange, bankHolidayOn, londonDate } = ctx;
 
@@ -379,7 +380,7 @@ test('planStay: paid time with no price in the data has null costs but is still 
   assert.equal(p.costMax, null);
   // Islington publishes only its lowest street rate: a 'from' cost
   const i = planStay('islington:A', THU, at(10), 60, false, false);
-  assert.equal(i.costMin, 4.25);
+  assert.equal(i.costMin, 4.35);
   assert.equal(i.costMax, null);
   assert.equal(i.cost, null);
   // Hours that can't be read: no cost at all, never £0
@@ -423,8 +424,8 @@ test('planStay: bank holiday and event day apply to the starting day only', () =
 
 test('ruleTariff: each way the data prices a rule', () => {
   // model 'zone': the rule's own price is exact
-  assert.deepEqual(plain(ruleTariff('hackney:A')), { min: 5.7, max: 5.7, exact: true, basis: 'zone', by: null,
-    bands: null, note: rules.boroughs.hackney.charges.note, url: rules.boroughs.hackney.charges.url || null });
+  assert.deepEqual(plain(ruleTariff('kingston:A/A1 (1)')), { min: 3.3, max: 3.3, exact: true, basis: 'zone', by: null,
+    bands: null, note: rules.boroughs.kingston.charges.note, url: rules.boroughs.kingston.charges.url || null });
   // model 'flat': the borough's one rate, in every zone
   const w = plain(ruleTariff('wandsworth:A1'));
   assert.equal(w.basis, 'flat');
@@ -432,15 +433,15 @@ test('ruleTariff: each way the data prices a rule', () => {
   assert.equal(w.min, 3.7);
   assert.equal(w.max, 3.7);
   // emissions bands: the range of the borough's bands, labelled for a table
-  const c = plain(ruleTariff('croydon:Centre'));
+  const c = plain(ruleTariff('hounslow:AC'));
   assert.equal(c.basis, 'bands');
   assert.equal(c.by, 'emissions');
   assert.equal(c.exact, false);
-  assert.equal(c.min, 1.57);
-  assert.equal(c.max, 2.1);
-  assert.deepEqual(c.bands, [{ label: 'Band 1 (0 g/km)', perHour: 1.57 }, { label: 'Band 2 (1–138 g/km)', perHour: 1.78 },
-    { label: 'Band 3 (>138 g/km)', perHour: 2.1 }]);
-  assert.equal(c.url, rules.boroughs.croydon.charges.url);
+  assert.equal(c.min, 1.6);
+  assert.equal(c.max, 4);
+  assert.deepEqual(c.bands.map((b) => b.perHour), rules.boroughs.hounslow.charges.bands.map((b) => b.perHour));
+  assert.equal(c.url, rules.boroughs.hounslow.charges.url);
+  assert.deepEqual(rules.boroughs.croydon.charges.bands.map(ctx.tariffBandLabel), ['Band 1 (0 g/km)', 'Band 2 (1–138 g/km)', 'Band 3 (>138 g/km)']);
   // by fuel type
   const city = plain(ruleTariff('city:City'));
   assert.equal(city.basis, 'fuel');
@@ -448,14 +449,13 @@ test('ruleTariff: each way the data prices a rule', () => {
   assert.equal(city.min, 5);
   assert.equal(city.max, 10);
   assert.deepEqual(city.bands.map((b) => b.label), ['Electric', 'Petrol', 'Diesel', 'Other']);
-  assert.deepEqual(plain(ruleTariff('rbkc:1')).bands.map((b) => b.label), ['Electric', 'Petrol', 'Diesel']);
   // model 'note' (prices street by street): its published range when it has one, else none
   const isl = plain(ruleTariff('islington:A'));
   assert.equal(isl.basis, 'from');
-  assert.equal(isl.min, 4.25);
+  assert.equal(isl.min, 4.35);
   assert.equal(isl.max, null);
   assert.equal(isl.exact, false);
-  assert.equal(isl.by, 'street and fuel');
+  assert.equal(isl.by, 'zone and fuel (from £4.95 in 2027)');
   const gre = plain(ruleTariff(Object.keys(rules.rules).find((k) => k.startsWith('greenwich:'))));
   assert.equal(gre.basis, 'range');
   assert.equal(gre.min, 1.1);
@@ -479,6 +479,48 @@ test('ruleTariff: a rule price in a borough priced by band is a "from" price (La
   assert.equal(p.costMin, 11.36);
   assert.equal(p.costMax, null);
   assert.equal(p.cost, null);
+});
+
+test('ruleTariff: a borough’s range covers its dearer streets, not just the bands or fuel prices beside it', () => {
+  for (const [id, min, max, by] of [['croydon', 1.12, 4.25, 'bay type and emissions'], ['ealing', 1.14, 5.19, 'street and emissions'], ['rbkc', 1.9, 8.4, 'street and fuel']]) {
+    const keys = Object.keys(rules.rules).filter((k) => k.startsWith(id + ':'));
+    assert.ok(keys.length > 5, id);
+    for (const key of keys) {
+      const t = plain(ruleTariff(key));
+      assert.deepEqual([t.min, t.max, t.exact, t.basis, t.by, t.bands], [min, max, false, 'range', by, null], key);
+    }
+  }
+});
+
+test('ruleTariff: Hackney’s price goes by the car, so the petrol one is never everybody’s', () => {
+  const a = plain(ruleTariff('hackney:A'));
+  assert.deepEqual(a, { min: 4.65, max: 7.9, exact: false, basis: 'fuel', by: 'fuel', bands: [{ label: 'Electric', perHour: 4.65 },
+    { label: 'Petrol', perHour: 5.7 }, { label: 'Diesel', perHour: 6.75 }, { label: 'Other', perHour: 7.9 }],
+  note: rules.boroughs.hackney.charges.note, url: rules.boroughs.hackney.charges.url });
+  const want = { 'B (1)': [4.65, 7.9], C: [3.65, 6.75], G2: [3.65, 6.75], K: [2.7, 5.9], Y: [2.7, 5.9], N: [1.95, 5.9] };
+  for (const [z, range] of Object.entries(want)) assert.deepEqual([ruleTariff('hackney:' + z).min, ruleTariff('hackney:' + z).max], range, z);
+  for (const key of Object.keys(rules.rules).filter((k) => k.startsWith('hackney:'))) {
+    const t = ruleTariff(key);
+    assert.ok(!t || !t.exact, key);
+    assert.deepEqual(rules.rules[key].price, parkingSources.hackney.zones[key.split(':')[1]]?.price, key + ': the next build must keep this');
+  }
+  const p = planStay('hackney:A', THU, at(10), 120, false, false);
+  assert.deepEqual([p.costMin, p.costMax, p.cost], [9.3, 15.8, null]);
+});
+
+test('Islington: its price is true before and after it goes up on 1 January 2027', () => {
+  const t = plain(ruleTariff('islington:R'));
+  assert.deepEqual([t.min, t.max], [4.35, null]);   // zone R in 2026; £4.95 from January
+  assert.match(t.by, /from £4\.95 in 2027/);
+  assert.match(t.note, /^From 1 January 2027 the base price is £4\.95–£8\.30 an hour by zone; until then it is £4\.35–£7\.30\. /);
+  const { charges } = rules.boroughs.islington;
+  // single figures shown with no date
+  assert.equal(charges.dieselPerHour, undefined);
+  assert.equal(charges.visitorFromPerHour, undefined);
+});
+
+test('the borough prices are the same in the sources, so the next build keeps them', () => {
+  for (const [id, b] of Object.entries(rules.boroughs)) assert.deepEqual(b.charges, parkingSources[id].charges, id);
 });
 
 test('every rule in a borough with prices gets a tariff', () => {
@@ -738,4 +780,340 @@ test('Hounslow: the zones once missing are drawn, with the later hours on Paxton
   assert.equal(isControlled('hounslow:CM', SUN, at(19), false), 'free');
   assert.equal(isControlled('hounslow:CC', MON, at(17), false), 'ctrl');
   assert.equal(isControlled('hounslow:CC', SAT, at(17), false), 'free');
+});
+
+// ---- Hours that were only in a note, or applied on the wrong days ----
+
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+test('Hackney: Saturday mornings are controlled in B (2), E (2), F and M', () => {
+  for (const z of ['B (2)', 'E (2)', 'F', 'M']) {
+    const key = 'hackney:' + z;
+    assert.equal(isControlled(key, SAT, at(8, 29), false), 'free', key);
+    assert.equal(isControlled(key, SAT, at(8, 30), false), 'ctrl', key);
+    assert.equal(isControlled(key, SAT, at(13, 29), false), 'ctrl', key);
+    assert.equal(isControlled(key, SAT, at(13, 30), false), 'free', key);
+    assert.equal(isControlled(key, MON, at(18, 29), false), 'ctrl', key);
+    assert.equal(isControlled(key, SUN, at(10), false), 'free', key);
+    assert.match(rules.rules[key].hours, /Sat 8\.30am-1\.30pm/);
+  }
+  // The council's map data splits its lines with <br>; the build keeps the ones that start with a day as hours.
+  const cfg = parkingSources.hackney.hoursFromData;
+  let text = 'Mon-Fri 8.30am-6.30pm<br>Sat 8.30am-1.30pm<br>Emirates Stadium events';
+  for (const [pat, repl] of cfg.replace) text = text.replace(new RegExp(pat, 'g'), repl);
+  assert.equal(text.split(cfg.noteAfter)[0], rules.rules['hackney:M'].hours);
+});
+
+test('Hackney: event days use the council’s event hours', () => {
+  // [zone, Mon–Fri, Saturday, Sunday]: [from, to] on an event day, and whether the zone is controlled at 8pm Monday otherwise
+  const wk = [at(8, 30), at(20, 30)];
+  for (const [z, ...hours] of [['G', wk, [at(12), at(16, 30)], [at(12), at(16, 30)]], ['G2', wk, [at(8, 30), at(18, 30)], [at(12), at(16, 30)]],
+    ['M', wk, [at(8, 30), at(16, 30)], [at(12), at(16, 30)]], ['K', wk, [at(12), at(18)], [at(12), at(18)]],
+    ['N', [at(7, 30), at(20, 30)], [at(12), at(18)], [at(12), at(18)]], ['Q', wk, [at(12), at(18)], [at(12), at(18)]]]) {
+    const key = 'hackney:' + z;
+    [[MON, FRI], [SAT], [SUN]].forEach((days, i) => {
+      for (const day of days) {
+        const [from, to] = hours[i];
+        assert.deepEqual([from - 1, from, to - 1, to].map((m) => isControlled(key, day, m, true)), ['free', 'ctrl', 'ctrl', 'free'], `${key} ${day}`);
+      }
+    });
+    // Not an event day: evenings and Sundays are free
+    assert.equal(isControlled(key, MON, at(20), false), 'free', key);
+    assert.equal(isControlled(key, SUN, at(13), false), 'free', key);
+    // An event day never frees a time the zone is normally controlled, but for weekends' own hours
+    for (let m = 0; m < 1440; m += 30) if (isControlled(key, MON, m, false) === 'ctrl') assert.equal(isControlled(key, MON, m, true), 'ctrl', key);
+    const r = rules.rules[key], zone = parkingSources.hackney.zones[z];
+    assert.match(r.note, /^Event days are /);
+    assert.deepEqual([r.event, r.note], [zone.event, zone.note], key + ': the next build must keep this');
+  }
+});
+
+test('a street with longer hours than its zone shows as unknown, never free (Priory Gardens, Alma Terrace, Garratt Lane, Barmouth and Replingham Roads)', () => {
+  for (const [key, day, m, normal] of [['haringey:Highgate Station A', SAT, at(12), at(11)], ['wandsworth:D5a', SAT, at(12), at(10, 30)],
+    ['wandsworth:W3a', MON, at(14), at(11)], ['wandsworth:S2', MON, at(10), at(14)], ['wandsworth:L1', SAT, at(12), at(12)], ['wandsworth:L2a', SAT, at(15, 59), at(12)]]) {
+    assert.equal(isControlled(key, day, m, false), 'unknown', key);
+    assert.ok(['ctrl', 'permit'].includes(isControlled(key, MON, normal, false)), key);
+    assert.equal(isControlled(key, SUN, at(12), false), 'free', key);
+    const z = parkingSources[key.split(':')[0]].zones[key.split(':')[1]];
+    assert.deepEqual([rules.rules[key].unsure, rules.rules[key].note], [z.unsure, z.note], key + ': the next build must keep this');
+  }
+});
+
+test('RBKC zone 8: weekend event hours apply on event days only', () => {
+  const key = 'rbkc:8';
+  assert.equal(isControlled(key, SUN, at(12), false), 'free');
+  assert.equal(isControlled(key, SAT, at(18, 29), false), 'ctrl');
+  assert.equal(isControlled(key, SAT, at(18, 30), false), 'free');
+  assert.equal(isControlled(key, MON, at(21, 59), false), 'ctrl');
+  for (const day of ALL_DAYS) {
+    assert.equal(isControlled(key, day, at(8, 29), true), 'free');
+    assert.equal(isControlled(key, day, at(8, 30), true), 'ctrl');
+    assert.equal(isControlled(key, day, at(21, 59), true), 'ctrl');
+    assert.equal(isControlled(key, day, at(22), true), 'free');
+  }
+  const z = parkingSources.rbkc.zones['8'], r = rules.rules[key];
+  for (const f of ['hours', 'periods', 'event', 'note']) assert.deepEqual(r[f], z[f], f + ': the next build must keep this');
+});
+
+// The weekly hours a text gives, as [{ said, days, from, to }]; `days` is empty when it names none.
+function saidHours(text) {
+  const names = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], day = '(' + names.join('|') + ')[a-z]*';
+  const t = text.toLowerCase().replace(/[–—]/g, '-').replace(/(\d)\.(\d\d)/g, '$1:$2')
+    .replace(/12 ?(noon|midday)|\bnoon\b|\bmidday\b/g, '12pm').replace(/\bmidnight\b/g, '24:00');
+  const out = [];
+  for (const clause of t.split(/;|\.(?:\s|$)/)) {
+    const marks = [], spans = [];
+    for (const m of clause.matchAll(new RegExp(`\\b${day}(?:\\s*(?:-|to)\\s*${day})?\\b|every ?day|daily|\\bweekends?\\b`, 'g'))) {
+      let days = m[0].startsWith('weekend') ? [0, 6] : ALL_DAYS;
+      if (m[1]) {
+        days = [names.indexOf(m[1])];
+        if (m[2]) for (let d = days[0]; d !== names.indexOf(m[2]);) days.push(d = (d + 1) % 7);
+      }
+      marks.push({ at: m.index, days });
+    }
+    const time = '(\\d{1,2})(?::?(\\d\\d))?\\s*(am|pm)?';
+    for (const m of clause.matchAll(new RegExp(`(?<![\\d:])${time}\\s*(?:-|to|and|until)\\s*${time}(?![\\d:])`, 'g'))) {
+      if (!m[3] && !m[6] && !(m[2] && m[5])) continue;   // '30-78 Great Chertsey Road'
+      const mins = (h, min, ap) => (ap ? (h % 12) + (ap === 'pm' ? 12 : 0) : +h) * 60 + +(min || 0);
+      const from = mins(m[1], m[2], m[3] || (m[6] && 'am')), to = mins(m[4], m[5], m[6]) || 1440;
+      spans.push({ said: m[0].trim(), at: m.index, from, to });
+    }
+    // Days written before a time belong to it; otherwise the days after it do.
+    const before = spans.length && marks.length && marks[0].at < spans[0].at;
+    spans.forEach((s, i) => {
+      const lo = before ? (i ? spans[i - 1].at : -1) : s.at, hi = before ? s.at : i + 1 < spans.length ? spans[i + 1].at : Infinity;
+      const own = marks.filter((m) => m.at > lo && m.at < hi);
+      out.push({ said: s.said, from: s.from, to: s.to, days: [...new Set((own.length ? own : marks).flatMap((m) => m.days))] });
+    });
+  }
+  return out;
+}
+
+// The hours in a rule's note that none of its periods (normal, permit, unknown or event) cover.
+function hoursOnlyInNote(rule) {
+  const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3);
+  const periods = [].concat(rule.periods || [], rule.permit || [], rule.unsure || [], rule.event ? rule.event.periods : []);
+  const covers = (s) => (day) => {
+    for (let m = s.from; m < s.to; m += 15) if (!periods.some((p) => p.days.includes(day) && mins(p.from) <= m && m < mins(p.to))) return false;
+    return true;
+  };
+  return saidHours(rule.note || '').filter((s) => (s.days.length ? !s.days.every(covers(s)) : !ALL_DAYS.some(covers(s)))).map((s) => s.said);
+}
+
+test('no rule keeps weekly hours only in its note', () => {
+  // The check itself: it finds what was wrong, and is content once it's fixed.
+  const weekdays = [{ days: [1, 2, 3, 4, 5], from: '08:30', to: '18:30' }], sat = { days: [6], from: '08:30', to: '13:30' };
+  assert.deepEqual(hoursOnlyInNote({ note: 'Sat 8.30am-1.30pm.', periods: weekdays }), ['8:30am-1:30pm']);
+  assert.deepEqual(hoursOnlyInNote({ note: 'Sat 8.30am-1.30pm.', periods: weekdays.concat(sat) }), []);
+  assert.deepEqual(hoursOnlyInNote({ note: 'Resident bays: 0830 - 1830 Mon - Fri.', periods: weekdays }), []);
+  assert.equal(hoursOnlyInNote({ note: '1pm to 4pm on Saturdays is shown as unknown.', periods: weekdays.concat(sat) }).length, 1);
+
+  const known = {
+    // August bank holiday weekend only (Notting Hill Carnival); periods can't hold a date.
+    'brent:KC': 'carnival', 'brent:KG': 'carnival', 'brent:KQ': 'carnival', 'brent:KR_1': 'carnival', 'brent:KR_2': 'carnival',
+    // Longer hours for resident bays only; these rules follow the paid-for bays.
+    'camden:CAF (1)': 'resident bays', 'westminster:A2': 'resident bays', 'westminster:B5': 'resident bays',
+    'westminster:C/B1': 'resident bays', 'westminster:C1': 'resident bays', 'westminster:C2': 'resident bays',
+    'hf:R': 'single yellow lines, not bays; the roads it names are hf:R-ext',
+    'hounslow:CM': 'the roads it means are hounslow:CM-late',
+    'wandsworth:L2b': 'about Garratt Lane, which has no street in L2b',
+    'lewisham:S': 'about how the council’s table reads; the periods are right'
+  };
+  const found = Object.keys(rules.rules).filter((k) => hoursOnlyInNote(rules.rules[k]).length);
+  assert.deepEqual(found.filter((k) => !known[k]).map((k) => `${k}: ${rules.rules[k].note}`), [], 'add these hours to the rule’s periods (or unsure)');
+  assert.deepEqual(Object.keys(known).filter((k) => !found.includes(k)), [], 'no longer exceptions: take them off the list');
+});
+
+// ---- The price for one car: tariffForCar ----
+
+const { tariffForCar, co2Range, co2Ranges, CAR_PRICES, CAR_FUELS } = ctx;
+const carFor = (key, car) => plain(tariffForCar(key, car));
+const PETROL = { fuel: 'Petrol', firstUsed: '2016-05-01' };
+const DIESEL_OLD = { fuel: 'DIESEL', firstUsed: '2012-05', euro: 'Euro 5' };
+const DIESEL_NEW = { fuel: 'Diesel', firstUsed: '2018-05-01', euro: 'EURO 6 AD' };
+const EV = { fuel: 'Electric', firstUsed: '2022-01-01' };
+const co2 = (car, n) => ({ ...car, co2: n });
+// [min, max] of the answer, which must say `exact` just when they're equal
+const pricesOf = (key, car) => {
+  const t = carFor(key, car);
+  assert.equal(t.exact, t.min === t.max, key);
+  return t.exact ? t.min : [t.min, t.max];
+};
+const priced = Object.keys(rules.rules).filter((k) => ruleTariff(k));
+
+test('every CO2 band in the data can be read, with no gap or unknown overlap', () => {
+  const sets = [];
+  for (const [id, b] of Object.entries(rules.boroughs)) if (b.charges && b.charges.bands) sets.push([id, b.charges.bands.map((x) => x.co2)]);
+  for (const [k, r] of Object.entries(rules.rules)) if (r.price && r.price.bands) sets.push([k, r.price.bands.map((x) => x.co2)]);
+  for (const [id, c] of Object.entries(CAR_PRICES)) if (c.co2) sets.push([id, plain(c.co2)]);
+  assert.ok(sets.length > 8);
+  for (const [name, texts] of sets) {
+    for (const t of texts) assert.ok(co2Range(t), `${name}: can't read ${t}`);
+    const ranges = plain(co2Ranges(texts).map((r) => [r[0], r[1] === Infinity ? 'up' : r[1]]));
+    assert.equal(ranges[0][0], 0, name);
+    assert.equal(ranges.at(-1)[1], 'up', name);
+    const both = (CAR_PRICES[name.split(':')[0]] || {}).edges || [];
+    for (let i = 1; i < ranges.length; i++) {
+      const end = ranges[i - 1][1], start = ranges[i][0];
+      if (start === end + 1) continue;
+      for (let n = Math.min(start, end + 1); n <= Math.max(start - 1, end); n++) assert.ok(plain(both).includes(n), `${name}: ${n} g/km (${texts[i - 1]} / ${texts[i]})`);
+    }
+  }
+  assert.equal(co2Range('Band 4'), null);
+  assert.equal(co2Range(undefined), null);
+});
+
+test('tariffForCar: with no car, or nothing known of it, it is ruleTariff', () => {
+  for (const key of Object.keys(rules.rules)) {
+    const base = plain(ruleTariff(key));
+    const want = base && { ...base, forCar: false };
+    for (const car of [undefined, null, {}, { fuel: null, engineSize: null, firstUsed: null, co2: null, euro: null }, { fuel: 'Steam' },
+      { fuel: 'Other', engineSize: 1998 }, { fuel: 'constructor' }, { fuel: 7, co2: '120', firstUsed: 'unknown', euro: 'n/a' }, { engineSize: 998 }]) {
+      assert.deepEqual(plain(tariffForCar(key, car)), want, key + ' ' + JSON.stringify(car));
+    }
+  }
+  assert.equal(tariffForCar('nope:Z', PETROL), null);
+  assert.equal(tariffForCar('camden:CAB', PETROL), null);
+});
+
+test('tariffForCar: petrol, diesel and electric cars in every borough that prices by car', () => {
+  // key, petrol, petrol 120 g/km, old diesel, old diesel 120, Euro 6 diesel, Euro 6 diesel 120, electric
+  for (const [key, ...want] of [
+    ['hf:A', [2.8, 7], [4, 4.5], [3.8, 8], [5, 5.5], [3.8, 8], [5, 5.5], 2.8],
+    ['hounslow:AC', [1.6, 4], 3.4, [2, 4.4], 3.8, [2, 4.4], 3.8, 1.6],
+    ['newham:B (1)', [2, 5.6], 3.8, [3, 6.6], 4.8, [3, 6.6], 4.8, 2],
+    ['westminster:A1', [3.29, 7.28], 5.35, [4.94, 10.92], 8.03, [3.29, 7.28], 5.35, 3.29],
+    ['lewisham:C', [2.32, 4.64], 2.78, [4.94, 7.26], 5.4, [2.32, 4.64], 2.78, 1.74],
+    ['lewisham:B1/B2', [3.36, 5.69], 3.83, [5.98, 8.31], 6.45, [3.36, 5.69], 3.83, 2.79],
+    ['haringey:Alexandra Palace', 2.6, 2.6, 3.38, 3.38, 3.38, 3.38, 2.6],
+    ['southwark:C1', 8.6, 8.6, 13.4, 13.4, [8.6, 13.4], [8.6, 13.4], 8.6],
+    ['southwark:B', 5.7, 5.7, 9.2, 9.2, [5.7, 9.2], [5.7, 9.2], 5.7],
+    ['towerhamlets:A1', 6.8, 6.8, 10.2, 10.2, 10.2, 10.2, 6.8],
+    ['croydon:Centre', [1.12, 4.25], [1.27, 3.61], [1.5, 4.25], [1.5, 4.25], [1.12, 4.25], [1.27, 3.61], [1.12, 3.18]],
+    ['ealing:A', [1.14, 4.86], [1.45, 3.88], [1.35, 5.19], [1.68, 3.74], [1.14, 4.86], [1.45, 3.88], [1.14, 2.6]],
+    ['lambeth:A', [5.68, 12.32], [7.49, 8.24], [9.94, 21.57], [13.1, 14.41], [9.94, 21.57], [13.1, 14.41], [5.68, 6.25]],
+    ['greenwich:AH', [1.1, 8.3], [2, 5.8], [1.1, 8.3], [2, 5.8], [1.1, 8.3], [2, 5.8], [1.1, 2.9]],
+    ['islington:A', [6.65, null], [6.65, null], [11.8, null], [11.8, null], [11.8, null], [11.8, null], [4.35, null]],
+    ['city:City', 7.2, 7.2, 10, 10, 7.2, 7.2, 5],
+    ['rbkc:1', [2.5, 7.4], [2.5, 7.4], [2.9, 8.4], [2.9, 8.4], [2.9, 8.4], [2.9, 8.4], [1.9, 5.6]],
+    ['hackney:A', 5.7, 5.7, 7.9, 7.9, 6.75, 6.75, 4.65],
+    ['hackney:N', [2.5, 3.85], [2.5, 3.85], [4.65, 5.9], [4.65, 5.9], [3.65, 4.9], [3.65, 4.9], [1.95, 2.7]],
+    // Its page couldn't be read: a diesel's price is the least it can be
+    ['enfield:Arnos Grove', 3.3, 3.3, [3.3, null], [3.3, null], [3.3, null], [3.3, null], 3.3]
+  ]) {
+    const cars = [PETROL, co2(PETROL, 120), DIESEL_OLD, co2(DIESEL_OLD, 120), DIESEL_NEW, co2(DIESEL_NEW, 120), EV];
+    assert.deepEqual(cars.map((c) => pricesOf(key, c)), want, key);
+  }
+  // One price for every car, confirmed on the council's page
+  for (const key of priced.filter((k) => (CAR_PRICES[k.split(':')[0]] || {}).same)) {
+    for (const car of [PETROL, co2(DIESEL_OLD, 200), EV]) assert.deepEqual(carFor(key, car), { ...plain(ruleTariff(key)), forCar: false }, key);
+  }
+});
+
+test('tariffForCar: band edges', () => {
+  const at120 = (key, n) => pricesOf(key, co2(PETROL, n));
+  assert.deepEqual([1, 90, 91, 150, 151, 255, 256, 900].map((n) => at120('westminster:A1', n)), [3.9, 3.9, 5.35, 5.35, 6.01, 6.01, 7.28, 7.28]);
+  // Hounslow's 'over 226' follows a band that ends at 225: 226 is in the top band
+  assert.equal(at120('hounslow:AC', 226), at120('hounslow:AC', 300));
+  assert.ok(at120('hounslow:AC', 225) < at120('hounslow:AC', 226));
+  // H&F's page puts these three figures in two bands each
+  for (const n of [120, 186, 225]) assert.ok(Array.isArray(at120('hf:A', n)), String(n));
+  for (const n of [119, 121, 185, 187, 224, 226]) assert.ok(!Array.isArray(at120('hf:A', n)), String(n));
+});
+
+test('tariffForCar: partial facts', () => {
+  // an electric car is 0 g/km with no figure, or whatever the record says; a petrol car's 0 is a blank
+  assert.equal(pricesOf('hf:A', { fuel: 'ELECTRICITY', co2: 50 }), 2.8);
+  assert.deepEqual(pricesOf('westminster:A1', { fuel: 'PETROL', co2: 0 }), [3.29, 7.28]);
+  // a hybrid isn't electric
+  assert.deepEqual(pricesOf('westminster:A1', { fuel: 'HYBRID ELECTRIC' }), [3.29, 7.28]);
+  assert.equal(pricesOf('westminster:A1', { fuel: 'Hybrid Electric (Clean)', co2: 40 }), 3.9);
+  // a diesel of unknown age may be one that pays half as much again
+  assert.deepEqual(pricesOf('westminster:A1', { fuel: 'Diesel', co2: 120 }), [5.35, 8.03]);
+  assert.deepEqual(pricesOf('westminster:A1', { fuel: 'Diesel', co2: 120, firstUsed: '2015' }), 5.35);
+  assert.deepEqual(pricesOf('westminster:A1', { fuel: 'Diesel', co2: 120, firstUsed: '2014-12' }), 8.03);
+  // emissions without the fuel: it may be a diesel
+  assert.deepEqual(pricesOf('hounslow:AC', { co2: 120 }), [3.4, 3.8]);
+  // the age of a petrol car, in the City
+  assert.deepEqual(['2004-12', '2005-01', undefined].map((firstUsed) => pricesOf('city:City', { fuel: 'Petrol', firstUsed })), [10, 7.2, [7.2, 10]]);
+  assert.deepEqual(['2014-12', '2015-01', undefined].map((firstUsed) => pricesOf('city:City', { fuel: 'Diesel', firstUsed })), [10, 7.2, [7.2, 10]]);
+  // Euro standards as DVLA writes them; age alone can't show a diesel is Euro 6, but can show it isn't
+  const lew = (o) => pricesOf('lewisham:C', { fuel: 'Diesel', co2: 120, ...o });
+  for (const euro of ['Euro 6', 'EURO 6 AD', 'euro 6d', 'Euro VI']) assert.equal(lew({ euro }), 2.78, euro);
+  for (const euro of ['Euro 5', 'EURO 4', 'Euro V']) assert.equal(lew({ euro }), 5.4, euro);
+  assert.deepEqual(lew({ firstUsed: '2020-01' }), [2.78, 5.4]);
+  assert.equal(lew({ firstUsed: '2007-12' }), 5.4);
+  // no engine-size price is ever used
+  assert.deepEqual(carFor('newham:B (1)', { ...PETROL, engineSize: 998 }), carFor('newham:B (1)', PETROL));
+});
+
+test('tariffForCar: the fuel names DVSA and DVLA use', () => {
+  const kinds = { Diesel: 'diesel', 'HEAVY OIL': 'diesel', PETROL: 'petrol', Electric: 'electric', ELECTRICITY: 'electric', 'Fuel cells': 'hydrogen',
+    'Electric Diesel': 'dieselmix', 'Gas Diesel': 'dieselmix', 'Hybrid Electric (Clean)': 'hybrid', 'HYBRID ELECTRIC': 'hybrid',
+    Gas: 'gas', 'Gas Bi-Fuel': 'gas', LPG: 'gas', CNG: 'gas', LNG: 'gas', Steam: null, Other: null, '': null };
+  for (const [fuel, kind] of Object.entries(kinds)) for (const f of [fuel, fuel.toUpperCase(), fuel.toLowerCase()]) assert.equal(ctx.carKnown({ fuel: f }).kind, kind, f);
+  assert.equal(CAR_FUELS.STEAM, undefined);
+  // a diesel hybrid is neither an electric car nor certainly a diesel
+  assert.deepEqual(pricesOf('towerhamlets:A1', { fuel: 'Electric Diesel' }), [6.8, 10.2]);
+  assert.deepEqual(pricesOf('rbkc:1', { fuel: 'Electric Diesel' }), [2.9, 8.4]);
+});
+
+test('tariffForCar: never surer than the facts, in any rule', () => {
+  const fuels = [undefined, 'Petrol', 'Diesel', 'Electric', 'Hybrid Electric', 'Electric Diesel', 'Gas', 'Fuel cells'];
+  const full = [];
+  for (const fuel of fuels) for (const n of [undefined, 1, 95, 120, 139, 226]) {
+    if (n && /^(Electric|Fuel cells)$/.test(fuel)) continue;   // always 0
+    for (const [firstUsed, euro] of [['1999-01', undefined], ['2004-06', 'Euro 3'], ['2012-05', 'Euro 5'], ['2018-05', 'Euro 6'], [undefined, undefined]]) full.push({ fuel, co2: n, firstUsed, euro });
+  }
+  const top = (t) => (t.max === null ? Infinity : t.max);
+  const seen = new Set();
+  for (const key of priced) {
+    const r = rules.rules[key], id = r.borough;
+    if ((CAR_PRICES[id] || {}).same) continue;
+    const sig = JSON.stringify([id, r.price, ['U', 'N'].includes(r.zone) && r.zone]);
+    if (seen.has(sig)) continue;   // priced just as one already checked
+    seen.add(sig);
+    for (const car of full) {
+      const t = tariffForCar(key, car), say = key + ' ' + JSON.stringify(car);
+      assert.ok(t.min > 0 && top(t) >= t.min, say);
+      assert.equal(t.exact, t.min === t.max, say);
+      assert.ok(t.exact || t.by, say);
+      assert.equal(typeof t.forCar, 'boolean', say);
+      if (!t.forCar) continue;
+      // Taking a fact away may only widen the answer
+      for (const f of ['fuel', 'co2', 'firstUsed', 'euro']) {
+        if (car[f] === undefined) continue;
+        const less = tariffForCar(key, { ...car, [f]: undefined });
+        if (!less.forCar) continue;
+        assert.ok(less.min <= t.min && top(less) >= top(t), `${say} without ${f}: ${less.min}-${less.max}, with: ${t.min}-${t.max}`);
+      }
+    }
+    // A diesel is never given one certain price unless the council's page settles it
+    if (!CAR_PRICES[id]) assert.equal(tariffForCar(key, DIESEL_NEW).exact, false, key);
+  }
+});
+
+test('CAR_PRICES: each entry has its source, and still matches rules.json', () => {
+  for (const [id, c] of Object.entries(CAR_PRICES)) {
+    assert.ok(rules.boroughs[id], id);
+    assert.match(c.url, /^https:\/\/[^ ]+$/, id);
+    assert.match(c.checked, /^\d{4}-\d\d-\d\d$/, id);
+    const charges = rules.boroughs[id].charges || {};
+    if (c.extra) assert.ok(charges[c.extra] > 0, id + ': ' + c.extra);
+    if (c.same) assert.ok(!charges.bands && !charges.byFuel && !charges.dieselPerHour, id + ' prices by car after all');
+    const own = [...new Set(priced.filter((k) => k.startsWith(id + ':') && (rules.rules[k].price || {}).perHour != null).map((k) => String(rules.rules[k].price.perHour)))];
+    const table = c.totals || (c.areas && !c.areas.any && c.areas);
+    if (table) for (const p of own) assert.ok(table[p], `${id}: no car prices for a rule at £${p}`);
+    const bands = c.co2 || (charges.bands || []).map((b) => b.co2);
+    for (const rows of Object.values(c.areas || {})) for (const area of rows) for (const row of area) assert.equal(row.length, bands.length, id);
+  }
+  const col = (id) => rules.boroughs[id].charges.bands.map((b) => b.perHour);
+  assert.deepEqual(plain(CAR_PRICES.lewisham.areas['2.32'][0][0]), col('lewisham'));
+  assert.deepEqual(plain(CAR_PRICES.rbkc.columns.any[0]), ['electric', 'petrol', 'diesel'].map((f) => rules.boroughs.rbkc.charges.byFuel[f]));
+  // With no car set, the price is everything a car might pay, in the boroughs whose data holds it all
+  for (const key of priced.filter((k) => /^(croydon|ealing|greenwich|rbkc|hackney|city):/.test(k))) {
+    const t = ruleTariff(key), r = rules.rules[key], c = CAR_PRICES[r.borough];
+    const all = plain(ctx.carPrices(r, c, rules.boroughs[r.borough].charges, t, ctx.carKnown(null))).prices;
+    assert.deepEqual([t.min, t.max], [Math.min(...all), Math.max(...all)], key);
+  }
 });

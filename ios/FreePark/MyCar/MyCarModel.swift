@@ -14,6 +14,7 @@ import Observation
     private let store: (MyCar?) -> Bool
     private let clock: () -> Date
     private var seq = 0      // the newest request wins
+    private var isRefreshing = false
 
     init(saved: MyCar?, store: @escaping (MyCar?) -> Bool, lookup: PlateLooking, alerts: ParkedAlerting, clock: @escaping () -> Date = Date.init) {
         car = saved ?? MyCar()
@@ -29,11 +30,15 @@ import Observation
         await look(up: plate) { self.error = $0 }
     }
 
-    /// MOT and tax change when they're renewed, so the lookup is asked again, at most once a day.
+    /// MOT and tax change when they're renewed, so the lookup is asked again, at most once a day. A car saved before
+    /// the lookup knew about recalls and the last MOT is asked about once more straight away.
     func refresh() async {
         now = clock()
         alertsDenied = await alerts.isDenied()
-        guard let record = car.record, !isLooking, now.timeIntervalSince(car.checked ?? .distantPast) > 20 * 3600 else { return }
+        guard let record = car.record, !isLooking, !isRefreshing,
+              car.hasAskedForDetails != true || now.timeIntervalSince(car.checked ?? .distantPast) > 20 * 3600 else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         await look(up: record.registration) { _ in }      // what's saved still stands
     }
     func tick() { now = clock() }
@@ -44,7 +49,7 @@ import Observation
         do {
             let found = try await lookup.find(plate)
             guard mine == seq else { return }
-            await change { $0.record = found; $0.checked = clock() }
+            await change { $0.record = found.keeping($0.record); $0.checked = clock(); $0.hasAskedForDetails = true }
         } catch {
             guard mine == seq else { return }
             failed((error as? PlateLookupError ?? .offline).message)
