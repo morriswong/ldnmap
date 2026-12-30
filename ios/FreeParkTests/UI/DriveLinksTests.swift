@@ -30,8 +30,9 @@ final class DriveLinksTests: XCTestCase {
                         "https://www.google.com/maps/dir/?api=1&destination=51.507351,-0.127758&travelmode=driving")
     }
 
+    /// Without navigate=yes, which would set off before a route is chosen.
     func testWazeURL() {
-        XCTAssertEqual(DriveApp.waze.url(to: point).absoluteString, "https://waze.com/ul?ll=51.507351,-0.127758&navigate=yes")
+        XCTAssertEqual(DriveApp.waze.url(to: point).absoluteString, "https://waze.com/ul?ll=51.507351,-0.127758")
     }
 
     func testLabels() {

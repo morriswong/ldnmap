@@ -33,7 +33,8 @@ enum DriveApp: String, CaseIterable {
         case .google:
             return URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(ll)&travelmode=driving")!
         case .waze:
-            return URL(string: "https://waze.com/ul?ll=\(ll)&navigate=yes")!
+            // Not navigate=yes: that starts the drive at once, with no chance to choose a route.
+            return URL(string: "https://waze.com/ul?ll=\(ll)")!
         }
     }
 }
