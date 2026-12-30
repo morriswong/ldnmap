@@ -44,8 +44,10 @@ enum PreviewFixtures {
             await navigator.findRoutes()
             if state == "drive" { navigator.start() }
         case "addcar":
-            pages.open(.mycar); pages.open(.addcar)
-            guard let step = env["UI_PREVIEW_STEP"].flatMap(Int.init), step > 1 else { return }
+            let step = env["UI_PREVIEW_STEP"].flatMap(Int.init) ?? 1      // 0: My car before there's one
+            pages.open(.mycar)
+            if step > 0 { pages.open(.addcar) }
+            guard step > 1 else { return }
             await mine.find("AB12 CDE")
             mine.editDraft { $0.shape = env["UI_PREVIEW_SHAPE"] }
             if step > 2 { mine.confirm() }
