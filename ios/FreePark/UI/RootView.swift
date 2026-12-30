@@ -79,6 +79,7 @@ struct RootView: View {
         case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
+        case .mycar: MyCarPage(mine: mine, pages: pages, height: $height)
         case .about: AboutPage(pages: pages)
         case .sources: SourcesPage(pages: pages)
         }
@@ -120,7 +121,7 @@ struct RootView: View {
         guard !navigator.isDriving, ![.car, .nearby].contains(pages.page) else { return }
         pages.goHome()
         model.useNow()
-        if fuel.mode != .parking { Task { await fuel.show(.parking) } }
+        if fuel.isOn { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }
         startAtMyLocation()
     }
@@ -130,7 +131,7 @@ struct RootView: View {
     /// The list is about now, so the map has to be too.
     private func findParking() {
         model.useNow()
-        if fuel.mode != .parking { Task { await fuel.show(.parking) } }
+        if fuel.isOn { Task { await fuel.show(.parking) } }
         show(.nearby)
     }
 

@@ -15,6 +15,7 @@ import SwiftUI
         if !UserDefaults.standard.bool(forKey: "hasLaunched") {
             _ = ParkedCarStore().save(nil)
             _ = Self.myCar.save(nil)
+            CarPhoto.save(nil)
             UserDefaults.standard.set(true, forKey: "hasLaunched")
         }
         let rules = RulesEngine(), data = ParkingStore()
@@ -25,7 +26,8 @@ import SwiftUI
         #if DEBUG
         if PreviewFixtures.isOn { _mine = State(initialValue: PreviewFixtures.myCar()); return }
         #endif
-        _mine = State(initialValue: MyCarModel(saved: Self.myCar.load(), store: Self.myCar.save, lookup: PlateLookup(),
+        _mine = State(initialValue: MyCarModel(saved: Self.myCar.load(), store: Self.myCar.save, photo: CarPhoto.load(), storePhoto: CarPhoto.save,
+                                               lookup: PlateLookup(), photos: CommonsPhotos(),
                                                alerts: ParkedNotifications(prefix: "mycar")))
     }
 

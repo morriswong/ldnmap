@@ -19,10 +19,10 @@ enum PreviewFixtures {
     @MainActor static func myCar() -> MyCarModel {
         struct Sample: PlateLooking {
             func find(_ plate: String) async throws -> PlateRecord {
-                PlateRecord(registration: plate, make: "VOLKSWAGEN", colour: "BLUE", year: 2019, taxStatus: "Taxed", taxDue: "2027-08-01", motStatus: "Valid", motExpiry: "2027-01-14")
+                PlateRecord(registration: plate, make: "FORD", model: "FIESTA", colour: "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14")
             }
         }
-        return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), alerts: ParkedNotifications(prefix: "preview"))
+        return MyCarModel(saved: nil, store: { _ in true }, lookup: Sample(), photos: CommonsPhotos(), alerts: ParkedNotifications(prefix: "preview"))
     }
 
     @MainActor static func apply(pages: SheetPages, model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, mine: MyCarModel) async {
@@ -43,9 +43,10 @@ enum PreviewFixtures {
             guard state != "place" else { return }
             await navigator.findRoutes()
             if state == "drive" { navigator.start() }
-        case "addcar": await fuel.show(.car)
+        case "addcar": pages.open(.mycar)
         case "mycar":
-            await fuel.show(.car); await mine.find("AB12 CDE"); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
+            if env["UI_PREVIEW_AT"] == nil { pages.open(.mycar) }
+            await mine.find("AB12 CDE"); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))

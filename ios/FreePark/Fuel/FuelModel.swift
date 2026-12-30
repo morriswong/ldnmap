@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// What the map is showing.
-enum MapMode: String, CaseIterable, Sendable { case parking, fuel, car }
+enum MapMode: String, CaseIterable, Sendable { case parking, fuel }
 
 /// The fuels London's stations sell. Raw values are the website's (/api/fuel?fuel=).
 enum FuelKind: String, CaseIterable, Identifiable, Sendable {

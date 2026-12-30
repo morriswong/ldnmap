@@ -4,7 +4,7 @@ import SwiftUI
 /// What the one pull-up sheet is showing. A bay, a place, a station and a drive come from what's picked on the
 /// map; the rest are opened from the sheet itself and wait underneath, so closing a bay goes back to them.
 @MainActor @Observable final class SheetPages {
-    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, trends, about, sources }
+    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, trends, about, sources }
 
     private let model: AppModel
     private let navigator: Navigator

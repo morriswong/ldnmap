@@ -1,19 +1,29 @@
+import PhotosUI
 import SwiftUI
 
-/// The car part of the home page: what still has to be paid, and the dates that end in a fine when they're missed.
-struct CarHome: View {
+/// The driver's own car: what still has to be paid, and the dates that end in a fine when they're missed.
+struct MyCarPage: View {
     let mine: MyCarModel
+    let pages: SheetPages
     @Binding var height: PresentationDetent
     @State private var plate = ""
+    @State private var picked: PhotosPickerItem?
     @State private var confirmsRemoval = false
     @FocusState private var isTyping: Bool
 
     var body: some View {
-        if let record = mine.car.record { header(record) } else { setUp }
-        if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
-        toPay
-        dates
-        footer
+        SheetPage(title: mine.car.record?.name ?? "My car", subtitle: subtitle, close: pages.close) {
+            if let record = mine.car.record { header(record) } else { setUp }
+            if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
+            toPay
+            dates
+            footer
+        }
+    }
+
+    private var subtitle: String? {
+        let about = [mine.car.record?.colour?.capitalized, mine.car.record?.year.map(String.init)].compactMap { $0 }
+        return about.isEmpty ? nil : about.joined(separator: ", ")
     }
 
     // MARK: The car
@@ -37,14 +47,31 @@ struct CarHome: View {
     private func find() { isTyping = false; Task { await mine.find(plate) } }
 
     private func header(_ record: PlateRecord) -> some View {
-        HStack(spacing: Space.item) {
-            plateLook { Text(Plate.spaced(record.registration)) }.fixedSize()
-            VStack(alignment: .leading, spacing: 1) {
-                Text((record.make ?? "Your car").capitalized).font(.headline)
-                Text([record.colour?.capitalized, record.year.map(String.init)].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            if let image = mine.image {
+                Color.clear.aspectRatio(16 / 9, contentMode: .fit)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: Space.radius, style: .continuous))
+                    .accessibilityElement().accessibilityLabel(mine.photo?.credit == nil ? "Your car" : "A car like yours").accessibilityAddTraits(.isImage)
             }
+            if let credit = mine.photo?.credit {
+                Link(destination: credit.page) {
+                    Text("The same model, not your actual car. \(credit.text)").multilineTextAlignment(.leading)
+                }
+                .font(.footnote).foregroundStyle(.secondary)
+            }
+            HStack(spacing: Space.item) {
+                plateLook { Text(Plate.spaced(record.registration)) }.fixedSize()
+                PhotosPicker(selection: $picked, matching: .images) { Label(mine.image != nil && mine.photo?.credit == nil ? "Change photo" : "Use my own photo", systemImage: "camera") }
+                    .buttonStyle(.quiet)
+            }
+            .padding(.top, 4)
         }
-        .accessibilityElement(children: .combine)
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            picked = nil
+            Task { if let data = try? await item.loadTransferable(type: Data.self), let photo = CarPhoto(own: data) { mine.use(photo) } }
+        }
     }
 
     /// A UK rear plate.
@@ -139,8 +166,32 @@ struct CarHome: View {
     }
 
     private var note: String {
-        [mine.car.checked.map { "MOT and tax checked with DVLA \(CarText.days(to: $0, from: mine.now) == 0 ? "today" : CarText.day($0, from: mine.now)). A renewal can take a few days to show." },
-         "Reminders come 30 days, 7 days and a day before each date. Your number plate is saved only on this iPhone, and sent only to look it up with DVLA. CanPark never takes payments."]
+        [mine.car.checked.map { "\(mine.car.isEditable(.tax) ? "MOT" : "MOT and tax") checked \(CarText.day($0, from: mine.now)). A renewal can take a few days to show." },
+         "Reminders come 30 days, 7 days and a day before each date. Your number plate is saved only on this iPhone, and sent only to look it up with DVSA and DVLA. CanPark never takes payments."]
             .compactMap { $0 }.joined(separator: " ")
+    }
+}
+
+/// The way to My car, beside the search box: the car's photo, with a dot when something needs doing.
+struct MyCarButton: View {
+    let mine: MyCarModel
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Group {
+                if let image = mine.image { Image(uiImage: image).resizable().scaledToFill() }
+                else { Image(systemName: "car.fill").font(.headline).foregroundStyle(.primary) }
+            }
+            .frame(width: 44, height: 44).background(Color(.tertiarySystemFill)).clipShape(Circle())
+            .overlay(alignment: .topTrailing) {
+                if mine.needsAttention {
+                    Circle().fill(Color(ParkingStatus.tfl.uiColor)).stroke(Color(.systemBackground), lineWidth: 2).frame(width: 13, height: 13)
+                }
+            }
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(mine.needsAttention ? "My car, needs attention" : "My car")
     }
 }

@@ -1,11 +1,17 @@
 import Foundation
 
-/// What DVLA says about a car today.
+/// What DVSA and DVLA say about a car today.
 struct PlateRecord: Codable, Equatable, Sendable {
     let registration: String
-    let make, colour: String?
+    let make, model, colour: String?
     let year: Int?
     let taxStatus, taxDue, motStatus, motExpiry: String?     // dates as "2027-02-14"
+
+    /// "Volkswagen Golf", "BMW 320D": short names and ones with numbers stay as they are.
+    var name: String? {
+        let words = [make, model].compactMap { $0 }.joined(separator: " ").split(separator: " ")
+        return words.isEmpty ? nil : words.map { $0.count < 4 || $0.contains(where: \.isNumber) ? String($0) : $0.capitalized }.joined(separator: " ")
+    }
 }
 
 struct PlateLookupError: Error, Equatable {
@@ -18,7 +24,7 @@ protocol PlateLooking: Sendable {
     func find(_ plate: String) async throws -> PlateRecord
 }
 
-/// Asks our own server, which holds DVLA's key. The plate goes in the body, never the address.
+/// Asks our own server, which holds the keys. The plate goes in the body, never the address.
 struct PlateLookup: PlateLooking {
     static let url = URL(string: "https://freeparkldn.pages.dev/api/vehicle")!
     var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession(configuration: .ephemeral).data(for: $0) }

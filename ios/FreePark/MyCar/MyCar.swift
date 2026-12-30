@@ -1,13 +1,12 @@
 import Foundation
 
-/// The dates a driver gets fined for missing. DVLA knows the first two; the others are the driver's own.
+/// The dates a driver gets fined for missing. The lookup knows the first two; the others are the driver's own.
 enum CarDate: String, CaseIterable, Identifiable {
     case mot, tax, insurance, permit
     var id: String { rawValue }
     var name: String {
         switch self { case .mot: "MOT"; case .tax: "Car tax"; case .insurance: "Insurance"; case .permit: "Parking permit" }
     }
-    var isFromDVLA: Bool { self == .mot || self == .tax }
     /// Where to sort it out, on GOV.UK.
     var link: (name: String, url: URL)? {
         switch self {
@@ -90,7 +89,7 @@ struct MyCar: Codable, Equatable {
     var ownDates: [String: Date] = [:]
     var bills: [Bill] = []
 
-    /// DVLA's date when it has one, otherwise the driver's own.
+    /// The lookup's date when it has one, otherwise the driver's own.
     func date(_ which: CarDate) -> Date? {
         switch which {
         case .mot: record?.motExpiry.flatMap(CarText.date) ?? ownDates[which.rawValue]
@@ -98,12 +97,18 @@ struct MyCar: Codable, Equatable {
         case .insurance, .permit: ownDates[which.rawValue]
         }
     }
-    func isEditable(_ which: CarDate) -> Bool { record == nil || !which.isFromDVLA }
+    func isEditable(_ which: CarDate) -> Bool {
+        switch which {
+        case .mot: record?.motStatus == nil && record?.motExpiry == nil
+        case .tax: record?.taxStatus == nil && record?.taxDue == nil
+        case .insurance, .permit: true
+        }
+    }
 
     func line(_ which: CarDate, now: Date) -> String {
         if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status == "SORN" ? "Off the road (SORN)" : "Not taxed" }
         if which == .mot, record?.motStatus == "Not valid" { return "No valid MOT" }
-        guard let date = date(which) else { return isEditable(which) ? "Add the date to be reminded" : "DVLA has no date for this" }
+        guard let date = date(which) else { return isEditable(which) ? "Add the date to be reminded" : "No date on record" }
         let left = CarText.days(to: date, from: now), when = CarText.day(date, from: now)
         if which == .tax { return left < 0 ? "Was due \(when)" : "Due \(when)" }
         return left < 0 ? "Ran out \(when)" : "Runs out \(when)"
