@@ -181,18 +181,13 @@ struct HomePage: View {
         // Parked at home, a space nearby isn’t what they came for.
         FindParkingButton(action: findParking).buttonStyle(ActionStyle(role: parked.car?.isSettledAtHome == true ? .quiet : .main))
         parkingMoment
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            if ParkHereButton.isOffered(for: parked.car) { ParkHereButton(parked: parked, pages: pages) }
-            ModeSwitch(model: model, fuel: fuel)
-        }
+        ModeSwitch(model: model, fuel: fuel)
     }
 
     /// The way back comes first, where Find parking was.
     @ViewBuilder private var fuelMode: some View {
         ModeSwitch(model: model, fuel: fuel)
         FuelHome(fuel: fuel, pages: pages)
-        if ParkHereButton.isOffered(for: parked.car) { ParkHereButton(parked: parked, pages: pages) }
     }
 
     private var parkingMoment: some View {
@@ -272,7 +267,7 @@ struct HomePage: View {
     private var aboutRows: some View {
         RowGroup {
             Button { pages.open(.welcome) } label: { Label("How CanPark works", systemImage: "questionmark.circle").fillsRow() }
-            Button { pages.open(.about) } label: { Label("Made for iPhone: Siri, widgets, Lock Screen", systemImage: "iphone").fillsRow() }
+            Button { pages.open(.about) } label: { Label("Made for iPhone: Siri and widgets", systemImage: "iphone").fillsRow() }
             Button { pages.open(.sources) } label: { Label("Where the data comes from", systemImage: "info.circle").fillsRow() }
             if parked.home != nil {
                 Button { Task { await parked.forgetHome() } } label: { Label("Forget where home is", systemImage: "house").fillsRow() }

@@ -35,7 +35,7 @@ extension ParkingMapView.Coordinator {
         return MKMapRect(x: p.x - width / 2, y: p.y - height * 0.34, width: width, height: height)
     }
 
-    /// Nudges `coordinate`'s on-screen position up to about a third from the top, if it's low
+    /// Nudges `coordinate`'s on-screen position up to just above the middle of the map left showing, if it's low
     /// enough that a half-height sheet could cover it. For a picked place (`applyPin`, in
     /// MapPins) and a tapped bay, street or zone (MapTaps): the same line `FuelLayer.centreIfNeeded` keeps
     /// a selected fuel station above, which has its own thresholds for the top and side edges too.
@@ -43,8 +43,8 @@ extension ParkingMapView.Coordinator {
         let size = mapView.bounds.size
         guard size.height > 0 else { return }
         let at = mapView.convert(coordinate, toPointTo: mapView)
-        guard at.y > size.height * 0.45 else { return }
-        let liftedScreenPoint = CGPoint(x: size.width / 2, y: size.height / 2 + at.y - size.height * 0.3)
+        guard at.y > size.height * (0.95 - SheetHeight.halfFraction) else { return }
+        let liftedScreenPoint = CGPoint(x: size.width / 2, y: size.height / 2 + at.y - size.height * 0.6 * (1 - SheetHeight.halfFraction))
         mapView.setCenter(mapView.convert(liftedScreenPoint, toCoordinateFrom: mapView), animated: animated)
     }
 }

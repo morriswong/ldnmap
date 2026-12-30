@@ -19,7 +19,10 @@ enum AskedFor {
 
 /// Siri, the Action button and Control Center. It opens the app, because iOS gives an app that only has
 /// "While Using" access its location only then: the price of never tracking anyone in the background.
+/// Not offered for now: saving where the car is gets its own way in later. A shortcut or Action button already using it
+/// still works.
 struct ParkHereIntent: AppIntent {
+    static let isDiscoverable = false
     static let title: LocalizedStringResource = "I’ve Parked"
     static let description = IntentDescription("Saves where your car is, so you can find it on the map.")
     static let openAppWhenRun = true

@@ -53,7 +53,7 @@ extension ParkingMapView.Coordinator {
 
     func tapped(at coordinate: CLLocationCoordinate2D, in mapView: MKMapView) {
         // With routes up or a drive on, a stray tap mustn't throw them away.
-        if let navigator, navigator.isDriving || navigator.phase == .routes { return }
+        if let navigator, navigator.isDriving || navigator.isGuiding { return }
         navigator?.closePlace()
 
         if fuel?.isOn == true {

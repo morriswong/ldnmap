@@ -26,7 +26,6 @@ struct StationPage: View {
                 if let updated = FuelUIText.updated(station.updated, now: Date()) {
                     Text(updated).font(.footnote).foregroundStyle(.secondary)
                 }
-                OtherMapApps(coordinate: station.coordinate)
                 footer
             }
         }
@@ -80,11 +79,7 @@ struct StationPage: View {
     }
 
     private func directions(to s: FuelStation, _ leave: @escaping Leave) -> some View {
-        Button {
-            let title = s.name
-            leave { Task { await navigator.pick(s.coordinate, title: title); fuel.selectedID = nil; await navigator.findRoutes() } }
-        } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
-        .buttonStyle(.main)
+        DirectionsButton(coordinate: s.coordinate) { leave { Task { await navigator.directions(to: s.coordinate, title: s.name) } } }
     }
 
     private var footer: some View {

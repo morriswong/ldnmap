@@ -8,12 +8,11 @@ typealias Leave = (@escaping () -> Void) -> Void
 /// photo opens it full-screen with the same answer and buttons under it. Where there's no photo, it's only the answer.
 struct StreetPhotoCard<Answer: View, Actions: View>: View {
     let coordinate: CLLocationCoordinate2D?
-    /// The street or place, for VoiceOver.
+    /// The street or place, named over the full-screen photo too.
     let title: String
     /// Under the full-screen photo, as photos can be years old.
     let note: String
-    /// The parking pages also say what driving there costs, so their photo is shorter, or the buttons would be off the
-    /// bottom of a half-height sheet.
+    /// As tall as leaves the page's buttons clear of the bottom of a half-height sheet.
     var height = 120.0
     /// Given true when the photo is right above it.
     @ViewBuilder let answer: (_ isUnderPhoto: Bool) -> Answer
@@ -71,6 +70,7 @@ struct StreetPhotoCard<Answer: View, Actions: View>: View {
 
     private var panel: some View {
         VStack(alignment: .leading, spacing: Space.item) {
+            Text(title).font(.title3.bold()).lineLimit(2).accessibilityAddTraits(.isHeader)
             answer(false)
             Text(note).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             actions { viewer.close(then: $0) }
@@ -96,8 +96,8 @@ struct StreetPhotoCard<Answer: View, Actions: View>: View {
             }
         }
     }
-    /// Any shorter and Apple leaves its Maps mark off the photo.
-    static let aboveCharges = 100.0
+    /// Under 100, Apple leaves its Maps mark off the photo.
+    static func height(above answer: ShortAnswer, isPlace: Bool = false) -> Double { (answer.isLong ? 112 : 132) - (isPlace ? 14 : 0) }
     static func key(_ c: CLLocationCoordinate2D) -> String { "\(c.latitude),\(c.longitude)" }
 
     private var asked: String?
@@ -199,9 +199,7 @@ private struct StreetViewerSource: UIViewRepresentable {
 
 /// What the full-screen photo says under the answer. Its date is Apple's to show; these say what to trust instead.
 enum StreetPhotoNote {
-    static func street(hours: String?) -> String {
-        (hours.map { "Council’s records say \($0). " } ?? "") + "Photos can be old, so follow the sign when you get there."
-    }
+    static let street = "Photos can be old, so follow the sign when you get there."
     static func place(parking: String?) -> String {
         (parking.map { $0 + ". " } ?? "") + "Photos can be old, so check the signs when you get there."
     }

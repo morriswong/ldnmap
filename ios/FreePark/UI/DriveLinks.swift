@@ -44,4 +44,7 @@ extension DriveApp {
 
     /// Apple Maps always; Google Maps and Waze only when `canOpen` reports them installed.
     static func installed(canOpen: (String) -> Bool) -> [DriveApp] { allCases.filter { $0.probeScheme.map(canOpen) ?? true } }
+
+    /// Beside Directions: the apps someone chose to install come before the one every iPhone has.
+    static func offered(_ installed: [DriveApp]) -> [DriveApp] { [.google, .waze, .apple].filter(installed.contains) }
 }

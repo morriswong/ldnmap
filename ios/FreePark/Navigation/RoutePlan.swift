@@ -68,6 +68,14 @@ struct RoutePlan: Identifiable, Equatable, @unchecked Sendable {
         return best
     }
 
+    /// The point this far along.
+    func coordinate(at along: Double) -> CLLocationCoordinate2D? {
+        guard points.count > 1, let i = marks.indices.dropFirst().first(where: { marks[$0] >= along }) else { return coordinates.last }
+        let a = points[i - 1], b = points[i], step = marks[i] - marks[i - 1]
+        let t = step > 0 ? max(0, (along - marks[i - 1]) / step) : 0
+        return MKMapPoint(x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y)).coordinate
+    }
+
     func progress(at along: Double) -> RouteProgress {
         let i = steps.firstIndex { $0.end > along + 3 } ?? max(0, steps.count - 1)
         let left = max(0, length - along)

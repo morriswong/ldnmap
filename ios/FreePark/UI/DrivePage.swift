@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// Driving: a low sheet with the arrival time, voice and End, so the map does the talking. The next turn is in
-/// `TurnBanner`, over the map. On arrival it grows to say what parking is like and offer "I parked here".
+/// `TurnBanner`, over the map. On arrival it grows to say what parking is like,
+/// as the page the drive was planned from did, and to find somewhere else if that won't do.
 struct DrivePage: View {
     let model: AppModel
     let navigator: Navigator
-    let parked: ParkedModel
     let pages: SheetPages
     let findParking: () -> Void
 
@@ -25,7 +25,7 @@ struct DrivePage: View {
             round(navigator.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", navigator.isMuted ? "Turn voice on" : "Mute voice") {
                 navigator.isMuted.toggle()
             }
-            Button("End") { navigator.end() }.buttonStyle(.quiet).fixedSize().accessibilityLabel("End navigation")
+            Button("End", action: pages.close).buttonStyle(.quiet).fixedSize().accessibilityLabel("End navigation")
         }
         .padding(.horizontal, Space.edge).padding(.top, Space.item)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)     // the sheet keeps to one row so the map stays in view
@@ -50,15 +50,16 @@ struct DrivePage: View {
 
     private var arrived: some View {
         SheetPage(title: "You’ve arrived", subtitle: navigator.place?.title, close: pages.close) {
-            if let c = navigator.place?.coordinate { ParkingThere(card: model.card(near: c)) }
+            if let place = navigator.place {
+                // A street or bay that's still picked under the drive gives the same answer as before it.
+                let card = (navigator.isDirect ? model.card : nil) ?? model.card(near: place.coordinate)
+                VStack(alignment: .leading, spacing: Space.item) {
+                    ParkingThere(card: card, day: model.moment.day, place: place.title)
+                    if let card { ParkingDay(card: card, model: model) }
+                }
+            }
             VStack(spacing: Space.item) {
-                Button {
-                    navigator.end()
-                    pages.open(.car)
-                    Task { await parked.parkHere() }
-                } label: { Label("I parked here", systemImage: "parkingsign.circle.fill") }
-                .buttonStyle(.main)
-                FindParkingButton(action: findParking).buttonStyle(.quiet)
+                FindParkingButton(action: findParking).buttonStyle(.main)
                 Button("Done", action: pages.close).buttonStyle(.quiet)
             }
         }

@@ -86,20 +86,3 @@ extension View {
         } message: { Text("This clears the saved spot and its reminder.") }
     }
 }
-
-/// "I parked here", from the home page: saves the spot and opens its page.
-struct ParkHereButton: View {
-    let parked: ParkedModel
-    let pages: SheetPages
-
-    /// With no car saved, or one at home: nothing asks for that one to be moved, so it's often still saved after driving off.
-    static func isOffered(for car: ParkedCar?) -> Bool { car?.isHome ?? true }
-
-    var body: some View {
-        Button {
-            pages.open(.car)
-            Task { await parked.parkHere() }
-        } label: { Label("I parked here", systemImage: "parkingsign.circle.fill") }
-        .buttonStyle(.quiet)
-    }
-}

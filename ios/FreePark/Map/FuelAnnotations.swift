@@ -223,10 +223,10 @@ final class FuelAnnotationView: MKAnnotationView {
         let size = mapView.bounds.size
         guard size.height > 0 else { return }
         let at = mapView.convert(station.coordinate, toPointTo: mapView)
-        let isLow = at.y > size.height * 0.45, isHigh = at.y < 90, isAside = at.x < 50 || at.x > size.width - 50
+        let isLow = at.y > size.height * (0.95 - SheetHeight.halfFraction), isHigh = at.y < 90, isAside = at.x < 50 || at.x > size.width - 50
         guard isLow || isHigh || isAside else { return }
         let centre = CGPoint(x: isAside ? at.x : size.width / 2,
-                             y: isLow || isHigh ? size.height / 2 + at.y - size.height * 0.3 : size.height / 2)
+                             y: isLow || isHigh ? size.height / 2 + at.y - size.height * 0.6 * (1 - SheetHeight.halfFraction) : size.height / 2)
         mapView.setCenter(mapView.convert(centre, toCoordinateFrom: mapView), animated: mapView.window != nil)
     }
 }

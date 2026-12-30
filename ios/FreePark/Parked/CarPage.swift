@@ -44,7 +44,7 @@ struct CarPage: View {
     }
 
     /// While a new spot is being found, not the old one's.
-    private var title: String { parked.isSaving ? "I parked here" : parked.car?.place ?? "I parked here" }
+    private var title: String { parked.isSaving ? "Your car" : parked.car?.place ?? "Your car" }
     private var subtitle: String? {
         guard let car = parked.car, !parked.isSaving else { return nil }
         return [car.area, "parked at " + ParkedText.past(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", ")

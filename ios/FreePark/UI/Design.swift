@@ -185,6 +185,7 @@ struct StatusCard: View {
     var opens = false
     /// A photo sits right on top of it, so its top corners are square.
     var isUnderPhoto = false
+    var padding = 14.0
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: status.symbolName).font(.title.weight(.semibold)).accessibilityHidden(true)
@@ -197,7 +198,7 @@ struct StatusCard: View {
             if opens { Image(systemName: "chevron.right").font(.footnote.bold()).accessibilityHidden(true) }
         }
         .foregroundStyle(Color(UIColor.onStatus))
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .padding(.horizontal, 16).padding(.vertical, padding)
         .background(Color(status.uiColor), in: .cardUnder(photo: isUnderPhoto))
         .accessibilityElement(children: .combine)
     }
@@ -210,20 +211,53 @@ extension Shape where Self == UnevenRoundedRectangle {
     }
 }
 
-/// Apple Maps, and Google Maps and Waze when they're installed.
-struct OtherMapApps: View {
+/// Directions in CanPark, with a small arrow beside it for the driver's other map apps, which opens the chosen one at once.
+struct DirectionsButton: View {
     let coordinate: CLLocationCoordinate2D
+    var role = ActionStyle.Role.main
+    let action: () -> Void
+    @Environment(\.isBesideAnother) private var isBeside
+
     var body: some View {
-        Menu {
-            ForEach(DriveApp.installed, id: \.rawValue) { app in
-                Button(app.label) {
-                    UserDefaults.standard.set(app.rawValue, forKey: DriveApp.key)
-                    UIApplication.shared.open(app.url(to: coordinate))
+        HStack(spacing: 0) {
+            Button(action: action) {
+                HStack(spacing: isBeside ? 5 : 8) {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond.fill").accessibilityHidden(true)
+                    Text("Directions").lineLimit(1).minimumScaleFactor(0.8)
                 }
+                .padding(.leading, isBeside ? 6 : 44)       // as wide as the arrow, so the words stay in the middle
+                .frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
             }
-        } label: { Label("Open in another app", systemImage: "arrow.up.forward.app") }
-        .buttonStyle(.quiet)
+            Rectangle().fill(ink.opacity(0.18)).frame(width: 1, height: 26)
+            Menu {
+                Section("Open directions in") {
+                    ForEach(DriveApp.offered(DriveApp.installed), id: \.rawValue) { app in
+                        Button(app.label) {
+                            UserDefaults.standard.set(app.rawValue, forKey: DriveApp.key)
+                            UIApplication.shared.open(app.url(to: coordinate))
+                        }
+                    }
+                }
+            } label: {
+                Image(systemName: "chevron.down").font(.footnote.bold()).frame(width: 44, height: 50).contentShape(Rectangle())
+            }
+            .menuOrder(.fixed)      // the same order when it opens upwards
+            .accessibilityLabel("Directions in another app")
+        }
+        .buttonStyle(.plain)
+        .font(role == .main ? .headline : .subheadline.weight(.semibold))
+        .foregroundStyle(ink)
+        .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous)
+            .fill(role == .main ? Color(UIColor.brandYellow) : Color(.tertiarySystemFill)))
     }
+
+    private var ink: Color { role == .main ? .black : .primary }
+}
+
+/// The way to the list of places to park around somewhere, worded the same wherever it's offered.
+struct ParkNearButton: View {
+    let action: () -> Void
+    var body: some View { Button(action: action) { Label("Park near here", systemImage: "parkingsign") }.buttonStyle(.main) }
 }
 
 extension DriveApp {

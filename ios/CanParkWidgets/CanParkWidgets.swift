@@ -6,6 +6,6 @@ import WidgetKit
         ParkedWidget()
         FindParkingWidget()
         ParkedCountdown()
-        if #available(iOS 18, *) { ParkHereControl(); FindParkingControl() }
+        if #available(iOS 18, *) { FindParkingControl() }
     }
 }

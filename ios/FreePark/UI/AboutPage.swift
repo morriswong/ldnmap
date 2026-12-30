@@ -8,15 +8,11 @@ struct AboutPage: View {
         SheetPage(title: "Made for iPhone", subtitle: "CanPark is a native iOS app, so it works with the rest of your iPhone.",
                   close: pages.close) {
             RowGroup {
-                row("lock.iphone", "On your Lock Screen",
-                    "Turn on “Remind me to move” when you park for a countdown to that time, in the Dynamic Island too if your iPhone has one.")
-                row("bell.badge.fill", "Alerts that work offline",
-                    "With “Remind me to move” on, your iPhone alerts you 30 and 10 minutes before. It needs no signal.")
                 row("exclamationmark.shield.fill", "Reminders before a fine",
                     "Tap the car beside the search box and add your number plate for MOT reminders and any outstanding safety recall, and tap when you drive through a charge so you don’t forget to pay.")
                 row("mic.fill", "Ask Siri",
-                    "“Find parking with CanPark”, “I’ve parked with CanPark”, or “When do I move my car with CanPark”. The Action button can do them too: choose one in Settings, Action Button.")
-                row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark: one shows your parked car, one finds parking in a tap.")
+                    "“Find parking with CanPark”. The Action button can do it too: choose it in Settings, Action Button.")
+                row("square.grid.2x2.fill", "Widgets", "Touch and hold your Home or Lock Screen, tap Edit or Customise, and add CanPark to find parking in a tap.")
                 row("hand.raised.fill", "Private", "Your parking spot, your home spot, your car and the last five places you searched for are saved only on this iPhone. Your number plate is sent only to look it up with DVSA and DVLA. No account, and no tracking in the background.")
             }
             Button("Got it", action: pages.close).buttonStyle(.main)

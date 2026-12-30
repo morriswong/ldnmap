@@ -48,9 +48,7 @@ import XCTest
     }
 
     func testTheNoteSaysWhatToTrust() {
-        XCTAssertEqual(StreetPhotoNote.street(hours: "Mon-Sat 09:00-18:00"),
-                       "Council’s records say Mon-Sat 09:00-18:00. Photos can be old, so follow the sign when you get there.")
-        XCTAssertEqual(StreetPhotoNote.street(hours: nil), "Photos can be old, so follow the sign when you get there.")
+        XCTAssertEqual(StreetPhotoNote.street, "Photos can be old, so follow the sign when you get there.")
         XCTAssertEqual(StreetPhotoNote.place(parking: "Parking on Old Brewery Mews"),
                        "Parking on Old Brewery Mews. Photos can be old, so check the signs when you get there.")
     }

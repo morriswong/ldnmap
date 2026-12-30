@@ -40,7 +40,7 @@ struct RootView: View {
             .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
                 if url == ParkedLink.find { AskedFor.findParking.ask() }
-                else if url == ParkedLink.park, parked.car == nil { AskedFor.park.ask() }
+                else if url == ParkedLink.park, parked.car == nil { show(.home) }     // a widget from before build 18
                 else if url == ParkedLink.car || url == ParkedLink.park { show(.car); model.cameraTarget = parked.coordinate }
             }
             .onChange(of: scenePhase) { _, phase in
@@ -54,25 +54,34 @@ struct RootView: View {
             }
             .onChange(of: navigator.phase) { _, phase in
                 UIApplication.shared.isIdleTimerDisabled = phase == .driving
-                if phase == .arrived { withAnimation(.snappy) { height = SheetHeight.half } }
             }
-            .onChange(of: pages.page) { old, new in
-                let next = heights.change(from: old, to: new, at: height)
-                withAnimation(.snappy) { height = next }
+            .onChange(of: Fit(page: pages.page, guiding: SheetHeight.guiding(navigator))) { old, new in
+                // Choosing a route has its own height, and leaves the one before to come back to.
+                let next = old.page == new.page ? SheetHeight.half : heights.change(from: old.page, to: new.page, at: height)
+                withAnimation(.snappy) { height = new.guiding ?? next }
                 // The list's streets are on the parking map, wherever it was opened from.
-                if new == .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
+                if new.page == .nearby, old.page != .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
             }
             // Prices are for the driver's own car once it's known.
             .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
     }
 
+    /// What decides how tall the sheet is.
+    private struct Fit: Equatable { let page: SheetPages.Page; let guiding: PresentationDetent? }
+
+    /// Pulling the routes up shows the picked one's steps. A drive's sheet stays low.
+    private var detents: Set<PresentationDetent> {
+        guard let guiding = SheetHeight.guiding(navigator) else { return SheetHeight.all }
+        return navigator.phase == .driving ? [guiding] : [guiding, .large]
+    }
+
     private var sheet: some View {
         page
             .modifier(FadeIn()).id(pages.page)
-            .presentationDetents(navigator.phase == .driving ? [SheetHeight.drive] : SheetHeight.all, selection: $height)
+            .presentationDetents(detents, selection: $height)
             .presentationDragIndicator(.visible)
             // It has to be a height the sheet can have now, or iOS dims the map and blocks it.
-            .presentationBackgroundInteraction(.enabled(upThrough: navigator.phase == .driving ? SheetHeight.drive : SheetHeight.half))
+            .presentationBackgroundInteraction(.enabled(upThrough: SheetHeight.guiding(navigator) ?? SheetHeight.half))
             .presentationContentInteraction(.resizes)     // a drag moves the sheet until it’s all the way up
             .environment(\.sheetIsFull, height == .large)
             .interactiveDismissDisabled()
@@ -86,16 +95,16 @@ struct RootView: View {
     @ViewBuilder private var page: some View {
         switch pages.page {
         case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, search: search, pages: pages, height: $height, findParking: findParkingAfresh)
-        case .bay: BayPage(model: model, navigator: navigator, parked: parked, pages: pages)
+        case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages)
-        case .drive: DrivePage(model: model, navigator: navigator, parked: parked, pages: pages, findParking: findParking)
+        case .drive: DrivePage(model: model, navigator: navigator, pages: pages, findParking: findParking)
         case .nearby: NearbyPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
         case .mycar: MyCarPage(mine: mine, pages: pages)
         case .addcar: AddCarPage(mine: mine, pages: pages)
-        case .welcome: WelcomePage(model: model, parked: parked, location: location, pages: pages)
+        case .welcome: WelcomePage(model: model, location: location, pages: pages)
         case .about: AboutPage(pages: pages)
         case .sources: SourcesPage(pages: pages)
         }
@@ -178,6 +187,6 @@ struct RootView: View {
     /// From outside the app, so whatever was going on, a drive included, makes way.
     private func show(_ page: SheetPages.Page) {
         if navigator.isDriving { navigator.end() }
-        pages.open(page)
+        if page == .home { pages.goHome() } else { pages.open(page) }
     }
 }

@@ -1,35 +1,44 @@
 import CoreLocation
 import SwiftUI
 
-/// The sheet for a tapped bay, street or zone. The answer comes first (can I park here, and until when),
-/// then the way there, then the rules. Reads the model directly, so tapping another street on the map
-/// behind it updates it in place.
+/// The sheet for a tapped bay, street or zone. A picture of it, the answer (can I park here, and until when), the day, and
+/// the way there, or to somewhere else when it's not for you: all of it at half height. The rules are further up. Reads the
+/// model directly, so tapping another street on the map behind it updates it in place.
 struct BayPage: View {
     let model: AppModel
     let navigator: Navigator
-    let parked: ParkedModel
+    let nearby: NearbyModel
     let pages: SheetPages
 
     var body: some View {
         if let card = model.card {
+            let answer = ShortAnswer(card: card, day: model.moment.day)
             SheetPage(title: card.title, subtitle: card.subtitle?.asSentence, close: pages.close) {
                 VStack(alignment: .leading, spacing: Space.item) {
-                    StreetPhotoCard(coordinate: coordinate, title: card.title, note: StreetPhotoNote.street(hours: card.sign?.hours), height: StreetPhoto.aboveCharges) { isUnderPhoto in
-                        StatusCard(status: card.status, title: card.statusText, detail: card.headline?.asSentence, isUnderPhoto: isUnderPhoto)
-                    } actions: { leave in
-                        if let c = coordinate { actions(at: c, leave) }
-                    }
-                    if let c = chargePoint { ChargeNotes(model: model, coordinate: c) }
+                    StreetPhotoCard(coordinate: coordinate, title: card.title, note: StreetPhotoNote.street, height: StreetPhoto.height(above: answer)) {
+                        ShortAnswerCard(answer: answer, isUnderPhoto: $0)
+                    } actions: { action(card, $0) }
+                    ParkingDay(card: card, model: model)
+                    action(card) { $0() }.padding(.top, 4)
                 }
-                if let c = coordinate { actions(at: c) { $0() } }
-                if !card.day.isEmpty { DayBarView(spans: card.day, moment: model.moment) }
                 if let sign = card.sign { SignPlateView(sign: sign) }
                 if !card.bayCounts.isEmpty { BayStripView(counts: card.bayCounts, areDrawn: !model.bays.isEmpty) }
                 if !card.otherRows.isEmpty {
                     RowGroup { ForEach(Array(card.otherRows.enumerated()), id: \.offset) { _, row in factRow(row) } }
                 }
-                if let c = coordinate { OtherMapApps(coordinate: c) }
+                if let c = chargePoint { ChargeNotes(model: model, coordinate: c) }
                 footer(card)
+            }
+        }
+    }
+
+    /// Permit holders only, or no parking at all: directions there would be no help, so it's somewhere near instead.
+    @ViewBuilder private func action(_ card: ParkingCard, _ leave: @escaping Leave) -> some View {
+        if let c = coordinate {
+            if card.status == .permit || card.status == .tfl {
+                ParkNearButton { leave { pages.openNearby(nearby, around: c, title: card.title) } }
+            } else {
+                DirectionsButton(coordinate: c) { leave { Task { await navigator.directions(to: c, title: card.title) } } }
             }
         }
     }
@@ -46,26 +55,6 @@ struct BayPage: View {
     private var chargePoint: CLLocationCoordinate2D? {
         if case let .zone(zone) = model.selection { return zone.label ?? zone.polygons.first?.first?.first }
         return coordinate
-    }
-
-    private func actions(at c: CLLocationCoordinate2D, _ leave: @escaping Leave) -> some View {
-        ActionPair { directions(to: c, leave); parkHere(leave) }
-    }
-
-    private func directions(to c: CLLocationCoordinate2D, _ leave: @escaping Leave) -> some View {
-        Button {
-            let title = model.card?.title
-            leave { Task { await navigator.pick(c, title: title); model.selection = nil; await navigator.findRoutes() } }
-        } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill") }
-        .buttonStyle(.main)
-    }
-
-    private func parkHere(_ leave: @escaping Leave) -> some View {
-        Button {
-            guard let selection = model.selection else { return }
-            leave { Task { pages.open(.car); await parked.park(in: selection) } }
-        } label: { Label("I parked here", systemImage: "parkingsign.circle.fill") }
-        .buttonStyle(.quiet)
     }
 
     private func factRow(_ row: ParkingCard.Row) -> some View {
@@ -94,13 +83,15 @@ struct BayPage: View {
     }
 }
 
-/// What driving somewhere can cost on top of the parking.
+/// What driving somewhere can cost on top of the parking. Only with the sheet all the way up: at half height there's just
+/// what it takes to choose a street, and the Congestion Charge is on the map.
 struct ChargeNotes: View {
     let model: AppModel
     let coordinate: CLLocationCoordinate2D
+    @Environment(\.sheetIsFull) private var isFull
     var body: some View {
         let congestion = model.congestionNote(at: coordinate), ulez = model.ulezNote(at: coordinate)
-        if congestion != nil || ulez != nil {
+        if isFull, congestion != nil || ulez != nil {
             VStack(alignment: .leading, spacing: 4) {
                 if let congestion { Label(congestion, systemImage: "c.circle.fill") }
                 if let ulez { Label(ulez, systemImage: "leaf.circle.fill") }

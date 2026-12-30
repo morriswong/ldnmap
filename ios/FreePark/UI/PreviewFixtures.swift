@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, overdue, athome, unpark, fuel, station, trends,
-/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
+/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_TIME ("day,minutes", 0 for Sunday: the time set for the map), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -33,6 +33,7 @@ enum PreviewFixtures {
         guard let state = env["UI_PREVIEW"], state != "home" else { return }
         let at = (env["UI_PREVIEW_AT"] ?? "51.5556,-0.1746").split(separator: ",").compactMap { Double($0) }
         let c = CLLocationCoordinate2D(latitude: at[0], longitude: at[1])
+        if let t = env["UI_PREVIEW_TIME"]?.split(separator: ",").compactMap({ Int($0) }), t.count == 2 { model.pick(ParkingMoment(day: t[0], minutes: t[1])) }
         try? await Task.sleep(for: .seconds(1))
         switch state {
         case "bay":

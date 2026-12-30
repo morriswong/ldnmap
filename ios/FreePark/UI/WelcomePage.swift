@@ -1,36 +1,27 @@
 import SwiftUI
 
-/// One thing per card. The first two are only there while there's something to ask.
+/// One thing per card. The first is only there while there's something to ask.
 enum WelcomeCard: Hashable {
-    case location, home, parked, find
+    case location, find
 
-    static func needed(location: LocationPermissionState, hasHome: Bool) -> [WelcomeCard] {
-        (location == .authorized ? [] : [.location]) + (hasHome ? [] : [.home]) + [.parked, .find]
-    }
+    static func needed(location: LocationPermissionState) -> [WelcomeCard] { (location == .authorized ? [] : [.location]) + [.find] }
 
     /// On whichever card comes first, as that one may start with a question.
     static let intro = "CanPark shows where you can park in London, and for how long."
-
-    /// The car's page says to tap the bay on the map instead. That can't be done from a card, and it wouldn't save home.
-    static func homeProblem(needsSettings: Bool) -> String {
-        needsSettings ? "Your iPhone isn’t giving CanPark your exact location. Turn on Location and Precise Location for CanPark in Settings."
-            : "Try again near a window or outside. Or leave it for now: when you’re home, tap “I parked here”, then “This is home”."
-    }
 }
 
 /// How the app works, as cards to swipe through. Shown the first time it opens, then from the home page.
 struct WelcomePage: View {
     let model: AppModel
-    let parked: ParkedModel
     let location: LocationPermission
     let pages: SheetPages
     @State private var cards: [WelcomeCard]      // settled when it opens, so an answer doesn't take its card away
     @State private var shown: WelcomeCard
     @AppStorage("hasSeenWelcomeCards") private var hasSeen = false
 
-    init(model: AppModel, parked: ParkedModel, location: LocationPermission, pages: SheetPages) {
-        self.model = model; self.parked = parked; self.location = location; self.pages = pages
-        let cards = WelcomeCard.needed(location: location.state, hasHome: parked.home != nil)
+    init(model: AppModel, location: LocationPermission, pages: SheetPages) {
+        self.model = model; self.location = location; self.pages = pages
+        let cards = WelcomeCard.needed(location: location.state)
         _cards = State(initialValue: cards)
         _shown = State(initialValue: cards[0])
     }
@@ -42,18 +33,9 @@ struct WelcomePage: View {
                 ForEach(cards, id: \.self) { card($0).tag($0) }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            dots.padding(.bottom, Space.section)
+            dots.opacity(cards.count > 1 ? 1 : 0).accessibilityHidden(cards.count < 2).padding(.bottom, Space.section)
         }
         .onChange(of: location.state) { if shown == .location { next() } }
-        // The card stays to say it's saved.
-        .onChange(of: parked.home) { _, home in
-            guard home != nil else { return }
-            model.cameraTarget = parked.coordinate
-            say("Home is saved")
-        }
-        .onChange(of: parked.isSaving) { _, isSaving in if isSaving { say("Finding your spot") } }
-        .onChange(of: parked.error) { _, error in if error != nil, parked.home == nil { say("Couldn’t save your home") } }
-        .sensoryFeedback(.success, trigger: parked.home) { _, home in home != nil }
     }
 
     @ViewBuilder private func card(_ card: WelcomeCard) -> some View {
@@ -77,45 +59,8 @@ struct WelcomePage: View {
                     }
                 }
             }
-        case .home:
-            if parked.home != nil {
-                WelcomeCardView(icon: "checkmark", title: "Home is saved", text: "CanPark won’t ask you to move your car from there.") {} buttons: {
-                    Button("Next", action: next).buttonStyle(.main)
-                }
-            } else if parked.error != nil {
-                WelcomeCardView(icon: "house.fill", title: "Couldn’t save your home", text: WelcomeCard.homeProblem(needsSettings: parked.needsSettings)) {} buttons: {
-                    if parked.needsSettings { SettingsButton() }
-                    Button("Try again", action: saveHome).buttonStyle(.main)
-                    Button("Not now", action: skipHome).buttonStyle(.quiet)
-                }
-            } else {
-                WelcomeCardView(icon: "house.fill", intro: intro, title: "Are you at home with your car?",
-                                text: "If you have a permit or your own space there, CanPark will never ask you to move it. Your home is saved only on this iPhone.") {} buttons: {
-                    // What it's doing is said on the button: at large text sizes, anything under the words above is out of sight.
-                    Button(action: saveHome) {
-                        if parked.isSaving { HStack(spacing: 10) { ProgressView().tint(.black); Text("Finding your spot…") } } else { Text("Yes, I’m at home") }
-                    }
-                    .buttonStyle(.main).disabled(parked.isSaving)
-                    Button("No", action: skipHome).buttonStyle(.quiet)
-                }
-            }
-        case .parked:
-            WelcomeCardView(icon: "parkingsign.circle.fill", intro: intro, title: "Save where you park", text: "Tap “I parked here” when you leave your car, and you’ll find it on the map.") {
-                RowGroup {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Remind me to move", isOn: Binding(get: { parked.remindsToMove }, set: { on in Task { await parked.setRemindsToMove(on) } }))
-                            .tint(Color(UIColor.signBlue))
-                        Text("An alert 30 and 10 minutes before you’d need to. You can change this later.").font(.footnote).foregroundStyle(.secondary)
-                        if parked.remindsToMove, parked.alertsDenied {
-                            Label("Notifications are off for CanPark, so you won’t be alerted.", systemImage: "bell.slash.fill").font(.footnote)
-                            SettingsButton()
-                        }
-                    }
-                }
-                .multilineTextAlignment(.leading)
-            } buttons: { Button("Next", action: next).buttonStyle(.main) }
         case .find:
-            WelcomeCardView(icon: "parkingsign", title: "Need a space?",
+            WelcomeCardView(icon: "parkingsign", intro: intro, title: "Need a space?",
                             text: "Tap “Find parking near me”, or search for where you’re going. The map’s colours are for right now. Tap a street for its hours and price.") {
                 ParkingKey(model: model)
                 Text("Always check the sign on the street. It’s the one that counts.").font(.footnote)
@@ -136,12 +81,7 @@ struct WelcomePage: View {
         guard index + 1 < cards.count else { return close() }
         withAnimation { shown = cards[index + 1] }
     }
-    private func close() { hasSeen = true; parked.stopLooking(); pages.close() }
-
-    private func saveHome() { Task { await parked.parkHere(atHome: true) } }
-    private func skipHome() { parked.stopLooking(); next() }
-    /// For VoiceOver: these change what's on the card, away from what it's reading.
-    private func say(_ text: String) { UIAccessibility.post(notification: .announcement, argument: text) }
+    private func close() { hasSeen = true; pages.close() }
 }
 
 /// A picture, a title and a line or two, with the buttons always in reach below. The title may be the question the buttons

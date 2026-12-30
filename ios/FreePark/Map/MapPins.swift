@@ -29,6 +29,7 @@ extension ParkingMapView.Coordinator {
     }
 
     func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+        if let tag = annotation as? RouteTag { return view(for: tag) }
         if annotation is ParkedCarPin {
             let view = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
             view.markerTintColor = .brandYellow

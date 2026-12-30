@@ -128,17 +128,17 @@ import Observation
         } catch ParkedLocationError.denied {
             guard mine == seq else { return }
             needsSettings = true
-            say("Turn on location for CanPark in Settings, or tap your bay on the map and choose “I parked here”.")
+            say("Turn on location for CanPark in Settings.")
         } catch ParkedLocationError.imprecise {
             guard mine == seq else { return }
             needsSettings = true
-            say("Turn on Precise Location for CanPark in Settings, or tap your bay on the map and choose “I parked here”.")
+            say("Turn on Precise Location for CanPark in Settings.")
         } catch ParkedLocationError.tooVague {
             guard mine == seq else { return }
-            say("Your iPhone can’t tell exactly where you are. Tap your bay on the map and choose “I parked here”.")
+            say("Your iPhone can’t tell exactly where you are. Try again outside.")
         } catch {
             guard mine == seq else { return }
-            say("Couldn’t find where you are. Try again outside, or tap your bay on the map.")
+            say("Couldn’t find where you are. Try again outside.")
         }
     }
 

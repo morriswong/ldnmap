@@ -36,6 +36,8 @@ enum BayText {
 
     /// Where the council's data has no price.
     static let seePrice = "see sign for price"
+    /// Said under an answer that can be wrong on a match or event day.
+    static let eventHoursDiffer = "Hours can differ on match or event days: check the sign"
     /// Why a zone is grey.
     static let noColour = "This map couldn’t turn the council’s hours into a colour, so check the signs."
 

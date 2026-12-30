@@ -41,7 +41,7 @@ private let sohoRegion = MKCoordinateRegion(center: CLLocationCoordinate2D(latit
 
 /// The real `FuelDataProviding`, returning exactly what it's given — no real network, so the fuel
 /// tap and selection tests below are self-contained.
-private final class StubFuelData: FuelDataProviding, @unchecked Sendable {
+final class StubFuelData: FuelDataProviding, @unchecked Sendable {
     private let list: [FuelStation]
     init(_ list: [FuelStation]) { self.list = list }
     func prices(_ kind: FuelKind) async throws -> FuelPrices {
@@ -214,17 +214,17 @@ private final class StubFuelData: FuelDataProviding, @unchecked Sendable {
     }
 }
 
-@MainActor private final class StubFinder: RouteFinding {
+@MainActor final class StubFinder: RouteFinding {
     func routes(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) async throws -> [RoutePlan] { throw URLError(.notConnectedToInternet) }
     func name(of c: CLLocationCoordinate2D) async -> (title: String, subtitle: String?)? { nil }
 }
-@MainActor private final class StubLocation: DriveLocating {
+@MainActor final class StubLocation: DriveLocating {
     var onFix: ((DriveFix) -> Void)?
     func current() async throws -> CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: 0, longitude: 0) }
     func start() {}
     func stop() {}
 }
-@MainActor private final class StubVoice: DriveSpeaking {
+@MainActor final class StubVoice: DriveSpeaking {
     func say(_ text: String) {}
     func stop() {}
 }

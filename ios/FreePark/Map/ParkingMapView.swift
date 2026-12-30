@@ -85,25 +85,27 @@ struct ParkingMapView: UIViewRepresentable {
         let statuses = model.statuses
         let congestionZone = model.congestionZone
         let isDriving = navigator.isDriving
-        let showsParking = model.showsParking && !fuel.isOn
-        let showsCongestion = model.showsCongestion
-        let ulez = model.showsULEZ ? ULEZZone.shared.polygons : []
-        let selection = model.selection
+        let isGuiding = navigator.isGuiding     // then only the route is on the map
+        let showsParking = model.showsParking && !fuel.isOn && !isGuiding
+        let showsCongestion = model.showsCongestion && !isGuiding
+        let ulez = model.showsULEZ && !isGuiding ? ULEZZone.shared.polygons : []
+        let selection = isGuiding ? nil : model.selection
         let cameraTarget = model.cameraTarget
 
         context.coordinator.applyStyle(isSatellite: isSatellite, to: mapView)
-        mapView.layoutMargins = Self.layoutMargins(isDriving: isDriving, safeArea: mapView.safeAreaInsets)
+        mapView.layoutMargins = Self.layoutMargins(isDriving: isDriving, routes: navigator.phase == .routes ? navigator.routes.count : 0, safeArea: mapView.safeAreaInsets)
+        mapView.showsBuildings = !isGuiding
 
         context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
                                    congestionZone: congestionZone, ulez: ulez, showsParking: showsParking,
                                    showsCongestion: showsCongestion, selection: selection, to: mapView)
 
-        context.coordinator.fuelLayer.apply(stations: fuel.isOn && !isDriving ? fuel.stations : [], typical: fuel.prices?.typical,
+        context.coordinator.fuelLayer.apply(stations: fuel.isOn && !isDriving && !isGuiding ? fuel.stations : [], typical: fuel.prices?.typical,
                                             selectedID: fuel.selectedID, to: mapView)
         context.coordinator.syncFuelTransition(isOn: fuel.isOn, mapView: mapView)
 
         context.coordinator.applyNavigation(to: mapView)
-        context.coordinator.applyCar(parked.coordinate, to: mapView)
+        context.coordinator.applyCar(isGuiding ? nil : parked.coordinate, to: mapView)
 
         let status = CLLocationManager().authorizationStatus
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
@@ -121,8 +123,10 @@ struct ParkingMapView: UIViewRepresentable {
     /// the whole story): enough at the bottom for the logo and legal link to clear the sheet at
     /// rest, and enough at the top for the compass to clear the map buttons, or, while driving,
     /// the turn banner.
-    static func layoutMargins(isDriving: Bool, safeArea: UIEdgeInsets) -> UIEdgeInsets {
-        UIEdgeInsets(top: safeArea.top + (isDriving ? turnBannerHeight + 12 : mapButtonsClearance),
+    /// With `routes` to choose from, all of them have to show between the buttons and their sheet.
+    static func layoutMargins(isDriving: Bool, routes: Int = 0, safeArea: UIEdgeInsets) -> UIEdgeInsets {
+        if routes > 0 { return UIEdgeInsets(top: safeArea.top + 24, left: 24, bottom: SheetHeight.routePoints(routes) + 34, right: 76) }
+        return UIEdgeInsets(top: safeArea.top + (isDriving ? turnBannerHeight + 12 : mapButtonsClearance),
                      left: max(8, safeArea.left), bottom: safeArea.bottom + (isDriving ? SheetHeight.drivePoints : SheetHeight.peekPoints) + 8,
                      right: max(8, safeArea.right))
     }
@@ -141,7 +145,7 @@ struct ParkingMapView: UIViewRepresentable {
 
         // Owned by MapDriving.
         var routeLines: [RouteLine] = []
-        var drawnRoutes: [UUID] = []
+        var drawnRoutes: [UUID] = [], drawnTags: [UUID] = []
         var cameraFix: DriveFix?
         var wasDriving = false
         // Owned by MapTaps: a tap that may turn out to be the first half of a double-tap.
@@ -207,13 +211,14 @@ struct ParkingMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
             let fuelOn = fuel?.isOn == true
-            let showsParking = model.showsParking && !fuelOn
+            let isGuiding = navigator?.isGuiding == true
+            let showsParking = model.showsParking && !fuelOn && !isGuiding
             updateLineWidths(mapView)
             updateLabels(mapView, zones: showsParking ? model.zones : [], statuses: model.statuses)
             if fuelOn, let fuel {
                 // Re-thin for the new zoom/pan live, the way updateLabels re-thins zone letters —
                 // updateUIView only runs on a SwiftUI-observed change, not on every pan tick.
-                fuelLayer.apply(stations: navigator?.isDriving == true ? [] : fuel.stations,
+                fuelLayer.apply(stations: isGuiding || navigator?.isDriving == true ? [] : fuel.stations,
                                  typical: fuel.prices?.typical, selectedID: fuel.selectedID, to: mapView)
             }
             let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)

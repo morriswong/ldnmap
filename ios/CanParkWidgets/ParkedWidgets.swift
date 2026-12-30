@@ -33,7 +33,7 @@ struct ParkedWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "parked", provider: ParkedProvider()) { ParkedWidgetView(entry: $0) }
             .configurationDisplayName("My parked car")
-            .description("Where your car is and the parking hours there. Tap it when you park.")
+            .description("Where your car is and the parking hours there.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
     }
 }
@@ -48,13 +48,13 @@ struct ParkedWidgetView: View {
     var body: some View {
         Group {
             switch family {
-            case .accessoryInline: Label(entry.car?.headline(at: entry.date) ?? "Tap when you park", systemImage: symbol)
+            case .accessoryInline: Label(entry.car?.headline(at: entry.date) ?? "Find parking", systemImage: symbol)
             case .accessoryCircular: circle
             case .accessoryRectangular: rectangle
             default: home
             }
         }
-        .widgetURL(entry.car == nil ? ParkedLink.park : ParkedLink.car)
+        .widgetURL(entry.car == nil ? ParkedLink.find : ParkedLink.car)
         .containerBackground(for: .widget) { yellow }
     }
 
@@ -72,7 +72,7 @@ struct ParkedWidgetView: View {
             }
             .padding(4)
         }
-        .accessibilityElement(children: .ignore).accessibilityLabel(entry.car?.headline(at: entry.date) ?? "Tap when you park")
+        .accessibilityElement(children: .ignore).accessibilityLabel(entry.car?.headline(at: entry.date) ?? "Find parking")
     }
 
     private var rectangle: some View {
@@ -82,8 +82,8 @@ struct ParkedWidgetView: View {
                 if let countdown { Text(timerInterval: entry.date...countdown.date, countsDown: true).monospacedDigit() }
                 Text(car.place).lineLimit(1).privacySensitive()
             } else {
-                Label("I parked here", systemImage: "parkingsign.circle.fill").font(.headline)
-                Text("Tap when you park")
+                Label("Find parking", systemImage: "parkingsign.circle.fill").font(.headline)
+                Text("Near you, right now")
             }
         }
         .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
@@ -99,8 +99,8 @@ struct ParkedWidgetView: View {
                 else if let detail = car.detail(at: entry.date) { Text(detail).font(.caption).minimumScaleFactor(0.8).lineLimit(2) }
                 Text(car.place).font(.subheadline).lineLimit(1).minimumScaleFactor(0.75).privacySensitive()
             } else {
-                Text("I parked here").font(.headline)
-                Text("Tap to save your spot").font(.subheadline)
+                Text("Find parking").font(.headline)
+                Text("Near you, right now").font(.subheadline)
             }
         }
         .foregroundStyle(.black).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -207,16 +207,6 @@ struct CountdownView: View {
 }
 
 // MARK: - Control Center, the Lock Screen's corners and the Action button
-
-@available(iOS 18, *) struct ParkHereControl: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "parkHere") {
-            ControlWidgetButton(action: ParkHereIntent()) { Label("I’ve Parked", systemImage: "parkingsign.circle.fill") }
-        }
-        .displayName("I’ve Parked")
-        .description("Saves where your car is.")
-    }
-}
 
 @available(iOS 18, *) struct FindParkingControl: ControlWidget {
     var body: some ControlWidgetConfiguration {

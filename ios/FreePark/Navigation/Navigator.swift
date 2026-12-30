@@ -46,6 +46,8 @@ enum DriveError: Error {
     private(set) var isBusy = false
     private(set) var isDenied = false
     private(set) var error: String?
+    /// Directions were asked for from another page (a street, a station, the parking list), so that's what's under them.
+    private(set) var isDirect = false
     private(set) var progress: RouteProgress?
     private(set) var fix: DriveFix?
     private(set) var bearing = 0.0
@@ -75,6 +77,8 @@ enum DriveError: Error {
     var selected: RoutePlan? { routes.first { $0.id == selectedID } }
     var showsSheet: Bool { phase == .place || phase == .routes }
     var isDriving: Bool { phase == .driving || phase == .arrived }
+    /// Finding, choosing or following a route: the map is only for that, with no parking on it. It's back on arrival.
+    var isGuiding: Bool { phase == .routes || phase == .driving || (phase == .place && (isBusy || error != nil)) }
 
     // MARK: Choosing
 
@@ -90,6 +94,14 @@ enum DriveError: Error {
         place?.title = found.title; place?.subtitle = found.subtitle
     }
 
+    /// From another page, which is what closing the routes goes back to.
+    func directions(to c: CLLocationCoordinate2D, title: String) async {
+        await pick(c, title: title)
+        guard place != nil else { return }     // on a drive
+        isDirect = true
+        await findRoutes()
+    }
+
     func findRoutes() async {
         guard let place, showsSheet else { return }
         seq += 1
@@ -98,7 +110,7 @@ enum DriveError: Error {
         do {
             let from = try await location.current()
             guard mine == seq else { return }
-            let found = try await finder.routes(from: from, to: place.coordinate)
+            let found = try await quickestFirst(from: from, to: place.coordinate)
             guard mine == seq else { return }
             if found.isEmpty { error = "No driving route found." } else {
                 routes = found; selectedID = found[0].id; phase = .routes
@@ -115,6 +127,10 @@ enum DriveError: Error {
         isBusy = false
     }
 
+    private func quickestFirst(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) async throws -> [RoutePlan] {
+        try await finder.routes(from: from, to: to).sorted { $0.expectedTime < $1.expectedTime }
+    }
+
     func choose(_ id: UUID) { if phase == .routes { selectedID = id } }
 
     /// Swiping the sheet away, or picking something else. Never ends a drive.
@@ -124,9 +140,9 @@ enum DriveError: Error {
 
     /// Straight off along the quickest route. If there isn't one, the place's page says why.
     func drive(to c: CLLocationCoordinate2D, title: String) async {
-        await pick(c, title: title)
-        let mine = picks
-        await findRoutes()
+        guard !isDriving else { return }
+        let mine = picks + 1     // the pick it's about to make
+        await directions(to: c, title: title)
         guard mine == picks else { return }     // something else was picked meanwhile: its routes aren't these
         start()
     }
@@ -141,6 +157,14 @@ enum DriveError: Error {
 
     func end() { reset() }
 
+    /// Out of the routes, or a drive that's stopped short: back to the place's own page, or to the one that asked.
+    func stepBack() {
+        guard isGuiding else { return }
+        guard !isDirect, let was = place else { return reset() }
+        reset()
+        place = was; phase = .place
+    }
+
     private func follow(_ plan: RoutePlan) {
         routes = [plan]; selectedID = plan.id
         progress = plan.progress(at: 0)
@@ -150,7 +174,7 @@ enum DriveError: Error {
     private func reset() {
         seq += 1; picks += 1
         if isDriving { location.stop(); voice.stop() }
-        phase = .idle; place = nil; routes = []; selectedID = nil
+        phase = .idle; place = nil; isDirect = false; routes = []; selectedID = nil
         isBusy = false; isDenied = false; error = nil; progress = nil; fix = nil
         isRerouting = false; hasWeakSignal = false; isFollowing = true
         lastReroute = .distantPast; rest = nil
@@ -208,7 +232,7 @@ enum DriveError: Error {
         seq += 1
         let mine = seq
         Task {
-            let found = try? await finder.routes(from: from, to: to).first
+            let found = try? await quickestFirst(from: from, to: to).first
             guard mine == seq, phase == .driving else { return }
             isRerouting = false
             if let found { error = nil; follow(found) } else { error = "Couldn't find a new route yet. Trying again…" }

@@ -74,39 +74,77 @@ struct SignPlateView: View {
     }
 }
 
-/// The chosen day from midnight to midnight, with a marker at the chosen time.
+/// The chosen day from midnight to midnight, each stretch named, with a pointer at the time. The bar looks the same all day:
+/// only the pointer moves, and it's above the bar, as a line through a stretch would make it look like two.
 struct DayBarView: View {
     let spans: [DaySpan]
     let moment: ParkingMoment
+    /// "Now", or the time set for the map.
+    let label: String
     private static let days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { g in
-                let w = g.size.width / 1440
-                ZStack(alignment: .leading) {
-                    HStack(spacing: 2) {
-                        ForEach(Array(spans.enumerated()), id: \.offset) { _, s in
-                            Rectangle().fill(Color(s.status.uiColor)).frame(width: max(2, Double(s.to - s.from) * w - 2))
-                        }
-                    }
-                    .frame(height: 12)
-                    .clipShape(Capsule())
-                    Capsule().fill(Color.primary).frame(width: 4, height: 22)
-                        .overlay(Capsule().stroke(Color(.systemBackground), lineWidth: 2))
-                        .offset(x: min(max(0, Double(moment.minutes) * w - 2), g.size.width - 4))
-                }
-                .frame(height: 22)
-            }
-            .frame(height: 22)
-            HStack {
-                Text("Midnight"); Spacer(); Text("6am"); Spacer(); Text("Noon"); Spacer(); Text("6pm"); Spacer(); Text("Midnight")
-            }
-            .font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
+        DayBar(spans: spans, minutes: moment.minutes, label: label)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Self.days[moment.day] + ": " + spans.map { "\($0.status.plainName) \(ClockText.short($0.from)) to \(ClockText.short($0.to))" }.joined(separator: ", "))
+    }
+}
+
+private struct DayBar: View {
+    let spans: [DaySpan]
+    let minutes: Int
+    let label: String
+    @ScaledMetric(relativeTo: .caption2) private var scale = 1.0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            pointer
+            GeometryReader { g in
+                let minute = g.size.width / 1440
+                HStack(spacing: 2) {
+                    ForEach(Array(spans.enumerated()), id: \.offset) { _, s in
+                        let width = max(2, Double(s.to - s.from) * minute - 2)
+                        Rectangle().fill(Color(s.status.uiColor)).frame(width: width).overlay { name(s.status, in: width) }
+                    }
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: 18 * scale)
+            // The middle three at their true places, so the pointer can be read against them.
+            HStack { Text("Midnight"); Spacer(); Text("Midnight") }
+                .overlay { GeometryReader { g in
+                    ForEach([(0.25, "6am"), (0.5, "Noon"), (0.75, "6pm")], id: \.0) { at, text in
+                        Text(text).fixedSize().position(x: g.size.width * at, y: g.size.height / 2)
+                    }
+                } }
+                .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.days[moment.day] + ": " + spans.map { "\($0.status.plainName) \(ClockText.short($0.from)) to \(ClockText.short($0.to))" }.joined(separator: ", "))
+    }
+
+    /// Always in the middle of its stretch, and left off one too short for it.
+    @ViewBuilder private func name(_ status: ParkingStatus, in width: Double) -> some View {
+        let word = switch status { case .ctrl: "Pay"; case .free: "Free"; case .permit: "Permit only"; case .tfl: "No parking"; default: "Check" }
+        if width > (Double(word.count) * 6.5 + 6) * scale {
+            Text(word).font(.caption2.bold()).foregroundStyle(Color(UIColor.onStatus)).fixedSize()
+        }
+    }
+
+    /// The word goes on the side with room.
+    private var pointer: some View {
+        GeometryReader { g in
+            let isLate = minutes > 20 * 60, half = 5 * scale, side = 80 * scale
+            let tip = min(max(half, g.size.width * Double(minutes) / 1440), g.size.width - half)
+            Path { p in
+                p.move(to: .init(x: tip - half, y: half)); p.addLine(to: .init(x: tip + half, y: half))
+                p.addLine(to: .init(x: tip, y: 12 * scale)); p.closeSubpath()
+            }
+            .fill(Color(UIColor.label))
+            Text(label).font(.caption2.bold()).fixedSize()
+                .frame(width: side, alignment: isLate ? .trailing : .leading)
+                .position(x: tip + (side / 2 + 9 * scale) * (isLate ? -1 : 1), y: 6 * scale)
+        }
+        .frame(height: 12 * scale)
     }
 }
 

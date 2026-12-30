@@ -14,6 +14,13 @@ final class DriveLinksTests: XCTestCase {
         XCTAssertEqual(DriveApp.installed { ["comgooglemaps://", "waze://"].contains($0) }, [.apple, .google, .waze])
     }
 
+    /// Beside Directions: the ones someone chose to install come first.
+    func testTheMenuBesideDirectionsHasOnlyWhatsInstalled() {
+        XCTAssertEqual(DriveApp.offered([.apple, .google, .waze]), [.google, .waze, .apple])
+        XCTAssertEqual(DriveApp.offered([.apple, .waze]), [.waze, .apple])
+        XCTAssertEqual(DriveApp.offered([.apple]), [.apple])
+    }
+
     func testOnlyWazeInstalled() {
         XCTAssertEqual(DriveApp.installed { $0 == "waze://" }, [.apple, .waze])
     }

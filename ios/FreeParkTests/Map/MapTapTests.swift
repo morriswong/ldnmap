@@ -24,6 +24,21 @@ import XCTest
         XCTAssertNotNil(model.selection)
     }
 
+    /// The parking isn't on the map then, so a tap on where a street was does nothing.
+    func testATapDoesNothingWhileChoosingARoute() async {
+        let (model, _, map) = await setUpMap(span: 0.01)
+        await model.mapMoved(to: GeoBox(map.region))
+        let nav = Navigator(finder: StubFinder(), location: StubLocation(), voice: StubVoice())
+        let coordinator = ParkingMapView.Coordinator(model: model, navigator: nav)
+        await nav.directions(to: soho, title: "Test Street")     // no connection
+        XCTAssertTrue(nav.isGuiding)
+        coordinator.tapped(at: soho, in: map)
+        XCTAssertNil(model.selection)
+        nav.stepBack()
+        coordinator.tapped(at: soho, in: map)
+        XCTAssertNotNil(model.selection)
+    }
+
     func testADoubleTapSelectsNothing() async throws {
         let (model, coordinator, map) = await setUpMap(span: 0.01)
         await model.mapMoved(to: GeoBox(map.region))

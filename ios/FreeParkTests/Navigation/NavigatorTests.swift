@@ -5,9 +5,9 @@ import XCTest
 private let home = CLLocationCoordinate2D(latitude: 51.5000, longitude: -0.1300)
 
 /// 1 km north, then 1 km east.
-private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> RoutePlan {
+private func plan(from s: CLLocationCoordinate2D = home, name: String = "A", time: TimeInterval = 600) -> RoutePlan {
     let corner = s.moved(1000, towards: 0)
-    return RoutePlan(name: name, expectedTime: 600, coordinates: [s, corner, corner.moved(1000, towards: 90)],
+    return RoutePlan(name: name, expectedTime: time, coordinates: [s, corner, corner.moved(1000, towards: 90)],
                      legs: [("", 0), ("Turn right onto Left Lane", 1000), ("Arrive at the destination", 1000)])
 }
 
@@ -81,6 +81,48 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         await nav.drive(to: home, title: "Test Street")     // no connection this time
         XCTAssertEqual(nav.phase, .place)
         XCTAssertNotNil(nav.error)
+    }
+
+    func testTheQuickestRouteIsFirstAndPicked() async {
+        finder.answers = [[plan(name: "Slow", time: 900), plan(name: "Quick", time: 500)]]
+        await nav.directions(to: home.moved(1000, towards: 0), title: "Test Street")
+        XCTAssertEqual(nav.routes.map(\.name), ["Quick", "Slow"])
+        XCTAssertEqual(nav.selected?.name, "Quick")
+    }
+
+    func testARerouteTakesTheQuickestToo() async {
+        await drive()
+        let off = home.moved(300, towards: 270)
+        finder.answers = [[plan(from: off, name: "Slow", time: 900), plan(from: off, name: "Quick", time: 500)]]
+        for _ in 0..<3 { location.at(off) }
+        await settle()
+        XCTAssertEqual(nav.selected?.name, "Quick")
+    }
+
+    func testTheMapIsOnlyForTheRouteUntilArriving() async {
+        finder.answers = [[plan()]]; finder.holdsNext = true
+        await nav.pick(home, title: "Test Street")
+        XCTAssertFalse(nav.isGuiding)
+        let t = Task { await nav.findRoutes() }
+        await settle()
+        XCTAssertTrue(nav.isGuiding, "while finding")
+        finder.held?.resume(); await t.value
+        XCTAssertTrue(nav.isGuiding)
+        nav.stepBack()
+        XCTAssertFalse(nav.isGuiding)
+        XCTAssertEqual(nav.phase, .place)
+    }
+
+    func testRoutesClosedWhileTheyWereBeingFoundStayClosed() async {
+        finder.answers = [[plan()]]; finder.holdsNext = true
+        await nav.pick(home, title: "Test Street")
+        let t = Task { await nav.findRoutes() }
+        await settle()
+        nav.stepBack()
+        finder.held?.resume(); await t.value
+        XCTAssertEqual(nav.phase, .place)
+        XCTAssertFalse(nav.isGuiding)
+        XCTAssertTrue(nav.routes.isEmpty)
     }
 
     func testAPinsAddressStillShowsWhenItsRoutesWereAskedForFirst() async {
@@ -305,7 +347,7 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         XCTAssertEqual(map.annotations.filter { $0 is DestinationPin }.count, 1)
         await nav.findRoutes()
         coordinator.applyNavigation(to: map)
-        XCTAssertEqual(map.overlays.compactMap { ($0 as? RouteLine)?.kind }, [.alternate, .casing, .line])
+        XCTAssertEqual(map.overlays.compactMap { ($0 as? RouteLine)?.kind }, [.alternateCasing, .alternate, .casing, .line])
         coordinator.tapped(at: home, in: map)
         XCTAssertEqual(nav.phase, .routes)
         nav.closePlace()

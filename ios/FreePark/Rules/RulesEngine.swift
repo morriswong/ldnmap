@@ -526,7 +526,7 @@ import JavaScriptCore
     /// Said beside the answer itself: on a match or event day the answer can be wrong.
     private func eventLine(hasEventDays: Bool, knowsEventHours: Bool, moment: ParkingMoment) -> String? {
         guard hasEventDays else { return nil }
-        guard moment.isEventDay else { return "Hours can differ on match or event days: check the sign" }
+        guard moment.isEventDay else { return BayText.eventHoursDiffer }
         return knowsEventHours ? nil : "The event-day hours aren’t in the data: check the sign"
     }
 

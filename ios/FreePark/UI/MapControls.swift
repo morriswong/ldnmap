@@ -14,8 +14,10 @@ struct MapControls: View {
         if !navigator.isDriving {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: Space.item) {
-                    CongestionSignView(model: model)
-                    if !fuel.isOn { LoadingErrorBanner(model: model) }
+                    if !navigator.isGuiding {
+                        CongestionSignView(model: model)
+                        if !fuel.isOn { LoadingErrorBanner(model: model) }
+                    }
                     if showsKey, hasKey { key.transition(.opacity) }
                 }
                 Spacer()
@@ -28,7 +30,7 @@ struct MapControls: View {
     }
 
     /// There are parking colours on the map to explain.
-    private var hasKey: Bool { model.showsParking && !fuel.isOn }
+    private var hasKey: Bool { model.showsParking && !fuel.isOn && !navigator.isGuiding }
 
     /// Here rather than only in the sheet, so the colours can be looked up with the sheet right down.
     private var keyButton: some View {

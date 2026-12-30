@@ -1,3 +1,4 @@
+import CoreLocation
 import Observation
 import SwiftUI
 
@@ -30,12 +31,26 @@ import SwiftUI
     }
     /// One step back: what was picked on the map first, then the page under it.
     func close() {
-        if navigator.isDriving { navigator.end() }
+        if navigator.isGuiding {
+            // The street is still picked under its directions. The map went off along the route, so it comes back too.
+            let there = navigator.place?.coordinate
+            navigator.stepBack()
+            if [.bay, .place, .station].contains(page) { model.cameraTarget = there }
+        } else if navigator.isDriving { navigator.end(); clearMap() }
         else if navigator.showsSheet || model.selection != nil || fuel.selectedID != nil { clearMap() }
         else { _ = opened.popLast() }
     }
 
     func goHome() { clearMap(); opened = [] }
+
+    /// Places to park around somewhere. Opening the list lets go of what was picked, so what it needs is taken first.
+    func openNearby(_ nearby: NearbyModel, around c: CLLocationCoordinate2D, title: String) {
+        nearby.startAfresh(near: .init(coordinate: c, title: title))
+        // Looking at another time on the map: the list starts at the next time it's that.
+        if !model.isNow { nearby.arrive(at: ArrivalTime.next(model.moment, after: Date())) }
+        open(.nearby)
+        model.cameraTarget = c
+    }
 
     private func clearMap() { model.selection = nil; fuel.selectedID = nil; navigator.closePlace() }
 }
@@ -44,9 +59,21 @@ import SwiftUI
 enum SheetHeight {
     static let peekPoints = min(150, UIFontMetrics.default.scaledValue(for: 82)), drivePoints = 108.0     // the map keeps its logo and legal link above these
     static let peek = PresentationDetent.height(peekPoints)
-    static let half = PresentationDetent.fraction(0.5)
+    static let halfFraction = halfFraction(of: UIScreen.main.bounds.size)
+    static let half = PresentationDetent.fraction(halfFraction)
+    /// Half the screen, or more on a short one: a street's photo, answer and button have to fit without scrolling. On a
+    /// narrow one the answer takes another line.
+    static func halfFraction(of screen: CGSize) -> Double { min(0.7, max(0.5, (screen.width < 390 ? 457 : 437) / screen.height)) }
     static let drive = PresentationDetent.height(drivePoints)
     static let all: Set<PresentationDetent> = [peek, half, .large]
+    /// As tall as the routes and Start need, so the map has the rest. Bigger text needs more, up to where there'd be no map.
+    static func routePoints(_ count: Int) -> Double { min(480, UIFontMetrics.default.scaledValue(for: 130 + Double(max(1, count)) * 62)) }
+
+    /// The one height for finding, choosing or following a route; nil when the sheet is free to be any of `all`.
+    @MainActor static func guiding(_ navigator: Navigator) -> PresentationDetent? {
+        guard navigator.isGuiding else { return nil }
+        return navigator.phase == .driving ? drive : .height(routePoints(navigator.routes.count))
+    }
 }
 
 /// Which height the sheet takes as its page changes. A page opened over another remembers the height it covered, so
