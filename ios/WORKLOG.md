@@ -2,6 +2,32 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: build 16
+
+State: build 16 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-smoother` at `f8be0f8`.
+
+Done
+- Every ordinary ULEZ street is on the map. Where no council zone covers one, it's thin and grey and says "Check the
+  signs", never "Free". Streets known to have no parking on either side are left out.
+- 107 more zones (1,272 now), mostly Hillingdon and Bromley. Anything unclear shows as unknown.
+- The street data comes with the app, so the map doesn't wait for a download.
+- Welcome cards: location, whether you're at home with the car, saving a spot, finding a space.
+- "Remind me to move" is off until the driver turns it on. Cars saved by older builds go quiet too.
+- Fixes from a full review: hours, bank holidays, alerts, search and directions.
+
+Checked
+- 435 tests pass at `f8be0f8`. The uploaded app has all 2,448 street files in it.
+- Timings in the simulator, `9cee2af` to `f8be0f8`: rules start 38.9 to 25.7 ms; zones load 56.8 to 36.1 ms; Soho's
+  streets 12.3 ms from a saved download to 10.8 ms from the app (242 ms when they had to be downloaded).
+
+Not checked
+- Nobody has looked at any screen in this build.
+- How smoothly the map moves with the grey streets on it. The timings don't cover drawing, and an iPhone is slower.
+- The new zones' hours come from council documents. None has been compared with the signs on the street.
+
+Next
+- `ios/README.md` says how to rebuild the street files. Do it whenever zones or streets change.
+
 ## 30 December 2026: build 15
 
 State: build 15 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-smoother` at `bf1f2b5`.
