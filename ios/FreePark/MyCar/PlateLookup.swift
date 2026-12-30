@@ -26,7 +26,8 @@ protocol PlateLooking: Sendable {
 
 /// Asks our own server, which holds the keys. The plate goes in the body, never the address.
 struct PlateLookup: PlateLooking {
-    static let url = URL(string: "https://freeparkldn.pages.dev/api/vehicle")!
+    // The preview site: the live one doesn't have the lookup yet. Move this to freeparkldn.pages.dev once it does.
+    static let url = URL(string: "https://dev.freeparkldn.pages.dev/api/vehicle")!
     var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession(configuration: .ephemeral).data(for: $0) }
 
     func find(_ plate: String) async throws -> PlateRecord {
