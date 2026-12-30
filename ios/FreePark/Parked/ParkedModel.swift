@@ -5,6 +5,7 @@ import Observation
 /// The parked car: saving it, changing it, and keeping the alerts, countdown and widgets in line.
 @MainActor @Observable final class ParkedModel {
     private(set) var car: ParkedCar?
+    private(set) var home: HomeSpot?
     /// The bays it could be in, just after "I parked here".
     private(set) var spots: [ParkedSpot] = []
     private(set) var spotID: String?
@@ -20,6 +21,7 @@ import Observation
     private let rules: RulesProviding
     private let data: ParkingDataProviding
     private let store: ParkedCarStoring
+    private let homeStore: HomeStoring
     private let location: ParkedLocating
     private let alerts: ParkedAlerting
     private let display: ParkedShowing
@@ -29,12 +31,13 @@ import Observation
     private var alertsAreStale = false
     private var displayIsStale = false
 
-    init(rules: RulesProviding, data: ParkingDataProviding, store: ParkedCarStoring, location: ParkedLocating,
+    init(rules: RulesProviding, data: ParkingDataProviding, store: ParkedCarStoring, homeStore: HomeStoring, location: ParkedLocating,
          alerts: ParkedAlerting, display: ParkedShowing, clock: @escaping () -> Date = Date.init) {
-        self.rules = rules; self.data = data; self.store = store; self.location = location
+        self.rules = rules; self.data = data; self.store = store; self.homeStore = homeStore; self.location = location
         self.alerts = alerts; self.display = display; self.clock = clock
         now = clock()
         car = store.load()
+        home = homeStore.load()
     }
 
     var coordinate: CLLocationCoordinate2D? { car.map { .init(latitude: $0.latitude, longitude: $0.longitude) } }
@@ -117,12 +120,13 @@ import Observation
         var new = parked
         if let spot { new.fill(from: spot) }
         new.needsRules = needsRules
+        if let home, home.covers(new, spot: spot) { new.isHome = true }
         guard keep(new) else { return }
         spotID = spot?.id
         isLookingUp = false     // it's done: the question about alerts mustn't look like more waiting
         await update(alerts: false)
         // Only now, when it's clear what the alerts are for.
-        if new.reminder != .off { alertsDenied = !(await alerts.allow()) }
+        if new.reminder != .off, !new.isHome { alertsDenied = !(await alerts.allow()) }
         await update(display: false)
     }
 
@@ -141,6 +145,25 @@ import Observation
         guard keep(new) else { return }     // before asking about alerts, so rules that come meanwhile aren't undone
         if reminder != .off { alertsDenied = !(await alerts.allow()) }
         await update()
+    }
+
+    /// "This is home": this car can stay, and so can one left here again.
+    func setHome() async {
+        guard var new = car else { return }
+        let spot = HomeSpot(latitude: new.latitude, longitude: new.longitude)
+        guard homeStore.save(spot) else { error = "Couldn’t save your home spot. Try again."; return }
+        home = spot; error = nil
+        new.isHome = true
+        new.reminder = .automatic     // a time of their own that has passed would still ask them to move
+        if keep(new) { await update() }
+    }
+
+    func forgetHome() async {
+        guard homeStore.save(nil) else { error = "Couldn’t remove your home spot. Try again."; return }
+        home = nil; error = nil
+        guard var new = car, new.isHome else { return }
+        new.isHome = false
+        if keep(new) { await update() }
     }
 
     func moved() async {

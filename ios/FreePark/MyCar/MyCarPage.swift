@@ -107,26 +107,23 @@ struct MyCarPage: View {
 struct MyCarButton: View {
     let mine: MyCarModel
     let open: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: open) {
-            Group {
-                if mine.car.record != nil {
-                    CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false).frame(width: 44, height: 44)
-                } else if typeSize.isAccessibilitySize {     // no room for the words beside the search box
-                    Image(systemName: "car.fill").frame(width: 44, height: 44)
-                } else {
-                    Text("Add car").font(.subheadline.weight(.semibold)).fixedSize().padding(.horizontal, 14).frame(minHeight: 44)
+            CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false)
+                .frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: Circle()).clipShape(Circle())
+            .overlay(alignment: .bottomTrailing) {
+                if mine.car.record == nil {     // not their car yet
+                    Image(systemName: "plus.circle.fill").font(.footnote.bold()).symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, Color(UIColor.signBlue))
                 }
             }
-            .background(Color(.tertiarySystemFill), in: Capsule()).clipShape(Capsule())
             .overlay(alignment: .topTrailing) {
                 if mine.needsAttention {
                     Circle().fill(Color(ParkingStatus.tfl.uiColor)).stroke(Color(.systemBackground), lineWidth: 2).frame(width: 13, height: 13)
                 }
             }
-            .contentShape(Capsule())
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(mine.car.record == nil ? "Add my car" : mine.needsAttention ? "My car, needs attention" : "My car")

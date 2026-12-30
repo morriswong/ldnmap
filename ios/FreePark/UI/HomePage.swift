@@ -71,7 +71,8 @@ struct HomePage: View {
     private var field: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField("Street, place or postcode", text: $search.query)
+            TextField("Where are you going?", text: $search.query)
+                .accessibilityLabel("Search for a street, place or postcode")
                 .focused($isSearchFocused)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
@@ -177,7 +178,8 @@ struct HomePage: View {
     // MARK: Parking and fuel
 
     @ViewBuilder private var parkingMode: some View {
-        FindParkingButton(action: findParking).buttonStyle(.main)
+        // Parked at home, a space nearby isn’t what they came for.
+        FindParkingButton(action: findParking).buttonStyle(ActionStyle(role: parked.car?.isSettledAtHome == true ? .quiet : .main))
         parkingMoment
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         layout {
@@ -277,6 +279,11 @@ struct HomePage: View {
             }
             Button { pages.open(.sources) } label: {
                 Label("Where the data comes from", systemImage: "info.circle").frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if parked.home != nil {
+                Button { Task { await parked.forgetHome() } } label: {
+                    Label("Forget where home is", systemImage: "house").frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         .buttonStyle(.plain)

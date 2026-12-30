@@ -6,20 +6,29 @@ struct CarCard: View {
     let parked: ParkedModel
     let pages: SheetPages
     @State private var confirmsMoved = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let car = parked.car {
             Button { pages.open(.car) } label: {
-                StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status,
-                           title: car.headline(at: parked.now), detail: detail(car), opens: true)
+                if car.isSettledAtHome {
+                    HomeCard(title: car.headline(at: parked.now), detail: "No reminders while your car is here.", opens: true)
+                } else {
+                    StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status,
+                               title: car.headline(at: parked.now), detail: detail(car), opens: true)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens your parked car")
-            // An old spot is often one that was never cleared, so that's one tap from here.
+            // The two ways that's wrong, a tap away: the car isn't there any more, or it can stay.
             if car.mustMove(at: parked.now) {
-                Button { confirmsMoved = true } label: { Label("I’ve moved it", systemImage: "car.side") }
-                    .buttonStyle(.quiet)
-                    .asksIfMoved(isPresented: $confirmsMoved) { Task { await parked.moved() } }
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                layout {
+                    if !car.isHome { ThisIsHomeButton(parked: parked) }
+                    Button { confirmsMoved = true } label: { Label("I’ve moved it", systemImage: "car.side") }
+                }
+                .buttonStyle(.quiet)
+                .asksIfMoved(isPresented: $confirmsMoved) { Task { await parked.moved() } }
             }
         }
     }
@@ -30,6 +39,38 @@ struct CarCard: View {
             return place + ", parked at \(ParkedText.past(car.parkedAt, now: parked.now)). " + overdue
         }
         return car.hasEventDays ? place + ". Hours can differ on match or event days." : place
+    }
+}
+
+/// The parked car when it can stay: no parking colour, as there's nothing to do.
+struct HomeCard: View {
+    let title: String
+    let detail: String
+    var opens = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "house.fill").font(.title.weight(.semibold)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title3.bold())
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if opens { Image(systemName: "chevron.right").font(.footnote.bold()).accessibilityHidden(true) }
+        }
+        .padding(Space.edge - 4).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Space.radius, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct ThisIsHomeButton: View {
+    let parked: ParkedModel
+    var body: some View {
+        Button { Task { await parked.setHome() } } label: { Label("This is home", systemImage: "house") }
+            .accessibilityHint("You won’t be asked to move your car here")
     }
 }
 

@@ -15,16 +15,21 @@ struct CarPage: View {
             if parked.isSaving {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
-                StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
-                if car.hasEventDays {     // beside the answer, as it can be wrong on those days
+                if car.isSettledAtHome {
+                    HomeCard(title: car.headline(at: parked.now), detail: "No reminders while your car is here. CanPark can’t tell if your permit covers this bay, so check the sign.")
+                } else {
+                    StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
+                }
+                if car.hasEventDays, !car.isHome {     // beside the answer, as it can be wrong on those days
                     Label("Match and event days have other hours here, and CanPark doesn’t know when they are. Check the sign.", systemImage: "sportscourt.fill")
                         .font(.footnote.weight(.medium))
                 }
-                if car.needsRules, !parked.isLookingUp {
+                if car.needsRules, !parked.isLookingUp, !car.isHome {
                     Button("Look up the hours again") { Task { await parked.refresh() } }.buttonStyle(.quiet)
                 }
-                if parked.spots.count > 1 { spotPicker }     // just parked and unsure which bay: ahead of everything else
+                if parked.spots.count > 1, !car.isHome { spotPicker }     // just parked and unsure which bay: ahead of everything else
                 actions
+                homeChoice(car)
                 reminder(car)
                 notes
             } else if parked.error != nil {
@@ -93,6 +98,17 @@ struct CarPage: View {
                 VStack(spacing: 10) { showOnMap; moved }
             } else {
                 HStack(spacing: 10) { showOnMap; moved }
+            }
+        }
+    }
+
+    @ViewBuilder private func homeChoice(_ car: ParkedCar) -> some View {
+        if car.isHome {
+            Button { Task { await parked.forgetHome() } } label: { Label("This isn’t home", systemImage: "house") }.buttonStyle(.quiet)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ThisIsHomeButton(parked: parked).buttonStyle(.quiet)
+                Text("Got a permit or your own space here? CanPark won’t ask you to move.").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }

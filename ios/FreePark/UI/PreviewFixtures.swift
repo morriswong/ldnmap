@@ -3,7 +3,7 @@ import CoreLocation
 import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
-/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
+/// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, overdue, athome, unpark, fuel, station, trends,
 /// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
@@ -62,7 +62,9 @@ enum PreviewFixtures {
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))
-        case "unpark": await parked.moved()
+        case "overdue": await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(-60)))
+        case "athome": await parked.parkHere(); await parked.setHome()
+        case "unpark": await parked.moved(); await parked.forgetHome()
         case "fuel", "station", "trends":
             model.cameraTarget = c
             await fuel.show(.fuel)

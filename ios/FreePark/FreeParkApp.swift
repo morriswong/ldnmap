@@ -14,13 +14,14 @@ import SwiftUI
         // The keychain outlives a deleted app: a new install mustn't start with an old car.
         if !UserDefaults.standard.bool(forKey: "hasLaunched") {
             _ = ParkedCarStore().save(nil)
+            _ = HomeStore().save(nil)
             _ = Self.myCar.save(nil)
             UserDefaults.standard.set(true, forKey: "hasLaunched")
         }
         let rules = RulesEngine(), data = ParkingStore()
         _model = State(initialValue: AppModel(rules: rules, data: data))
         _nearby = State(initialValue: NearbyModel(rules: rules, data: data, location: DriveLocation()))
-        _parked = State(initialValue: ParkedModel(rules: rules, data: data, store: ParkedCarStore(), location: ParkedLocation(),
+        _parked = State(initialValue: ParkedModel(rules: rules, data: data, store: ParkedCarStore(), homeStore: HomeStore(), location: ParkedLocation(),
                                                   alerts: ParkedNotifications(), display: ParkedLiveActivity()))
         #if DEBUG
         if PreviewFixtures.isOn { _mine = State(initialValue: PreviewFixtures.myCar()); return }

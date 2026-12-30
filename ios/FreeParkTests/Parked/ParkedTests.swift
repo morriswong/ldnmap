@@ -222,6 +222,11 @@ final class ParkedCarMigrationTests: XCTestCase {
         func load() -> ParkedCar? { car }
         func save(_ c: ParkedCar?) -> Bool { if works { car = c }; return works }
     }
+    private final class Home: HomeStoring, @unchecked Sendable {
+        var spot: HomeSpot?; var works = true
+        func load() -> HomeSpot? { spot }
+        func save(_ s: HomeSpot?) -> Bool { if works { spot = s }; return works }
+    }
     private final class Place: ParkedLocating {
         var result: Result<CLLocationCoordinate2D, Error> = .success(.init(latitude: 51.5399, longitude: -0.1347))
         var hold: CheckedContinuation<Void, Never>?; var holds = false
@@ -252,8 +257,8 @@ final class ParkedCarMigrationTests: XCTestCase {
         func streets(in box: GeoBox) async throws -> [StreetFeature] { await gate?.wait(); throw URLError(.notConnectedToInternet) }
         func bays(in box: GeoBox) async -> [BayFeature] { bays }
     }
-    private let store = Store(), place = Place(), alerts = Alerts(), display = Display(), data = Data(), rules = RulesEngine()
-    private lazy var model = ParkedModel(rules: rules, data: data, store: store, location: place, alerts: alerts, display: display, clock: { at(2026, 12, 29, 20) })
+    private let store = Store(), home = Home(), place = Place(), alerts = Alerts(), display = Display(), data = Data(), rules = RulesEngine()
+    private lazy var model = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, clock: { at(2026, 12, 29, 20) })
 
     private func bay(_ id: Int, _ kind: String, metresNorth: Double, rule: String?) -> BayFeature {
         let lat = 51.5399 + metresNorth / 111_200
@@ -288,6 +293,47 @@ final class ParkedCarMigrationTests: XCTestCase {
         XCTAssertEqual(store.car?.start, .pay)
         await model.choose(model.spots[1])
         XCTAssertEqual(store.car?.start, .noParking); XCTAssertEqual(alerts.set, [])
+    }
+    func testHomeNeverAsksToMove() async {
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]
+        await model.parkHere(); await model.setReminder(.own(at(2026, 12, 29, 19)))
+        XCTAssertTrue(store.car!.mustMove(at: at(2026, 12, 29, 20)))
+        await model.setHome()
+        XCTAssertEqual(home.spot, HomeSpot(latitude: 51.5399, longitude: -0.1347))
+        XCTAssertEqual(store.car?.headline(at: at(2026, 12, 30, 12)), "Parked at home"); XCTAssertNil(store.car?.overdue(at: at(2026, 12, 30, 12)))
+        XCTAssertEqual(alerts.set, []); XCTAssertEqual(store.car?.isSettledAtHome, true)
+        // A time of their own still works there.
+        await model.setReminder(.own(at(2026, 12, 29, 22)))
+        XCTAssertEqual(store.car?.headline(at: at(2026, 12, 29, 20)), "Move by 10pm"); XCTAssertFalse(alerts.set.isEmpty)
+    }
+    func testParkingAtHomeAgainIsKnown() async {
+        home.spot = HomeSpot(latitude: 51.5399, longitude: -0.1347)
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]
+        await model.parkHere()
+        XCTAssertEqual(store.car?.isHome, true); XCTAssertEqual(alerts.set, [])
+        // Saved with the car, so the widgets know too.
+        XCTAssertEqual(try? JSONDecoder().decode(ParkedCar.self, from: JSONEncoder().encode(store.car!)), store.car)
+        await model.moved()
+        XCTAssertNil(store.car); XCTAssertNotNil(home.spot)
+        await model.parkHere(); await model.forgetHome()
+        XCTAssertNil(home.spot); XCTAssertEqual(store.car?.isHome, false); XCTAssertEqual(store.car?.start, .pay)
+    }
+    func testHomeCoversTheStreetsAroundItButNotWhereParkingIsBanned() async {
+        let house = HomeSpot(latitude: 51.5399, longitude: -0.1347)
+        func car(_ metres: Double) -> ParkedCar {
+            ParkedCar(latitude: 51.5399 + metres / 111_200, longitude: -0.1347, place: "x", parkedAt: at(2026, 12, 29, 20), start: .check, rules: [])
+        }
+        func spot(_ kind: ParkedKind) -> ParkedSpot { ParkedSpot(id: "x", name: "x", place: "x", area: nil, start: kind, steps: [], hasEventDays: false) }
+        XCTAssertTrue(house.covers(car(10), spot: nil))                  // the same space, whatever the data says about it
+        XCTAssertTrue(house.covers(car(10), spot: spot(.noParking)))
+        for kind in [ParkedKind.permit, .pay, .free] { XCTAssertTrue(house.covers(car(80), spot: spot(kind))) }
+        XCTAssertFalse(house.covers(car(80), spot: spot(.noParking))); XCTAssertFalse(house.covers(car(80), spot: spot(.check)))
+        XCTAssertFalse(house.covers(car(80), spot: nil)); XCTAssertFalse(house.covers(car(150), spot: spot(.permit)))
+    }
+    func testAHomeThatCouldntBeSavedChangesNothing() async {
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]
+        await model.parkHere(); home.works = false; await model.setHome()
+        XCTAssertNil(model.home); XCTAssertEqual(store.car?.isHome, false); XCTAssertNotNil(model.error)
     }
     func testMoved() async {
         await model.parkHere(); await model.moved()

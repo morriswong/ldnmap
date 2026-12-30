@@ -71,17 +71,19 @@ struct ParkedCar: Codable, Hashable, Sendable {
     var hasEventDays = false
     /// Saved the moment the phone knew where it was; the rules there are still to be looked up.
     var needsRules = false
+    /// The driver said this is home, so nothing here asks them to move.
+    var isHome = false
 
     init(latitude: Double, longitude: Double, place: String, area: String? = nil, parkedAt: Date, start: ParkedKind,
-         rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false, needsRules: Bool = false) {
+         rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false, needsRules: Bool = false, isHome: Bool = false) {
         self.latitude = latitude; self.longitude = longitude; self.place = place; self.area = area
         self.parkedAt = parkedAt; self.start = start; self.rules = rules; self.reminder = reminder; self.hasEventDays = hasEventDays
-        self.needsRules = needsRules
+        self.needsRules = needsRules; self.isHome = isHome
     }
 
     /// Kept only to read a car saved by a build with separate "ticket" and "alerts" settings.
     private enum CodingKeys: String, CodingKey {
-        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, needsRules, alertsOn, ticketEnds
+        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, needsRules, isHome, alertsOn, ticketEnds
     }
 
     init(from decoder: Decoder) throws {
@@ -95,6 +97,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         rules = try c.decode([ParkedStep].self, forKey: .rules)
         hasEventDays = try c.decodeIfPresent(Bool.self, forKey: .hasEventDays) ?? false
         needsRules = try c.decodeIfPresent(Bool.self, forKey: .needsRules) ?? false
+        isHome = try c.decodeIfPresent(Bool.self, forKey: .isHome) ?? false
         if let reminder = try c.decodeIfPresent(ParkedReminder.self, forKey: .reminder) {
             self.reminder = reminder
         } else if let ticketEnds = try c.decodeIfPresent(Date.self, forKey: .ticketEnds) {
@@ -118,16 +121,20 @@ struct ParkedCar: Codable, Hashable, Sendable {
         try c.encode(reminder, forKey: .reminder)
         try c.encode(hasEventDays, forKey: .hasEventDays)
         try c.encode(needsRules, forKey: .needsRules)
+        try c.encode(isHome, forKey: .isHome)
     }
 
     /// The rules with the driver's own reminder time standing in for the automatic one: it covers the
-    /// paid hours before it, but a real must-move time after it still stands.
+    /// paid hours before it, but a real must-move time after it still stands. At home only their own time counts.
     var steps: [ParkedStep] {
-        guard case let .own(at) = reminder else { return rules }
+        guard case let .own(at) = reminder else { return isHome ? [] : rules }
+        if isHome { return [ParkedStep(date: at, kind: .ticket)] }
         let covered: Set<ParkedKind> = [.pay, .free, .maxStay]
         return (rules.filter { $0.date > at || !covered.contains($0.kind) } + [ParkedStep(date: at, kind: .ticket)])
             .sorted { $0.date < $1.date }
     }
+    /// At home, with no time of their own set: nothing to say but that.
+    var isSettledAtHome: Bool { isHome && steps.isEmpty }
     func next(after now: Date) -> ParkedStep? { mustMove(at: now) ? nil : steps.first { $0.date > now } }
     /// A step that ends the stay has passed.
     func mustMove(at now: Date) -> Bool { steps.contains { $0.date <= now && $0.kind.endsStay } }
@@ -153,6 +160,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
             default: return "Time to move your car"
             }
         }
+        if isHome { return "Parked at home" }
         switch nowKind(at: now) {
         case .free: return "Free now"
         case .pay:

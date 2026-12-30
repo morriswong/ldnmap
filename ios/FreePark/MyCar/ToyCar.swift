@@ -1,7 +1,7 @@
 import SceneKit
 import SwiftUI
 
-/// The driver's car, or a question mark until its number plate has found it: a photo, or a toy car when there isn't one.
+/// The driver's car: a photo, or a toy car when there isn't one. A plain silver one until their number plate has found theirs.
 struct CarPicture: View {
     let record: PlateRecord?
     var shape: String?
@@ -10,15 +10,13 @@ struct CarPicture: View {
     var body: some View {
         if let photo = record.flatMap({ CarPhoto.of($0, body: shape) })?.image {
             Image(uiImage: photo).resizable().scaledToFit().padding(keepsTurning ? 20 : 3).frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if let record {
-            ToyCar(record: record, keepsTurning: keepsTurning)
         } else {
-            GeometryReader { space in
-                Image(systemName: "questionmark").font(.system(size: space.size.height * 0.45, weight: .semibold)).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            ToyCar(record: record ?? Self.anyCar, keepsTurning: keepsTurning)
         }
     }
+
+    /// A silver hatchback with nothing on its number plate.
+    private static let anyCar = PlateRecord(registration: "", make: nil, model: nil, colour: "SILVER", year: nil, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil)
 }
 
 /// The driver's car as a little die-cast toy on a turntable: its kind of body, its colour, its number plate.
