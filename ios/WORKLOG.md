@@ -1,0 +1,38 @@
+# CanPark work log
+
+Newest first. What was done, what's checked, and what's next.
+
+## 30 December 2026: car pictures and "Add your car"
+
+State: on `feat/ios-app`, not in TestFlight yet. The newest build there is 13.
+
+Done
+- The number plate lookup runs on the live site (`PlateLookup.url`). Build 13 still calls the dev site.
+- My car shows a real photo of the driver's model, cut out, side-on, facing right, painted in the car's colour.
+  `Resources/Cars/cars.json` lists them with their credits. Any car without a photo gets the 3D car.
+- Photos so far: Mazda 3 hatchback and saloon 2014 to 2018, hatchback 2019 on, 10 colours each.
+- The lookup doesn't say hatchback or saloon, so the driver picks when a version comes as both.
+- `AddCarPage`: plate, "Is this your car?", dates. Nothing is saved until the last step.
+
+Checked
+- 262 tests pass at `45a5ea2`. Each step was looked at in the simulator, light and dark.
+
+Not checked
+- Nobody has tapped through the Add your car steps from start to finish. Xcode's UI tests hang here, as its unit tests can.
+
+Next
+1. Build 14, together with `feat/ios-smoother` (map smoothness, recalls, MOT details, parking near a destination).
+   Another session is merging it with this branch. Then, on a Mac with Xcode: `./test.sh` (it runs xcodegen), fix what
+   fails, tap through Add your car, and `bundle exec fastlane beta`. The merged code has never been compiled for iOS,
+   so expect some errors.
+2. Mazda 3 photos: the 2003 to 2013 cars and the 2019 on saloon. The 2014 to 2018 hatchback photo is the 2014 to 2016
+   front, so a 2017 or 2018 one would be better.
+3. The same for other common UK cars.
+4. Car tax dates start working when DVLA's key arrives and is saved as `DVLA_API_KEY`. Already applied for: don't apply again.
+
+Adding a photo
+- Wikimedia Commons, with a licence that allows changes (CC0, CC BY, CC BY-SA), truly side-on: the cut-out is at least
+  2.6 times as wide as it is tall. Mirror it if it faces left.
+- Red cars repaint best, because the paint separates from wheels and chrome by colour. Silver ones need the windows,
+  lights and wheels traced by hand.
+- Wikimedia limits requests: one download job at a time, and wait the full `retry-after`.
