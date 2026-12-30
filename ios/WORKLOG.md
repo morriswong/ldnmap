@@ -2,6 +2,31 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: build 20, short answers and clear directions
+
+State: build 20 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `b0b76d8`. Has build 18's sharp map too. Skip build 19:
+it's the same without that fix.
+
+Done
+- Street and place pages: the photo, a short answer with the price and the longest stay, the day as a bar with a pointer at
+  now, and the button. No scrolling at the normal text size, on small iPhones too.
+- Directions has an arrow beside it for Google Maps, Waze and Apple Maps, the ones that are installed.
+- Choosing and driving a route shows only the route. The parking is back on arrival, or on closing the routes, which goes
+  back to the page they were asked from. The quickest route is first.
+- Permit-only streets offer "Park near here" instead of directions.
+- ULEZ and Congestion Charge notes on these pages show once the sheet is pulled all the way up.
+- "I parked here" is gone for now, from the app, Siri, the welcome cards and the widgets. A car that's already saved stays.
+
+Checked
+- 468 tests pass. Every screen looked at in the simulator, light and dark, large text, and an iPhone 12 mini and SE.
+- Tapped through: directions, close, start, end, arrive, done, and the arrow into Apple Maps.
+
+Not checked
+- A real iPhone. The arrow with Google Maps and Waze, as the simulator can't have them.
+
+Next
+- A way to save where the car is, as its own flow.
+
 ## 30 December 2026: build 18, no more blurry map
 
 State: build 18 (0.1.0) is in TestFlight for the Internal group, from `fix/ios-zone-outlines` at `ee8c2ed`. Has build 17's
