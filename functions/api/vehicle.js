@@ -1,12 +1,16 @@
 // Cloudflare Pages Function: POST /api/vehicle  {"registration": "AB12 CDE"}
 //
-// The iPhone app's number plate lookup: asks DVLA's Vehicle Enquiry Service and passes on only
-// what the app shows. The plate is sent in the body, never the URL, and is neither logged nor kept.
+// The iPhone app's number plate lookup. DVSA's MOT history service says what the car is and when its
+// MOT runs out; DVLA's Vehicle Enquiry Service adds the tax. Only what the app shows is passed on. The
+// plate is never logged or kept, and never in this endpoint's URL.
 //
-// DVLA_API_KEY, the key DVLA issued, lives in the Pages project's environment variables, never in
-// code. Without it the lookup is off (404).
+// The keys live in the Pages project's environment variables, never in code: MOT_CLIENT_ID,
+// MOT_CLIENT_SECRET, MOT_API_KEY and MOT_TOKEN_URL (DVSA), and DVLA_API_KEY. Either service works
+// without the other; with neither, the lookup is off (404).
 
 const DVLA_URL = 'https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles';
+const MOT_URL = 'https://history.mot.api.gov.uk/v1/trade/vehicles/registration/';
+const MOT_SCOPE = 'https://tapi.dvsa.gov.uk/.default';
 const RATE_LIMIT = 10;          // requests...
 const RATE_WINDOW_MS = 60000;   // ...per minute, per IP, per isolate: a speed bump, not a hard quota
 const hits = new Map();
@@ -32,37 +36,89 @@ export function plate(text) {
   return /^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{2,7}$/.test(p) ? p : null;
 }
 
+// DVSA's hour-long pass, kept while this isolate lives.
+var pass = null;
+
+async function motPass(env, get, now) {
+  if (pass && pass.until > now) return pass.token;
+  var r = await get(env.MOT_TOKEN_URL, {
+    method: 'POST',
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.MOT_CLIENT_ID,
+      client_secret: env.MOT_CLIENT_SECRET, scope: MOT_SCOPE }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!r.ok) throw new Error('DVSA pass HTTP ' + r.status);
+  var t = await r.json();
+  pass = { token: t.access_token, until: now + (t.expires_in - 120) * 1000 };
+  return pass.token;
+}
+
+// Each service answers with what it knows, or null when it has no such vehicle.
+async function askMOT(registration, env, get, now) {
+  var r = await get(MOT_URL + registration, {
+    headers: { 'authorization': 'Bearer ' + await motPass(env, get, now), 'x-api-key': env.MOT_API_KEY, 'accept': 'application/json' },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (r.status === 404 || r.status === 400) return null;
+  if (r.status === 401) pass = null;
+  if (!r.ok) throw new Error('DVSA HTTP ' + r.status);
+  var v = await r.json();
+  // The latest pass counts; a new car has only the day its first MOT is due.
+  var expiry = (v.motTests || []).filter(function (t) { return t.testResult === 'PASSED' && t.expiryDate; })
+    .map(function (t) { return t.expiryDate.slice(0, 10).replace(/\./g, '-'); }).sort().pop() || v.motTestDueDate;
+  return {
+    make: v.make, model: v.model, colour: v.primaryColour,
+    year: Number(String(v.firstUsedDate || v.registrationDate || v.manufactureDate || '').slice(0, 4)) || undefined,
+    motStatus: expiry ? (expiry >= londonDay(now) ? 'Valid' : 'Not valid') : undefined, motExpiry: expiry
+  };
+}
+
+async function askDVLA(registration, env, get) {
+  var r = await get(DVLA_URL, {
+    method: 'POST',
+    headers: { 'x-api-key': env.DVLA_API_KEY, 'content-type': 'application/json', 'accept': 'application/json' },
+    body: JSON.stringify({ registrationNumber: registration }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (r.status === 404 || r.status === 400) return null;
+  if (!r.ok) throw new Error('DVLA HTTP ' + r.status);
+  var v = await r.json();
+  return { make: v.make, colour: v.colour, year: v.yearOfManufacture,
+    taxStatus: v.taxStatus, taxDue: v.taxDueDate, motStatus: v.motStatus, motExpiry: v.motExpiryDate };
+}
+
+// "2026-12-30" in London.
+function londonDay(now) { return new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); }
+
 export async function handleVehicle(request, env, deps) {
-  if (!env.DVLA_API_KEY) return json({ error: 'Not found', off: true }, 404);
-  if (rateLimited(request.headers.get('cf-connecting-ip') || 'local', Date.now())) {
+  var get = (deps && deps.fetch) || fetch, now = (deps && deps.now) || Date.now();
+  var asks = [];
+  if (env.MOT_API_KEY) asks.push(askMOT);
+  if (env.DVLA_API_KEY) asks.push(askDVLA);
+  if (!asks.length) return json({ error: 'Not found', off: true }, 404);
+  if (rateLimited(request.headers.get('cf-connecting-ip') || 'local', now)) {
     return json({ error: 'Too many lookups. Try again in a minute.' }, 429);
   }
   var body = await request.json().catch(function () { return null; });
   var registration = plate(body && body.registration);
   if (!registration) return json({ error: 'That doesn’t look like a UK number plate.' }, 400);
 
-  try {
-    var r = await ((deps && deps.fetch) || fetch)(DVLA_URL, {
-      method: 'POST',
-      headers: { 'x-api-key': env.DVLA_API_KEY, 'content-type': 'application/json', 'accept': 'application/json' },
-      body: JSON.stringify({ registrationNumber: registration }),
-      signal: AbortSignal.timeout(10000)
+  var failed = false;
+  var answers = await Promise.all(asks.map(function (ask) {
+    return ask(registration, env, get, now).catch(function (error) {
+      failed = true;
+      console.error('Lookup failed:', /^DV[SL]A /.test(error.message) ? error.message : error.name);
+      return null;
     });
-    if (r.status === 404) return json({ error: 'DVLA has no vehicle with that number plate.' }, 404);
-    if (r.status === 400) return json({ error: 'That doesn’t look like a UK number plate.' }, 400);
-    if (!r.ok) {
-      console.error('DVLA HTTP', r.status);
-      return json({ error: 'DVLA’s service isn’t answering. Try again later.' }, 502);
-    }
-    var v = await r.json();
-    return json({
-      registration: registration, make: v.make, colour: v.colour, year: v.yearOfManufacture,
-      taxStatus: v.taxStatus, taxDue: v.taxDueDate, motStatus: v.motStatus, motExpiry: v.motExpiryDate
-    });
-  } catch (error) {
-    console.error('DVLA request failed', error && error.name);
-    return json({ error: 'Couldn’t reach DVLA. Try again later.' }, 502);
+  }));
+  if (!answers.some(Boolean)) {
+    return failed ? json({ error: 'The lookup isn’t answering. Try again later.' }, 502)
+      : json({ error: 'No vehicle found with that number plate.' }, 404);
   }
+  // DVLA is asked last, so where both know something its answer is the one kept.
+  var car = { registration: registration };
+  answers.forEach(function (a) { for (var k in a) if (a[k] !== undefined) car[k] = a[k]; });
+  return json(car);
 }
 
 export function onRequestPost(context) {
