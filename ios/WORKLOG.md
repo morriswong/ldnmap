@@ -2,9 +2,9 @@
 
 Newest first. What was done, what's checked, and what's next.
 
-## 30 December 2026: street view on top
+## 30 December 2026: build 17, street view on top
 
-State: on `feat/ios-street-photo`, from build 16. Not in a build yet.
+State: build 17 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `79e3ace`.
 
 Done
 - Apple's street photo sits on top of the answer on the street, place and fuel station pages, so it shows without scrolling.
