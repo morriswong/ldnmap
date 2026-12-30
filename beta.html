@@ -152,7 +152,7 @@
     }).then(function(r) { return r.json(); }).then(function(out) {
       if (out.result === 'invited') {
         form.hidden = true;
-        show('ok', 'Done. Look for an email from TestFlight at ' + to + ', usually within a few minutes. Check your junk folder too.');
+        show('ok', 'Done. Apple will email your invite to ' + to + '. It can take a few days if Apple is still checking the latest version. Look in your junk folder too.');
       } else if (out.result === 'full') {
         show('', 'The beta is full for now. Please try again another day.');
       } else {

@@ -463,7 +463,6 @@ var SEARCH_HELPER_HTML = '<div class="search-helper"><p class="search-helper-hin
   + ['Angel', 'Clapham Junction', 'Brick Lane', 'Wembley Stadium'].map(function(q) {
     return '<button class="search-helper-chip" onclick="triggerExampleSearch(\'' + q + '\')">' + q + '</button>';
   }).join('') + '</div>'
-  + '<a class="search-tip" href="/beta">Get the iPhone app</a><br>'
   + '<a class="search-tip" href="https://buymeacoffee.com/morriswch" target="_blank" rel="noopener noreferrer">☕ Like it? Buy me a coffee</a></div>';
 
 var RECENT_KEY = 'recent_searches';
