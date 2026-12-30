@@ -1,116 +1,126 @@
 [
  {
-  "file": "mazda-3-bk-silver",
+  "file": "mazda-3-2014-silver",
   "make": "MAZDA",
   "model": "3",
-  "from": 2003,
+  "from": 2014,
   "colour": "SILVER",
-  "author": "Thomas doerfer",
-  "licence": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_Sport_Vorfacelift_Seite.JPG",
-  "to": 2008
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
  },
  {
-  "file": "mazda-3-bk-red",
+  "file": "mazda-3-2014-red",
   "make": "MAZDA",
   "model": "3",
-  "from": 2003,
+  "from": 2014,
   "colour": "RED",
-  "author": "IFCAR",
-  "licence": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:2007-Mazda-3s-hatch.jpg",
-  "to": 2008
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
  },
  {
-  "file": "mazda-3-bk-blue",
+  "file": "mazda-3-2014-blue",
   "make": "MAZDA",
   "model": "3",
-  "from": 2003,
+  "from": 2014,
   "colour": "BLUE",
-  "author": "Vauxford",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2007_Mazda3_Sport_2.0_Front.jpg",
-  "to": 2008
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
  },
  {
-  "file": "mazda-3-bl-blue",
+  "file": "mazda-3-2014-white",
   "make": "MAZDA",
   "model": "3",
-  "from": 2009,
-  "colour": "BLUE",
-  "author": "Vauxford",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2009_Mazda3_Sport_2.0_Front.jpg",
-  "to": 2013
+  "from": 2014,
+  "colour": "WHITE",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
  },
  {
-  "file": "mazda-3-bl-red",
+  "file": "mazda-3-2014-black",
   "make": "MAZDA",
   "model": "3",
-  "from": 2009,
-  "colour": "RED",
-  "author": "Harvey Bold",
-  "licence": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2013_Mazda_3_Venture_Edition_D_-_1560cc_1.6_(115PS)_Diesel_-_Velocity_Red_-_03-2024,_Front.jpg",
-  "to": 2013
+  "from": 2014,
+  "colour": "BLACK",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
  },
  {
-  "file": "mazda-3-bl-grey",
+  "file": "mazda-3-2014-grey",
   "make": "MAZDA",
   "model": "3",
-  "from": 2009,
+  "from": 2014,
   "colour": "GREY",
-  "author": "Elise240SX",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2010_Mazda3_Sport_GT_in_Aluminum_Metallic_Mica,_front_right,_2025-06-10.jpg",
-  "to": 2013
- },
- {
-  "file": "mazda-3-bm-blue",
-  "make": "MAZDA",
-  "model": "3",
-  "from": 2014,
-  "colour": "BLUE",
-  "author": "MercurySable99",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2015_Mazda3_i_Sport_5-door,_front_left,_10-29-2023.jpg",
-  "to": 2016
- },
- {
-  "file": "mazda-3-bm-white",
-  "make": "MAZDA",
-  "model": "3",
-  "from": 2014,
-  "colour": "WHITE",
-  "author": "Elise240SX",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2015_Mazda3_Sport_GX_in_Snowflake_White_Pearl,_Front_Right,_08-22-2023.jpg",
-  "to": 2016
- },
- {
-  "file": "mazda-3-bn-white",
-  "make": "MAZDA",
-  "model": "3",
-  "from": 2017,
-  "colour": "WHITE",
-  "author": "Alexander-93",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Mazda3_(BN)_1X7A7262.jpg",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
   "to": 2018
  },
  {
-  "file": "mazda-3-bn-blue",
+  "file": "mazda-3-2014-green",
   "make": "MAZDA",
   "model": "3",
-  "from": 2017,
-  "colour": "BLUE",
+  "from": 2014,
+  "colour": "GREEN",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
+ },
+ {
+  "file": "mazda-3-2014-orange",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "ORANGE",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
+ },
+ {
+  "file": "mazda-3-2014-yellow",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "YELLOW",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
+ },
+ {
+  "file": "mazda-3-2014-brown",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2014,
+  "colour": "BROWN",
+  "author": "Trop86",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mazda_3_103715.jpg",
+  "to": 2018
+ },
+ {
+  "file": "mazda-3-2019-silver",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "SILVER",
   "author": "Vauxford",
   "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2017_Mazda3_SKYACTIV-G_2.0_Front.jpg",
-  "to": 2018
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
  },
  {
-  "file": "mazda-3-bp-red",
+  "file": "mazda-3-2019-red",
   "make": "MAZDA",
   "model": "3",
   "from": 2019,
@@ -120,33 +130,83 @@
   "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
  },
  {
-  "file": "mazda-3-bp-white",
-  "make": "MAZDA",
-  "model": "3",
-  "from": 2019,
-  "colour": "WHITE",
-  "author": "SsmIntrigue",
-  "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2021_Mazda3_Sport_GS_AWD,_Front_Right,_07-01-2021.jpg"
- },
- {
-  "file": "mazda-3-bp-blue",
+  "file": "mazda-3-2019-blue",
   "make": "MAZDA",
   "model": "3",
   "from": 2019,
   "colour": "BLUE",
-  "author": "Elise240SX",
+  "author": "Vauxford",
   "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2020_Mazda3_Sport_GS_AWD_in_Deep_Crystal_Blue_Mica,_Front_Left,_09-10-2023.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
  },
  {
-  "file": "mazda-3-bp-silver",
+  "file": "mazda-3-2019-white",
   "make": "MAZDA",
   "model": "3",
   "from": 2019,
-  "colour": "SILVER",
-  "author": "Elise240SX",
+  "colour": "WHITE",
+  "author": "Vauxford",
   "licence": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2023_Mazda3_Sport_GS_in_Platinum_Quartz_Metallic,_Front_Left,_10-09-2023.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-black",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "BLACK",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-grey",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "GREY",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-green",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "GREEN",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-orange",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "ORANGE",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-yellow",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "YELLOW",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
+ },
+ {
+  "file": "mazda-3-2019-brown",
+  "make": "MAZDA",
+  "model": "3",
+  "from": 2019,
+  "colour": "BROWN",
+  "author": "Vauxford",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Mazda3_SE-L_2.0_Side.jpg"
  }
 ]

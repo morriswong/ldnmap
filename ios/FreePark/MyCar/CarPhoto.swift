@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A photo of a car like the driver's, cut out of its background. Resources/Cars/cars.json lists them; for each version
-/// of a model, the first one is for the colours there's no photo of.
+/// A photo of a car like the driver's: side-on, facing right, cut out of its background and painted in each colour.
+/// Resources/Cars/cars.json lists them; for each version of a model, the first one stands in for any other colour.
 struct CarPhoto: Codable, Equatable, Identifiable {
     let file, make, model, colour, author, licence: String
     let from: Int, to: Int?
@@ -21,8 +21,8 @@ struct CarPhoto: Codable, Equatable, Identifiable {
         return version.first { $0.colour == colour } ?? version.first { $0.colour == nearest[colour] } ?? version.first
     }
 
-    private static let nearest = ["SILVER": "GREY", "GREY": "SILVER", "MAROON": "RED", "CREAM": "WHITE", "TURQUOISE": "BLUE"]
+    private static let nearest = ["MAROON": "RED", "CREAM": "WHITE", "BEIGE": "SILVER", "TURQUOISE": "BLUE", "BRONZE": "BROWN", "GOLD": "YELLOW"]
 
     var image: UIImage? { Bundle.freePark.path(forResource: file, ofType: "heic").flatMap(UIImage.init(contentsOfFile:)) }
-    var credit: String { "Photo: \(author), \(licence), background removed" }
+    var credit: String { "Photo: \(author), \(licence), edited" }
 }

@@ -143,10 +143,10 @@ import XCTest
         func photo(_ make: String, _ model: String, _ year: Int?, _ colour: String?) -> String? {
             CarPhoto.of(PlateRecord(registration: "A1", make: make, model: model, colour: colour, year: year, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil))?.file
         }
-        XCTAssertEqual(photo("MAZDA", "3", 2020, "Red"), "mazda-3-bp-red")
-        XCTAssertEqual(photo("MAZDA", "MAZDA3 SPORT NAV", 2015, "WHITE"), "mazda-3-bm-white")
-        XCTAssertEqual(photo("MAZDA", "3 SE-L", 2020, "GREY"), "mazda-3-bp-silver", "the nearest colour")
-        XCTAssertEqual(photo("MAZDA", "3", 2005, nil), "mazda-3-bk-silver")
+        XCTAssertEqual(photo("MAZDA", "3", 2020, "Red"), "mazda-3-2019-red")
+        XCTAssertEqual(photo("MAZDA", "MAZDA3 SPORT NAV", 2015, "WHITE"), "mazda-3-2014-white")
+        XCTAssertEqual(photo("MAZDA", "3 SE-L", 2020, "MAROON"), "mazda-3-2019-red", "the nearest colour")
+        XCTAssertEqual(photo("MAZDA", "3", 2017, "Red"), "mazda-3-2014-red"); XCTAssertEqual(photo("MAZDA", "3", 2017, nil), "mazda-3-2014-silver")
         XCTAssertNil(photo("MAZDA", "323", 2003, "RED")); XCTAssertNil(photo("TESLA", "MODEL 3", 2020, "RED")); XCTAssertNil(photo("MAZDA", "3", nil, "RED")); XCTAssertNil(photo("MAZDA", "3", 1999, "RED"))
         for photo in CarPhoto.all { XCTAssertNotNil(photo.image, photo.file) }
     }
