@@ -4,19 +4,16 @@ import SwiftUI
 struct MyCarPage: View {
     let mine: MyCarModel
     let pages: SheetPages
-    @Binding var height: PresentationDetent
-    @State private var plate = ""
     @State private var confirmsRemoval = false
-    @FocusState private var isTyping: Bool
 
     var body: some View {
-        SheetPage(title: mine.car.record?.name ?? "My car", subtitle: subtitle, close: pages.close) {
-            if shapes.count > 1, mine.car.shape == nil { pickShape } else {
-                CarPicture(record: mine.car.record, shape: mine.car.shape)
-                    .frame(maxWidth: .infinity).aspectRatio(1.9, contentMode: .fit).background(pictureBack)
-                    .accessibilityHidden(true)
+        SheetPage(title: mine.car.record?.name ?? "My car", subtitle: mine.car.record?.about, close: pages.close) {
+            if let record = mine.car.record, shapes.count > 1, mine.car.shape == nil {
+                ShapePicker(record: record) { shape in Task { await mine.pick(shape: shape) } }
+            } else {
+                CarPicture(record: mine.car.record, shape: mine.car.shape).carFrame()
             }
-            if mine.car.record == nil { setUp }
+            if mine.car.record == nil { addCar }
             if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
             toPay
             dates
@@ -24,53 +21,12 @@ struct MyCarPage: View {
         }
     }
 
-    private var subtitle: String? {
-        let about = [(mine.car.record?.registration).map(Plate.spaced), mine.car.record?.colour?.capitalized, mine.car.record?.year.map(String.init)].compactMap { $0 }
-        return about.isEmpty ? nil : about.joined(separator: ", ")
-    }
-
-    // MARK: The car
-
-    private var pictureBack: some View { RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)) }
     private var shapes: [CarPhoto] { mine.car.record.map(CarPhoto.choices) ?? [] }
 
-    private var pickShape: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Which one is yours?").font(.headline)
-            HStack(spacing: 10) {
-                ForEach(shapes) { photo in
-                    Button { Task { await mine.pick(shape: photo.body) } } label: {
-                        VStack(spacing: 6) {
-                            CarPicture(record: mine.car.record, shape: photo.body, keepsTurning: false).aspectRatio(2.2, contentMode: .fit)
-                            Text(photo.body ?? "").font(.subheadline.weight(.semibold))
-                        }
-                        .padding(12).frame(maxWidth: .infinity).background(pictureBack).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
+    @ViewBuilder private var addCar: some View {
+        Text("Add your car and get a reminder before anything ends in a fine.").foregroundStyle(.secondary)
+        Button("Add your car") { pages.open(.addcar) }.buttonStyle(.main)
     }
-
-    private var setUp: some View {
-        VStack(alignment: .leading, spacing: Space.item) {
-            Text("Add your number plate and get a reminder before anything ends in a fine.").font(.subheadline).foregroundStyle(.secondary)
-            TextField("", text: $plate, prompt: Text("YOUR PLATE").foregroundStyle(.black.opacity(0.45)))
-                .focused($isTyping).multilineTextAlignment(.center)
-                .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                .submitLabel(.search).onSubmit(find)
-                .accessibilityLabel("Your number plate")
-                .font(.title2.weight(.heavy)).foregroundStyle(.black).tint(.black)
-                .padding(.horizontal, 14).frame(minHeight: 50)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(UIColor.brandYellow)))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.black.opacity(0.7), lineWidth: 1.5))
-            Button(action: find) { if mine.isLooking { ProgressView().tint(.black) } else { Text("Find my car") } }
-                .buttonStyle(.main).disabled(plate.isEmpty || mine.isLooking)
-        }
-        .onChange(of: isTyping) { _, typing in height = typing ? .large : SheetHeight.half }     // clear of the keyboard
-    }
-
-    private func find() { isTyping = false; Task { await mine.find(plate) } }
 
     // MARK: To pay
 
@@ -80,7 +36,7 @@ struct MyCarPage: View {
             let drove = Menu {
                 ForEach(Bill.Kind.charges) { kind in Button(kind.name) { Task { await mine.add(kind) } } }
             } label: { Label("I drove through a charge", systemImage: "road.lanes") }
-            // One yellow button a page: until there's a car, that's finding it.
+            // One yellow button a page: until there's a car, that's adding it.
             if mine.car.record == nil { drove.buttonStyle(.quiet) } else { drove.buttonStyle(.main) }
             Button { Task { await mine.add(.ticket) } } label: { Label("I got a ticket", systemImage: "doc.text") }.buttonStyle(.quiet)
         }
@@ -111,28 +67,9 @@ struct MyCarPage: View {
     // MARK: Dates
 
     private var dates: some View {
-        RowGroup(title: "Don’t miss") { ForEach(CarDate.allCases, content: dateRow) }
-    }
-
-    private func dateRow(_ which: CarDate) -> some View {
-        let car = mine.car, date = car.date(which), isUrgent = car.isUrgent(which, now: mine.now)
-        return HStack(spacing: Space.item) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(which.name).font(.headline)
-                Text(car.line(which, now: mine.now)).font(.subheadline).foregroundStyle(isUrgent ? Color(ParkingStatus.tfl.uiColor) : .secondary)
-                if isUrgent, let link = which.link { Link(link.name, destination: link.url).font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
-            }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
-            if car.isEditable(which) {
-                if let date {
-                    DatePicker(which.name, selection: Binding(get: { date }, set: { new in Task { await mine.set(which, to: new) } }), displayedComponents: .date)
-                        .labelsHidden().environment(\.timeZone, ParkedText.london.timeZone)
-                    Button { Task { await mine.set(which, to: nil) } } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 30, height: 44) }
-                        .buttonStyle(.plain).accessibilityLabel("Remove the \(which.name) date")
-                } else {
-                    Button("Add") { Task { await mine.set(which, to: mine.now) } }.buttonStyle(.quiet).fixedSize().accessibilityLabel("Add the \(which.name) date")
-                }
+        RowGroup(title: "Don’t miss") {
+            ForEach(CarDate.allCases) { which in
+                CarDateRow(car: mine.car, which: which, now: mine.now) { date in Task { await mine.set(which, to: date) } }
             }
         }
     }
@@ -152,7 +89,7 @@ struct MyCarPage: View {
             if mine.car.shape != nil { Button("Change \(shapes.map { ($0.body ?? "").lowercased() }.joined(separator: " or "))") { Task { await mine.pick(shape: nil) } }.buttonStyle(.quiet) }
             Button("Remove my car") { confirmsRemoval = true }.buttonStyle(.quiet)
                 .confirmationDialog("Remove your car?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
-                    Button("Remove", role: .destructive) { plate = ""; Task { await mine.removeCar() } }
+                    Button("Remove", role: .destructive) { Task { await mine.removeCar() } }
                 } message: { Text("This clears its number plate, dates and their reminders.") }
         }
     }

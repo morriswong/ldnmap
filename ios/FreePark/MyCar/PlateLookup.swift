@@ -12,11 +12,13 @@ struct PlateRecord: Codable, Equatable, Sendable {
         let words = [make, model].compactMap { $0 }.joined(separator: " ").split(separator: " ")
         return words.isEmpty ? nil : words.map { $0.count < 4 || $0.contains(where: \.isNumber) ? String($0) : $0.capitalized }.joined(separator: " ")
     }
+    /// "AB12 CDE, Red, 2017"
+    var about: String { [Plate.spaced(registration), colour?.capitalized, year.map(String.init)].compactMap { $0 }.joined(separator: ", ") }
 }
 
 struct PlateLookupError: Error, Equatable {
     let message: String
-    static let off = PlateLookupError(message: "Number plate lookup isn’t switched on yet. You can add your dates below for now.")
+    static let off = PlateLookupError(message: "Number plate lookup isn’t switched on yet. You can add your dates on the My car page for now.")
     static let offline = PlateLookupError(message: "Couldn’t look up your car. Check your connection.")
 }
 

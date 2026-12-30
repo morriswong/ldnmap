@@ -22,6 +22,8 @@ import XCTest
     private lazy var clock = at(2026, 12, 29)
     private lazy var model = MyCarModel(saved: nil, store: { [unowned self] in if saves { saved = $0 }; return saves }, lookup: lookup, alerts: alerts, clock: { [unowned self] in clock })
 
+    private func add(_ plate: String) async { await model.find(plate); model.confirm(); _ = await model.saveDraft() }
+
     func testPlates() {
         XCTAssertEqual(Plate.tidy(" ab12 cde"), "AB12CDE"); XCTAssertEqual(Plate.tidy("A1"), "A1")
         for bad in ["", "HELLO", "12345", "AB12 CDEF", "AB12<E"] { XCTAssertNil(Plate.tidy(bad), bad) }
@@ -29,12 +31,31 @@ import XCTest
     }
 
     func testAddingACar() async {
-        await model.find("ab12 cde")
+        await add("ab12 cde")
         XCTAssertEqual(lookup.asked, ["AB12CDE"]); XCTAssertEqual(saved?.record, Self.golf); XCTAssertFalse(model.isLooking)
         XCTAssertEqual(model.car.line(.mot, now: clock), "Runs out 14 Feb 2027"); XCTAssertEqual(model.car.line(.tax, now: clock), "Due 1 Aug 2027")
         XCTAssertFalse(model.needsAttention)
         XCTAssertEqual(alerts.set.map(\.date), [at(2027, 1, 15, 9), at(2027, 2, 7, 9), at(2027, 2, 13, 9), at(2027, 7, 2, 9), at(2027, 7, 25, 9), at(2027, 7, 31, 9)])
         XCTAssertEqual(alerts.set[2].title, "MOT: runs out tomorrow")
+    }
+
+    func testNothingIsSavedUntilTheLastStep() async {
+        await model.set(.insurance, to: at(2027, 3, 1)); await model.add(.dartford)
+        let before = saved
+        await model.find("ab12 cde")
+        XCTAssertEqual(model.step, .check); XCTAssertEqual(model.draft?.record, Self.golf); XCTAssertEqual(saved, before); XCTAssertNil(model.car.record)
+        model.stopAdding()      // not my car, or closed
+        XCTAssertEqual(model.step, .plate); XCTAssertNil(model.draft); XCTAssertEqual(saved, before)
+        await model.find("ab12 cde"); model.confirm(); model.editDraft { $0.ownDates["permit"] = at(2027, 4, 1) }
+        XCTAssertEqual(model.step, .dates); XCTAssertEqual(saved, before)
+        saves = false
+        let failed = await model.saveDraft()
+        XCTAssertFalse(failed); XCTAssertEqual(model.step, .dates, "stays there to try again"); XCTAssertNotNil(model.error)
+        saves = true
+        let worked = await model.saveDraft()
+        XCTAssertTrue(worked); XCTAssertEqual(model.step, .plate); XCTAssertNil(model.draft)
+        XCTAssertEqual(saved?.record, Self.golf); XCTAssertEqual(saved?.date(.insurance), at(2027, 3, 1), "dates added before the car stay")
+        XCTAssertEqual(saved?.date(.permit), at(2027, 4, 1)); XCTAssertEqual(saved?.bills.map(\.kind), [.dartford])
     }
 
     func testFailuresKeepNothingAndSayWhy() async {
@@ -46,12 +67,12 @@ import XCTest
             XCTAssertEqual(model.error, e.message); XCTAssertNil(model.car.record); XCTAssertFalse(model.isLooking)
         }
         lookup.result = .success(Self.golf); saves = false
-        await model.find("AB12CDE")
+        await add("AB12CDE")
         XCTAssertNil(model.car.record); XCTAssertNotNil(model.error); XCTAssertFalse(model.isLooking)
     }
 
     func testAsksDVLAAgainOnceADayAndARenewalMovesTheReminders() async {
-        await model.find("AB12CDE"); await model.refresh()
+        await add("AB12CDE"); await model.refresh()
         XCTAssertEqual(lookup.asked.count, 1)
         clock = at(2027, 2, 10)
         lookup.result = .failure(PlateLookupError.offline)
@@ -98,7 +119,7 @@ import XCTest
     }
 
     func testRemovingTheCarKeepsWhatIsOwed() async {
-        await model.find("AB12CDE"); await model.add(.dartford); await model.set(.insurance, to: at(2027, 3, 1))
+        await add("AB12CDE"); await model.add(.dartford); await model.set(.insurance, to: at(2027, 3, 1))
         await model.removeCar()
         XCTAssertNil(model.car.record); XCTAssertNil(model.car.date(.insurance)); XCTAssertEqual(model.car.bills.map(\.kind), [.dartford])
     }
@@ -113,7 +134,7 @@ import XCTest
 
     func testWithoutTheTaxServiceTheTaxDateIsTheDrivers() async {
         lookup.result = .success(Self.record(tax: nil, due: nil))
-        await model.find("AB12CDE")
+        await add("AB12CDE")
         XCTAssertTrue(model.car.isEditable(.tax)); XCTAssertFalse(model.car.isEditable(.mot))
         await model.set(.tax, to: at(2027, 5, 1))
         XCTAssertEqual(model.car.line(.tax, now: clock), "Due 1 May 2027")
@@ -156,10 +177,10 @@ import XCTest
         XCTAssertEqual(CarPhoto.choices(for: mazda("A1", 2017)).map(\.file), ["mazda-3-2014-red", "mazda-3-2014-saloon-red"])
         XCTAssertEqual(CarPhoto.choices(for: mazda("A1", 2020)).count, 1, "nothing to ask")
         XCTAssertEqual(CarPhoto.of(mazda("A1", 2017), body: "Saloon")?.file, "mazda-3-2014-saloon-red")
-        await model.find("ab12 cde"); await model.pick(shape: "Saloon")
+        await add("ab12 cde"); await model.pick(shape: "Saloon")
         XCTAssertEqual(saved?.shape, "Saloon")
-        await model.find("ab12 cde"); XCTAssertEqual(model.car.shape, "Saloon", "the same car, looked up again")
-        lookup.result = .success(mazda("CD34EFG", 2017)); await model.find("cd34 efg"); XCTAssertNil(model.car.shape, "another car, so it's asked again")
+        clock = at(2026, 12, 31); await model.refresh(); XCTAssertEqual(model.car.shape, "Saloon", "the same car, looked up again")
+        lookup.result = .success(mazda("CD34EFG", 2017)); await add("cd34 efg"); XCTAssertNil(model.car.shape, "another car, so it's asked again")
         XCTAssertNil(try JSONDecoder().decode(MyCar.self, from: Data(#"{"ownDates":{},"bills":[]}"#.utf8)).shape, "a car saved by an older build")
     }
 
