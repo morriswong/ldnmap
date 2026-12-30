@@ -16,8 +16,9 @@ Checked
 - 444 tests pass. A far-out tile takes about 0.02 s in the simulator. Zones look as before at three zooms.
 - The same fast zoom on an iPhone 17 Pro simulator, twice on this code: streets back in under a second.
 
+- On a real iPhone, build 18: the map is sharp after the fast zoom.
+
 Not checked
-- A real iPhone.
 - Once, in an earlier run, the map stayed bare for 1.4 s and then flashed blue for 0.4 s. It looks like the street lines, drawn
   on a far-out tile. It didn't come back in six more tries. Subclassing `MKMultiPolylineRenderer` to skip those tiles isn't the
   way: overriding `draw` makes streets almost twice as thick.
