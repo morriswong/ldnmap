@@ -12,7 +12,9 @@ struct CarCard: View {
         if let car = parked.car {
             Button { pages.open(.car) } label: {
                 if car.isSettledAtHome {
-                    HomeCard(title: car.headline(at: parked.now), detail: "No reminders while your car is here.", opens: true)
+                    QuietCard(icon: "house.fill", title: car.headline(at: parked.now), detail: "No reminders while your car is here.", opens: true)
+                } else if car.reminder == .off {     // nothing asked for, so just where it is
+                    QuietCard(icon: "car.fill", title: name(car), detail: "Parked at \(ParkedText.past(car.parkedAt, now: parked.now)). Tap for the parking hours.", opens: true)
                 } else {
                     StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status,
                                title: car.headline(at: parked.now), detail: detail(car), opens: true)
@@ -33,8 +35,9 @@ struct CarCard: View {
         }
     }
 
+    private func name(_ car: ParkedCar) -> String { car.place == "Your car" ? car.place : "Your car: \(car.place)" }     // or saved with no street name known
     private func detail(_ car: ParkedCar) -> String {
-        let place = car.place == "Your car" ? car.place : "Your car: \(car.place)"     // saved with no street name known
+        let place = name(car)
         if let overdue = car.overdue(at: parked.now) {
             return place + ", parked at \(ParkedText.past(car.parkedAt, now: parked.now)). " + overdue
         }
@@ -42,15 +45,16 @@ struct CarCard: View {
     }
 }
 
-/// The parked car when it can stay: no parking colour, as there's nothing to do.
-struct HomeCard: View {
+/// The parked car when there's nothing to do: no parking colour.
+struct QuietCard: View {
+    let icon: String
     let title: String
     let detail: String
     var opens = false
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "house.fill").font(.title.weight(.semibold)).accessibilityHidden(true)
+            Image(systemName: icon).font(.title.weight(.semibold)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.title3.bold())
                 Text(detail).font(.subheadline).foregroundStyle(.secondary)

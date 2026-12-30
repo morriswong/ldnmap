@@ -22,6 +22,18 @@ enum ParkedKind: String, Codable, Sendable {
         case .ticket: return "Move by \(when)"
         }
     }
+    /// "Permit holders only from 8:30am.": the same change said as a fact, for a driver who hasn't asked to be told to move.
+    func fact(_ when: String) -> String {
+        switch self {
+        case .free: return "Free from \(when)."
+        case .pay: return "Pay from \(when)."
+        case .permit: return "Permit holders only from \(when)."
+        case .noParking: return "No parking from \(when)."
+        case .maxStay: return "The longest stay here ends at \(when)."
+        case .check: return "The hours aren’t clear from \(when)."
+        case .ticket: return "You chose \(when)."
+        }
+    }
     var reason: String {
         switch self {
         case .free: return "It’s free after that."
@@ -135,9 +147,11 @@ struct ParkedCar: Codable, Hashable, Sendable {
     }
     /// At home, with no time of their own set: nothing to say but that.
     var isSettledAtHome: Bool { isHome && steps.isEmpty }
-    func next(after now: Date) -> ParkedStep? { mustMove(at: now) ? nil : steps.first { $0.date > now } }
+    func next(after now: Date) -> ParkedStep? { hasEnded(at: now) ? nil : steps.first { $0.date > now } }
     /// A step that ends the stay has passed.
-    func mustMove(at now: Date) -> Bool { steps.contains { $0.date <= now && $0.kind.endsStay } }
+    func hasEnded(at now: Date) -> Bool { steps.contains { $0.date <= now && $0.kind.endsStay } }
+    /// The same, for a driver who asked to be told.
+    func mustMove(at now: Date) -> Bool { reminder != .off && hasEnded(at: now) }
 
     /// The countdown's target: a time the driver must act on. Becoming free and a paid bay's own longest
     /// stay are never counted down to, alerted on or put on the Lock Screen — the council's pay app
@@ -154,6 +168,8 @@ struct ParkedCar: Codable, Hashable, Sendable {
     /// The state in a few words, before any countdown.
     func nowText(at now: Date) -> String {
         if let over = steps.first(where: { $0.date <= now && $0.kind.endsStay }) {
+            // Not "permit holders only now": those hours may be over again by the time this is read.
+            if reminder == .off { return over.kind == .maxStay ? "The longest stay is over" : "The hours here have changed" }
             switch over.kind {
             case .check: return "Check the sign now"
             case .ticket: return "Your own time has passed"
@@ -188,7 +204,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         switch step.kind {
         case .free: return "Free from \(ParkedText.when(step.date, from: now))."
         case .maxStay: return maxStayFact(step, from: now)
-        default: return step.kind.title(ParkedText.when(step.date, from: now)) + "."     // reminders are off: still worth saying
+        default: return step.kind.fact(ParkedText.when(step.date, from: now))     // reminders are off: still worth saying
         }
     }
 
@@ -196,14 +212,8 @@ struct ParkedCar: Codable, Hashable, Sendable {
     func overdue(at now: Date) -> String? {
         guard let over = steps.first(where: { $0.date <= now && $0.kind.endsStay }) else { return nil }
         let when = ParkedText.past(over.date, now: now)
-        switch over.kind {
-        case .permit: return "Permit holders only from \(when)."
-        case .noParking: return "No parking from \(when)."
-        case .maxStay: return "The longest stay here ended at \(when)."
-        case .check: return "The hours aren’t clear from \(when)."
-        case .ticket: return "You chose \(when)."
-        case .free, .pay: return nil
-        }
+        if over.kind == .maxStay { return "The longest stay here ended at \(when)." }
+        return over.kind.fact(when)
     }
 
     /// "Up to 2 hours, until 3pm.": the length of the run that `step` cuts off, from when it began.

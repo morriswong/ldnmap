@@ -16,7 +16,9 @@ struct CarPage: View {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
                 if car.isSettledAtHome {
-                    HomeCard(title: car.headline(at: parked.now), detail: "No reminders while your car is here. CanPark can’t tell if your permit covers this bay, so check the sign.")
+                    QuietCard(icon: "house.fill", title: car.headline(at: parked.now), detail: "No reminders while your car is here. CanPark can’t tell if your permit covers this bay, so check the sign.")
+                } else if car.reminder == .off, car.hasEnded(at: parked.now) {
+                    QuietCard(icon: "clock.fill", title: car.headline(at: parked.now), detail: detail(car) ?? "Check the sign.")
                 } else {
                     StatusCard(status: car.mustMove(at: parked.now) ? .tfl : car.nowKind(at: parked.now).status, title: car.headline(at: parked.now), detail: detail(car))
                 }
@@ -114,12 +116,12 @@ struct CarPage: View {
     }
 
     private func reminder(_ car: ParkedCar) -> some View {
-        RowGroup(title: "Reminder") {
+        RowGroup(title: "Remind me to move") {
             VStack(alignment: .leading, spacing: 10) {
-                Picker("Reminder", selection: reminderChoice(car)) {
+                Picker("Remind me to move", selection: reminderChoice(car)) {
+                    Text("Off").tag(ReminderChoice.off)
                     Text("Automatic").tag(ReminderChoice.automatic)
                     Text("My own time").tag(ReminderChoice.own)
-                    Text("Off").tag(ReminderChoice.off)
                 }
                 .pickerStyle(.segmented).labelsHidden()
                 Text(reminderSubtitle(car)).font(.footnote).foregroundStyle(.secondary)
@@ -164,7 +166,7 @@ struct CarPage: View {
         Binding(get: { at }, set: { d in Task { await parked.setReminder(.own(d)) } })
     }
     private func reminderSubtitle(_ car: ParkedCar) -> String {
-        if car.reminder == .off { return "You won’t be reminded about this car." }
+        if car.reminder == .off { return "Automatic sends an alert 30 and 10 minutes before you’d need to move." }
         if car.mustMove(at: parked.now) { return "Your reminder has passed." }
         guard let next = car.reminders(after: parked.now).first else { return "Nothing to remind you about here." }
         return next.kind.title(ParkedText.when(next.date, from: parked.now)) + ". You’ll get an alert 30 and 10 minutes before."
@@ -194,9 +196,8 @@ extension ParkedKind {
 
 extension ParkedSpot {
     func summary(now: Date) -> String {
-        let car = ParkedCar(latitude: 0, longitude: 0, place: place, area: nil, parkedAt: now, start: start, rules: steps)
-        let second = car.deadline(after: now) != nil ? car.headline(at: now) : car.detail(at: now)
-        return [car.nowText(at: now), second].compactMap { $0 }.joined(separator: ". ")
+        let car = ParkedCar(latitude: 0, longitude: 0, place: place, area: nil, parkedAt: now, start: start, rules: steps, reminder: .off)
+        return [car.nowText(at: now), car.detail(at: now)].compactMap { $0 }.joined(separator: ". ")
     }
 }
 

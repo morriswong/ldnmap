@@ -17,6 +17,6 @@ final class ParkedReminderListTests: XCTestCase {
         let c = car(.off, [ParkedStep(date: now.addingTimeInterval(3600), kind: .permit)], start: .free)
         XCTAssertEqual(c.reminders(after: now), [])
         XCTAssertEqual(c.headline(at: now), "Free now")
-        XCTAssertEqual(c.detail(at: now)?.hasPrefix("Move by"), true)
+        XCTAssertEqual(c.detail(at: now)?.hasPrefix("Permit holders only from"), true)
     }
 }

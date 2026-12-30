@@ -13,7 +13,7 @@ struct WhenToMoveIntent: AppIntent {
     static func answer(_ car: ParkedCar?, now: Date) -> String {
         guard let car else { return "You haven’t saved a parking spot. Say “I’ve parked with CanPark” when you do." }
         guard car.deadline(after: now) != nil else {
-            let detail = car.detail(at: now).map { " " + $0 } ?? ""
+            let detail = (car.detail(at: now) ?? (car.reminder == .off ? car.overdue(at: now) : nil)).map { " " + $0 } ?? ""
             return "\(car.place): \(car.headline(at: now)).\(detail) Check the sign on the street."
         }
         return "\(car.place): \(car.headline(at: now)). \(car.detail(at: now) ?? "") Always check the sign."

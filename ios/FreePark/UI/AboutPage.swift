@@ -5,13 +5,13 @@ struct AboutPage: View {
     let pages: SheetPages
 
     var body: some View {
-        SheetPage(title: "Made for iPhone", subtitle: "CanPark is a native iOS app. Tap “I parked here” and your iPhone does the rest.",
+        SheetPage(title: "Made for iPhone", subtitle: "CanPark is a native iOS app, so it works with the rest of your iPhone.",
                   close: pages.close) {
             RowGroup {
                 row("lock.iphone", "On your Lock Screen",
-                    "A countdown to the time you need to move, when there is one, in the Dynamic Island too if your iPhone has one. While you’re just paying, it shows where your car is instead.")
+                    "Turn on “Remind me to move” when you park for a countdown to that time, in the Dynamic Island too if your iPhone has one.")
                 row("bell.badge.fill", "Alerts that work offline",
-                    "Set on your iPhone, 30 and 10 minutes before a time you need to move. They need no signal.")
+                    "With “Remind me to move” on, your iPhone alerts you 30 and 10 minutes before. It needs no signal.")
                 row("exclamationmark.shield.fill", "Reminders before a fine",
                     "Tap the car beside the search box and add your number plate for MOT reminders and any outstanding safety recall, and tap when you drive through a charge so you don’t forget to pay.")
                 row("mic.fill", "Ask Siri",

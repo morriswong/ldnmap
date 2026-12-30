@@ -6,6 +6,9 @@ import Observation
 @MainActor @Observable final class ParkedModel {
     private(set) var car: ParkedCar?
     private(set) var home: HomeSpot?
+    /// Whether a newly parked car is one to be reminded about: off until the driver asks, then as they last chose.
+    private(set) var remindsToMove: Bool
+    private static let remindsKey = "remindsToMove"
     /// The bays it could be in, just after "I parked here".
     private(set) var spots: [ParkedSpot] = []
     private(set) var spotID: String?
@@ -25,6 +28,7 @@ import Observation
     private let location: ParkedLocating
     private let alerts: ParkedAlerting
     private let display: ParkedShowing
+    private let defaults: UserDefaults
     private let clock: () -> Date
     private var seq = 0      // the newest request wins
     private var isUpdating = false      // this and the next two: see update()
@@ -32,12 +36,21 @@ import Observation
     private var displayIsStale = false
 
     init(rules: RulesProviding, data: ParkingDataProviding, store: ParkedCarStoring, homeStore: HomeStoring, location: ParkedLocating,
-         alerts: ParkedAlerting, display: ParkedShowing, clock: @escaping () -> Date = Date.init) {
+         alerts: ParkedAlerting, display: ParkedShowing, defaults: UserDefaults = .standard, clock: @escaping () -> Date = Date.init) {
         self.rules = rules; self.data = data; self.store = store; self.homeStore = homeStore; self.location = location
-        self.alerts = alerts; self.display = display; self.clock = clock
+        self.alerts = alerts; self.display = display; self.defaults = defaults; self.clock = clock
+        remindsToMove = defaults.bool(forKey: Self.remindsKey)
         now = clock()
         car = store.load()
         home = homeStore.load()
+        // Builds before there was a choice reminded everyone. A car saved by one goes quiet, once.
+        if defaults.object(forKey: Self.remindsKey) == nil {
+            defaults.set(false, forKey: Self.remindsKey)
+            if var old = car, old.reminder == .automatic {
+                old.reminder = .off
+                if store.save(old) { car = old; alertsAreStale = true; displayIsStale = true }
+            }
+        }
     }
 
     var coordinate: CLLocationCoordinate2D? { car.map { .init(latitude: $0.latitude, longitude: $0.longitude) } }
@@ -58,8 +71,8 @@ import Observation
     func tick() { now = clock() }
 
     /// "I parked here", from the button, Siri or a widget: where the phone is. The spot is saved as soon as that's known;
-    /// its rules come after, and can take a while on a poor connection.
-    func parkHere() async {
+    /// its rules come after, and can take a while on a poor connection. `atHome`: this is where the driver lives, too.
+    func parkHere(atHome: Bool = false) async {
         guard !isSaving else { return }
         seq += 1
         let mine = seq
@@ -70,8 +83,9 @@ import Observation
             guard mine == seq else { return }
             now = clock()
             spots = []; spotID = nil
-            let new = ParkedCar(latitude: c.latitude, longitude: c.longitude, place: "Your car", parkedAt: now, start: .check, rules: [], needsRules: true)
-            guard keep(new) else { return }
+            let new = ParkedCar(latitude: c.latitude, longitude: c.longitude, place: "Your car", parkedAt: now, start: .check, rules: [],
+                                reminder: usualReminder, needsRules: true, isHome: atHome)
+            guard keep(new), !atHome || keepHome(new) else { return }
             isSaving = false; isLookingUp = true
             await update()     // the last car's alerts and countdown go
             await lookUp(new, mine)
@@ -111,7 +125,7 @@ import Observation
         guard let (spot, c) = ParkedSpots.spot(for: selection, rules: rules, now: now) else { return }
         seq += 1; isSaving = false; isLookingUp = false; error = nil; needsSettings = false
         spots = [spot]
-        await finish(ParkedCar(latitude: c.latitude, longitude: c.longitude, place: spot.place, parkedAt: now, start: spot.start, rules: spot.steps), with: spot)
+        await finish(ParkedCar(latitude: c.latitude, longitude: c.longitude, place: spot.place, parkedAt: now, start: spot.start, rules: spot.steps, reminder: usualReminder), with: spot)
     }
 
     /// Saves the car with what's known about where it is, then sets its alerts, once.
@@ -143,19 +157,38 @@ import Observation
         guard var new = car else { return }
         new.reminder = reminder
         guard keep(new) else { return }     // before asking about alerts, so rules that come meanwhile aren't undone
+        switch reminder {     // the next car starts the same way
+        case .automatic: remember(true)
+        case .off: remember(false)
+        case .own: break
+        }
         if reminder != .off { alertsDenied = !(await alerts.allow()) }
         await update()
     }
 
+    /// The choice on its own, with or without a car parked now. A time of their own for this one stays.
+    func setRemindsToMove(_ on: Bool) async {
+        remember(on)
+        if let car, car.reminder == .automatic || car.reminder == .off { return await setReminder(on ? .automatic : .off) }
+        if on { alertsDenied = !(await alerts.allow()) }
+    }
+    private func remember(_ on: Bool) { remindsToMove = on; defaults.set(on, forKey: Self.remindsKey) }
+    private var usualReminder: ParkedReminder { remindsToMove ? .automatic : .off }
+
     /// "This is home": this car can stay, and so can one left here again.
     func setHome() async {
         guard var new = car else { return }
-        let spot = HomeSpot(latitude: new.latitude, longitude: new.longitude)
-        guard homeStore.save(spot) else { error = "Couldn’t save your home spot. Try again."; return }
-        home = spot; error = nil
+        guard keepHome(new) else { return }
         new.isHome = true
-        new.reminder = .automatic     // a time of their own that has passed would still ask them to move
+        new.reminder = usualReminder     // a time of their own that has passed would still ask them to move
         if keep(new) { await update() }
+    }
+
+    private func keepHome(_ car: ParkedCar) -> Bool {
+        let spot = HomeSpot(latitude: car.latitude, longitude: car.longitude)
+        guard homeStore.save(spot) else { error = "Couldn’t save your home spot. Try again."; return false }
+        home = spot; error = nil
+        return true
     }
 
     func forgetHome() async {

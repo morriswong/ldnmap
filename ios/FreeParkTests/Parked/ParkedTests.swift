@@ -171,7 +171,12 @@ final class ParkedDeadlineTests: XCTestCase {
         let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)], reminder: .off)
         XCTAssertNil(c.deadline(after: at(2026, 12, 29, 20)))
         XCTAssertEqual(ParkedAlertPlan.alerts(for: c, now: at(2026, 12, 29, 20)), [])
-        XCTAssertEqual(c.headline(at: at(2026, 12, 30, 10)), "Time to move your car")   // still true once it happens
+        // Nobody asked to be told to move, so it's only what's changed.
+        XCTAssertFalse(c.mustMove(at: at(2026, 12, 30, 10))); XCTAssertTrue(c.hasEnded(at: at(2026, 12, 30, 10)))
+        XCTAssertEqual(c.headline(at: at(2026, 12, 30, 10)), "The hours here have changed")
+        XCTAssertEqual(c.overdue(at: at(2026, 12, 30, 10)), "Permit holders only from 10am.")
+        XCTAssertEqual(WhenToMoveIntent.answer(c, now: at(2026, 12, 30, 11)), "Rosslyn Hill: The hours here have changed. Permit holders only from 10am. Check the sign on the street.")
+        XCTAssertEqual(car([.init(date: at(2026, 12, 29, 22), kind: .maxStay)], start: .pay, reminder: .off).headline(at: at(2026, 12, 29, 23)), "The longest stay is over")
     }
     func testDeadlinePassedMeansMustMove() {
         let c = car([.init(date: at(2026, 12, 30, 10), kind: .permit)])
@@ -258,7 +263,9 @@ final class ParkedCarMigrationTests: XCTestCase {
         func bays(in box: GeoBox) async -> [BayFeature] { bays }
     }
     private let store = Store(), home = Home(), place = Place(), alerts = Alerts(), display = Display(), data = Data(), rules = RulesEngine()
-    private lazy var model = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, clock: { at(2026, 12, 29, 20) })
+    /// Nothing chosen yet, as on a new phone.
+    private let defaults = UserDefaults(suiteName: "ParkedModelTests-" + UUID().uuidString)!
+    private lazy var model = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults, clock: { at(2026, 12, 29, 20) })
 
     private func bay(_ id: Int, _ kind: String, metresNorth: Double, rule: String?) -> BayFeature {
         let lat = 51.5399 + metresNorth / 111_200
@@ -269,6 +276,7 @@ final class ParkedCarMigrationTests: XCTestCase {
 
     func testParkingOfflineUsesTheZone() async {
         place.result = .success(.init(latitude: 51.5450, longitude: -0.1050))     // Islington: no single bays in the data
+        await model.setRemindsToMove(true)
         await model.parkHere()
         XCTAssertNotNil(store.car); XCTAssertTrue(store.car!.place.hasPrefix("Zone "))
         XCTAssertFalse(alerts.set.isEmpty); XCTAssertEqual(display.shown.last??.place, store.car?.place)
@@ -293,6 +301,40 @@ final class ParkedCarMigrationTests: XCTestCase {
         XCTAssertEqual(store.car?.start, .pay)
         await model.choose(model.spots[1])
         XCTAssertEqual(store.car?.start, .noParking); XCTAssertEqual(alerts.set, [])
+    }
+    func testRemindersAreOffUntilAskedForThenStayOn() async {
+        place.result = .success(.init(latitude: 51.5450, longitude: -0.1050))
+        await model.parkHere()
+        XCTAssertEqual(store.car?.reminder, .off); XCTAssertEqual(store.car?.rules.isEmpty, false); XCTAssertEqual(alerts.set, [])
+        await model.setReminder(.automatic)
+        XCTAssertFalse(alerts.set.isEmpty); XCTAssertTrue(model.remindsToMove)
+        await model.moved(); await model.parkHere()
+        XCTAssertEqual(store.car?.reminder, .automatic); XCTAssertFalse(alerts.set.isEmpty)
+        // A time of their own is about one car, and the choice on its own leaves it be.
+        await model.setReminder(.own(at(2026, 12, 29, 22))); await model.setRemindsToMove(false)
+        XCTAssertEqual(store.car?.reminder, .own(at(2026, 12, 29, 22))); XCTAssertFalse(model.remindsToMove)
+        await model.moved(); await model.parkHere()
+        XCTAssertEqual(store.car?.reminder, .off); XCTAssertEqual(alerts.set, [])
+    }
+    func testACarFromBeforeTheChoiceGoesQuietOnce() async {
+        let old = ParkedCar(latitude: 51.5, longitude: -0.1, place: "Test Street", parkedAt: at(2026, 12, 29, 9), start: .pay, rules: [.init(date: at(2026, 12, 29, 13), kind: .maxStay)])
+        store.car = old
+        alerts.set = [ParkedAlert(id: "old", date: at(2026, 12, 29, 21), title: "", body: "")]
+        await model.refresh()
+        XCTAssertEqual(store.car?.reminder, .off); XCTAssertEqual(model.car?.mustMove(at: at(2026, 12, 29, 20)), false); XCTAssertEqual(alerts.set, [])
+        // One chosen since is kept the next time the app opens.
+        await model.setReminder(.automatic)
+        let again = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults)
+        XCTAssertEqual(again.car?.reminder, .automatic); XCTAssertTrue(again.remindsToMove)
+    }
+    func testSayingYesToBeingAtHomeSavesBoth() async {
+        await model.parkHere(atHome: true)
+        XCTAssertEqual(home.spot, HomeSpot(latitude: 51.5399, longitude: -0.1347)); XCTAssertEqual(model.home, home.spot)
+        XCTAssertEqual(store.car?.isSettledAtHome, true); XCTAssertEqual(store.car?.needsRules, false); XCTAssertEqual(alerts.set, [])
+        await model.moved(); home.spot = nil
+        place.result = .failure(ParkedLocationError.denied)
+        await model.parkHere(atHome: true)
+        XCTAssertNil(home.spot); XCTAssertNil(store.car); XCTAssertTrue(model.needsSettings)
     }
     func testHomeNeverAsksToMove() async {
         data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]
@@ -371,6 +413,7 @@ final class ParkedCarMigrationTests: XCTestCase {
     func testTheSpotIsSavedBeforeItsRules() async {
         place.result = .success(.init(latitude: 51.5450, longitude: -0.1050))     // Islington: the zone's hours are all there is
         alerts.set = [ParkedAlert(id: "old", date: at(2026, 12, 29, 21), title: "", body: "")]
+        await model.setRemindsToMove(true)
         let (gate, run) = await parkSlowly()
         XCTAssertEqual(store.car?.latitude, 51.5450); XCTAssertEqual(store.car?.needsRules, true)
         XCTAssertFalse(model.isSaving); XCTAssertTrue(model.isLookingUp)
@@ -422,6 +465,8 @@ final class ParkedCarMigrationTests: XCTestCase {
     func testAlertsRefusedIsShown() async {
         alerts.allowed = false
         await model.parkHere()
+        XCTAssertFalse(model.alertsDenied)     // no reminders asked for, so nothing was asked
+        await model.setReminder(.automatic)
         XCTAssertTrue(model.alertsDenied)
     }
 }
