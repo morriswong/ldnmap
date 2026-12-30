@@ -125,6 +125,7 @@ struct MyCarPage: View {
             }
         }
         Text(note).font(.footnote).foregroundStyle(.secondary)
+        if let photo = mine.car.record.flatMap(CarPhoto.of) { Link(photo.credit, destination: photo.page).font(.footnote).frame(minHeight: 44) }
         if mine.car.record != nil {
             Button("Remove my car") { confirmsRemoval = true }.buttonStyle(.quiet)
                 .confirmationDialog("Remove your car?", isPresented: $confirmsRemoval, titleVisibility: .visible) {
