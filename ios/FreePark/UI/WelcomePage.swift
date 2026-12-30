@@ -47,8 +47,8 @@ struct WelcomePage: View {
         case .location:
             WelcomeCardView(icon: "location.fill", title: "See the parking around you",
                             text: "CanPark opens the map where you are and finds the closest spaces. It only looks while you’re using the app.") {} buttons: {
-                if location.state == .denied {
-                    SettingsButton()
+                if location.state != .notDetermined {     // answered already, here or before
+                    if location.state == .denied { SettingsButton() }
                     Button("Next", action: next).buttonStyle(.main)
                 } else {
                     // One button: iOS asks the question, with its own way to say no.
