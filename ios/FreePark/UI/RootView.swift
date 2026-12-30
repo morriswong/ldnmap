@@ -40,7 +40,7 @@ struct RootView: View {
             .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
                 if url == ParkedLink.find { AskedFor.findParking.ask() }
-                else if url == ParkedLink.park, parked.car == nil { show(.home) }     // a widget from before build 18
+                else if url == ParkedLink.park, parked.car == nil { show(.home) }     // a widget that still says "I parked here"
                 else if url == ParkedLink.car || url == ParkedLink.park { show(.car); model.cameraTarget = parked.coordinate }
             }
             .onChange(of: scenePhase) { _, phase in
