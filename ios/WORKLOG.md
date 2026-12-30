@@ -2,6 +2,22 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: build 15
+
+State: build 15 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-smoother` at `bf1f2b5`.
+
+Done
+- How CanPark works: one page, shown once, then from the bottom of the home page.
+- "This is home" (`HomeSpot`): no reminders for a car left there, or within 100 m where parking is known to be allowed.
+- The red card says when the driver parked and why the time is up.
+- A plain silver car stands in until the driver adds theirs.
+
+Checked
+- 383 tests pass at `bf1f2b5`.
+
+Not checked
+- Nobody has looked at the new screens. `UI_PREVIEW` has `welcome`, `overdue` and `athome` for that.
+
 ## 30 December 2026: build 14
 
 State: build 14 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-smoother` at `f2043fb`.
