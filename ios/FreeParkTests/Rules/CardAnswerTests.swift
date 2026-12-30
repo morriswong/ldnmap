@@ -210,7 +210,10 @@ import XCTest
         func luminance(_ c: UIColor) -> Double {
             var r = CGFloat(0), g = CGFloat(0), b = CGFloat(0), a = CGFloat(0)
             c.getRed(&r, green: &g, blue: &b, alpha: &a)
-            let l = [r, g, b].map { Double($0) }.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            let l = [r, g, b].map { (channel: CGFloat) -> Double in
+                let v = Double(channel)
+                return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
             return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
         }
         let (x, y) = (luminance(a), luminance(b))

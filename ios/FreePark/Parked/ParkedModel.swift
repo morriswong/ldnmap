@@ -25,7 +25,9 @@ import Observation
     private let display: ParkedShowing
     private let clock: () -> Date
     private var seq = 0      // the newest request wins
-    private var isUpdating = false, alertsAreStale = false, displayIsStale = false     // see update()
+    private var isUpdating = false      // this and the next two: see update()
+    private var alertsAreStale = false
+    private var displayIsStale = false
 
     init(rules: RulesProviding, data: ParkingDataProviding, store: ParkedCarStoring, location: ParkedLocating,
          alerts: ParkedAlerting, display: ParkedShowing, clock: @escaping () -> Date = Date.init) {
