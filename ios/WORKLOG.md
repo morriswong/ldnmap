@@ -2,6 +2,19 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: build 21, Waze shows the route first
+
+State: build 21 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `0a771cd`. Build 20 plus one fix.
+
+Done
+- The Waze link no longer has `navigate=yes`, which set off at once. The website's never had it.
+
+Checked
+- 468 tests pass.
+
+Not checked
+- What Waze shows now, on a real iPhone. Its guide doesn't say, and the simulator can't have Waze.
+
 ## 30 December 2026: build 20, short answers and clear directions
 
 State: build 20 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `b0b76d8`. Has build 18's sharp map too. Skip build 19:
