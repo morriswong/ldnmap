@@ -11,7 +11,7 @@ struct MyCarPage: View {
 
     var body: some View {
         SheetPage(title: mine.car.record?.name ?? "My car", subtitle: subtitle, close: pages.close) {
-            ToyCar(record: mine.car.record, plate: plate.uppercased())
+            CarPicture(record: mine.car.record)
                 .frame(maxWidth: .infinity).aspectRatio(1.9, contentMode: .fit)
                 .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
                 .accessibilityHidden(true)
@@ -140,14 +140,14 @@ struct MyCarPage: View {
     }
 }
 
-/// The way to My car, beside the search box: the car itself, with a dot when something needs doing.
+/// The way to My car, beside the search box: the car itself (a question mark until there is one), with a dot when something needs doing.
 struct MyCarButton: View {
     let mine: MyCarModel
     let open: () -> Void
 
     var body: some View {
         Button(action: open) {
-            ToyCar(record: mine.car.record, keepsTurning: false)
+            CarPicture(record: mine.car.record, keepsTurning: false)
                 .frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: Circle()).clipShape(Circle())
             .overlay(alignment: .topTrailing) {
                 if mine.needsAttention {
@@ -157,6 +157,6 @@ struct MyCarButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(mine.needsAttention ? "My car, needs attention" : "My car")
+        .accessibilityLabel(mine.car.record == nil ? "Add my car" : mine.needsAttention ? "My car, needs attention" : "My car")
     }
 }

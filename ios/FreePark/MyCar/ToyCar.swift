@@ -1,13 +1,28 @@
 import SceneKit
 import SwiftUI
 
-/// The driver's car as a little die-cast toy on a turntable: its kind of body, its colour, its number plate.
-struct ToyCar: UIViewRepresentable {
-    var record: PlateRecord?
-    /// Shown while it's still being typed.
-    var plate = ""
-    /// Keeps turning; otherwise it turns round once and stops.
+/// The driver's car, or a question mark until its number plate has found it.
+struct CarPicture: View {
+    let record: PlateRecord?
     var keepsTurning = true
+
+    var body: some View {
+        if let record {
+            ToyCar(record: record, keepsTurning: keepsTurning)
+        } else {
+            GeometryReader { space in
+                Image(systemName: "questionmark").font(.system(size: space.size.height * 0.45, weight: .semibold)).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+/// The driver's car as a little die-cast toy on a turntable: its kind of body, its colour, its number plate.
+private struct ToyCar: UIViewRepresentable {
+    let record: PlateRecord
+    /// Keeps turning; otherwise it turns round once and stops.
+    let keepsTurning: Bool
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     func makeUIView(context: Context) -> SCNView {
@@ -22,7 +37,7 @@ struct ToyCar: UIViewRepresentable {
 
     func updateUIView(_ view: SCNView, context: Context) {
         guard let table = view.scene?.rootNode.childNode(withName: "table", recursively: false) else { return }
-        let look = Look(body: CarBody(record), colour: record?.colour, plate: record.map { Plate.spaced($0.registration) } ?? plate)
+        let look = Look(body: CarBody(record), colour: record.colour, plate: Plate.spaced(record.registration))
         if context.coordinator.look != look {
             table.childNodes.forEach { $0.removeFromParentNode() }
             table.addChildNode(ToyCarScene.car(look.body, paint: CarPaint.colour(look.colour), plate: look.plate))
@@ -47,8 +62,8 @@ struct ToyCar: UIViewRepresentable {
 enum CarBody: CaseIterable {
     case small, hatchback, saloon, estate, suv, sports, van
 
-    init(_ record: PlateRecord?) {
-        let name = " " + [record?.make, record?.model].compactMap { $0 }.joined(separator: " ").uppercased().replacing("-", with: " ") + " "
+    init(_ record: PlateRecord) {
+        let name = " " + [record.make, record.model].compactMap { $0 }.joined(separator: " ").uppercased().replacing("-", with: " ") + " "
         if let named = Self.names.first(where: { $0.1.contains { name.contains(" \($0) ") } })?.0 { self = named }
         else if name.contains(/BMW [3-7]\d\d|MERCEDES BENZ [CES] ?\d/) { self = .saloon }     // "320D", "C 220"
         else { self = .hatchback }
@@ -81,7 +96,7 @@ enum CarBody: CaseIterable {
     }
 }
 
-/// The colours DVSA and DVLA use. CanPark's yellow until the car is known.
+/// The colours DVSA and DVLA use. CanPark's yellow for any other.
 enum CarPaint {
     static func colour(_ name: String?) -> UIColor {
         switch name?.lowercased() {

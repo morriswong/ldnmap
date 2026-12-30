@@ -137,7 +137,6 @@ import XCTest
                                     ("MAZDA", "MX-5", .sports), ("TESLA", "MODEL Y", .suv), ("TESLA", "MODEL 3", .saloon), ("LAND ROVER", "RANGE ROVER EVOQUE", .suv), ("PEUGEOT", "SOMETHING NEW", .hatchback)] {
             XCTAssertEqual(CarBody(PlateRecord(registration: "A1", make: make, model: model, colour: nil, year: nil, taxStatus: nil, taxDue: nil, motStatus: nil, motExpiry: nil)), body, model)
         }
-        XCTAssertEqual(CarBody(nil), .hatchback)
     }
 
     func testServerAnswers() async throws {
