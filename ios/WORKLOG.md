@@ -2,9 +2,9 @@
 
 Newest first. What was done, what's checked, and what's next.
 
-## 30 December 2026: My car, dates first
+## 30 December 2026: build 22, My car puts the dates first
 
-State: on `feat/ios-car-dates`, from build 21 (`0a771cd`). Not in a build yet.
+State: build 22 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-car-dates` at `dbf383b`. Build 21 plus this.
 
 Done
 - The four yearly dates are at the top of My car, soonest first, with the days left. The next one is shown large.
@@ -17,6 +17,16 @@ Watch out
 - iOS allows one `UNUserNotificationCenter` delegate. It's `CarReminderPresses` here, and `AlertTaps` in the unfinished
   `feat/ios-fuel-day`. When that is merged, one of them has to handle both.
 - A saved car only gets the new buttons on its reminders once they're planned again: at its next daily lookup, or any change.
+
+Checked
+- 480 tests pass. In the simulator: light, dark, large text, both reminder buttons with the app closed, and Undo.
+
+Not checked
+- A real iPhone.
+
+Uploading
+- Build 21's upload took nearly 11 minutes because the internet line was losing 20 to 27% of packets past the router.
+- `bundle exec fastlane upload` sends the .ipa already in `build/` again, without rebuilding.
 
 ## 30 December 2026: build 21, Waze shows the route first
 
