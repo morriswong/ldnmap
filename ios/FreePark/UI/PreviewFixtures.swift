@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, unpark, fuel, station, trends,
-/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MODEL and UI_PREVIEW_COLOUR (My car).
+/// about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -19,7 +19,7 @@ enum PreviewFixtures {
     @MainActor static func myCar() -> MyCarModel {
         struct Sample: PlateLooking {
             func find(_ plate: String) async throws -> PlateRecord {
-                PlateRecord(registration: plate, make: "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14",
+                PlateRecord(registration: plate, make: PreviewFixtures.env["UI_PREVIEW_MAKE"] ?? "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: PreviewFixtures.env["UI_PREVIEW_YEAR"].flatMap(Int.init) ?? 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14",
                             fuel: "Petrol", engineSize: 1242, firstUsed: "2015-03-14", co2: 120, euro: "EURO 6 AD", recall: true,
                             lastTest: MOTTest(date: "2026-01-14", passed: true, mileage: 48211, mileageUnit: "mi", advisories: [
                                 "Nearside Front Tyre worn close to legal limit/worn on edge (5.2.3 (e))", "Offside Rear Brake pipe corroded, covered in grease or other material (1.1.11 (c))",
@@ -47,10 +47,18 @@ enum PreviewFixtures {
             guard state != "place" else { return }
             await navigator.findRoutes()
             if state == "drive" { navigator.start() }
-        case "addcar": pages.open(.mycar)
+        case "addcar":
+            let step = env["UI_PREVIEW_STEP"].flatMap(Int.init) ?? 1      // 0: My car before there's one
+            pages.open(.mycar)
+            if step > 0 { pages.open(.addcar) }
+            guard step > 1 else { return }
+            await mine.find("AB12 CDE")
+            mine.editDraft { $0.shape = env["UI_PREVIEW_SHAPE"] }
+            if step > 2 { mine.confirm() }
         case "mycar":
             if env["UI_PREVIEW_AT"] == nil { pages.open(.mycar) }
-            await mine.find("AB12 CDE"); await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
+            await mine.find("AB12 CDE"); mine.editDraft { $0.shape = env["UI_PREVIEW_SHAPE"] }; _ = await mine.saveDraft()
+            await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))

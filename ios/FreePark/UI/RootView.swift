@@ -90,7 +90,8 @@ struct RootView: View {
         case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
-        case .mycar: MyCarPage(mine: mine, pages: pages, height: $height)
+        case .mycar: MyCarPage(mine: mine, pages: pages)
+        case .addcar: AddCarPage(mine: mine, pages: pages)
         case .about: AboutPage(pages: pages)
         case .sources: SourcesPage(pages: pages)
         }

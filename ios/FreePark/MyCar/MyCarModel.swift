@@ -9,6 +9,11 @@ import Observation
     private(set) var alertsDenied = false
     private(set) var now: Date
 
+    enum AddStep: Int, CaseIterable { case plate = 1, check, dates }
+    /// Where adding a car has got to, and the car so far. Nothing is saved until the last step.
+    private(set) var step = AddStep.plate
+    private(set) var draft: MyCar?
+
     private let lookup: PlateLooking
     private let alerts: ParkedAlerting
     private let store: (MyCar?) -> Bool
@@ -27,7 +32,22 @@ import Observation
     func find(_ text: String) async {
         guard let plate = Plate.tidy(text) else { error = "That doesn’t look like a UK number plate."; return }
         isLooking = true; error = nil
-        await look(up: plate) { self.error = $0 }
+        await look(up: plate) { found in
+            draft = MyCar(record: found.keeping(car.record), checked: clock(), ownDates: car.ownDates, hasAskedForDetails: true)
+            step = .check
+        } failed: { error = $0 }
+    }
+    func editDraft(_ edit: (inout MyCar) -> Void) { if var new = draft { edit(&new); draft = new } }
+    func confirm() { step = .dates }
+    func saveDraft() async -> Bool {
+        guard let draft else { return false }
+        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: draft.ownDates, bills: $0.bills, hasAskedForDetails: true) }) else { return false }
+        stopAdding()
+        return true
+    }
+    func stopAdding() {
+        seq += 1
+        isLooking = false; error = nil; draft = nil; step = .plate
     }
 
     /// MOT and tax change when they're renewed, so the lookup is asked again, at most once a day. A car saved before
@@ -39,17 +59,19 @@ import Observation
               car.hasAskedForDetails != true || now.timeIntervalSince(car.checked ?? .distantPast) > 20 * 3600 else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        await look(up: record.registration) { _ in }      // what's saved still stands
+        await look(up: record.registration) { found in
+            await change { $0.record = found.keeping($0.record); $0.checked = clock(); $0.hasAskedForDetails = true }
+        } failed: { _ in }      // what's saved still stands
     }
     func tick() { now = clock() }
 
-    private func look(up plate: String, failed: (String) -> Void) async {
+    private func look(up plate: String, found: (PlateRecord) async -> Void, failed: (String) -> Void) async {
         seq += 1
         let mine = seq
         do {
-            let found = try await lookup.find(plate)
+            let record = try await lookup.find(plate)
             guard mine == seq else { return }
-            await change { $0.record = found.keeping($0.record); $0.checked = clock(); $0.hasAskedForDetails = true }
+            await found(record)
         } catch {
             guard mine == seq else { return }
             failed((error as? PlateLookupError ?? .offline).message)
@@ -57,6 +79,7 @@ import Observation
         if mine == seq { isLooking = false }
     }
 
+    func pick(shape: String?) async { await change { $0.shape = shape } }
     func set(_ which: CarDate, to date: Date?) async { await change { $0.ownDates[which.rawValue] = date } }
     func add(_ kind: Bill.Kind) async { await change { $0.bills.insert(Bill(kind: kind, day: clock()), at: 0) } }
     func move(_ bill: Bill, to day: Date) async {
@@ -71,14 +94,14 @@ import Observation
         await change { $0 = MyCar(bills: $0.bills) }
     }
 
-    private func change(_ edit: (inout MyCar) -> Void) async {
+    @discardableResult private func change(_ edit: (inout MyCar) -> Void) async -> Bool {
         var new = car
         edit(&new)
-        guard store(new == MyCar() ? nil : new) else { error = "Couldn’t save that on your iPhone. Try again."; return }
+        guard store(new == MyCar() ? nil : new) else { error = "Couldn’t save that on your iPhone. Try again."; return false }
         car = new; now = clock()
         let planned = new.alerts(now: now)
         if !planned.isEmpty { alertsDenied = !(await alerts.allow()) }
-        guard car == new else { return }      // changed again while iOS was asking
-        await alerts.set(planned)
+        if car == new { await alerts.set(planned) }      // otherwise changed again while iOS was asking
+        return true
     }
 }

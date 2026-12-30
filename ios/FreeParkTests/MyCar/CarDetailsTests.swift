@@ -104,8 +104,23 @@ import XCTest
     func testANewCarIsNotAskedAboutTwice() async throws {
         let lookup = Lookup(try record(Self.old)), now = at(2026, 12, 30)
         let model = MyCarModel(saved: nil, store: { _ in true }, lookup: lookup, alerts: Alerts(), clock: { now })
-        await model.find("AB12CDE"); await model.refresh()
+        await model.find("AB12CDE"); model.confirm()
+        let isSaved = await model.saveDraft()
+        XCTAssertTrue(isSaved); XCTAssertNotNil(model.car.record)
+        await model.refresh()
         XCTAssertEqual(lookup.asked, 1)
+    }
+
+    /// Typing the same plate in again, on a day DVSA's recall service is down.
+    func testAddingTheSameCarAgainKeepsItsRecall() async throws {
+        let now = at(2026, 12, 30), known = try record(Self.new)
+        let model = MyCarModel(saved: MyCar(record: known, checked: now, hasAskedForDetails: true), store: { _ in true },
+                               lookup: Lookup(try record(Self.old)), alerts: Alerts(), clock: { now })
+        await model.find(known.registration)
+        XCTAssertEqual(model.draft?.record?.recall, true); XCTAssertEqual(model.draft?.record?.lastTest, known.lastTest)
+        model.confirm()
+        let isSaved = await model.saveDraft()
+        XCTAssertTrue(isSaved); XCTAssertEqual(model.car.record?.recall, true); XCTAssertTrue(model.needsAttention)
     }
 
     // MARK: ULEZ
