@@ -145,5 +145,8 @@ test('beta.html matches the Worker, and is deployed with its icon', () => {
   assert.ok(page.includes(`https://${/"name": "([\w-]+)"/.exec(config)[1]}.morriswch.workers.dev`));
   assert.match(deploy, /cp [^\n]*\bbeta\.html\b[^\n]* site\//);
   assert.match(deploy, /cp [^\n]*\bcanpark-icon\.png\b[^\n]* site\//);
+  // .gitignore skips .png files it doesn't name, and the deploy stops on a missing one.
+  assert.match(read('.gitignore'), /^!\/canpark-icon\.png$/m);
+  assert.ok(read('canpark-icon.png').length > 0);
   assert.doesNotMatch(config, /"namespace_id": "1001"/, 'JTBF’s counter');
 });

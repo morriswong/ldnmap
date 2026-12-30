@@ -16,6 +16,7 @@ __pycache__/
 !/icon-192.png
 !/icon-512.png
 !/og.png
+!/canpark-icon.png
 
 # Street tiles and zone chunks: made by tools/tile_parking.py (the deploy runs it)
 /data/parking/tiles.json
