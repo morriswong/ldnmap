@@ -1,0 +1,33 @@
+name: Fuel price history
+
+# Daily: add London's typical pump prices to london.csv on the `fuel-history` branch, which holds
+# nothing else. See tools/fuel_history.py. A failed run saves nothing: a gap, never a wrong price.
+on:
+  schedule:
+    - cron: '23 12 * * *'   # 12:23 UTC, after the morning's price changes
+  workflow_dispatch:
+
+concurrency: fuel-history
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: fuel-history
+          path: history
+      - run: python3 tools/fuel_history.py history/london.csv
+      - name: Save
+        working-directory: history
+        run: |
+          git add london.csv
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "London fuel prices $(TZ=Europe/London date +%F)"
+          git push
