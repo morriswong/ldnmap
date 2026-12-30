@@ -196,17 +196,17 @@ extension ParkingMapView.Coordinator {
 
     func updateLineWidths(_ mapView: MKMapView) {
         for overlay in overlaysInOrder {
-            guard let r = mapView.renderer(for: overlay) as? MKOverlayPathRenderer else { continue }
-            if overlay is ZoneStatusOverlay { paint(r, for: overlay, in: mapView) }     // its colours fade with the zoom too
+            let renderer = mapView.renderer(for: overlay)
+            if let zones = renderer as? ZoneRenderer { paint(zones, for: overlay, in: mapView) }     // fainter once bays show
+            guard let r = renderer as? MKOverlayPathRenderer else { continue }
             if let width = lineWidth(of: overlay), r.lineWidth != width { r.lineWidth = width }
         }
     }
 
-    /// nil for the ones that don't change with the zoom.
+    /// nil for the ones that don't change with the zoom, and for zones (`ZoneRenderer` works its own out).
     private func lineWidth(of overlay: MKOverlay) -> CGFloat? {
         let zoom = currentZoom
         switch overlay {
-        case is ZoneStatusOverlay: return bayOverlays.isEmpty ? ParkingMapView.Style.zoneLineWidth(atZoom: zoom) : 1
         case is StreetStatusOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom)
         case is OutsideStreetsOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom) * 0.6
         case let o as BayStatusOverlay: return ParkingMapView.Style.bayLineWidth(atZoom: zoom, o.status)
@@ -265,7 +265,7 @@ extension ParkingMapView.Coordinator {
         switch overlay {
         case let o as RouteLine: return o.renderer()
         case let o as ZoneStatusOverlay:
-            return MKMultiPolygonRenderer(multiPolygon: o)
+            return ZoneRenderer(o)
         case let o as BoroughOutlineOverlay:
             let r = MKMultiPolygonRenderer(multiPolygon: o)
             r.lineWidth = 1.5
@@ -315,6 +315,9 @@ extension ParkingMapView.Coordinator {
     /// Colours are worked out from the map's own light or dark setting. Left dynamic, MapKit draws
     /// them with the iPhone's setting, which is wrong when the app is set to the other one.
     private func paint(_ renderer: MKOverlayRenderer, for overlay: MKOverlay, in mapView: MKMapView) {
+        if let zones = renderer as? ZoneRenderer, let o = overlay as? ZoneStatusOverlay {
+            zones.look = .init(color: o.status.uiColor.resolvedColor(with: mapView.traitCollection), isAmongBays: !bayOverlays.isEmpty)
+        }
         guard let r = renderer as? MKOverlayPathRenderer else { return }
         func set(fill: UIColor? = nil, _ fillAlpha: CGFloat = 1, stroke: UIColor, _ strokeAlpha: CGFloat = 1) {
             let fill = fill?.resolvedColor(with: mapView.traitCollection).withAlphaComponent(fillAlpha)
@@ -323,10 +326,6 @@ extension ParkingMapView.Coordinator {
             if r.strokeColor != stroke { r.strokeColor = stroke }
         }
         switch overlay {
-        case let o as ZoneStatusOverlay:
-            // Among single bays, a bold zone edge would look like one of them.
-            set(fill: o.status.uiColor, ParkingMapView.Style.zoneFillAlpha(atZoom: currentZoom),
-                stroke: o.status.uiColor, bayOverlays.isEmpty ? 0.6 : 0.3)
         case is BoroughOutlineOverlay: set(fill: ParkingStatus.unknown.uiColor, 0.06, stroke: ParkingStatus.unknown.uiColor, 0.9)
         case is CongestionZoneOverlay: set(stroke: .congestion, 0.9)
         case is ULEZOverlay: set(stroke: .ulez, 0.9)
