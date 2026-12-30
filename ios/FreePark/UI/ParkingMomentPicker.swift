@@ -30,6 +30,14 @@ extension DayTimePick {
                       bankHoliday: isBankHoliday ? "" : nil)
     }
 
+    /// Whether it's a bank holiday goes with the day: a tick left from another one would show an ordinary Saturday as free.
+    /// It's about the next such day, today included.
+    @MainActor mutating func setDay(_ day: Int, rules: RulesProviding, now: Date = .now) {
+        self.day = day
+        let week = (0..<7).compactMap { ParkedText.london.date(byAdding: .day, value: $0, to: now) }.map { rules.moment(for: $0) }
+        isBankHoliday = week.first { $0.day == day }?.bankHoliday != nil
+    }
+
     /// A DatePicker needs a Date; only its hour and minute are read back.
     var time: Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now)
@@ -55,7 +63,7 @@ struct ParkingMomentControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Day", selection: Binding(get: { pick.day }, set: { pick.day = $0; apply() })) {
+            Picker("Day", selection: Binding(get: { pick.day }, set: { pick.setDay($0, rules: model.rules); apply() })) {
                 ForEach(DayTimePick.weekdays, id: \.day) { d in Text(d.label).tag(d.day) }
             }
             .pickerStyle(.segmented)
@@ -66,7 +74,8 @@ struct ParkingMomentControls: View {
             Text("Event days are match and concert days near some stadiums, which have their own hours.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        .onChange(of: model.isNow) { _, isNow in if isNow { pick = DayTimePick(moment: model.moment) } }
+        // Until something's picked it follows the clock, or a tick would bring back the time it was opened at.
+        .onChange(of: model.isNow ? model.moment : nil) { _, now in if let now { pick = DayTimePick(moment: now) } }
     }
 
     private func apply() { model.pick(pick.moment) }

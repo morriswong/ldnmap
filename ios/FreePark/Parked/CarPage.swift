@@ -10,8 +10,9 @@ struct CarPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        SheetPage(title: parked.car?.place ?? "I parked here", subtitle: subtitle, close: { parked.stopLooking(); pages.close() }) {
+        SheetPage(title: title, subtitle: subtitle, close: { parked.stopLooking(); pages.close() }) {
             if let error = parked.error { problem(error) }
+            if parked.couldntFind, parked.car != nil { tryAgain.buttonStyle(.quiet) }     // the older spot is still saved, below
             if parked.isSaving {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
@@ -30,23 +31,26 @@ struct CarPage: View {
                     Button("Look up the hours again") { Task { await parked.refresh() } }.buttonStyle(.quiet)
                 }
                 if parked.spots.count > 1, !car.isHome { spotPicker }     // just parked and unsure which bay: ahead of everything else
-                actions
+                actions(car)
                 homeChoice(car)
                 reminder(car)
                 notes
             } else if parked.error != nil {
-                Button { Task { await parked.parkHere() } } label: { Text("Try again") }.buttonStyle(.main)
+                tryAgain.buttonStyle(.main)
             }
         }
         .sensoryFeedback(.success, trigger: parked.car?.parkedAt) { _, new in new != nil }
         .asksIfMoved(isPresented: $confirmsMoved) { Task { await parked.moved(); if parked.car == nil { pages.close() } } }
     }
 
+    /// While a new spot is being found, not the old one's.
+    private var title: String { parked.isSaving ? "I parked here" : parked.car?.place ?? "I parked here" }
     private var subtitle: String? {
-        guard let car = parked.car else { return nil }
+        guard let car = parked.car, !parked.isSaving else { return nil }
         return [car.area, "parked at " + ParkedText.past(car.parkedAt, now: parked.now)].compactMap { $0 }.joined(separator: ", ")
     }
 
+    private var tryAgain: some View { Button("Try again") { Task { await parked.parkHere() } } }
     private func problem(_ error: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout)
@@ -76,13 +80,14 @@ struct CarPage: View {
                         Spacer()
                         Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? Color.primary : Color.secondary)
                     }
+                    .fillsRow()
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
     }
 
-    private var actions: some View {
+    private func actions(_ car: ParkedCar) -> some View {
         VStack(spacing: 10) {
             Button {
                 guard let c = parked.coordinate else { return }
@@ -90,7 +95,7 @@ struct CarPage: View {
                 item.name = "My car"
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
             } label: { Label("Walk to my car", systemImage: "figure.walk") }
-            .buttonStyle(.main)
+            .buttonStyle(ActionStyle(role: car.isSettledAtHome ? .quiet : .main))     // at home they know the way
             let showOnMap = Button { model.cameraTarget = parked.coordinate } label: { Label("Show on map", systemImage: "map") }
                 .buttonStyle(.quiet)
             let moved = Button { confirmsMoved = true } label: { Label("I’ve moved it", systemImage: "car.side") }
@@ -135,7 +140,7 @@ struct CarPage: View {
                 .accessibilityElement(children: .combine)
             }
             if case let .own(at) = car.reminder {
-                DatePicker("Move by", selection: ownTimeBinding(at), in: car.parkedAt...car.parkedAt.addingTimeInterval(7 * 86400))
+                DatePicker("Move by", selection: ownTimeBinding(at), in: car.ownTimes(at: parked.now))
                     .environment(\.timeZone, ParkedText.london.timeZone)
             }
             if car.reminder != .off, parked.alertsDenied {
@@ -174,10 +179,10 @@ struct CarPage: View {
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button { pages.open(.about) } label: { Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone") }
-                .buttonStyle(.plain).font(.callout.weight(.medium)).frame(minHeight: 44)
+            Button { pages.open(.about) } label: { Label("Use Siri, widgets and the Lock Screen", systemImage: "iphone").tapTarget() }
+                .buttonStyle(.plain).font(.callout.weight(.medium))
             Text("The sign on the street is what counts. This comes from council data and can’t know about suspended bays.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote)
         }
     }
 }

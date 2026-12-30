@@ -32,7 +32,7 @@ platform :ios do
   desc "Build a signed App Store .ipa in build/ (build: number, default 1)"
   lane :package do |options|
     asc_key
-    sh("cd .. && xcodegen generate -q")
+    sh("cd .. && python3 ../tools/build_app_streets.py && xcodegen generate -q")
     # The profiles are made for the distribution certificate in this Mac's keychain.
     profiles = %w[com.chw.FreePark com.chw.FreePark.Widgets].to_h do |id|
       get_provisioning_profile(app_identifier: id, filename: "#{id}.mobileprovision", output_path: "./build")

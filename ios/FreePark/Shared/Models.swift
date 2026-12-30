@@ -51,6 +51,16 @@ struct StreetFeature: Identifiable, @unchecked Sendable {
     let roadClass: Int          // 1 main road … 5 service road
     let lines: [[CLLocationCoordinate2D]]
     let box: GeoBox
+    /// Set on a street the councils' data hasn't got. Its rules aren't known, which is never the same as free.
+    var noZone: NoZone? = nil
+
+    enum NoZone: Sendable {
+        case noneKnown
+        /// Its council has zones that aren't on the map, so it could be in one.
+        case notAllMapped
+        /// No parking at any time on either side, says OpenStreetMap. Left off the map, but a tap still finds it.
+        case noParking
+    }
 }
 
 enum MapSelection: @unchecked Sendable, Equatable {

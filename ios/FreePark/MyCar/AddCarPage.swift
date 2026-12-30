@@ -107,28 +107,41 @@ struct CarDateRow: View {
     let which: CarDate
     let now: Date
     let set: (Date?) -> Void
+    /// The date picker is up, with nothing picked yet. Today would be a false alarm, so it isn't saved until it's chosen.
+    @State private var isAdding = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let date = car.date(which), isUrgent = car.isUrgent(which, now: now)
-        HStack(spacing: Space.item) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: Space.item))
+        layout {
             VStack(alignment: .leading, spacing: 1) {
                 Text(which.name).font(.headline)
-                Text(car.line(which, now: now)).font(.subheadline).foregroundStyle(isUrgent ? Color(ParkingStatus.tfl.uiColor) : .secondary)
-                if isUrgent, let link = which.link { Link(link.name, destination: link.url).font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
+                Text(isAdding && date == nil ? "Tap the date to pick the day it runs out" : car.line(which, now: now))
+                    .font(.subheadline).foregroundStyle(isUrgent ? Color.urgent : .secondary)
+                if isUrgent, let link = which.link {
+                    Link(destination: link.url) { Text(link.name).tapTarget() }.font(.subheadline.weight(.semibold)).tint(Color.action)
+                }
             }
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if car.isEditable(which) {
-                if let date {
-                    DatePicker(which.name, selection: Binding(get: { date }, set: { set($0) }), displayedComponents: .date)
-                        .labelsHidden().environment(\.timeZone, ParkedText.london.timeZone)
-                    Button { set(nil) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 30, height: 44) }
-                        .buttonStyle(.plain).accessibilityLabel("Remove the \(which.name) date")
+                if date != nil || isAdding {
+                    HStack(spacing: 0) {
+                        DatePicker(which.name, selection: Binding(get: { date ?? now }, set: { set($0) }), displayedComponents: .date)
+                            .labelsHidden().environment(\.timeZone, ParkedText.london.timeZone)
+                        Button { isAdding = false; if date != nil { set(nil) } } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).tapTarget()
+                        }
+                        .buttonStyle(.plain).padding(.trailing, -10)
+                        .accessibilityLabel(date == nil ? "Don’t add the \(which.name) date" : "Remove the \(which.name) date")
+                    }
                 } else {
-                    Button("Add") { set(now) }.buttonStyle(.quiet).fixedSize().accessibilityLabel("Add the \(which.name) date")
+                    Button("Add") { isAdding = true }.buttonStyle(.quiet).fixedSize().accessibilityLabel("Add the \(which.name) date")
                 }
             }
         }
+        .onChange(of: date) { _, date in if date == nil { isAdding = false } }     // gone with the car
     }
 }
 

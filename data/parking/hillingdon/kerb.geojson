@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"kind":"bay","side":"right","zone":"H2"},"geometry":{"type":"LineString","coordinates":[[-0.49003,51.48164],[-0.48993,51.48145],[-0.48962,51.48125]]}}]}

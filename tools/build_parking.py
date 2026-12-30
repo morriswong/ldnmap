@@ -33,6 +33,7 @@ import zipfile
 from pyproj import Transformer
 from shapely.geometry import shape, mapping, Point, LineString, Polygon
 from shapely.ops import transform, unary_union
+from shapely.validation import make_valid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parking_hours import parse_hours  # noqa: E402
@@ -41,6 +42,7 @@ import tile_parking  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'data', 'parking')
 SOURCES = os.path.join(ROOT, 'tools', 'parking_sources.json')
+EXTRA_ZONES = os.path.join(ROOT, 'tools', 'parking_lists', 'extra_zones.geojson')
 CACHE = os.environ.get('PARKING_CACHE', '/tmp/ldnmap-parking-cache')
 UA = 'Mozilla/5.0 (ldnmap parking data build)'
 OSM_UA = 'ldnmap-parking-build/1.0 (+https://freeparkldn.pages.dev)'   # Overpass refuses browser-like agents
@@ -150,6 +152,8 @@ def write(path, features):
 def load_polygons(bid, src):
     """[(zone code, shapely polygon in WGS84, attributes)] from the borough's polygon source."""
     kind = src['type']
+    if kind == 'none':          # nothing published: every zone is in extra_zones.geojson
+        return []
     zone_field = src.get('zoneField')
     feats = []
     if kind == 'arcgis':
@@ -247,6 +251,27 @@ def load_polygons(bid, src):
             continue
         g = reproject(shape(f['geometry']), epsg).buffer(0)
         out.append((code, polygons_only(g), props))
+    return out
+
+
+def only_streets(path=EXTRA_ZONES):
+    """{(borough, zone): names} for the extra zones drawn as a list of streets: the ends of other roads that meet them, inside
+    the drawn shape, aren't in the zone."""
+    with open(path) as f:
+        return {(p['b'], p['zone']): set(p['only']) for p in (f['properties'] for f in json.load(f)['features']) if p.get('only')}
+
+
+def extra_zones(bid, src):
+    """The same, for zones the borough's own source leaves out: tools/parking_lists/extra_zones.geojson, each with where its
+    shape and hours came from. Its hours are its own, whatever other shapes of the same zone say."""
+    with open(EXTRA_ZONES) as f:
+        found = [f for f in json.load(f)['features'] if f['properties']['b'] == bid]
+    out = []
+    for f in found:
+        props = dict(f['properties'], extra=True)
+        if src.get('nameField'):
+            props[src['nameField']] = props.get('name') or ''
+        out.append((props['zone'], polygons_only(make_valid(shape(f['geometry']))), props))
     return out
 
 
@@ -511,7 +536,7 @@ def zones_from_polygons(bid, b, polys):
     src = b['polygons']
     groups = {}
     for code, g, props in polys:
-        hours, note = data_hours(b, props)
+        hours, note = (None, None) if props.get('extra') else data_hours(b, props)
         if props.get('hours') and not hours:
             hours = props['hours']
         name = str(props.get(src['nameField']) or '').strip() if src.get('nameField') else None
@@ -520,7 +545,7 @@ def zones_from_polygons(bid, b, polys):
         for pat, repl in src.get('nameReplace', []):
             name = re.sub(pat, repl, name) if name else name
         url = str(props.get(src['urlField']) or '').strip() if src.get('urlField') else None
-        extra = {k: props[k] for k in ('periods', 'permitOnly', 'maxStay') if k in props}
+        extra = {k: props[k] for k in ('periods', 'permitOnly', 'maxStay') + (('bankHolidays', 'note') if props.get('extra') else ()) if k in props}
         groups.setdefault(code, []).append((hours, note, name, url, g, extra))
     zones = {}
     for code, items in groups.items():
@@ -614,6 +639,7 @@ def build_osm(bid, b, zones, rules):
     for key, r in rules.items():
         for name in r.get('streets', []):
             special[(r['zone'], name)] = key
+    only = only_streets()
     cover = unary_union(list(zones.values()))
     w, s, e, n = cover.bounds
     bbox = f'{s - 0.001},{w - 0.001},{n + 0.001},{e + 0.001}'
@@ -635,7 +661,7 @@ def build_osm(bid, b, zones, rules):
         tfl = t.get('operator') == 'Transport for London'
         name = t.get('name') or t.get('ref') or ''
         for z, zg in zones.items():
-            if not line.intersects(zg):
+            if not line.intersects(zg) or name not in only.get((bid, z), {name}):
                 continue
             for piece in lines(line.intersection(zg)):
                 if piece.length < 1e-5:
@@ -752,6 +778,12 @@ def main(argv):
             all_rules.update(rules)
             continue
         polys = load_polygons(bid, b['polygons'])
+        own = {code for code, _, _ in polys}
+        for zone in extra_zones(bid, b['polygons']):
+            if zone[0] in own:
+                log(f'  {zone[0]} is in the borough’s own source now: take it out of extra_zones.geojson')
+            else:
+                polys.append(zone)
         zone_info = zones_from_polygons(bid, b, polys)
         zones = {code: info['geom'] for code, info in zone_info.items()}
         if not zones:

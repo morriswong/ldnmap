@@ -21,7 +21,7 @@ actor ParkingDiskCache {
         }
     }
 
-    struct Hit { let data: Data; let isFresh: Bool }
+    struct Hit { let data: Data; let savedAt: Date; let isFresh: Bool }
 
     private let folder: URL
     private let now: @Sendable () -> Date
@@ -39,7 +39,7 @@ actor ParkingDiskCache {
     func read(_ key: String, freshness: Freshness) -> Hit? {
         guard let data = try? Data(contentsOf: fileURL(key, ext: "data")) else { return nil }
         let savedAt = readSavedAt(key) ?? .distantPast
-        return Hit(data: data, isFresh: now().timeIntervalSince(savedAt) < freshness.maxAge)
+        return Hit(data: data, savedAt: savedAt, isFresh: now().timeIntervalSince(savedAt) < freshness.maxAge)
     }
 
     func write(_ key: String, data: Data) {

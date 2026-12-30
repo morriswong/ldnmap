@@ -40,8 +40,17 @@ def read_hours(text):
     return parse_hours(plain), plain != s
 
 
-def rule_for(borough, kind, hours):
-    """The rule for one bay, or None for kinds that are never for ordinary parking."""
+def zone_holidays(rules, borough, zone):
+    """A zone's own bank holiday policy, for its pay bays. None: it has none, so the borough's stands. A zone split by
+    hours is several rules, "B (1)" and "B (2)", which have to agree, but for any part with no pay bays in it."""
+    parts = re.compile(re.escape(zone.replace('-', '')) + r'(?: \(\d+\))?')
+    found = {r.get('bankHolidays') for r in rules.values()
+             if r['borough'] == borough and zone and not r.get('permitOnly') and parts.fullmatch(r['zone'])}
+    return found.pop() if len(found) == 1 else 'unknown' if found else None
+
+
+def rule_for(borough, kind, hours, holidays=None):
+    """The rule for one bay, or None for kinds that are never for ordinary parking. `holidays`: see zone_holidays()."""
     r = {'borough': borough, 'zone': ''}
     if hours:
         r['hours'] = hours
@@ -57,6 +66,8 @@ def rule_for(borough, kind, hours):
         if kind in ('permit', 'single_yellow'):
             # The boroughs' bank holiday policies are about pay and display, not these.
             r['bankHolidays'] = 'unknown'
+        elif holidays:
+            r['bankHolidays'] = holidays
     else:
         return None
     return r
@@ -105,9 +116,10 @@ def covered(borough, cells):
 
 
 def main(folder):
-    boroughs = sorted(json.load(open(os.path.join(ROOT, 'data', 'parking', 'rules.json')))['boroughs'])
+    parking = json.load(open(os.path.join(ROOT, 'data', 'parking', 'rules.json')))
+    boroughs = sorted(parking['boroughs'])
     rules, keys, sources, cover, tiles = {}, {}, {}, {}, collections.defaultdict(list)
-    unread, n, complete = collections.Counter(), 0, []
+    unread, n, complete, holidays = collections.Counter(), 0, [], {}
     for b in boroughs:
         d = os.path.join(folder, b)
         try:
@@ -138,11 +150,16 @@ def main(folder):
                 no_loading += 1   # a ban on loading, marked on top of a yellow line: not a bay
                 continue
             mode = 'free' if kind in ('free', 'limited') else 'pay' if kind in ('paid', 'shared') else kind
-            rule = rule_for(b, kind, hours)
+            zone = (b, p.get('zone') or '')
+            if zone not in holidays:
+                holidays[zone] = zone_holidays(parking['rules'], *zone)
+            own = holidays[zone] if mode == 'pay' else None
+            rule = rule_for(b, kind, hours, own)
             row = {'i': n, 'b': b, 'o': f'{b}/{p["src"]}'}
             row.update({short: p[k] for k, short in KEYS.items() if p.get(k) not in (None, '')})
             if rule is not None:
-                key = keys.setdefault((b, mode, hours), f'bay:{len(keys)}')
+                # The number is the hours'; a zone's own policy only adds to it, so no other bay's key moves.
+                key = keys.setdefault((b, mode, hours), f'bay:{len(keys)}') + (f'-{own}' if own else '')
                 rules[key] = rule
                 row['r'] = key
                 if rule['periods'] is None:

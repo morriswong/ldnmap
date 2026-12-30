@@ -33,7 +33,7 @@ struct ParkedWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "parked", provider: ParkedProvider()) { ParkedWidgetView(entry: $0) }
             .configurationDisplayName("My parked car")
-            .description("When to move your car. Tap it when you park.")
+            .description("Where your car is and the parking hours there. Tap it when you park.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
     }
 }

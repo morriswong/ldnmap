@@ -58,6 +58,15 @@ import XCTest
         XCTAssertEqual(saved?.date(.permit), at(2027, 4, 1)); XCTAssertEqual(saved?.bills.map(\.kind), [.dartford])
     }
 
+    func testDatesChangedWhileAddingACarAreKept() async {
+        await model.set(.insurance, to: at(2027, 3, 1)); await model.set(.permit, to: at(2027, 4, 1))
+        await model.find("ab12 cde"); model.confirm()
+        model.editDraft { $0.ownDates["insurance"] = nil }
+        await model.set(.permit, to: at(2027, 5, 1)); await model.set(.mot, to: at(2027, 6, 1))      // on My car, meanwhile
+        let isSaved = await model.saveDraft()
+        XCTAssertTrue(isSaved); XCTAssertEqual(saved?.ownDates, ["permit": at(2027, 5, 1), "mot": at(2027, 6, 1)], "and the one taken away stays away")
+    }
+
     func testFailuresKeepNothingAndSayWhy() async {
         await model.find("nonsense")
         XCTAssertEqual(lookup.asked, []); XCTAssertNotNil(model.error)
@@ -91,6 +100,23 @@ import XCTest
         XCTAssertEqual(car(Self.record(tax: "SORN", due: nil)).line(.tax, now: now), "Off the road (SORN)"); XCTAssertFalse(car(Self.record(tax: "SORN", due: nil)).isUrgent(.tax, now: now))
         XCTAssertEqual(car(Self.record(mot: "Not valid", expiry: "2026-12-01")).line(.mot, now: now), "No valid MOT")
         XCTAssertEqual(car(Self.record(mot: "No details held by DVLA", expiry: nil)).line(.mot, now: now), "No date on record")
+    }
+
+    func testACarOver40MayNotNeedAnMOT() {
+        func car(_ year: Int?, _ firstUsed: String? = nil, mot: String? = "Not valid", expiry: String? = "2020-05-01") -> MyCar {
+            var r = Self.record(mot: mot, expiry: expiry)
+            r.year = year; r.firstUsed = firstUsed
+            return MyCar(record: r)
+        }
+        for old in [car(1985), car(1986, "1986-12-28"), car(nil, "1986-11"), car(1970, "2010-06-01"), car(1985, mot: "Valid")] {
+            XCTAssertEqual(old.line(.mot, now: clock), "May not need one: it’s over 40 years old"); XCTAssertFalse(old.isUrgent(.mot, now: clock)); XCTAssertFalse(old.needsAttention(now: clock))
+        }
+        // Not surely over 40 yet.
+        for newer in [car(1986), car(1986, "1986-12-30"), car(nil, "1986-12"), car(nil)] {
+            XCTAssertEqual(newer.line(.mot, now: clock), "No valid MOT"); XCTAssertTrue(newer.isUrgent(.mot, now: clock))
+        }
+        let tested = car(1985, mot: "Valid", expiry: "2027-01-10")      // its owner has it tested anyway
+        XCTAssertEqual(tested.line(.mot, now: clock), "Runs out Sun 10 Jan"); XCTAssertTrue(tested.isUrgent(.mot, now: clock))
     }
 
     /// Driven on Tuesday 29 December. The deadlines are the official ones.
@@ -199,5 +225,8 @@ import XCTest
         XCTAssertNil(bare.make)
         let off = await ask(404, #"{"error":"Not found","off":true}"#), page = await ask(200, "<!doctype html>"), none = await ask(404, #"{"error":"No such car"}"#)
         XCTAssertEqual(problem(off), .off); XCTAssertEqual(problem(page), .off); XCTAssertEqual(problem(none)?.message, "No such car")
+        // Cloudflare's own error page isn't the lookup being off, and our server's words are kept.
+        let down = await ask(503, "<!doctype html>"), said = await ask(502, #"{"error":"DVLA is down"}"#)
+        XCTAssertEqual(problem(down), .down); XCTAssertEqual(problem(said)?.message, "DVLA is down")
     }
 }

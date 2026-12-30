@@ -30,12 +30,17 @@ struct SheetScroll<Content: View, Header: View>: View {
                     .id(top)
                     .opacity(shown).accessibilityHidden(shown == 0)
             }
-            // At its lowest the sheet is only its header, so what's below fades out on the way down.
-            .onGeometryChange(for: Double.self) { min(1, max(0, ($0.size.height - SheetHeight.peekPoints) / 80)) } action: { shown = $0 }
             .safeAreaInset(edge: .top, spacing: 0) { header.background(isFull ? Color(.systemBackground) : .clear) }
+            // Outside the header, so this is the whole sheet's height, as `peekPoints` is.
+            .onGeometryChange(for: Double.self) { SheetFade.opacity(at: $0.size.height) } action: { shown = $0 }
             .onChange(of: isFull) { _, isFull in if !isFull { withAnimation(.snappy) { scroll.scrollTo(top, anchor: .top) } } }
         }
     }
+}
+
+/// At its lowest the sheet is only its header, so what's below fades out on the way down, and is gone a little before it.
+enum SheetFade {
+    static func opacity(at height: Double, peek: Double = SheetHeight.peekPoints) -> Double { min(1, max(0, (height - peek - 10) / 70)) }
 }
 
 private struct SheetIsFullKey: EnvironmentKey { static let defaultValue = false }
@@ -52,25 +57,34 @@ struct FadeIn: ViewModifier {
     }
 }
 
-/// A page of the sheet: title and close button that stay put, content that scrolls.
+/// A page of the sheet: title and close button that stay put, content that scrolls. At the largest text sizes the subtitle
+/// scrolls too, or it would leave no room for the rest.
 struct SheetPage<Content: View>: View {
     let title: String
     var subtitle: String?
     let close: () -> Void
     @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        SheetScroll { content } header: {
+        SheetScroll {
+            if typeSize.isAccessibilitySize { subtitleText }
+            content
+        } header: {
             HStack(alignment: .top, spacing: Space.item) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.title2.bold()).lineLimit(2).accessibilityAddTraits(.isHeader)
-                    if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+                    if !typeSize.isAccessibilitySize { subtitleText }
                 }
                 Spacer(minLength: 0)
                 CloseButton(action: close)
             }
             .padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
         }
+    }
+
+    @ViewBuilder private var subtitleText: some View {
+        if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
     }
 }
 
@@ -129,6 +143,20 @@ struct RowGroup<Content: View>: View {
             }
         }
     }
+}
+
+extension View {
+    /// For the label of a button that fills a row: all of the row takes the tap, not only its words.
+    func fillsRow() -> some View { frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle().inset(by: -10)) }
+    /// For the label of a small button or link. Around the button itself, it would only add space.
+    func tapTarget() -> some View { frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+}
+
+extension Color {
+    /// Words and pictures that lead somewhere. The system's blue is too pale to read easily in light mode.
+    static let action = Color(UIColor.themed(0x1d4ed8, 0x60a5fa))
+    /// Words about something that can't wait. Darker than the map's red, to be read on a grey row.
+    static let urgent = Color(UIColor.themed(0xb91c1c, 0xf87171))
 }
 
 /// The answer to a page's question, in the colour the map uses.

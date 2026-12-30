@@ -1,5 +1,8 @@
 # Generated from project.yml by xcodegen
 FreePark.xcodeproj/
+# Made by tools/build_app_streets.py
+streets/
+streets.new/
 FreePark/Info.plist
 FreePark/FreePark.entitlements
 CanParkWidgets/Info.plist

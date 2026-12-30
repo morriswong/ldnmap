@@ -23,7 +23,12 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         guard let mine else { throw URLError(.notConnectedToInternet) }
         return mine
     }
-    func name(of c: CLLocationCoordinate2D) async -> (title: String, subtitle: String?)? { ("1 Test Street", nil) }
+    var nameHeld: CheckedContinuation<Void, Never>?
+    var holdsName = false
+    func name(of c: CLLocationCoordinate2D) async -> (title: String, subtitle: String?)? {
+        if holdsName { holdsName = false; await withCheckedContinuation { nameHeld = $0 } }
+        return ("1 Test Street", nil)
+    }
 }
 @MainActor private final class FakeLocation: DriveLocating {
     var onFix: ((DriveFix) -> Void)?
@@ -78,6 +83,41 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         XCTAssertNotNil(nav.error)
     }
 
+    func testAPinsAddressStillShowsWhenItsRoutesWereAskedForFirst() async {
+        finder.answers = [[plan()]]; finder.holdsName = true
+        let t = Task { await nav.pick(home) }
+        await settle()
+        await nav.findRoutes()
+        XCTAssertEqual(nav.place?.title, "Dropped pin")
+        finder.nameHeld?.resume()
+        await t.value
+        XCTAssertEqual(nav.phase, .routes)
+        XCTAssertEqual(nav.place?.title, "1 Test Street")
+    }
+
+    func testAnAddressForAnEarlierPinIsDropped() async {
+        finder.holdsName = true
+        let t = Task { await nav.pick(home) }
+        await settle()
+        await nav.pick(home.moved(500, towards: 0), title: "Other Street")
+        finder.nameHeld?.resume()
+        await t.value
+        XCTAssertEqual(nav.place?.title, "Other Street")
+    }
+
+    func testAOneTapDriveNeverSetsOffToAnotherPlacePickedMeanwhile() async {
+        finder.answers = [[plan(name: "First")], [plan(name: "Second")]]; finder.holdsNext = true
+        let t = Task { await nav.drive(to: home.moved(1000, towards: 0), title: "First Street") }
+        await settle()
+        await nav.pick(home.moved(500, towards: 0), title: "Second Street")
+        await nav.findRoutes()
+        finder.held?.resume()
+        await t.value
+        XCTAssertEqual(nav.phase, .routes)
+        XCTAssertEqual(nav.selected?.name, "Second")
+        XCTAssertFalse(location.isOn)
+    }
+
     func testARouteThatArrivesAfterTheSheetClosedIsDropped() async {
         finder.answers = [[plan()]]; finder.holdsNext = true
         await nav.pick(home)
@@ -95,6 +135,10 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         location.error = DriveError.denied
         await nav.findRoutes()
         XCTAssertTrue(nav.isDenied)
+        location.error = DriveError.tooVague
+        await nav.findRoutes()
+        XCTAssertTrue(nav.isDenied, "Settings is where it's put right")
+        XCTAssertEqual(nav.error, "Directions need your exact location. Turn on Precise Location in Settings.")
         location.error = nil
         await nav.findRoutes()
         XCTAssertFalse(nav.isDenied)
@@ -150,6 +194,62 @@ private func plan(from s: CLLocationCoordinate2D = home, name: String = "A") -> 
         location.at(off); await settle()
         XCTAssertEqual(nav.selected?.name, "New")
         XCTAssertNil(nav.error)
+    }
+
+    func testAFailedRerouteIsForgottenOnceBackOnTheRoute() async {
+        await drive()
+        for _ in 0..<3 { location.at(home.moved(300, towards: 270)) }
+        await settle()
+        XCTAssertNotNil(nav.error)
+        location.at(home.moved(20, towards: 0))
+        XCTAssertNil(nav.error)
+        XCTAssertEqual(nav.phase, .driving)
+    }
+
+    /// Fixes at one spot, one a minute, each a few metres out.
+    private func wait(_ minutes: Int, at c: CLLocationCoordinate2D, accuracy: Double = 5) async {
+        for m in 0..<minutes {
+            clock += 60
+            location.at(c.moved(8, towards: Double(m * 90)), accuracy: accuracy)
+            await settle()
+        }
+    }
+    private let corner = home.moved(1000, towards: 0)
+
+    func testADriveParkedJustShortEndsQuietly() async {
+        await drive()
+        let short = corner.moved(900, towards: 90)
+        location.at(short)
+        let said = voice.said
+        await wait(14, at: short)
+        XCTAssertEqual(nav.phase, .driving)
+        await wait(3, at: short)
+        XCTAssertEqual(nav.phase, .arrived)
+        XCTAssertFalse(location.isOn)
+        XCTAssertEqual(voice.said, said)
+    }
+
+    func testAQueueNeverEndsADrive() async {
+        await drive()
+        // Far from the place, however long it takes.
+        await wait(60, at: corner.moved(700, towards: 90))
+        XCTAssertEqual(nav.phase, .driving)
+        // Close by, but creeping along.
+        for m in stride(from: 860.0, through: 960, by: 20) { await wait(5, at: corner.moved(m, towards: 90)) }
+        XCTAssertEqual(nav.phase, .driving)
+        XCTAssertTrue(location.isOn)
+    }
+
+    func testAPlaceCloseByButALongDriveRoundIsNotParkedAt() async {
+        // Over the railway from the place, with the bridge still a kilometre away.
+        let across = home.moved(100, towards: 270)
+        finder.answers = [[RoutePlan(name: "Round", expectedTime: 600, coordinates: [home, corner, corner.moved(100, towards: 270), across],
+                                     legs: [("Turn left", 1000), ("Turn left", 100), ("Arrive at the destination", 1000)])]]
+        await nav.pick(across, title: "Test Street")
+        await nav.findRoutes()
+        nav.start()
+        await wait(60, at: home)
+        XCTAssertEqual(nav.phase, .driving)
     }
 
     func testPoorFixesAreIgnoredAndMuteIsSilent() async {

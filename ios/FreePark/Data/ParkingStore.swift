@@ -2,9 +2,9 @@ import CoreLocation
 import Foundation
 
 /// The real `ParkingDataProviding`: zones and the congestion zone come from the app bundle
-/// (zones.geojson, ccz.geojson — see Resources.swift); street tiles come from the live site
-/// (data/parking/README.md, tools/tile_parking.py) and are cached on disk (ParkingDiskCache)
-/// since the site's own year-long HTTP cache would otherwise pin old data on the phone. A saved copy
+/// (zones.geojson, ccz.geojson — see Resources.swift), and so do the street tiles (ShippedStreets). Without those, or for one
+/// that can't be read, tiles come from the live site (data/parking/README.md, tools/tile_parking.py) and are cached on disk
+/// (ParkingDiskCache), since the site's own year-long HTTP cache would otherwise pin old data on the phone. The copy on the phone
 /// is always used straight away, however old, so weak signal never leaves the map without streets;
 /// an old one is fetched again behind it (TileRefresher).
 final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
@@ -24,6 +24,7 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
     private let tileConcurrency: Int
     private let now: @Sendable () -> Date
     private let refresher = TileRefresher()
+    private let shipped: ShippedStreets?
 
     /// Everything that can vary is injectable: the network, the cache folder, the clock the cache
     /// judges freshness by, which site to hit, how many tiles to fetch at once, and (for a test
@@ -34,6 +35,7 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
          baseURL: URL = ParkingStore.liveBaseURL,
          tileConcurrency: Int = 6,
          tileMemoryLimit: Int = 48,
+         shipped: ShippedStreets? = nil,
          bundleData: @escaping @Sendable (_ name: String, _ ext: String) throws -> Data = ParkingStore.readBundleData) {
         self.network = network
         self.cache = ParkingDiskCache(folder: cacheFolder, now: now)
@@ -42,6 +44,7 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         self.baseURL = baseURL
         self.tileConcurrency = tileConcurrency
         self.now = now
+        self.shipped = shipped
     }
 
     // MARK: - Bundle (no network; parsed once per store and kept — AppModel loads zones on launch
@@ -121,6 +124,8 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         }
 
         let arrived = ArrivedTiles()
+        // After the councils' own streets, so where both have one, a tap finds the council's.
+        for (i, key) in keys.enumerated() { await arrived.add(await otherStreets(key), at: wanted.count + i) }
         let ticker = Task {
             while (try? await Task.sleep(nanoseconds: 250_000_000)) != nil {
                 if let streets = await arrived.new() { tell(StreetsUpdate(streets: streets, missing: 0, isComplete: false)) }
@@ -153,6 +158,15 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         if isChanged { tell(StreetsUpdate(streets: await arrived.all, missing: missing, isComplete: true)) }
     }
 
+    /// The streets around here that no council's data has. They only come with the app.
+    private func otherStreets(_ key: String) async -> [StreetFeature] {
+        guard let shipped else { return [] }
+        return (try? await tileMemory.resolve("o/t/\(key)") {
+            guard let data = shipped.read("o/t/\(key)") else { return [] }     // a tile with none
+            return try parseOtherStreets(data, key: key)
+        }) ?? []
+    }
+
     /// The tile, and, when it's an old copy, the fetch of a newer one: true if that's different. By then it's saved,
     /// so asking again gets it.
     private func fetchTile(borough: String, key: String) async throws -> ([StreetFeature], Task<Bool, Never>?) {
@@ -174,14 +188,20 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
         return index
     }
 
-    /// One cached GET: whatever is saved is used without waiting for the network, and noted as old if it is. Only with
-    /// nothing saved, or a file that doesn't decode (dropped), does the caller wait. An answer with the wrong status or
+    /// The copy to use: the one that came with the app, which is never old, or else one saved from the website.
+    private func newest(_ key: String, freshness: ParkingDiskCache.Freshness) async -> ParkingDiskCache.Hit? {
+        if let data = shipped?.read(key) { return .init(data: data, savedAt: now(), isFresh: true) }
+        return await cache.read(key, freshness: freshness)
+    }
+
+    /// One cached GET: whatever is on the phone is used without waiting for the network, and noted as old if it is. Only with
+    /// nothing there, or a file that doesn't decode (dropped), does the caller wait. An answer with the wrong status or
     /// content type (the site's 200-with-index.html for a path that doesn't exist) is an error, never kept.
     private func fetchCachedDecoding<T: Sendable>(
         url: URL, key: String, freshness: ParkingDiskCache.Freshness,
         decode: @escaping @Sendable (Data) throws -> T
     ) async throws -> T {
-        if let hit = await cache.read(key, freshness: freshness) {
+        if let hit = await newest(key, freshness: freshness) {
             if let value = try? decode(hit.data) {
                 if !hit.isFresh { await refresher.isOld(key) }
                 return value
@@ -199,7 +219,7 @@ final class ParkingStore: ParkingDataProviding, @unchecked Sendable {
     private func refreshIfOld<T: Sendable>(url: URL, key: String, decode: @escaping @Sendable (Data) throws -> T) async -> Task<Bool, Never>? {
         await refresher.refresh(key, now: now()) { [self] in
             guard let response = try? await network.fetchData(url), (try? Self.checkJSON(response)) != nil else { return .failed }
-            let isSame = await cache.read(key, freshness: .tile)?.data == response.data
+            let isSame = await newest(key, freshness: .tile)?.data == response.data
             guard isSame || (try? decode(response.data)) != nil else { return .failed }
             await cache.write(key, data: response.data)     // the same bytes too: it's their date that's new
             return isSame ? .same : .changed

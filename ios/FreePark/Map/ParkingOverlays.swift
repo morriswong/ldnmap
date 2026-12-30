@@ -38,6 +38,9 @@ final class StreetStatusOverlay: MKMultiPolyline {
     }
 }
 
+/// The streets outside every zone on the map: thin and faint, as there's little to say about them.
+final class OutsideStreetsOverlay: MKMultiPolyline {}
+
 /// One group of streets drawn alike: those with a status, or those with bays of that status among others.
 struct StreetGroup: Hashable {
     let status: ParkingStatus
@@ -94,6 +97,8 @@ struct StreetGrouping {
     /// Streets whose bays differ, by the second of the two statuses they're drawn in.
     var dashedByStatus: [ParkingStatus: [StreetFeature]] = [:]
     var red: [StreetFeature] = []
+    /// Outside every zone on the map, but for those where nobody can park: lines there would only be in the way.
+    var outside: [StreetFeature] = []
 }
 
 /// What the zones, streets and bays on the map were last drawn from. Most updates (a tap, a new position, a banner) change
@@ -156,7 +161,7 @@ enum ParkingOverlayGrouping {
                              bayStatuses: (StreetFeature) -> Set<ParkingStatus>? = { _ in nil }) -> StreetGrouping {
         var g = StreetGrouping()
         for street in streets {
-            if street.isRedRoute { g.red.append(street) } else {
+            if street.isRedRoute { g.red.append(street) } else if let noZone = street.noZone { if noZone != .noParking { g.outside.append(street) } } else {
                 var status = statuses[street.ruleKey] ?? .unknown
                 if let own = bayStatuses(street) {
                     let found = mostUseful.filter { own.contains($0) }

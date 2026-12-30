@@ -7,7 +7,7 @@ import XCTest
 final class ParkingZoneTests: XCTestCase {
     func testZoneCountsAndOutlines() async throws {
         let zones = try await ParkingStore().loadZones()
-        XCTAssertEqual(zones.count, 1165)
+        XCTAssertEqual(zones.count, 1272)
         XCTAssertEqual(zones.filter(\.isOutline).count, 4)
     }
 

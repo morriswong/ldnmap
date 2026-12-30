@@ -69,12 +69,20 @@ async function askMOT(registration, env, get, now) {
     .map(function (t) { return t.expiryDate.slice(0, 10).replace(/\./g, '-'); }).sort().pop() || v.motTestDueDate;
   return {
     make: v.make, model: v.model, colour: v.primaryColour,
-    year: Number(String(v.firstUsedDate || v.registrationDate || v.manufactureDate || '').slice(0, 4)) || undefined,
+    year: year(v),
     motStatus: expiry ? (expiry >= londonDay(now) ? 'Valid' : 'Not valid') : undefined, motExpiry: expiry,
     fuel: v.fuelType || undefined, engineSize: whole(v.engineSize) || undefined,
     firstUsed: day(v.firstUsedDate || v.registrationDate),
     recall: recall(v.hasOutstandingRecall), lastTest: lastTest(v.motTests)
   };
+}
+
+// The year it was first used, unless it was built well before that, as an import can be: the app's ULEZ estimate has to
+// know, as its first use here then says little about its engine.
+function year(v) {
+  var part = function (text) { return Number(String(text || '').slice(0, 4)) || undefined; };
+  var used = part(v.firstUsedDate || v.registrationDate), built = part(v.manufactureDate);
+  return used && !(used - built > 1) ? used : built;
 }
 
 // '1461' or 1461 → 1461; undefined for anything that isn't a whole number.
@@ -152,6 +160,9 @@ export async function handleVehicle(request, env, deps) {
   // DVLA is asked last, so where both know something its answer is the one kept.
   var car = { registration: registration };
   answers.forEach(function (a) { for (var k in a) if (a[k] !== undefined) car[k] = a[k]; });
+  // But a new MOT reaches DVLA later than DVSA, so for that it's the one that runs out last.
+  var mot = asks[0] === askMOT && answers[0];
+  if (mot && mot.motExpiry && !(car.motExpiry > mot.motExpiry)) { car.motStatus = mot.motStatus; car.motExpiry = mot.motExpiry; }
   // DVSA knows the day it was first used, DVLA only the month.
   if (!car.firstUsed && /^\d{4}-\d\d$/.test(car.month)) car.firstUsed = car.month;
   delete car.month;

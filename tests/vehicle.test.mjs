@@ -87,6 +87,25 @@ test('both services together: DVLA adds the tax, and either may be down', async 
   assert.equal((await look(both, services({}, 500, dvla)))[1].taxStatus, 'Taxed');
 });
 
+test('a new MOT DVLA hasn\'t heard of yet still counts, its status and date together', async () => {
+  const both = { ...MOT, ...ENV }, stale = { make: 'VOLKSWAGEN', motStatus: 'Not valid', motExpiryDate: '2026-12-20' };
+  const mot = async (car, dvla) => { const [, found] = await look(both, services(car, 200, dvla)); return [found.motStatus, found.motExpiry]; };
+  const tested = { ...GOLF, motTests: [{ testResult: 'PASSED', expiryDate: '2027-12-28' }] };
+  assert.deepEqual(await mot(tested, stale), ['Valid', '2027-12-28']);
+  assert.deepEqual(await mot(tested, { motStatus: 'No details held by DVLA' }), ['Valid', '2027-12-28']);
+  assert.deepEqual(await mot(tested, { motStatus: 'Valid', motExpiryDate: '2028-01-05' }), ['Valid', '2028-01-05']);
+  assert.deepEqual(await mot({ ...GOLF, motTests: [] }, stale), ['Not valid', '2026-12-20']);
+});
+
+test('an import\'s year is when it was built, and first used stays the day it was here', async () => {
+  const car = async (dates) => { const [, found] = await look(MOT, services({ ...GOLF, firstUsedDate: undefined, ...dates })); return [found.year, found.firstUsed]; };
+  assert.deepEqual(await car({ firstUsedDate: '2006-03-01', manufactureDate: '1999-12-31' }), [1999, '2006-03-01']);
+  assert.deepEqual(await car({ registrationDate: '2006-03-01', manufactureDate: '1999-12-31' }), [1999, '2006-03-01']);
+  assert.deepEqual(await car({ firstUsedDate: '2019-03-01', manufactureDate: '2018-12-31' }), [2019, '2019-03-01']);
+  assert.deepEqual(await car({ manufactureDate: '1999-12-31' }), [1999, undefined]);
+  assert.deepEqual(await car({}), [undefined, undefined]);
+});
+
 test('MOT service problems are plain too, and never show a key', async () => {
   for (const [status, expected] of [[404, 404], [403, 502], [429, 502], [401, 502]]) {
     const [got, body] = await look(MOT, services({ message: 'mot_key hush pass' }, status));

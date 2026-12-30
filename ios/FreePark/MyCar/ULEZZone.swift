@@ -30,6 +30,9 @@ import Observation
         return (try? polygonsFrom(type: type, coordinates: coordinates)) ?? []
     }
 
+    enum Side { case inside, edge, outside }
+    func side(_ c: CLLocationCoordinate2D) -> Side { isNearEdge(c) ? .edge : contains(c) ? .inside : .outside }
+
     func contains(_ c: CLLocationCoordinate2D) -> Bool { polygons.contains { MapGeometry.pointInPolygon(c, rings: $0) } }
 
     /// Within about 50 m of the boundary, where the line isn't exact enough to say which side a street or a car is on.
@@ -44,15 +47,40 @@ extension AppModel {
     func ulezNote(at c: CLLocationCoordinate2D) -> String? { ulezNote(at: c, zone: .shared, today: Date()) }
 
     func ulezNote(at c: CLLocationCoordinate2D, zone: ULEZZone, today: Date) -> String? {
-        guard !zone.polygons.isEmpty else { return nil }
-        if zone.isNearEdge(c) { return "At the edge of the ULEZ: check the signs" }
-        guard zone.contains(c) else { return "Outside the ULEZ" }
-        let day = ParkedText.london.dateComponents([.month, .day], from: today)
-        if isNow, day.month == 12, day.day == 25 { return "In the ULEZ: no charge on Christmas Day" }
-        switch car.flatMap({ ULEZ($0, now: today) })?.answer {
-        case .noCharge: return "In the ULEZ: probably no charge for your car"
-        case .charge: return "In the ULEZ: probably \(ULEZ.price) on any day you drive"
-        default: return "In the ULEZ: \(ULEZ.price) on any day you drive, unless your car meets the standard"
+        zone.polygons.isEmpty ? nil : ulezNote(zone.side(c), today: today)
+    }
+    private func ulezNote(_ side: ULEZZone.Side, today: Date) -> String {
+        switch side {
+        case .inside: return "In the ULEZ: \(ulezCost(today: today))"
+        case .edge: return "At the edge of the ULEZ: check the signs"
+        case .outside: return "Outside the ULEZ"
         }
+    }
+
+    private func ulezCost(today: Date) -> String {
+        let day = ParkedText.london.dateComponents([.month, .day], from: today)
+        if isNow, day.month == 12, day.day == 25 { return "no charge on Christmas Day" }
+        switch car.flatMap({ ULEZ($0, now: today) })?.answer {
+        case .noCharge: return "probably no charge for your car"
+        case .charge: return "probably \(ULEZ.price) on any day you drive"
+        default: return "\(ULEZ.price) on any day you drive, unless your car meets the standard"
+        }
+    }
+
+    /// One line for a list of streets, by their ids. It goes by the streets themselves: a list can reach over the boundary from
+    /// where it was asked for. When they aren't all alike, `marks` has a word for each one the line is about.
+    func ulezNotes(for streets: [String: CLLocationCoordinate2D]) -> (line: String, marks: [String: String])? {
+        ulezNotes(for: streets, zone: .shared, today: Date())
+    }
+
+    func ulezNotes(for streets: [String: CLLocationCoordinate2D], zone: ULEZZone, today: Date) -> (line: String, marks: [String: String])? {
+        guard !zone.polygons.isEmpty, !streets.isEmpty else { return nil }
+        let sides = streets.mapValues(zone.side), found = Set(sides.values)
+        if found.count == 1, let side = found.first { return (ulezNote(side, today: today), [:]) }
+        let marks = sides.compactMapValues { side -> String? in
+            switch side { case .inside: return "in the ULEZ"; case .edge: return "at the edge of the ULEZ"; case .outside: return nil }
+        }
+        return (found.contains(.inside) ? "Some of these streets are in the ULEZ: \(ulezCost(today: today))"
+                : "Some of these streets are at the edge of the ULEZ: check the signs", marks)
     }
 }

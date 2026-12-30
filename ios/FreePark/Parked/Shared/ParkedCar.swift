@@ -85,6 +85,10 @@ struct ParkedCar: Codable, Hashable, Sendable {
     var needsRules = false
     /// The driver said this is home, so nothing here asks them to move.
     var isHome = false
+    /// Which bay, street or zone the rules are from (`ParkedSpot.key`), to carry on with the same one later.
+    var rulesFrom: String?
+    /// How far the rules were worked out, once that's past the first week.
+    var rulesUntil: Date?
 
     init(latitude: Double, longitude: Double, place: String, area: String? = nil, parkedAt: Date, start: ParkedKind,
          rules: [ParkedStep], reminder: ParkedReminder = .automatic, hasEventDays: Bool = false, needsRules: Bool = false, isHome: Bool = false) {
@@ -95,7 +99,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
 
     /// Kept only to read a car saved by a build with separate "ticket" and "alerts" settings.
     private enum CodingKeys: String, CodingKey {
-        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, needsRules, isHome, alertsOn, ticketEnds
+        case latitude, longitude, place, area, parkedAt, start, rules, reminder, hasEventDays, needsRules, isHome, rulesFrom, rulesUntil, alertsOn, ticketEnds
     }
 
     init(from decoder: Decoder) throws {
@@ -110,6 +114,8 @@ struct ParkedCar: Codable, Hashable, Sendable {
         hasEventDays = try c.decodeIfPresent(Bool.self, forKey: .hasEventDays) ?? false
         needsRules = try c.decodeIfPresent(Bool.self, forKey: .needsRules) ?? false
         isHome = try c.decodeIfPresent(Bool.self, forKey: .isHome) ?? false
+        rulesFrom = try c.decodeIfPresent(String.self, forKey: .rulesFrom)
+        rulesUntil = try c.decodeIfPresent(Date.self, forKey: .rulesUntil)
         if let reminder = try c.decodeIfPresent(ParkedReminder.self, forKey: .reminder) {
             self.reminder = reminder
         } else if let ticketEnds = try c.decodeIfPresent(Date.self, forKey: .ticketEnds) {
@@ -134,6 +140,8 @@ struct ParkedCar: Codable, Hashable, Sendable {
         try c.encode(hasEventDays, forKey: .hasEventDays)
         try c.encode(needsRules, forKey: .needsRules)
         try c.encode(isHome, forKey: .isHome)
+        try c.encodeIfPresent(rulesFrom, forKey: .rulesFrom)
+        try c.encodeIfPresent(rulesUntil, forKey: .rulesUntil)
     }
 
     /// The rules with the driver's own reminder time standing in for the automatic one: it covers the
@@ -152,6 +160,18 @@ struct ParkedCar: Codable, Hashable, Sendable {
     func hasEnded(at now: Date) -> Bool { steps.contains { $0.date <= now && $0.kind.endsStay } }
     /// The same, for a driver who asked to be told.
     func mustMove(at now: Date) -> Bool { reminder != .off && hasEnded(at: now) }
+
+    /// The rules are worked out a week at a time.
+    static let daysKnown = 7
+    var rulesEnd: Date {
+        rulesUntil ?? ParkedText.london.date(byAdding: .day, value: Self.daysKnown, to: ParkedText.london.startOfDay(for: parkedAt)) ?? parkedAt
+    }
+    /// Nothing known so far ends the stay, so there will be more to know after `rulesEnd`.
+    var goesOn: Bool { !start.endsStay && !rules.contains { $0.kind.endsStay } }
+    /// What the rules said last isn't true for ever: it may be paid hours again by now.
+    func hasRunOut(at now: Date) -> Bool { goesOn && !isHome && now >= rulesEnd }
+    /// The days the driver's own time can be on: a week from now, however long the car has been there.
+    func ownTimes(at now: Date) -> ClosedRange<Date> { parkedAt...max(parkedAt, now).addingTimeInterval(7 * 86400) }
 
     /// The countdown's target: a time the driver must act on. Becoming free and a paid bay's own longest
     /// stay are never counted down to, alerted on or put on the Lock Screen — the council's pay app
@@ -187,7 +207,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
         default: return "Check the sign"
         }
     }
-    func nowKind(at now: Date) -> ParkedKind { steps.last { $0.date <= now }?.kind ?? start }
+    func nowKind(at now: Date) -> ParkedKind { hasRunOut(at: now) ? .check : steps.last { $0.date <= now }?.kind ?? start }
 
     /// The one line that matters most: what to do next and by when, or what's true now.
     func headline(at now: Date) -> String {
@@ -200,6 +220,7 @@ struct ParkedCar: Codable, Hashable, Sendable {
     func detail(at now: Date) -> String? {
         guard !mustMove(at: now) else { return nil }
         if let d = deadline(after: now) { return d.kind.reason }
+        if hasRunOut(at: now) { return "CanPark works the hours out a week ahead, and that week is over." }
         guard let step = next(after: now) else { return nil }
         switch step.kind {
         case .free: return "Free from \(ParkedText.when(step.date, from: now))."

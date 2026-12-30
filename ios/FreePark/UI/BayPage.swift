@@ -87,7 +87,7 @@ struct BayPage: View {
 
     private func footer(_ card: ParkingCard) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let url = card.sourceURL { Link("Council source", destination: url).frame(minHeight: 44) }
+            if let url = card.sourceURL { Link(destination: url) { Text("Council source").foregroundStyle(Color.action).tapTarget() } }
             if card.sign == nil {
                 Text("The signs on the street are what count. This comes from council data and can be out of date.")
             }

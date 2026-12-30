@@ -16,7 +16,9 @@ import Observation
     private(set) var isSaving = false
     /// The spot is saved, and what the rules are there is on its way.
     private(set) var isLookingUp = false
-    private(set) var error: String?
+    private(set) var error: String? { didSet { couldntFind = false } }
+    /// The error is about finding where the phone is, so that can be tried again, even with an older spot still saved.
+    private(set) var couldntFind = false
     private(set) var needsSettings = false
     private(set) var alertsDenied = false
     private(set) var now: Date
@@ -32,7 +34,8 @@ import Observation
     private let clock: () -> Date
     private var seq = 0      // the newest request wins
     private var isUpdating = false      // this and the next two: see update()
-    private var alertsAreStale = false
+    /// True from the start: the last run may have ended before it had set them, or while notifications were off.
+    private var alertsAreStale = true
     private var displayIsStale = false
 
     init(rules: RulesProviding, data: ParkingDataProviding, store: ParkedCarStoring, homeStore: HomeStoring, location: ParkedLocating,
@@ -48,7 +51,7 @@ import Observation
             defaults.set(false, forKey: Self.remindsKey)
             if var old = car, old.reminder == .automatic {
                 old.reminder = .off
-                if store.save(old) { car = old; alertsAreStale = true; displayIsStale = true }
+                if store.save(old) { car = old }
             }
         }
     }
@@ -58,17 +61,46 @@ import Observation
     /// On opening the app and every minute. A countdown can only be started while the app is open.
     func refresh() async {
         now = clock()
-        // The app was closed, or had no connection, before the rules came for a spot it had saved.
-        if let car, car.needsRules, !isSaving, !isLookingUp {
-            seq += 1; isLookingUp = true
-            let mine = seq
-            Task { await lookUp(car, mine) }
-        }
+        catchUp()
         let wereDenied = alertsDenied
         alertsDenied = await alerts.isDenied()
         await update(alerts: wereDenied && !alertsDenied)
     }
     func tick() { now = clock() }
+
+    /// Looks up what's missing: rules that never came, as the app was closed or had no connection, or the days after the
+    /// ones worked out so far. A week from today is always known, as the app may not be opened again before then.
+    private func catchUp() {
+        let london = ParkedText.london
+        guard let car, !isSaving, !isLookingUp, let week = london.date(byAdding: .day, value: ParkedCar.daysKnown, to: london.startOfDay(for: now)),
+              car.needsRules || (car.goesOn && car.rulesEnd < week) else { return }
+        seq += 1; isLookingUp = true
+        let mine = seq
+        Task {
+            let done = location.stayAwake()
+            defer { done() }
+            guard car.needsRules else { return await carryOn(car, to: week, mine) }
+            await lookUp(car, mine)
+            if self.car?.needsRules == false { catchUp() }     // parked days ago, so that week may be nearly over
+        }
+    }
+
+    /// The same bay's or street's hours for the days ahead. It's still the driver's choice of bay, and still parked since then.
+    private func carryOn(_ parked: ParkedCar, to week: Date, _ mine: Int) async {
+        defer { if mine == seq { isLookingUp = false } }
+        let box = Self.box(around: parked)
+        let bays = await data.bays(in: box), zones = (try? await data.loadZones()) ?? []
+        // A bay's own hours are on the phone; a street's may have to come over the network.
+        let streets = parked.rulesFrom?.hasPrefix("bay") == true ? [] : (try? await data.streets(in: box)) ?? []
+        // Another bay chosen, or the car moved, meanwhile. A new reminder is kept.
+        guard mine == seq, var new = car, new.parkedAt == parked.parkedAt, new.rules == parked.rules, new.rulesFrom == parked.rulesFrom,
+              let place = ParkedSpots.place(of: new, bays: bays, streets: streets, zones: zones, rules: rules),
+              let more = ParkedPlan.carryOn(new, to: week, now: now, stay: place.stay) else { return }
+        new.rules = more.rules; new.rulesUntil = more.until; new.rulesFrom = place.key
+        guard store.save(new) else { return }     // nobody asked for this, so there's nothing to say: it's tried again next time
+        car = new
+        await update()
+    }
 
     /// "I parked here", from the button, Siri or a widget: where the phone is. The spot is saved as soon as that's known;
     /// its rules come after, and can take a while on a poor connection. `atHome`: this is where the driver lives, too.
@@ -78,6 +110,10 @@ import Observation
         let mine = seq
         isSaving = true; isLookingUp = false; error = nil; needsSettings = false
         defer { if mine == seq { isSaving = false } }
+        func say(_ problem: String) { error = problem; couldntFind = true }
+        // The phone often goes in a pocket right after the tap, and the alerts are only set at the end of this.
+        let done = location.stayAwake()
+        defer { done() }
         do {
             let c = try await location.current()
             guard mine == seq else { return }
@@ -92,13 +128,17 @@ import Observation
         } catch ParkedLocationError.denied {
             guard mine == seq else { return }
             needsSettings = true
-            error = "Turn on location for CanPark in Settings, or tap your bay on the map and choose “I parked here”."
+            say("Turn on location for CanPark in Settings, or tap your bay on the map and choose “I parked here”.")
+        } catch ParkedLocationError.imprecise {
+            guard mine == seq else { return }
+            needsSettings = true
+            say("Turn on Precise Location for CanPark in Settings, or tap your bay on the map and choose “I parked here”.")
         } catch ParkedLocationError.tooVague {
             guard mine == seq else { return }
-            error = "Your iPhone can’t tell exactly where you are. Tap your bay on the map and choose “I parked here”."
+            say("Your iPhone can’t tell exactly where you are. Tap your bay on the map and choose “I parked here”.")
         } catch {
             guard mine == seq else { return }
-            self.error = "Couldn’t find where you are. Try again outside, or tap your bay on the map."
+            say("Couldn’t find where you are. Try again outside, or tap your bay on the map.")
         }
     }
 
@@ -106,8 +146,7 @@ import Observation
     private func lookUp(_ parked: ParkedCar, _ mine: Int) async {
         defer { if mine == seq { isLookingUp = false } }
         let c = CLLocationCoordinate2D(latitude: parked.latitude, longitude: parked.longitude)
-        let pad = 0.0006
-        let box = GeoBox(west: c.longitude - pad, south: c.latitude - pad, east: c.longitude + pad, north: c.latitude + pad)
+        let box = Self.box(around: parked)
         async let bays = data.bays(in: box)
         async let zones = try? data.loadZones()
         // Street lines come over the network; without them, the zone's own hours still answer.
@@ -117,6 +156,11 @@ import Observation
         guard mine == seq, let car, car.parkedAt == parked.parkedAt else { return }
         spots = found
         await finish(car, with: found.first, needsRules: found.isEmpty && streets == nil)
+    }
+
+    private static func box(around car: ParkedCar) -> GeoBox {
+        let pad = 0.0006
+        return GeoBox(west: car.longitude - pad, south: car.latitude - pad, east: car.longitude + pad, north: car.latitude + pad)
     }
 
     /// "I parked here" on a bay or street picked on the map.
@@ -149,6 +193,7 @@ import Observation
         guard var new = car, spots.contains(spot) else { return }
         spotID = spot.id
         new.fill(from: spot)
+        if let home, home.covers(new, spot: spot) { new.isHome = true }     // the wrong one may have been a yellow line
         if keep(new) { await update() }
     }
 
@@ -243,5 +288,6 @@ import Observation
 private extension ParkedCar {
     mutating func fill(from spot: ParkedSpot) {
         place = spot.place; area = spot.area; start = spot.start; rules = spot.steps; hasEventDays = spot.hasEventDays; needsRules = false
+        rulesFrom = spot.key; rulesUntil = nil
     }
 }

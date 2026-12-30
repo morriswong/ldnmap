@@ -31,8 +31,6 @@ import Observation
     private static let keeps = 120.0, closeBy = 75.0
     private struct Search { let centre: CLLocationCoordinate2D; let minutes: Int; let arrival: Date?; let at: Date }
     private var last: Search?
-    /// The middle of the list that's up.
-    var middle: CLLocationCoordinate2D? { last?.centre }
     private var shown: CLLocationCoordinate2D?      // where the map was last put for this hunt
 
     private let rules: RulesProviding
@@ -96,10 +94,12 @@ import Observation
             return c
         } catch {
             guard mine == seq else { return nil }
-            isDenied = (error as? DriveError) == .denied
-            if keepsList, !isDenied { return nil }     // a list two minutes old beats none
-            if keepsList { empty(); isDenied = true }
-            self.error = isDenied ? "Finding parking needs your location. Turn it on in Settings."
+            let problem = error as? DriveError
+            if keepsList, problem != .denied { return nil }     // a list two minutes old beats none
+            if keepsList { empty() }
+            isDenied = problem == .denied || problem == .tooVague
+            self.error = problem == .tooVague ? "Finding parking needs your exact location. Turn on Precise Location in Settings."
+                : isDenied ? "Finding parking needs your location. Turn it on in Settings."
                 : "Couldn’t find where you are. Try again outside or near a window."
             return nil
         }

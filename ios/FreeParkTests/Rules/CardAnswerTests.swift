@@ -47,6 +47,7 @@ import XCTest
     }
 
     func testTheAnswerItselfSaysSo() throws {
+        rules.clock = { ParkedText.london.date(from: DateComponents(year: 2026, month: 7, day: 15, hour: 10))! }     // no bank holiday near
         let line = "Hours can differ on match or event days: check the sign"
         for key in try bundledRules().keys where rules.hasEventDays(ruleKey: key) {
             for moment in [ParkingMoment(day: 2, minutes: 600), ParkingMoment(day: 6, minutes: 900), ParkingMoment(day: 0, minutes: 1380)] {
@@ -92,6 +93,92 @@ import XCTest
         // Hackney's data has no price for a bay, so it's the zone's, and says so.
         XCTAssertTrue(card.headline?.contains("£3.65–£6.75/hour") == true, card.headline ?? "nil")
         XCTAssertTrue(card.rows.contains { $0.label == "Price" && $0.value.contains("zone’s rate") })
+    }
+}
+
+/// What a card says is coming next: a weekday's name, so it has to know which date that is.
+@MainActor final class NextChangeTests: XCTestCase {
+    private let rules = RulesEngine()
+    private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date {
+        ParkedText.london.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+    private func headline(_ key: String, _ moment: ParkingMoment, now: Date) -> String? {
+        rules.clock = { now }
+        let parts = key.split(separator: ":", maxSplits: 1).map(String.init)
+        let zone = ZoneFeature(id: 0, borough: parts[0], zone: parts[1], ruleKey: key, isOutline: false, label: nil, polygons: [],
+                               box: GeoBox(west: 0, south: 0, east: 0, north: 0))
+        return rules.card(for: .zone(zone), at: moment).headline
+    }
+
+    /// Node: nextChange('hf:H', 4, 1350, false, false, ['01-01', …]) → Saturday 8:30am. New Year's Day 2027 is a Friday.
+    func testNewYearsEveKnowsAboutNewYearsDay() {
+        let eve = at(2026, 12, 31, 22, 30), moment = rules.moment(for: eve)
+        XCTAssertEqual(headline("hf:H", moment, now: eve), "Pay to park from Sat 8:30am")
+        XCTAssertEqual(headline("hf:G", moment, now: eve), "Pay to park from Fri 9am")      // charged on bank holidays
+        XCTAssertEqual(headline("redbridge:7KSA", moment, now: eve)?.hasPrefix("Check the sign from Fri"), true)
+        // The same Thursday picked the day before, and the map's "now" a minute behind the clock.
+        XCTAssertEqual(headline("hf:H", moment, now: at(2026, 12, 30, 9)), "Pay to park from Sat 8:30am")
+        XCTAssertEqual(headline("hf:H", moment, now: eve.addingTimeInterval(90)), "Pay to park from Sat 8:30am")
+    }
+
+    func testAnOrdinaryThursdayHasAnOrdinaryFriday() {
+        XCTAssertEqual(headline("hf:H", ParkingMoment(day: 4, minutes: 1350), now: at(2026, 7, 13, 9)), "Pay to park from Fri 8:30am")
+        // On New Year's Day itself, the next day is a Saturday like any other.
+        let day = at(2027, 1, 1, 12)
+        XCTAssertEqual(headline("hf:H", rules.moment(for: day), now: day)?.contains("Sat 8:30am"), true)
+    }
+
+    /// Garratt Lane's Saturday hours aren't its zone's, so they're unknown: that has to be said, not left out.
+    func testUnknownHoursAheadAreSaid() {
+        XCTAssertEqual(headline("wandsworth:L1", ParkingMoment(day: 5, minutes: 1200), now: at(2026, 7, 13, 9)), "Check the sign from Sat 10am")
+    }
+}
+
+/// Zones with nothing to pay for, in the council's own words.
+@MainActor final class PermitZoneTests: XCTestCase {
+    private let rules = RulesEngine()
+
+    func testTheyNeverSayPayToPark() {
+        let keys = ["havering:GP3", "redbridge:HC", "richmond:S2", "harrow:GM1", "camden:CAG (2)", "croydon:Coulsdon Residents", "walthamforest:JF"]
+        for minutes in stride(from: 0, to: 1440, by: 30) {
+            let statuses = rules.statuses(at: ParkingMoment(day: 2, minutes: minutes))
+            for key in keys { XCTAssertNotEqual(statuses[key], .ctrl, key) }
+        }
+        let zone = ZoneFeature(id: 0, borough: "havering", zone: "GP3", ruleKey: "havering:GP3", isOutline: false, label: nil, polygons: [],
+                               box: GeoBox(west: 0, south: 0, east: 0, north: 0))
+        let card = rules.card(for: .zone(zone), at: ParkingMoment(day: 2, minutes: 600))
+        XCTAssertEqual(card.statusText, "Permit holders only")
+        XCTAssertFalse(card.headline?.contains("£") == true || card.headline?.contains("price") == true, card.headline ?? "")
+    }
+}
+
+/// The day picker's Bank holiday tick, which is a date's and not a weekday's.
+@MainActor final class PickedDayTests: XCTestCase {
+    private let rules = RulesEngine()
+    private func at(_ y: Int, _ m: Int, _ d: Int) -> Date { ParkedText.london.date(from: DateComponents(year: y, month: m, day: d, hour: 10))! }
+
+    func testTheTickGoesWithTheDay() {
+        let wednesday = at(2026, 12, 30)
+        var pick = DayTimePick(moment: rules.moment(for: wednesday))
+        XCTAssertFalse(pick.isBankHoliday)
+        pick.setDay(5, rules: rules, now: wednesday)     // New Year's Day
+        XCTAssertTrue(pick.isBankHoliday)
+        pick.setDay(6, rules: rules, now: wednesday)
+        XCTAssertFalse(pick.isBankHoliday, "Saturday the 2nd is an ordinary one")
+        pick.isBankHoliday = true                        // ticked by hand, for that Saturday
+        pick.setDay(0, rules: rules, now: wednesday)
+        XCTAssertFalse(pick.isBankHoliday)
+        XCTAssertEqual(pick.moment.bankHoliday, nil)
+        XCTAssertEqual(pick.minutes, 600, "the time stays")
+    }
+
+    func testTodayIsTheNextOfItsKind() {
+        let newYear = at(2027, 1, 1)
+        var pick = DayTimePick(moment: rules.moment(for: newYear))
+        pick.setDay(1, rules: rules, now: newYear)
+        XCTAssertFalse(pick.isBankHoliday)
+        pick.setDay(5, rules: rules, now: newYear)
+        XCTAssertTrue(pick.isBankHoliday)
     }
 }
 

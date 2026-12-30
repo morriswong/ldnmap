@@ -70,6 +70,11 @@ extension ParkingMapView.Coordinator {
             streetOverlays[group] = own.isEmpty ? nil
                 : StreetStatusOverlay(status: group.status, isRedRoute: false, isDashed: group.isDashed, polylines: shapes(own))
         }
+        let outsideSig = ParkingOverlayGrouping.signature(of: g.outside)
+        if outsideSig != outsideSignature {
+            outsideSignature = outsideSig
+            outsideOverlay = g.outside.isEmpty ? nil : OutsideStreetsOverlay(shapes(g.outside))
+        }
         let redSig = ParkingOverlayGrouping.signature(of: g.red)
         guard redSig != redRouteSignature else { return }
         redRouteSignature = redSig
@@ -158,6 +163,7 @@ extension ParkingMapView.Coordinator {
         }
         if let o = streetEdge { order.append(o) }
         order += selectionOverlays.filter(\.isUnderStreets) as [MKOverlay]
+        if let o = outsideOverlay { order.append(o) }
         for group in Self.streetGroups { if let o = streetOverlays[group] { order.append(o) } }
         if let o = redRouteOverlay { order.append(o) }
         if let o = bayEdge { order.append(o) }
@@ -202,6 +208,7 @@ extension ParkingMapView.Coordinator {
         switch overlay {
         case is ZoneStatusOverlay: return bayOverlays.isEmpty ? ParkingMapView.Style.zoneLineWidth(atZoom: zoom) : 1
         case is StreetStatusOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom)
+        case is OutsideStreetsOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom) * 0.6
         case let o as BayStatusOverlay: return ParkingMapView.Style.bayLineWidth(atZoom: zoom, o.status)
         case is CongestionZoneOverlay, is ULEZOverlay: return ParkingMapView.Style.cczLineWidth(atZoom: zoom)
         case let o as EdgeOverlay:
@@ -285,8 +292,8 @@ extension ParkingMapView.Coordinator {
             r.lineJoin = .round
             if o.isDashed { r.lineDashPattern = [7, 7] }
             return r
-        case let o as EdgeOverlay:
-            let r = MKMultiPolylineRenderer(multiPolyline: o)
+        case is EdgeOverlay, is OutsideStreetsOverlay:
+            let r = MKMultiPolylineRenderer(multiPolyline: overlay as! MKMultiPolyline)
             r.lineCap = .round
             r.lineJoin = .round
             return r
@@ -326,6 +333,7 @@ extension ParkingMapView.Coordinator {
         case let o as BayStatusOverlay: set(stroke: o.status.uiColor, o.status == .tfl ? 0.7 : 1)
         case let o as StreetStatusOverlay: set(stroke: o.isRedRoute ? ParkingStatus.tfl.uiColor : o.status.uiColor, o.isDashed ? 1 : 0.85)
         case is EdgeOverlay: set(stroke: .black, 0.6)
+        case is OutsideStreetsOverlay: set(stroke: ParkingStatus.unknown.uiColor, 0.5)
         case let o as SelectionOverlay:
             switch (o.part, o.shape) {
             case (.ring, _): set(stroke: .label)

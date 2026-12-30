@@ -109,7 +109,17 @@ struct MyCar: Codable, Equatable {
         }
     }
 
+    /// Its MOT has run out, but it was built or first used over 40 years ago, so it only needs one if it has been changed a lot
+    /// (gov.uk/historic-vehicles/mot). No record says whether it has.
+    func mayNotNeedMOT(now: Date) -> Bool {
+        guard let record, record.motStatus == "Not valid" || (record.motExpiry.flatMap(CarText.date).map { CarText.days(to: $0, from: now) < 0 } ?? false),
+              let then = ParkedText.london.date(byAdding: .year, value: -40, to: now) else { return false }
+        let day = CarText.dvsa(then)      // "1986-12-30", so any part of a date compares as text
+        return [record.year.map(String.init), record.firstUsed].compactMap { $0 }.contains { $0 < day.prefix($0.count) }
+    }
+
     func line(_ which: CarDate, now: Date) -> String {
+        if which == .mot, mayNotNeedMOT(now: now) { return "May not need one: it’s over 40 years old" }
         if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status == "SORN" ? "Off the road (SORN)" : "Not taxed" }
         if which == .mot, record?.motStatus == "Not valid" { return "No valid MOT" }
         guard let date = date(which) else { return isEditable(which) ? "Add the date to be reminded" : "No date on record" }
@@ -119,6 +129,7 @@ struct MyCar: Codable, Equatable {
     }
     func isUrgent(_ which: CarDate, now: Date) -> Bool {
         if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status != "SORN" }
+        if which == .mot, mayNotNeedMOT(now: now) { return false }
         if which == .mot, record?.motStatus == "Not valid" { return true }
         return date(which).map { CarText.days(to: $0, from: now) <= 30 } ?? false
     }
@@ -159,6 +170,7 @@ enum CarText {
     private static let dvla = formatter("yyyy-MM-dd"), near = formatter("EEE d MMM"), far = formatter("d MMM yyyy")
 
     static func date(_ text: String) -> Date? { dvla.date(from: text) }
+    static func dvsa(_ date: Date) -> String { dvla.string(from: date) }
     static func full(_ date: Date) -> String { far.string(from: date) }
     static func days(to date: Date, from now: Date) -> Int {
         let cal = ParkedText.london

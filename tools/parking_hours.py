@@ -135,6 +135,9 @@ def parse_hours(text):
             prefix[i + 1] = gd
         elif trail and not lead:
             postfix[i] = gd
+        elif prefix[i] is None and any(prefix[:i]) and not gaps[-1].strip(' ,;.&-'):
+            # "Mon-Fri 10am-4pm & 7pm-11pm, Sat 9am…": days come first here, so these are the next range's.
+            prefix[i + 1] = gd
         elif prefix[i] is None:
             postfix[i] = gd
         else:
@@ -152,6 +155,8 @@ def parse_hours(text):
             start = int(m.group(1)) % 12 * 60 + int(m.group(2) or 0)
             if end_ampm == 'pm' and start + 12 * 60 < end:
                 start += 12 * 60
+        if end == 23 * 60 + 59:
+            end = 24 * 60       # "00:00-23:59" is the whole day, with no free minute at the end
         if not 0 <= start < end <= 24 * 60:
             return None
         found.append([prefix[i] if prefix[i] is not None else postfix[i], start, end])
@@ -215,6 +220,9 @@ if __name__ == '__main__':
         'Mon-Fri at any time': [{'days': WK, 'from': '00:00', 'to': '24:00'}],
         'Match days at all times': None,
         'Monday to Friday, 8:30am and 6:30pm': [{'days': WK, 'from': '08:30', 'to': '18:30'}],
+        'mon-fri 10:00 - 16:00 & 19:00 - 23:00, sat & sun 09:30-23:00': [{'days': WK, 'from': '10:00', 'to': '16:00'}, {'days': WK, 'from': '19:00', 'to': '23:00'}, {'days': [0, 6], 'from': '09:30', 'to': '23:00'}],
+        'Mon-Fri 9am-11am & 2pm-4pm Sat 9am-1pm': [{'days': WK, 'from': '09:00', 'to': '11:00'}, {'days': WK, 'from': '14:00', 'to': '16:00'}, {'days': [6], 'from': '09:00', 'to': '13:00'}],
+        'Mon-Fri 00:00-23:59; Sat 00:00-23:59': [{'days': WK, 'from': '00:00', 'to': '24:00'}, {'days': [6], 'from': '00:00', 'to': '24:00'}],
         'See signs': None,
         'Mon-Fri 2 hours': None,
         'Monday to Friday 8.30am to 6.30pm, match days 8.30am to 9.30pm': None,   # ambiguous: left for a person

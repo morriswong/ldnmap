@@ -35,7 +35,7 @@ struct InfoRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon).font(.headline).foregroundStyle(Color(UIColor.themed(0x1d4ed8, 0x60a5fa))).frame(width: 28).accessibilityHidden(true)
+            Image(systemName: icon).font(.headline).foregroundStyle(Color.action).frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

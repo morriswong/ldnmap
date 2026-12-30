@@ -57,7 +57,7 @@ struct QuietCard: View {
             Image(systemName: icon).font(.title.weight(.semibold)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.title3.bold())
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.subheadline)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
@@ -91,6 +91,9 @@ extension View {
 struct ParkHereButton: View {
     let parked: ParkedModel
     let pages: SheetPages
+
+    /// With no car saved, or one at home: nothing asks for that one to be moved, so it's often still saved after driving off.
+    static func isOffered(for car: ParkedCar?) -> Bool { car?.isHome ?? true }
 
     var body: some View {
         Button {

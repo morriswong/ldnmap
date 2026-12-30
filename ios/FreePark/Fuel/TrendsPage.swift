@@ -111,7 +111,7 @@ struct TrendsPage: View {
         } icon: {
             Image(systemName: "clock.badge.exclamationmark")
         }
-        .font(.footnote).foregroundStyle(.orange)
+        .font(.footnote)
         .accessibilityElement(children: .combine)
     }
 

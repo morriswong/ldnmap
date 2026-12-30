@@ -46,6 +46,7 @@ extension CLAuthorizationStatus {
     private(set) var isLocating = false
     /// Locate was tapped with location off: the sheet says how to turn it on.
     var needsSettings = false
+    /// Until there's an answer. Refused, it waits on, for location being turned on in Settings after all.
     private var onLocation: ((CLLocationCoordinate2D) -> Void)?
 
     override init() {
@@ -65,6 +66,11 @@ extension CLAuthorizationStatus {
     /// Half an hour is a drive across town, and a kilometre is further than the map shows.
     nonisolated static func isUseful(_ l: CLLocation, now: Date = Date()) -> Bool {
         l.horizontalAccuracy >= 0 && l.horizontalAccuracy <= 1000 && now.timeIntervalSince(l.timestamp) < 30 * 60
+    }
+
+    /// The map goes where the phone is only if nobody has moved it, or picked another place, since that was asked.
+    nonisolated static func isStillWanted(asked: Date, touched: Date?, hasNewPick: Bool, isDriving: Bool) -> Bool {
+        !isDriving && !hasNewPick && (touched ?? .distantPast) <= asked
     }
 
     /// Tap handler. `.denied` is not acted on here: the caller sets `needsSettings`.
@@ -98,11 +104,13 @@ extension CLAuthorizationStatus {
         guard let c = locations.last?.coordinate else { return }
         Task { @MainActor in
             isLocating = false
-            onLocation?(c)
+            let tell = onLocation
+            onLocation = nil      // told once: a later change in Settings mustn't move the map again
+            tell?(c)
         }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in isLocating = false }
+        Task { @MainActor in isLocating = false; onLocation = nil }
     }
 }

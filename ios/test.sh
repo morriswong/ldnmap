@@ -5,6 +5,7 @@
 set -o pipefail
 cd "${0:a:h}"
 sim=${1:-iPhone 17}; dd=${2:-$HOME/Library/Caches/FreePark-build}; only=${3:-All}
+python3 ../tools/build_app_streets.py || exit 1
 xcodegen generate -q || exit 1
 xcrun simctl boot "$sim" 2>/dev/null
 xcodebuild build -quiet -project FreePark.xcodeproj -scheme FreePark \

@@ -79,6 +79,7 @@ struct PlacePage: View {
                 Spacer()
                 if isOn { Image(systemName: "checkmark.circle.fill").foregroundStyle(.primary) }
             }
+            .fillsRow()
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

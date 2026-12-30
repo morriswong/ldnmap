@@ -61,12 +61,24 @@ struct MapControls: View {
 
     private var locateButton: some View {
         Button {
-            if location.state == .denied { location.needsSettings = true } else { location.locate { model.cameraTarget = $0 } }
+            if location.state == .denied { location.needsSettings = true } else { locate() }
         } label: {
             Image(systemName: location.isLocating ? "location.fill" : "location").font(.title3.weight(.semibold))
                 .frame(width: 48, height: 48).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("Use my location")
+    }
+
+    /// Finding the phone can take ten seconds, and the map may be wanted elsewhere by then.
+    private func locate() {
+        let asked = Date.now, place = navigator.place?.coordinate, selection = model.selection
+        location.locate { here in
+            let hasNewPlace = navigator.place.map { $0.coordinate.latitude != place?.latitude || $0.coordinate.longitude != place?.longitude } ?? false
+            let hasNewSelection = model.selection != nil && model.selection != selection
+            guard LocationPermission.isStillWanted(asked: asked, touched: model.mapTouchedAt, hasNewPick: hasNewPlace || hasNewSelection,
+                                                   isDriving: navigator.isDriving) else { return }
+            model.cameraTarget = here
+        }
     }
 }
 

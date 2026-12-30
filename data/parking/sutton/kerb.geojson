@@ -1,1 +1,1 @@
-{"type":"FeatureCollection","features":[]}
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"kind":"bay","side":"both","zone":"SH2"},"geometry":{"type":"LineString","coordinates":[[-0.18012,51.38319],[-0.18002,51.38294],[-0.1799,51.38271],[-0.1797,51.38239],[-0.17953,51.38217],[-0.179,51.38168],[-0.1785,51.38118],[-0.17821,51.38094],[-0.17788,51.38071],[-0.17755,51.3805],[-0.17716,51.38029]]}}]}

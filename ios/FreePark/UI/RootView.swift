@@ -33,7 +33,10 @@ struct RootView: View {
             .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
             .sheet(isPresented: .constant(true)) { sheet }
             .task { await start() }
-            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in model.tick(); parked.tick(); mine.tick() }
+            // Not a Timer here: each redraw would start its minute again, and in a busy one it would never tick.
+            .task {
+                while (try? await Task.sleep(for: .seconds(60))) != nil { model.tick(); parked.tick(); mine.tick() }
+            }
             .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
                 if url == ParkedLink.find { AskedFor.findParking.ask() }
@@ -112,7 +115,9 @@ struct RootView: View {
         await parked.refresh()
         Task { await mine.refresh() }
         doWhatWasAsked()
-        if !hasSeenWelcome, pages.page == .home { hasSeenWelcome = true; show(.welcome) }
+        // Only over the home page, never over what was just asked for. They count as seen once closed (WelcomePage), so
+        // leaving halfway brings them back.
+        if !hasSeenWelcome, pages.page == .home { show(.welcome) }
         // The first time, one of its cards asks about location, having said what it's for.
         let asksLater = pages.page == .welcome && location.state == .notDetermined
         #if DEBUG
@@ -139,9 +144,10 @@ struct RootView: View {
     }
 
     /// Back after a while, usually from driving with another map app: home, now and here, with Find parking in reach.
-    /// The car's page and the parking list stay, as they're about this moment already.
+    /// The car's page and the parking list stay, as they're about this moment already, and so do the welcome cards and a
+    /// car being added, as they're half done.
     private func startAgain() {
-        guard !navigator.isDriving, ![.car, .nearby].contains(pages.page) else { return }
+        guard !navigator.isDriving, ![.car, .nearby, .welcome, .addcar].contains(pages.page) else { return }
         pages.goHome()
         heights.forget()
         search.clear()     // or old results would be in the way of Find parking

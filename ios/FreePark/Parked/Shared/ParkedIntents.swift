@@ -21,7 +21,7 @@ enum AskedFor {
 /// "While Using" access its location only then: the price of never tracking anyone in the background.
 struct ParkHereIntent: AppIntent {
     static let title: LocalizedStringResource = "I’ve Parked"
-    static let description = IntentDescription("Saves where your car is and tells you when to move it.")
+    static let description = IntentDescription("Saves where your car is, so you can find it on the map.")
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {

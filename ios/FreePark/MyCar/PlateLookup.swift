@@ -3,9 +3,9 @@ import Foundation
 /// What DVSA and DVLA say about a car today.
 struct PlateRecord: Codable, Equatable, Sendable {
     let registration: String
-    let make, model, colour: String?
-    let year: Int?
-    let taxStatus, taxDue, motStatus, motExpiry: String?     // dates as "2027-02-14"
+    var make, model, colour: String?
+    var year: Int?
+    var taxStatus, taxDue, motStatus, motExpiry: String?     // dates as "2027-02-14"
     // Newer answers only, and any of them can be missing (PlateDetails.swift).
     var fuel: String? = nil, engineSize: Int? = nil, firstUsed: String? = nil, co2: Int? = nil, euro: String? = nil
     var recall: Bool? = nil      // nil when DVSA hasn't said
@@ -23,6 +23,7 @@ struct PlateRecord: Codable, Equatable, Sendable {
 struct PlateLookupError: Error, Equatable {
     let message: String
     static let off = PlateLookupError(message: "Number plate lookup isn’t switched on yet. You can add your dates on the My car page for now.")
+    static let down = PlateLookupError(message: "The lookup isn’t answering. Try again later.")      // as our server puts it
     static let offline = PlateLookupError(message: "Couldn’t look up your car. Check your connection.")
 }
 
@@ -41,10 +42,12 @@ struct PlateLookup: PlateLooking {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["registration": plate])
         guard let (data, response) = try? await send(request) else { throw PlateLookupError.offline }
-        if (response as? HTTPURLResponse)?.statusCode == 200, let found = try? JSONDecoder().decode(PlateRecord.self, from: data) { return found }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status == 200, let found = try? JSONDecoder().decode(PlateRecord.self, from: data) { return found }
         struct Problem: Decodable { let error: String; let off: Bool? }
-        // A page instead of an answer means the server doesn't have the lookup yet.
-        guard let problem = try? JSONDecoder().decode(Problem.self, from: data), problem.off != true else { throw PlateLookupError.off }
+        // A page instead of an answer means the server doesn't have the lookup yet, unless it's Cloudflare's own error page.
+        guard let problem = try? JSONDecoder().decode(Problem.self, from: data) else { throw status >= 500 ? PlateLookupError.down : .off }
+        if problem.off == true { throw PlateLookupError.off }
         throw PlateLookupError(message: problem.error)
     }
 }

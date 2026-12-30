@@ -69,10 +69,12 @@ import Observation
 
     private func card(for selection: MapSelection) -> ParkingCard {
         guard case let .street(street, _) = selection else { return rules.card(for: selection, at: moment, car: car) }
-        let known = ownRules[street.id] ?? []
+        let isOpen = selection == self.selection
+        let own = isOpen ? openStreet(street) : nil, known = own?.rules ?? ownRules[street.id] ?? []
         let key = StreetCardKey(selection: selection, moment: moment, car: car, bays: baysVersion, knownRules: known)
         if let last = lastStreetCard, last.key == key { return last.card }
-        let card = StreetBays.add(nearbyBays, on: street, statuses: statuses, to: rules.card(for: selection, at: moment, car: car),
+        let bays = own.flatMap { $0.bays.isEmpty ? nil : $0.bays } ?? nearbyBays
+        let card = StreetBays.add(bays, on: street, statuses: statuses, to: rules.card(for: selection, at: moment, car: car),
                                   knownRules: known, bayCard: { self.rules.card(for: .bay($0), at: self.moment, car: self.car) })
         lastStreetCard = (key, card)
         return card
@@ -84,6 +86,26 @@ import Observation
         let selection: MapSelection, moment: ParkingMoment, car: CarFacts?, bays: Int, knownRules: Set<String>
     }
     @ObservationIgnored private var lastStreetCard: (key: StreetCardKey, card: ParkingCard)?
+
+    /// What's known of the open street's own bays. The map drops them once it has moved on, and its card would then give the
+    /// zone's answer instead: "Pay to park" on a street of permit bays. Only ever one street's.
+    private struct OpenStreet {
+        let id: String
+        var bays: [BayFeature] = [], rules: Set<String> = []
+        var baysVersion = -1, streetsVersion = -1
+    }
+    @ObservationIgnored private var lastOpenStreet: OpenStreet?
+
+    private func openStreet(_ street: StreetFeature) -> OpenStreet {
+        var open = lastOpenStreet.flatMap { $0.id == street.id ? $0 : nil } ?? OpenStreet(id: street.id)
+        guard open.baysVersion != baysVersion || open.streetsVersion != streetsVersion else { return open }
+        let known = Set(open.bays.map(\.id))
+        if let name = street.name { open.bays += StreetBays.on(street, name, nearbyBays).filter { !known.contains($0.id) } }
+        open.rules.formUnion(ownRules[street.id] ?? [])
+        open.baysVersion = baysVersion; open.streetsVersion = streetsVersion
+        lastOpenStreet = open
+        return open
+    }
 
     /// The card for a place rather than a tap: the street within 30 m, if streets are loaded, or its zone.
     func card(near c: CLLocationCoordinate2D) -> ParkingCard? {

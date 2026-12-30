@@ -70,6 +70,55 @@ test('permit-only zones and streets', () => {
   assert.equal(isControlled('hf:G-permit', SUN, at(22), false), 'free');
 });
 
+// Wording that's only about permits: nothing in it to pay for, and no bay anyone may use.
+function saysPermitsOnly(rule) {
+  const text = [rule.hours, rule.note].join(' ').replace(/no pay and display/i, '');
+  return /permit|resident/i.test(text) && !/\bpa(y|id)\b|shared|dual|voucher|ringgo|exempt|some (parking )?bays|free \(time/i.test(text);
+}
+
+test('a rule worded for permit holders only never says pay to park', () => {
+  assert.ok(saysPermitsOnly({ hours: 'Residents only bays: 8am to 10am Monday to Friday inclusive.' }));
+  assert.ok(saysPermitsOnly({ hours: 'Mon–Sat 9am–5pm. No pay and display: permit and visitor permit holders only.' }));
+  assert.ok(!saysPermitsOnly({ hours: 'Shared use pay and display and permit bays: Monday to Saturday 8.30am to 6.30pm' }));
+
+  const known = {
+    'bromley:A': 'about how permits are sold', 'bromley:B': 'about the council’s permit table', 'bromley:C': 'about the council’s permit table',
+    'hf:G': 'permit holders only for part of the day, which its `permit` periods have', 'hf:R-ext': 'says who else can park here',
+    'hounslow:CM-late': 'about other bays', 'wandsworth:B': 'about Battersea Park and one mews',
+    'wandsworth:W1a': 'one street’s hours, shown as unknown', 'wandsworth:W4': 'its weekend hour, which its `permit` periods have',
+    // The resident bays' hours, beside the paid-for bays' that these rules follow.
+    'camden:CAC': 'resident bays', 'camden:CAF (1)': 'resident bays',
+    ...Object.fromEntries(['A1', 'A2', 'A4', 'B5', 'B7', 'C/B1', 'C1', 'C2', 'E1', 'F1', 'G1'].map((z) => ['westminster:' + z, 'resident bays']))
+  };
+  const said = Object.keys(rules.rules).filter((k) => saysPermitsOnly(rules.rules[k]));
+  assert.ok(said.length > 60, 'found ' + said.length);
+  assert.deepEqual(Object.keys(known).filter((k) => !said.includes(k)), [], 'no longer exceptions: take them off the list');
+  for (const key of said.filter((k) => !known[k])) {
+    for (let day = 0; day < 7; day++) for (let m = 0; m < 1440; m += 30) for (const event of [false, true]) {
+      assert.notEqual(isControlled(key, day, m, event), 'ctrl', `${key}: ${rules.rules[key].hours}`);
+    }
+  }
+  assert.equal(isControlled('havering:GP3', MON, at(12)), 'permit');
+  assert.equal(isControlled('croydon:Coulsdon Residents', MON, at(11, 30)), 'permit');
+  assert.equal(isControlled('croydon:Coulsdon Residents', MON, at(12)), 'free');
+  // Beside them, a zone with bays anyone can pay for.
+  assert.equal(isControlled('havering:EP1', MON, at(12)), 'ctrl');
+});
+
+test('permit-only zones: the sources agree, so the next build keeps them', () => {
+  for (const [key, r] of Object.entries(rules.rules)) {
+    const from = parkingSources[r.borough];
+    const z = r.streets ? (from.specialStreets || {})[key.slice(r.borough.length + 1)] : (from.zones || {})[r.zone];
+    if (z && 'permitOnly' in z) assert.equal(!!r.permitOnly, z.permitOnly, key);
+    if (z && z.bankHolidays) assert.equal(r.bankHolidays, z.bankHolidays, key);
+  }
+});
+
+test('the Crown Estate’s private roads (camden:CAG (2)) are never free, up to midnight and past it', () => {
+  for (let day = 0; day < 7; day++) for (let m = 0; m < 1440; m++) assert.equal(isControlled('camden:CAG (2)', day, m), 'permit', day + ' ' + m);
+  assert.equal(nextChange('camden:CAG (2)', MON, at(12)), null);
+});
+
 test('missing rules and rules without readable hours are unknown, never free', () => {
   assert.equal(isControlled('nope:Z', SUN, at(10), false), 'unknown');
   ctx.setParkingRules({ rules: { 'x:A': { hours: 'See signs', periods: null } } });
@@ -182,6 +231,23 @@ test('a borough with no bank holiday rules is unknown on a bank holiday, never a
   assert.equal(isControlled(key, MON, at(3), false, '12-28'), 'free');   // outside its hours anyway
 });
 
+test('a borough’s free bank holidays only cover permit-only zones where the council says so', () => {
+  // Kingston: “free in shared use, resident and paid-for parking bays”. Richmond: each zone’s own hours say so. Waltham Forest:
+  // “Enforcement in permit parking bays will be suspended”. Wandsworth: marked bays are free without a ticket or a permit.
+  // Hillingdon: permit holders only bays “are not operational on bank holidays”, except zones RL to RL4 (`charged`).
+  const sayPermitBays = ['hillingdon', 'kingston', 'richmond', 'walthamforest', 'wandsworth'];
+  const guessed = Object.keys(rules.rules).filter((k) => {
+    const r = rules.rules[k];
+    return r.permitOnly && !r.bankHolidays && rules.boroughs[r.borough].bankHolidays === 'free' && !sayPermitBays.includes(r.borough);
+  });
+  assert.deepEqual(guessed, [], 'find what the council says about permit bays, or give the rule bankHolidays: "unknown"');
+  for (const key of ['hf:QQ', 'hf:VV', 'southwark:Clink St', 'camden:CAG (2)']) {
+    assert.equal(isControlled(key, MON, at(12), false, false), 'permit', key);
+    assert.equal(isControlled(key, MON, at(12), false, '12-28'), 'unknown', key);
+  }
+  assert.equal(isControlled('kingston:DB', FRI, at(12), false, '01-01'), 'free');
+});
+
 test('nextChange: zone H is free from 10pm, then pay to park from 8:30am', () => {
   assert.deepEqual({ ...nextChange('hf:H', SAT, at(15), false, false) }, { day: SAT, minutes: at(22), status: 'free', inDays: 0 });
   assert.deepEqual({ ...nextChange('hf:H', SAT, at(23), false, false) }, { day: SUN, minutes: at(8, 30), status: 'ctrl', inDays: 1 });
@@ -189,6 +255,22 @@ test('nextChange: zone H is free from 10pm, then pay to park from 8:30am', () =>
   assert.deepEqual({ ...nextChange('hf:I', SAT, at(10), false, false) }, { day: MON, minutes: at(9), status: 'ctrl', inDays: 2 });
   // a bank holiday only counts for the starting day
   assert.deepEqual({ ...nextChange('hf:H', FRI, at(12), false, '12-25') }, { day: SAT, minutes: at(8, 30), status: 'ctrl', inDays: 1 });
+});
+
+test('nextChange: the days after can be bank holidays too, when it’s told', () => {
+  // New Year's Eve 2026 is a Thursday. Zone H is free on New Year's Day, so it's pay to park again from Saturday.
+  const THURS = 4, later = ['01-01', false, false, false, false, false, false];
+  assert.deepEqual({ ...nextChange('hf:H', THURS, at(22, 30), false, false, later) }, { day: SAT, minutes: at(8, 30), status: 'ctrl', inDays: 2 });
+  // hf:G is charged on bank holidays, and Redbridge doesn't say.
+  assert.deepEqual({ ...nextChange('hf:G', THURS, at(22, 30), false, false, later) }, { day: FRI, minutes: at(9), status: 'ctrl', inDays: 1 });
+  assert.equal(nextChange('redbridge:7KSA', THURS, at(23), false, false, later).status, 'unknown');
+  // Without them it's the website's answer, as before.
+  for (const none of [undefined, [], [false, false, false, false, false, false, false]]) {
+    assert.deepEqual({ ...nextChange('hf:H', THURS, at(22, 30), false, false, none) }, { day: FRI, minutes: at(8, 30), status: 'ctrl', inDays: 1 });
+  }
+  for (const key of Object.keys(rules.rules).filter((k) => k.startsWith('hf:'))) {
+    assert.deepEqual({ ...nextChange(key, THURS, at(20), false, false, []) }, { ...nextChange(key, THURS, at(20), false, false) }, key);
+  }
 });
 
 test('bank holidays: unknown policy never guesses, exceptions are free', () => {
@@ -210,7 +292,7 @@ test('H&F zone D (East) streets are Mon–Fri 9am–5pm, the rest of zone D ever
 
 test('event-day-only zones: free normally, controlled on event days', () => {
   assert.equal(isControlled('richmond:R', SAT, at(15), false), 'free');
-  assert.equal(isControlled('richmond:R', SAT, at(15), true), 'ctrl');
+  assert.equal(isControlled('richmond:R', SAT, at(15), true), 'permit');   // its bays are all for permits
 });
 
 test('Croydon N2 and West Thornton charge on Sundays 8am–8pm; other zones stay Mon–Sat', () => {
@@ -231,6 +313,18 @@ test('Haringey: free on a bank holiday that is not an event day, event hours on 
   assert.equal(isControlled('haringey:TG-walpole', SUN, at(21), false), 'ctrl');
   assert.equal(isControlled('haringey:Tower Gardens', SUN, at(21), false), 'free');
   assert.equal(isControlled('haringey:TG-walpole', 1, at(14), false, '05-25'), 'unknown');
+});
+
+test('Haringey: an event on a weekday bank holiday has the bank holiday event hours, noon to 8pm', () => {
+  for (const z of ['Tottenham Hale North Event Day', 'Tottenham Event Day', 'Tower Gardens Event Day']) {
+    const key = 'haringey:' + z;
+    assert.match(rules.rules[key].event.hours, /bank holiday/i, key);
+    assert.equal(isControlled(key, MON, at(12), true, '12-28'), 'ctrl', key);
+    assert.equal(isControlled(key, MON, at(19, 59), true, '12-28'), 'ctrl', key);
+    assert.equal(isControlled(key, MON, at(20), true, '12-28'), 'free', key);
+    assert.equal(isControlled(key, MON, at(12), true, false), 'free', key + ': an ordinary weekday event starts at 5pm');
+    assert.equal(isControlled(key, MON, at(12), false, '12-28'), 'free', key);
+  }
 });
 
 test('Richmond prices follow the July 2026 rise', () => {
@@ -828,8 +922,8 @@ test('Hackney: event days use the council’s event hours', () => {
   }
 });
 
-test('a street with longer hours than its zone shows as unknown, never free (Priory Gardens, Alma Terrace, Garratt Lane, Barmouth and Replingham Roads)', () => {
-  for (const [key, day, m, normal] of [['haringey:Highgate Station A', SAT, at(12), at(11)], ['wandsworth:D5a', SAT, at(12), at(10, 30)],
+test('a street with longer hours than its zone shows as unknown, never free (Priory Gardens, Garratt Lane, Barmouth and Replingham Roads)', () => {
+  for (const [key, day, m, normal] of [['haringey:Highgate Station A', SAT, at(12), at(11)],
     ['wandsworth:W3a', MON, at(14), at(11)], ['wandsworth:S2', MON, at(10), at(14)], ['wandsworth:L1', SAT, at(12), at(12)], ['wandsworth:L2a', SAT, at(15, 59), at(12)]]) {
     assert.equal(isControlled(key, day, m, false), 'unknown', key);
     assert.ok(['ctrl', 'permit'].includes(isControlled(key, MON, normal, false)), key);
@@ -837,6 +931,33 @@ test('a street with longer hours than its zone shows as unknown, never free (Pri
     const z = parkingSources[key.split(':')[0]].zones[key.split(':')[1]];
     assert.deepEqual([rules.rules[key].unsure, rules.rules[key].note], [z.unsure, z.note], key + ': the next build must keep this');
   }
+});
+
+test('Alma Terrace has its own hours, so the zone around it is certain', () => {
+  const streets = JSON.parse(readFileSync(new URL('data/parking/wandsworth/streets.geojson', root), 'utf8')).features;
+  const alma = streets.filter((f) => f.properties.name === 'Alma Terrace' && f.properties.zone === 'D5a');
+  assert.ok(alma.length && alma.every((f) => f.properties.rule === 'wandsworth:D5a-alma'));
+  assert.equal(isControlled('wandsworth:D5a-alma', SAT, at(12), false), 'ctrl');
+  assert.equal(isControlled('wandsworth:D5a', SAT, at(12), false), 'free');
+  assert.equal(isControlled('wandsworth:D5a', MON, at(10, 30), false), 'permit');
+});
+
+test('zones drawn as a list of streets: no other road has their hours, and doubtful hours are unknown', () => {
+  const extra = JSON.parse(readFileSync(new URL('tools/parking_lists/extra_zones.geojson', root), 'utf8')).features.map((f) => f.properties);
+  assert.ok(extra.length > 100);
+  for (const b of new Set(extra.map((p) => p.b))) {
+    const only = Object.fromEntries(extra.filter((p) => p.b === b && p.only).map((p) => [p.zone, new Set(p.only)]));
+    for (const f of JSON.parse(readFileSync(new URL(`data/parking/${b}/streets.geojson`, root), 'utf8')).features) {
+      const names = only[f.properties.zone];
+      if (names) assert.ok(names.has(f.properties.name), `${b}:${f.properties.zone} ${f.properties.name}`);
+    }
+  }
+  for (const p of extra) assert.ok(p.source && p.read && rules.rules[`${p.b}:${p.zone}`], `${p.b}:${p.zone}`);
+  for (const key of ['bromley:PGE', 'bromley:Z1', 'hillingdon:RL4', 'hillingdon:RM2', 'bd:CH (3)']) {
+    for (const day of ALL_DAYS) assert.equal(isControlled(key, day, at(12), false), 'unknown', key);
+  }
+  assert.equal(isControlled('bromley:BEC', SUN, at(23, 59), false), 'ctrl');
+  assert.equal(isControlled('hillingdon:E', MON, at(12), false, '12-28'), 'free');
 });
 
 test('RBKC zone 8: weekend event hours apply on event days only', () => {
@@ -1115,5 +1236,42 @@ test('CAR_PRICES: each entry has its source, and still matches rules.json', () =
     const t = ruleTariff(key), r = rules.rules[key], c = CAR_PRICES[r.borough];
     const all = plain(ctx.carPrices(r, c, rules.boroughs[r.borough].charges, t, ctx.carKnown(null))).prices;
     assert.deepEqual([t.min, t.max], [Math.min(...all), Math.max(...all)], key);
+  }
+});
+
+// ---- The bays the app shows, whose hours are rules of their own (tools/build_bays.py) ----
+
+const bayFile = (name) => JSON.parse(readFileSync(new URL(`data/bays/${name}.json`, root), 'utf8'));
+const bayIndex = bayFile('index');
+const bays = bayIndex.tiles.flatMap(bayFile);
+
+test('every bay’s rule is in the index', () => {
+  assert.deepEqual([...new Set(bays.filter((b) => b.r && !bayIndex.rules[b.r]).map((b) => b.r))], []);
+});
+
+test('a Hackney pay bay’s bank holidays are its zone’s: unknown where the zone’s are', () => {
+  const borough = rules.boroughs.hackney.bankHolidays, unknown = new Set();
+  for (const bay of bays) {
+    if (bay.b !== 'hackney' || !['paid', 'shared'].includes(bay.k) || !bay.z) continue;
+    const parts = Object.values(rules.rules).filter((r) => r.borough === 'hackney' && !r.permitOnly && r.zone.replace(/ \(\d+\)$/, '') === bay.z);
+    if (!parts.length) continue;
+    const zone = [...new Set(parts.map((r) => r.bankHolidays || borough))];
+    assert.equal(bayIndex.rules[bay.r].bankHolidays || borough, zone.length === 1 ? zone[0] : 'unknown', `${bay.s}, zone ${bay.z}`);
+    if (bayIndex.rules[bay.r].bankHolidays === 'unknown') unknown.add(bay.i);
+  }
+  assert.equal(unknown.size, 306);
+});
+
+test('bay hours in two parts of the day are both on the same days', () => {
+  ctx.setParkingRules({ ...rules, rules: bayIndex.rules });
+  try {
+    const key = Object.keys(bayIndex.rules).find((k) => bayIndex.rules[k].hours === 'mon-fri 10:00 - 16:00 & 19:00 - 23:00, sat & sun 09:30-23:00');
+    const WED = 3;
+    assert.equal(isControlled(key, WED, at(20)), 'ctrl');
+    assert.equal(isControlled(key, WED, at(17)), 'free');
+    assert.equal(isControlled(key, SAT, at(17)), 'ctrl');
+    assert.equal(isControlled(key, SUN, at(9)), 'free');
+  } finally {
+    ctx.setParkingRules(rules);
   }
 });

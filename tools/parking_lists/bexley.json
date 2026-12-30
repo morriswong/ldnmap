@@ -471,5 +471,36 @@
   "Sevenoaks Close",
   "Spring Vale",
   "Springfield Road"
+ ],
+ "AW1": [
+  "Abbey Road (part)",
+  "Abbotswood Close",
+  "Beckett Close",
+  "Benedict Close",
+  "Blakemore Way",
+  "Bright Close",
+  "Carrill Way",
+  "Coptefield Drive",
+  "Elstree Gardens",
+  "Hadley Road",
+  "Halifield Drive",
+  "Holcote Close",
+  "Kingswood Avenue",
+  "Laymarsh Close",
+  "Plympton Close",
+  "Sampson Close",
+  "Shortlands Close",
+  "St Augustines Road",
+  "Gilbert Road",
+  "Tunstock Way"
+ ],
+ "WH": [
+  "Burcharbro Road",
+  "Bedonwell Road (part: 416-446; 373-397)",
+  "Heathview Drive",
+  "Milford Close",
+  "Westergate Road",
+  "West Heath Road (part: 1-33; 2-22)",
+  "Woolwich Road (part: 103-279; 226-332)"
  ]
 }

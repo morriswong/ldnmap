@@ -79,6 +79,29 @@ import XCTest
         XCTAssertNil(other.keeping(known).recall)
     }
 
+    func testWhatAServiceThatIsDownKnewStands() throws {
+        var known = try record(Self.new)
+        known.model = "FIESTA"; known.taxStatus = "Taxed"; known.taxDue = "2027-08-01"
+        var dvsa = try record(Self.new)      // DVLA is down, and DVSA's recall service isn't
+        dvsa.model = "FIESTA"; dvsa.co2 = nil; dvsa.euro = nil; dvsa.recall = false; dvsa.motExpiry = "2028-02-14"
+        let withoutDVLA = dvsa.keeping(known)
+        XCTAssertEqual(withoutDVLA.taxStatus, "Taxed"); XCTAssertEqual(withoutDVLA.taxDue, "2027-08-01"); XCTAssertEqual(withoutDVLA.co2, 120); XCTAssertEqual(withoutDVLA.euro, "EURO 6 AD")
+        XCTAssertEqual(withoutDVLA.recall, false); XCTAssertEqual(withoutDVLA.motExpiry, "2028-02-14")
+
+        // DVSA is down, and DVLA hasn't heard of the last MOT.
+        let dvla = try record(#"{"registration":"AB12CDE","make":"FORD","year":2015,"taxStatus":"SORN","motStatus":"Not valid","motExpiry":"2026-12-14","firstUsed":"2015-03"}"#)
+        let withoutDVSA = dvla.keeping(known)
+        XCTAssertEqual(withoutDVSA.model, "FIESTA"); XCTAssertEqual(withoutDVSA.fuel, "Petrol"); XCTAssertEqual(withoutDVSA.engineSize, 1242); XCTAssertEqual(withoutDVSA.firstUsed, "2015-03-14")
+        XCTAssertEqual(withoutDVSA.motStatus, "Valid"); XCTAssertEqual(withoutDVSA.motExpiry, "2027-12-14")
+        XCTAssertEqual(withoutDVSA.taxStatus, "SORN"); XCTAssertNil(withoutDVSA.taxDue, "DVLA answered, so the old date is gone")
+        var renewed = dvla
+        renewed.motStatus = "Valid"; renewed.motExpiry = "2028-12-14"
+        XCTAssertEqual(renewed.keeping(known).motExpiry, "2028-12-14")
+
+        let other = try record(#"{"registration":"CD34EFG"}"#)
+        XCTAssertEqual(other.keeping(known), other)
+    }
+
     // MARK: Asking again
 
     func testASavedCarIsAskedAboutOnceMore() async throws {

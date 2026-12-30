@@ -61,6 +61,27 @@ final class FuelModelTests: XCTestCase {
     }
 
     @MainActor
+    func testOldPricesAreLookedForAgainTheNextTime() async {
+        let data = FakeFuelData()
+        let fresh = fuelPricesFixture(.e10)
+        let old = FuelPrices(kind: .e10, stations: fresh.stations, typical: fresh.typical, fetched: nil, isStale: true)
+        data.queuePrices(.e10, .success(old))
+        data.queuePrices(.e10, .success(fresh))
+        let clock = TestClock()
+        let model = FuelModel(data: data, kind: .e10, now: { clock.now() })
+        await model.load()
+        XCTAssertEqual(model.prices?.isStale, true)
+
+        clock.advance(by: 30)       // the signal's back
+        await model.refresh()
+        XCTAssertEqual(model.prices?.isStale, false)
+
+        clock.advance(by: 30)
+        await model.refresh()
+        XCTAssertEqual(data.callCount(.e10), 2, "fresh ones are left alone for ten minutes")
+    }
+
+    @MainActor
     func testRefreshAlwaysLoadsWhenNothingHasLoadedYet() async {
         let data = FakeFuelData()
         data.queuePrices(.e10, .success(fuelPricesFixture(.e10)))

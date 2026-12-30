@@ -64,5 +64,27 @@ import XCTest
         XCTAssertEqual(note(soho, zone, car: oldDiesel, today: at(2026, 12, 25)), "In the ULEZ: probably £12.50 on any day you drive")
     }
 
-    func testNothingUntilTheZoneHasLoaded() { XCTAssertNil(note(soho, ULEZZone())) }
+    func testNothingUntilTheZoneHasLoaded() {
+        XCTAssertNil(note(soho, ULEZZone())); XCTAssertNil(model.ulezNotes(for: ["a": soho], zone: ULEZZone(), today: at(2026, 12, 30)))
+    }
+
+    /// Hampton Court station is outside, and streets a few minutes' walk away are inside.
+    func testAListGoesByItsStreetsNotItsMiddle() async {
+        let zone = await loaded(), today = at(2026, 12, 30)
+        let station = CLLocationCoordinate2D(latitude: 51.4025, longitude: -0.3427), street = CLLocationCoordinate2D(latitude: 51.4085, longitude: -0.3427)
+        let edge = CLLocationCoordinate2D(latitude: 51.4035, longitude: -0.3427)
+        func notes(_ streets: [String: CLLocationCoordinate2D]) -> (line: String, marks: [String: String])? { model.ulezNotes(for: streets, zone: zone, today: today) }
+        model.car = oldDiesel
+        XCTAssertEqual(note(station, zone), "Outside the ULEZ")
+        model.car = oldDiesel
+        let inside = notes(["a": street, "b": soho]), outside = notes(["a": station, "b": watford])
+        XCTAssertEqual(inside?.line, "In the ULEZ: probably £12.50 on any day you drive"); XCTAssertEqual(inside?.marks, [:])
+        XCTAssertEqual(outside?.line, "Outside the ULEZ"); XCTAssertEqual(outside?.marks, [:])
+        let mixed = notes(["a": street, "b": station, "c": edge])
+        XCTAssertEqual(mixed?.line, "Some of these streets are in the ULEZ: probably £12.50 on any day you drive")
+        XCTAssertEqual(mixed?.marks, ["a": "in the ULEZ", "c": "at the edge of the ULEZ"])
+        let near = notes(["b": station, "c": edge])      // none is surely in it, so no price
+        XCTAssertEqual(near?.line, "Some of these streets are at the edge of the ULEZ: check the signs"); XCTAssertEqual(near?.marks, ["c": "at the edge of the ULEZ"])
+        XCTAssertNil(notes([:]))
+    }
 }

@@ -144,7 +144,8 @@ protocol FuelDataProviding: AnyObject, Sendable {
         do {
             let found = try await data.prices(wanted)
             guard mine == seq else { return }
-            prices = found; loadedAt = now()
+            prices = found
+            if !found.isStale { loadedAt = now() }     // old ones are looked for again the next time, not in ten minutes
             if let id = selectedID, !found.stations.contains(where: { $0.id == id }) { selectedID = nil }
         } catch {
             guard mine == seq else { return }

@@ -13,6 +13,7 @@ import Observation
     /// Where adding a car has got to, and the car so far. Nothing is saved until the last step.
     private(set) var step = AddStep.plate
     private(set) var draft: MyCar?
+    private var datesBefore: [String: Date] = [:]      // the driver's own dates when the draft began
 
     private let lookup: PlateLooking
     private let alerts: ParkedAlerting
@@ -34,6 +35,7 @@ import Observation
         isLooking = true; error = nil
         await look(up: plate) { found in
             draft = MyCar(record: found.keeping(car.record), checked: clock(), ownDates: car.ownDates, hasAskedForDetails: true)
+            datesBefore = car.ownDates
             step = .check
         } failed: { error = $0 }
     }
@@ -41,7 +43,10 @@ import Observation
     func confirm() { step = .dates }
     func saveDraft() async -> Bool {
         guard let draft else { return false }
-        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: draft.ownDates, bills: $0.bills, hasAskedForDetails: true) }) else { return false }
+        // Only the dates added, moved or removed here: any other could have been changed on My car since.
+        var dates = car.ownDates
+        for which in CarDate.allCases.map(\.rawValue) where draft.ownDates[which] != datesBefore[which] { dates[which] = draft.ownDates[which] }
+        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: dates, bills: $0.bills, hasAskedForDetails: true) }) else { return false }
         stopAdding()
         return true
     }

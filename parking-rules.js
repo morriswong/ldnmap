@@ -39,15 +39,17 @@ function bankHolidayPolicy(rule) {
 // periods (the card then shows the council's own text instead) or the time falls in the
 // rule's `unsure` periods. Unknown keys are 'unknown'.
 // `bankHoliday` is false, true, or the holiday's 'MM-DD' (needed for `bankHolidayExcept`).
-// On a bank holiday: event-day hours win when it's also an event day; otherwise a 'free'
+// On a bank holiday: event-day hours win when it's also an event day (`event.bankHolidayPeriods`, where
+// the council gives those days their own); otherwise a 'free'
 // policy is free, 'charged' keeps the normal hours (except on `bankHolidayExcept` dates), and
 // with no policy in the data anything that would be controlled is 'unknown', never a guess.
 function isControlled(ruleKey, day, minutes, eventDay, bankHoliday) {
   var rule = parkingRule(ruleKey);
   if (!rule) return 'unknown';
-  var periods = eventDay && rule.event ? rule.event.periods : rule.periods;
+  var isEvent = eventDay && rule.event;
+  var periods = isEvent ? (bankHoliday && rule.event.bankHolidayPeriods) || rule.event.periods : rule.periods;
   if (!periods) return 'unknown';
-  var holidayRules = bankHoliday && !(eventDay && rule.event);
+  var holidayRules = bankHoliday && !isEvent;
   if (holidayRules) {
     var policy = bankHolidayPolicy(rule);
     if (policy === 'free') return 'free';
@@ -66,14 +68,16 @@ function isControlled(ruleKey, day, minutes, eventDay, bankHoliday) {
 
 // When a rule's status next changes after `day`/`minutes`, within a week: { day, minutes, status,
 // inDays (0 = the same day) },
-// or null if it never changes. Only the starting day is treated as an event day or bank holiday.
-function nextChange(ruleKey, day, minutes, eventDay, bankHoliday) {
+// or null if it never changes. Only the starting day is treated as an event day or bank holiday, unless
+// `laterHolidays` says which of the days after it are: laterHolidays[0] is the next day's 'MM-DD', or false.
+function nextChange(ruleKey, day, minutes, eventDay, bankHoliday, laterHolidays) {
   var now = isControlled(ruleKey, day, minutes, eventDay, bankHoliday);
   for (var step = 1; step <= 7 * 1440; step++) {
     var t = minutes + step;
     var d = (day + Math.floor(t / 1440)) % 7, m = t % 1440;
     var sameDay = t < 1440;
-    var s = isControlled(ruleKey, d, m, sameDay && eventDay, sameDay && bankHoliday);
+    var holiday = sameDay ? bankHoliday : (laterHolidays && laterHolidays[Math.floor(t / 1440) - 1]) || false;
+    var s = isControlled(ruleKey, d, m, sameDay && eventDay, holiday);
     if (s !== now) return { day: d, minutes: m, status: s, inDays: Math.floor(t / 1440) };
   }
   return null;

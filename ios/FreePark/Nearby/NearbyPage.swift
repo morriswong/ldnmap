@@ -23,9 +23,10 @@ struct NearbyPage: View {
             } else if nearby.free.isEmpty, nearby.paid.isEmpty {
                 FindingParking()
             } else {
-                charges
+                let ulez = model.ulezNotes(for: Dictionary((nearby.free + nearby.paid).map { ($0.id, $0.coordinate) }, uniquingKeysWith: { a, _ in a }))
+                charges(ulez: ulez?.line)
                 if nearby.isMissingStreets { missingStreets }     // first, so the list never looks complete when it isn't
-                list
+                list(ulez: ulez?.marks ?? [:])
                 if nearby.arrival == nil {
                     RowGroup {
                         Picker("Directions with", selection: $app) {
@@ -69,7 +70,8 @@ struct NearbyPage: View {
                         .environment(\.timeZone, ParkedText.london.timeZone).frame(minHeight: 44)
                 }
             }
-            Picker("How long to stay", selection: $minutes) {
+            Text("How long are you staying?").font(.subheadline.weight(.medium)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+            Picker("How long are you staying?", selection: $minutes) {
                 ForEach([60, 120, 240, 480], id: \.self) { Text(BayText.duration($0)).tag($0) }
             }
             .pickerStyle(.segmented).frame(height: 44)
@@ -81,25 +83,25 @@ struct NearbyPage: View {
                 set: { nearby.arrive(at: $0 ? ArrivalTime.later(than: nearby.arrivals.lowerBound) : nil) })
     }
 
-    /// What driving there can cost on top. The ULEZ is said once, for the middle of the list: nearly every row would say the same.
-    @ViewBuilder private var charges: some View {
+    /// What driving there can cost on top. The ULEZ is said once, and on the rows only when they differ: nearly every list is all inside it.
+    @ViewBuilder private func charges(ulez: String?) -> some View {
         if let line = nearby.congestion {
             Label(line + (nearby.inCharge.isEmpty ? "" : ", on the streets marked"), systemImage: "c.circle.fill").font(.subheadline.weight(.medium))
         }
-        if let middle = nearby.middle, let line = model.ulezNote(at: middle) {
-            Label(line, systemImage: "leaf.circle.fill").font(.subheadline.weight(.medium))
+        if let ulez {
+            Label(ulez, systemImage: "leaf.circle.fill").font(.subheadline.weight(.medium))
         }
     }
 
-    private var list: some View {
+    private func list(ulez: [String: String]) -> some View {
         VStack(alignment: .leading, spacing: Space.section) {
             if nearby.free.isEmpty {
                 Text("Nothing free for \(BayText.duration(minutes)) \(nearby.isMissingStreets ? "on the streets that loaded" : "within a mile").").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                RowGroup(title: "Free, nearest first") { ForEach(nearby.free, content: row) }
+                RowGroup(title: "Free, nearest first") { ForEach(nearby.free) { row($0, ulez: ulez[$0.id]) } }
             }
             if !nearby.paid.isEmpty {
-                RowGroup(title: nearby.destination == nil ? "Paid, cheapest first" : "Paid, nearest first") { ForEach(nearby.paid, content: row) }
+                RowGroup(title: nearby.destination == nil ? "Paid, cheapest first" : "Paid, nearest first") { ForEach(nearby.paid) { row($0, ulez: ulez[$0.id]) } }
             }
         }
         .allowsHitTesting(!nearby.isSettling)
@@ -116,6 +118,7 @@ struct NearbyPage: View {
         let all = nearby.free + nearby.paid
         return [nearby.destination == nil ? nil : nearby.arrival == nil ? "Tap a street to drive there." : "Tap a street to see it on the map and get directions.",
                 "CanPark can’t see which bays are taken. Check the sign before you leave the car.",
+                "It doesn’t know every council’s longest stay, so the sign may allow less time.",
                 nearby.paid.isEmpty ? nil : nearby.paid.contains(where: \.isForCar)
                     ? "Prices are a guide for the whole stay, worked out for your car where the council’s prices depend on it."
                     : "Prices are a guide for the whole stay, from the cleanest cars to the most polluting. Some councils charge diesels more.",
@@ -151,18 +154,21 @@ struct NearbyPage: View {
         else { Task { await navigator.drive(to: spot.coordinate, title: spot.street) } }
     }
 
-    private func row(_ spot: NearbySpot) -> some View {
+    /// The map's blue for paying, but paler in the dark: small text needs more contrast than a line on the map.
+    private static let paid = UIColor.themed(0x1e3a8a, 0x60a5fa)
+
+    private func row(_ spot: NearbySpot, ulez: String?) -> some View {
         Button { choose(spot) } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(spot.street).font(.headline)
                     Text(spot.stay).font(.subheadline)
                     if spot.hasEventDays { Label("Hours can differ on event days", systemImage: "sportscourt.fill").font(.footnote.weight(.medium)) }
-                    Text(details(spot)).font(.footnote).foregroundStyle(.secondary)
+                    Text(details(spot, ulez: ulez)).font(.footnote).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
                 Text(spot.isFree ? "Free" : spot.cost.map(NearbyParking.text) ?? "See sign").font(.headline).monospacedDigit()
-                    .foregroundStyle(Color((spot.isFree ? ParkingStatus.free : .ctrl).uiColor)).multilineTextAlignment(.trailing)
+                    .foregroundStyle(Color(spot.isFree ? ParkingStatus.free.uiColor : Self.paid)).multilineTextAlignment(.trailing)
             }
             .contentShape(Rectangle())
         }
@@ -171,9 +177,9 @@ struct NearbyPage: View {
         .accessibilityHint(nearby.arrival == nil ? "Starts directions" : "Shows it on the map")
     }
 
-    private func details(_ spot: NearbySpot) -> String {
+    private func details(_ spot: NearbySpot, ulez: String?) -> String {
         [RoadDistance.short(spot.distance) + " away", spot.bays == 0 ? nil : spot.bays == 1 ? "1 bay" : "\(spot.bays) bays",
-         nearby.inCharge.contains(spot.id) ? "Congestion Charge" : nil,
+         nearby.inCharge.contains(spot.id) ? "Congestion Charge" : nil, ulez,
          nearby.tried.contains(spot.id) ? "already tried" : nil].compactMap { $0 }.joined(separator: ", ")
     }
 }

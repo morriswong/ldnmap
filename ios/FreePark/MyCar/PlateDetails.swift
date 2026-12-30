@@ -37,12 +37,26 @@ extension PlateRecord {
 
 extension PlateRecord {
     /// DVSA's recall service can be down, and DVLA can answer when all of DVSA is. A recall that was still to be fixed stands
-    /// until DVSA says it isn't, and so does the last test when DVSA has said nothing.
+    /// until DVSA says it isn't, and so does the last test when DVSA has said nothing. What only the service that's down
+    /// knows stands too, or a bad minute would cost the driver their tax reminders for a day.
     func keeping(_ old: PlateRecord?) -> PlateRecord {
-        guard let old, old.registration == registration, recall == nil else { return self }
+        guard let old, old.registration == registration else { return self }
         var new = self
-        if lastTest == nil { new.lastTest = old.lastTest }
-        if old.recall == true { new.recall = true }
+        if recall == nil {
+            if lastTest == nil { new.lastTest = old.lastTest }
+            if old.recall == true { new.recall = true }
+        }
+        if taxStatus == nil, taxDue == nil {      // nothing from DVLA
+            new.taxStatus = old.taxStatus; new.taxDue = old.taxDue
+            new.co2 = co2 ?? old.co2; new.euro = euro ?? old.euro
+        }
+        if model == nil {      // nothing from DVSA
+            new.model = old.model
+            new.fuel = fuel ?? old.fuel; new.engineSize = engineSize ?? old.engineSize
+            if firstUsed.map({ old.firstUsed?.hasPrefix($0) == true }) ?? true { new.firstUsed = old.firstUsed }      // DVLA has only the month
+            // DVLA hears of a new MOT late, and doesn't know when a new car's first one is due.
+            if let expiry = old.motExpiry, motExpiry.map({ $0 < expiry }) ?? (motStatus != "Not valid") { new.motExpiry = expiry; new.motStatus = old.motStatus }
+        }
         return new
     }
 }

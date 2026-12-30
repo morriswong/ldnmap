@@ -8,6 +8,7 @@ struct FuelHome: View {
     let fuel: FuelModel
     let pages: SheetPages
     private static let maxRows = 5
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.item) {
@@ -74,19 +75,25 @@ struct FuelHome: View {
     }
 
     private func stationRow(_ s: FuelStation) -> some View {
-        let level = fuel.level(s)
+        let level = fuel.level(s), isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
         return Button { fuel.selectedID = s.id } label: {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    if let distance = distance(to: s) {
-                        Text(RoadDistance.short(distance)).font(.caption).foregroundStyle(.secondary)
+                layout {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(s.name).font(.subheadline.weight(.semibold)).lineLimit(isLarge ? nil : 1)
+                        if let distance = distance(to: s) {
+                            Text(RoadDistance.short(distance)).font(.caption).foregroundStyle(.secondary)
+                        }
                     }
-                }
-                Spacer(minLength: 8)
-                Text(FuelText.pence(s.pence))
-                    .font(.headline).monospacedDigit()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // In words too, not only by colour.
+                    VStack(alignment: isLarge ? .leading : .trailing, spacing: 1) {
+                        Text(FuelText.pence(s.pence)).font(.headline).monospacedDigit()
+                        Text(level.name).font(.caption)
+                    }
                     .foregroundStyle(Color(level.uiColor))
+                }
                 Image(systemName: "chevron.right").font(.caption2.bold()).foregroundStyle(.secondary)
             }
             .contentShape(Rectangle())
@@ -104,7 +111,7 @@ struct FuelHome: View {
     }
 
     private func accessibilityLabel(_ s: FuelStation) -> String {
-        var parts = [s.name, FuelUIText.spokenPence(s.pence)]
+        var parts = [s.name, FuelUIText.spokenPence(s.pence), FuelUIText.spokenLevel(fuel.level(s))]
         if let distance = distance(to: s) { parts.append("\(RoadDistance.short(distance)) away") }
         return parts.joined(separator: ". ")
     }

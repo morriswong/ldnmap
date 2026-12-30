@@ -19,6 +19,10 @@ targets:
       - path: ../data/bays
         type: folder
         buildPhase: resources
+      # Every street, made by tools/build_app_streets.py before each build (not in git).
+      - path: streets
+        type: folder
+        buildPhase: resources
       # The website's own rules and data, bundled straight from the repo: one copy for both.
       - path: ../parking-rules.js
         buildPhase: resources
@@ -47,7 +51,7 @@ targets:
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: Shows where you are on the map, so you can see the parking rules around you, and gives you directions as you drive.
         NSLocationTemporaryUsageDescriptionDictionary:
-          Directions: Turn-by-turn directions need your exact position.
+          Directions: Directions and finding parking near you need your exact position.
         UIBackgroundModes: [location, audio]
         LSApplicationQueriesSchemes: [comgooglemaps, waze]
         # The widgets' links (ParkedLink).
@@ -112,6 +116,10 @@ targets:
       - path: FreePark
         excludes: [FreeParkApp.swift, Info.plist, FreePark.entitlements]
       - path: ../data/bays
+        type: folder
+        buildPhase: resources
+      # Every street, made by tools/build_app_streets.py before each build (not in git).
+      - path: streets
         type: folder
         buildPhase: resources
       # Dense street data for the map tests.

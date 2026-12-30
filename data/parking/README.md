@@ -31,7 +31,7 @@ exclusive. Each rule has:
   couldn't be read. A `null` rule is shown grey ("hours unknown"), never coloured by a guess.
 - optional `unsure` (times shown as unknown, e.g. where two zones drawn as one area differ),
   `maxStay`, `note`, `pdf`/`url`, `permit` (permit-holders-only times), `permitOnly`
-  (whole zone), `event` (different `periods`/`maxStay` on event days), `streets` (a street rule:
+  (whole zone), `event` (different `periods`/`maxStay` on event days, and `bankHolidayPeriods` when an event on a bank holiday has its own), `streets` (a street rule:
   the named streets in `zone` follow this rule instead of the zone's), `bankHolidays` (overrides the
   borough's) with `bankHolidayExcept` (`["12-25"]`: month-days that are free even so), `price`
   (this zone's own prices, when they differ from the borough's charges: `{perHour, note, url}` for
@@ -127,16 +127,32 @@ build stops and the tests fail otherwise, and each declared code must appear in 
 
 | Borough | Zones not on the map |
 |---|---|
-| Lewisham | MT/E |
-| Richmond upon Thames | M3, M4, M5, M8, M9, R |
-| Wandsworth | A1/A2, A1/A3, A1/A5, AO, D5b |
-| Bexley | AW1, WH |
-| Bromley | BAR, BB, BEC, CH, D, E, ELM, F, FV, G, H, I, J, K, LB*, LIN, M, MAP, N, PGE, PLD, R, S, T, U, W, WAL, WG, WMR, WR, Z1, Z2/3/4, Z5 |
+| Bromley | BAR, BB, D, E, F, FV, G, H, K, LB*, LIN, PLD, S, WMR, Z5 |
+| Croydon | Station Road Kenley |
 | Ealing | MM1 |
 | Havering | GP6 |
-| Hounslow | TRS, KBR |
+| Hillingdon | DR, E1, HY3, HY8, N2, R1, RL, RL2, RM4, TC, UK, WD6, WD7, WD8, HY10 |
+| Hounslow | TRS |
+| Lewisham | MT/E |
+| Richmond upon Thames | M3, M4, M5, M8, M9 |
+| Wandsworth | A1/A2, A1/A3, A1/A5, AO, D5b |
 
-Barnet and Hillingdon publish no zone boundaries at all (borough outline only).
+Barnet publishes no zone boundaries it lets others copy (borough outline only).
+
+Some zones come from somewhere other than the borough's own map: `tools/parking_lists/extra_zones.geojson` holds each one's
+shape, hours, source and the date it was read (30 December 2026). It has Sutton's 13 permit parking areas, five newer
+Barking & Dagenham areas, Brent BT, Enfield Electric Quarter, Hounslow Gresham Road, Nursery Close and KBR, Croydon
+Somerset Gardens, Richmond's Twickenham event zone, and most of Bromley's and Hillingdon's. Those two boroughs' are drawn as
+streets: Bromley's are the ones its traffic orders in the London Gazette cover in full, Hillingdon's the ones named in the
+schedules it prints with its parking consultations and in its orders. A street known to be covered only in part, a main road in
+Hillingdon, or a street given two sets of hours isn't drawn, since the rest of it may have other rules. `only` in the file
+names a zone's streets, so the ends of other roads that meet them aren't given its hours. The build says so when a borough's own source
+gains one of these, and it can then come out of the file.
+
+A borough whose own list couldn't be checked has `mayLackZones` in `parking_sources.json`, with why (Enfield, Greenwich).
+In a borough with that or `notDrawn`, the app says about a street outside every zone that some zones aren't on the map.
+
+Lambeth's zones X and Y start on 29 March 2027 and aren't in yet.
 
 That check can't see a zone nobody recorded. Where zones are traced from a picture or a street list,
 compare them with a second source before calling the borough complete: its traffic orders, its permit
@@ -154,6 +170,12 @@ Checked 2026-11-26. These stay grey until a source settles them:
 - **Enfield "Excluded area" polygons:** the map data only cites a traffic order ("See TP …"), which
   wasn't found. They may be outside the zone's controls rather than controlled differently. The
   council's website refuses scripted requests.
+- **Barking & Dagenham CH1, CH (3), SGV (2), STR (2):** newer areas on the council's map with no hours in the data (CH1's
+  are only a proposal).
+- **Bromley PGE, Z1, Z5:** the council's permit page and its traffic orders give different hours.
+- **Hillingdon RL2–RL4, N2, RM2:** seasonal hours, or sources that disagree. Orders that give a time but no days are read as every day.
+- **Croydon Sanderstead:** Saturday only; the council's table and its pay bays disagree.
+- **Hounslow Nursery Close:** the traffic order gives times but no days.
 - **Havering HH2, RO4:** no hours found (HH2 is only 362–366 Dagnam Park Drive and 2 North Hill Drive).
 - **Wandsworth A1/A5:** the council says "Operational times vary between the two zones, please check
   signs". No geometry.

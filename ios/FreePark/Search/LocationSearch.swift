@@ -29,12 +29,14 @@ enum LocationSearchError: Error { case notFound }
 /// completer, so a new query's `queryFragment` replaces whatever's in flight; starting a query
 /// resumes any previous one that's still waiting, so its continuation is never left dangling.
 @MainActor final class MapKitLocationSearch: NSObject, LocationSearching {
-    private let completer = MKLocalSearchCompleter()
+    private let completer: MKLocalSearchCompleter
     private var waiting: CheckedContinuation<[SearchSuggestion], Error>?
     /// Every one listed so far: an older list stays on screen, and can be picked from, while a new one loads.
     private var completions: [String: MKLocalSearchCompletion] = [:]
+    private var hasFailed = false       // the last search, so the completer has nothing for its text
 
-    override init() {
+    init(completer: MKLocalSearchCompleter = MKLocalSearchCompleter()) {
+        self.completer = completer
         super.init()
         completer.resultTypes = [.address, .pointOfInterest]     // no "Search Nearby": it isn’t one place
         completer.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.5072, longitude: -0.1276),
@@ -49,7 +51,11 @@ enum LocationSearchError: Error { case notFound }
     func suggestions(for query: String) async throws -> [SearchSuggestion] {
         answer(.failure(CancellationError()))
         // Asked for what it already has, the completer never calls back.
-        if completer.queryFragment == query, !completer.isSearching { return listed() }
+        if completer.queryFragment == query, !completer.isSearching {
+            guard hasFailed else { return listed() }
+            completer.queryFragment = ""      // nor does it try again, unless the text changes
+        }
+        hasFailed = false
         return try await withCheckedThrowingContinuation {
             waiting = $0
             completer.queryFragment = query
@@ -81,10 +87,16 @@ enum LocationSearchError: Error { case notFound }
 extension MapKitLocationSearch: MKLocalSearchCompleterDelegate {
     nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
         Task { @MainActor in
+            // Another search has started since, and this list was for the text before it.
+            guard !self.completer.isSearching else { return }
             answer(.success(listed()))
         }
     }
     nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
-        Task { @MainActor in answer(.failure(error)) }
+        Task { @MainActor in
+            guard !self.completer.isSearching else { return }
+            hasFailed = true
+            answer(.failure(error))
+        }
     }
 }

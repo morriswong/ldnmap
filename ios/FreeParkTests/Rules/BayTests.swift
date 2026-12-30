@@ -13,6 +13,10 @@ import XCTest
         return try XCTUnwrap(all.first(where: match))
     }
 
+    private func allBays(_ match: (BayFeature) -> Bool) async -> [BayFeature] {
+        await BayStore.shared.bays(in: GeoBox(west: -0.25, south: 51.50, east: 0.02, north: 51.59)).filter(match)
+    }
+
     func testEachBayComesOnceAndHasAKnownKind() async {
         let bays = await BayStore.shared.bays(in: bloomsbury)
         XCTAssertGreaterThan(bays.count, 100)
@@ -38,6 +42,23 @@ import XCTest
         XCTAssertEqual(rules.card(for: .bay(b), at: at(2, 20)).status, .free)
         // Camden's bank holiday policy is about paid bays, so a permit bay isn't called free.
         XCTAssertEqual(rules.card(for: .bay(b), at: at(1, 10, bankHoliday: "12-28")).status, .unknown)
+    }
+
+    /// "mon-fri 10:00 - 16:00 & 19:00 - 23:00": the evening is Monday to Friday too.
+    func testEveningHoursKeepTheirDays() async throws {
+        let same = await allBays { $0.hours == "mon-fri 10:00 - 16:00 & 19:00 - 23:00, sat & sun 09:30-23:00" && ["paid", "shared"].contains($0.kind) }
+        let b = try XCTUnwrap(same.first)
+        XCTAssertEqual(rules.card(for: .bay(b), at: at(3, 20)).status, .ctrl)
+        XCTAssertEqual(rules.card(for: .bay(b), at: at(3, 17)).status, .free)
+    }
+
+    /// Hackney doesn't say what zone N's bank holidays are, so its bays can't promise they're free.
+    func testAPaidBayTakesItsZonesBankHolidays() async throws {
+        let zone = rules.statuses(at: at(1, 12, bankHoliday: "12-28"))
+        XCTAssertEqual(zone["hackney:N"], .unknown)
+        let own = await allBays { $0.borough == "hackney" && $0.zone == "N" && ["paid", "shared"].contains($0.kind) }
+        XCTAssertFalse(own.isEmpty)
+        XCTAssertFalse(own.contains { $0.status(zone) == .free })
     }
 
     func testSpecialBaysAreNeverFreeForAll() async throws {

@@ -77,7 +77,7 @@ actor BayStore {
     /// Where bays are known, a street's zone colour would contradict them, or promise bays that aren't there. Close in the
     /// bays show instead of the street; further out it's coloured by its own bays (`AppModel.bayStatuses(on:)`).
     static func hidesZoneColour(_ s: StreetFeature) -> Bool {
-        !s.isRedRoute && (coveredStreets.contains(s.id) || index?.complete.contains(s.borough) == true)
+        !s.isRedRoute && s.noZone == nil && (coveredStreets.contains(s.id) || index?.complete.contains(s.borough) == true)
     }
 
     /// Every street's bays are known here, not just some.

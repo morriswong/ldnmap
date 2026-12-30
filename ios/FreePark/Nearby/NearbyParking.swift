@@ -43,7 +43,9 @@ struct NearbySpot: Identifiable {
 
     fileprivate func plan(_ c: NearbyCandidate) -> (start: ParkedKind, steps: [ParkedStep]) {
         if let found = plans[c.planKey] { return found }
-        let new = rules.stay(ruleKey: c.ruleKey, isLine: false, maxStayMin: c.maxStayMin, usesRuleMaxStay: !c.isBay, from: start)
+        let new: ParkedPlan.Stay
+        if case let .bay(bay) = c.selection { new = ParkedSpots.stay(bay, rules: rules, from: start) }
+        else { new = rules.stay(ruleKey: c.ruleKey, isLine: false, maxStayMin: c.maxStayMin, usesRuleMaxStay: true, from: start) }
         plans[c.planKey] = new
         return new
     }
@@ -77,7 +79,7 @@ private struct NearbyCandidate {
     init(street: String, name: String, ruleKey: String, maxStayMin: Int?, hit: MapGeometry.NearestOnLine, selection: MapSelection) {
         self.street = street; self.name = name; self.ruleKey = ruleKey; self.maxStayMin = maxStayMin
         distance = hit.distance; point = hit.coordinate; self.selection = selection
-        if case .bay = selection { planKey = "\(ruleKey)|\(maxStayMin ?? 0)" } else { planKey = "\(ruleKey)|zone" }
+        if case let .bay(bay) = selection { planKey = "\(ruleKey)|\(maxStayMin ?? 0)|\(bay.kind)" } else { planKey = "\(ruleKey)|zone" }
     }
 }
 

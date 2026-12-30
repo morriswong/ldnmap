@@ -42,8 +42,8 @@ enum BayText {
     /// A council's own wording that says match or event days are different ("Emirates Stadium events."). Haringey's
     /// "(event days too)" says they're the same, and a zone merely named after a stadium says nothing.
     static func mentionsEventDays(_ text: String?) -> Bool {
-        guard let text else { return false }
-        return text.lowercased().replacingOccurrences(of: #"\b(match|event) days too\b"#, with: "", options: .regularExpression)
+        guard let text = text?.lowercased(), text.contains("match") || text.contains("event") else { return false }     // most, and it's far quicker
+        return text.replacingOccurrences(of: #"\b(match|event) days too\b"#, with: "", options: .regularExpression)
             .range(of: #"\b(match|event)(es|s|days?)?\b"#, options: .regularExpression) != nil
     }
 
@@ -79,7 +79,7 @@ enum StreetBays {
     static func add(_ bays: [BayFeature], on street: StreetFeature, statuses: [String: ParkingStatus], to card: ParkingCard,
                     knownRules: Set<String> = [], bayCard: ((BayFeature) -> ParkingCard)? = nil) -> ParkingCard {
         guard let name = street.name else { return card }
-        let own = bays.filter { !$0.isLine && $0.borough == street.borough && $0.street?.caseInsensitiveCompare(name) == .orderedSame }
+        let own = on(street, name, bays)
         let words: [ParkingStatus: String] = [.ctrl: "pay to park", .free: "free now", .permit: "permit holders only",
                                               .reserved: "special use", .unknown: "check the sign", .tfl: "no parking"]
         let counts = Dictionary(grouping: own) { $0.status(statuses) }.mapValues(\.count)
@@ -117,6 +117,11 @@ enum StreetBays {
             card.rows.insert(.init(label: "Bays shown here", value: "None in the council’s data. The zone’s rules are below."), at: 0)
         }
         return card
+    }
+
+    /// Those of `bays` that are on a street: all but the lines, which aren't for parking.
+    static func on(_ street: StreetFeature, _ name: String, _ bays: [BayFeature]) -> [BayFeature] {
+        bays.filter { !$0.isLine && $0.borough == street.borough && $0.street?.caseInsensitiveCompare(name) == .orderedSame }
     }
 
     /// From the cheapest to the dearest of the prices these bays give.

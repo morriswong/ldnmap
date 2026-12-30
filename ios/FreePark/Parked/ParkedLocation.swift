@@ -1,8 +1,26 @@
 import CoreLocation
+import UIKit
 
-enum ParkedLocationError: Error { case denied, tooVague, none }
+/// `imprecise`: Precise Location is off, which only Settings can change. `tooVague`: it's on, and the reading was poor.
+enum ParkedLocationError: Error { case denied, imprecise, tooVague, none }
 
-@MainActor protocol ParkedLocating: AnyObject { func current() async throws -> CLLocationCoordinate2D }
+@MainActor protocol ParkedLocating: AnyObject {
+    func current() async throws -> CLLocationCoordinate2D
+    /// Keeps the app going, if the phone is locked meanwhile, until what this returns is called.
+    func stayAwake() -> @MainActor () -> Void
+}
+extension ParkedLocating { func stayAwake() -> @MainActor () -> Void { {} } }
+
+/// iOS gives an app that's just been left about half a minute to finish what it was doing.
+@MainActor private final class ExtraTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+    init() { id = UIApplication.shared.beginBackgroundTask(withName: "Saving where the car is") { [weak self] in self?.end() } }
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
 
 /// One careful reading of where the phone is: good enough to tell one bay from the next, or an error.
 @MainActor final class ParkedLocation: NSObject, ParkedLocating, CLLocationManagerDelegate {
@@ -22,9 +40,14 @@ enum ParkedLocationError: Error { case denied, tooVague, none }
         }
     }
 
+    func stayAwake() -> @MainActor () -> Void {
+        let time = ExtraTime()
+        return { time.end() }
+    }
+
     private func begin() {
         best = nil
-        if manager.accuracyAuthorization == .reducedAccuracy { return finish(.failure(ParkedLocationError.tooVague)) }
+        if manager.accuracyAuthorization == .reducedAccuracy { return finish(.failure(ParkedLocationError.imprecise)) }
         manager.startUpdatingLocation()
         limit = Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))

@@ -57,11 +57,11 @@ struct HomePage: View {
         HStack(spacing: Space.item) {
             field
             if showsSearch {
-                Button("Cancel") {
+                Button {
                     endSearch()
                     if height == .large { height = heightBeforeSearch }
-                }
-                .frame(minHeight: 44)
+                } label: { Text("Cancel").tapTarget() }
+                .tint(Color.action)
             } else {
                 MyCarButton(mine: mine) { pages.open(.mycar) }
             }
@@ -80,10 +80,9 @@ struct HomePage: View {
             if search.isSearching { ProgressView().controlSize(.small).accessibilityLabel("Searching") }
             if !search.query.isEmpty {
                 Button { search.query = ""; isSearchOpen = true; isSearchFocused = true } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).tapTarget()
                 }
-                .buttonStyle(.plain).accessibilityLabel("Clear search")
+                .buttonStyle(.plain).padding(.trailing, -14).accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, 14).frame(minHeight: 44)
@@ -111,7 +110,7 @@ struct HomePage: View {
     @ViewBuilder private var beforeTyping: some View {
         RowGroup {
             Button { endSearch(); height = SheetHeight.half; findParking() } label: {
-                Label("Parking near me", systemImage: "location.fill").frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                Label("Parking near me", systemImage: "location.fill").fillsRow()
             }
         }
         .buttonStyle(.plain)
@@ -122,7 +121,8 @@ struct HomePage: View {
                 HStack {
                     Text("Recent").font(.headline).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("Clear") { search.clearRecents() }.font(.subheadline).frame(minHeight: 44).accessibilityLabel("Clear recent places")
+                    Button { search.clearRecents() } label: { Text("Clear").tapTarget() }
+                        .font(.subheadline).tint(Color.action).accessibilityLabel("Clear recent places")
                 }
                 RowGroup {
                     ForEach(search.recents) { place in
@@ -147,7 +147,7 @@ struct HomePage: View {
                 Spacer(minLength: 0)
                 if isBusy { ProgressView().controlSize(.small) }
             }
-            .contentShape(Rectangle())
+            .fillsRow()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -183,7 +183,7 @@ struct HomePage: View {
         parkingMoment
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         layout {
-            if parked.car == nil { ParkHereButton(parked: parked, pages: pages) }
+            if ParkHereButton.isOffered(for: parked.car) { ParkHereButton(parked: parked, pages: pages) }
             ModeSwitch(model: model, fuel: fuel)
         }
     }
@@ -192,7 +192,7 @@ struct HomePage: View {
     @ViewBuilder private var fuelMode: some View {
         ModeSwitch(model: model, fuel: fuel)
         FuelHome(fuel: fuel, pages: pages)
-        if parked.car == nil { ParkHereButton(parked: parked, pages: pages) }
+        if ParkHereButton.isOffered(for: parked.car) { ParkHereButton(parked: parked, pages: pages) }
     }
 
     private var parkingMoment: some View {
@@ -200,7 +200,7 @@ struct HomePage: View {
         return VStack(alignment: .leading, spacing: 10) {
             layout {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(model.isNow ? "Colours for now" : "Colours for \(ClockText.moment(model.moment))").font(.headline)
+                    Text("Map colours for \(model.isNow ? "right now" : ClockText.moment(model.moment))").font(.headline)
                     Text(momentDetail).font(.subheadline).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -271,19 +271,11 @@ struct HomePage: View {
 
     private var aboutRows: some View {
         RowGroup {
-            Button { pages.open(.welcome) } label: {
-                Label("How CanPark works", systemImage: "questionmark.circle").frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Button { pages.open(.about) } label: {
-                Label("Made for iPhone: Siri, widgets, Lock Screen", systemImage: "iphone").frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Button { pages.open(.sources) } label: {
-                Label("Where the data comes from", systemImage: "info.circle").frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Button { pages.open(.welcome) } label: { Label("How CanPark works", systemImage: "questionmark.circle").fillsRow() }
+            Button { pages.open(.about) } label: { Label("Made for iPhone: Siri, widgets, Lock Screen", systemImage: "iphone").fillsRow() }
+            Button { pages.open(.sources) } label: { Label("Where the data comes from", systemImage: "info.circle").fillsRow() }
             if parked.home != nil {
-                Button { Task { await parked.forgetHome() } } label: {
-                    Label("Forget where home is", systemImage: "house").frame(maxWidth: .infinity, alignment: .leading)
-                }
+                Button { Task { await parked.forgetHome() } } label: { Label("Forget where home is", systemImage: "house").fillsRow() }
             }
         }
         .buttonStyle(.plain)

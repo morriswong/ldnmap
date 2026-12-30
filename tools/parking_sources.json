@@ -564,7 +564,8 @@
        "to": "17:00"
       }
      ],
-     "permitOnly": true
+     "permitOnly": true,
+     "bankHolidays": "unknown"
     },
     "R": {
      "hours": "Mon–Sat 9am–5pm",
@@ -716,7 +717,8 @@
        "to": "17:00"
       }
      ],
-     "permitOnly": true
+     "permitOnly": true,
+     "bankHolidays": "unknown"
     },
     "W": {
      "hours": "Mon–Sat 9am–5pm",
@@ -1208,7 +1210,8 @@
      }
     }
    },
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "mayLackZones": "The council’s own list couldn’t be read, so a new zone could be missing."
   },
   "greenwich": {
    "name": "Royal Greenwich",
@@ -1398,7 +1401,8 @@
     "url": "https://www.royalgreenwich.gov.uk/parking-transport-and-streets/find-and-pay-parking/check-pay-phone-and-pay-and-display-parking",
     "checked": "2026-11-18"
    },
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "mayLackZones": "The council’s map has “Exempt” areas it doesn’t explain, and the Woolwich Dockyard zone grew in November 2026."
   },
   "hackney": {
    "name": "Hackney",
@@ -2083,6 +2087,21 @@
         "from": "12:00",
         "to": "20:00"
        }
+      ],
+      "bankHolidayPeriods": [
+       {
+        "days": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "from": "12:00",
+        "to": "20:00"
+       }
       ]
      }
     },
@@ -2106,6 +2125,21 @@
        {
         "days": [
          0,
+         6
+        ],
+        "from": "12:00",
+        "to": "20:00"
+       }
+      ],
+      "bankHolidayPeriods": [
+       {
+        "days": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
          6
         ],
         "from": "12:00",
@@ -2215,6 +2249,21 @@
        {
         "days": [
          0,
+         6
+        ],
+        "from": "12:00",
+        "to": "20:00"
+       }
+      ],
+      "bankHolidayPeriods": [
+       {
+        "days": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
          6
         ],
         "from": "12:00",
@@ -2824,6 +2873,9 @@
        "to": "18:30"
       }
      ]
+    },
+    "GM1": {
+     "permitOnly": true
     }
    },
    "payProvider": "PayByPhone"
@@ -3597,6 +3649,21 @@
        "to": "18:30"
       }
      ]
+    },
+    "HC": {
+     "permitOnly": true
+    },
+    "HD": {
+     "permitOnly": true
+    },
+    "ILFZC (2)": {
+     "permitOnly": true
+    },
+    "SWB (2)": {
+     "permitOnly": true
+    },
+    "WGE": {
+     "permitOnly": true
     }
    }
   },
@@ -3632,7 +3699,7 @@
      ]
     ]
    },
-   "notes": "Only Sutton’s controlled parking zones are shown; its permit parking areas (permit holders only, street by street) are not.",
+   "notes": "Sutton’s permit parking areas (permit holders only in their hours, often with few marked bays) are shown with its controlled parking zones.",
    "bankHolidays": "free",
    "charges": {
     "model": "note",
@@ -3658,6 +3725,19 @@
        "to": "18:30"
       }
      ]
+    }
+   },
+   "specialStreets": {
+    "CA1-carshalton-park": {
+     "zone": "CA1",
+     "name": "Carshalton Park Road",
+     "streets": [
+      "Carshalton Park Road"
+     ],
+     "hours": "The council gives two different sets of hours for this road: Mon–Fri 8am–6:30pm and Mon–Fri 9am–11am. Check the signs.",
+     "periods": null,
+     "permitOnly": true,
+     "bankHolidays": "unknown"
     }
    }
   },
@@ -4039,7 +4119,13 @@
     "url": "https://www.camden.gov.uk/documents/d/guest/fees-and-charges-2026-27-april-2-",
     "checked": "2026-11-18"
    },
-   "payProvider": "RingGo"
+   "payProvider": "RingGo",
+   "zones": {
+    "CAG (2)": {
+     "permitOnly": true,
+     "bankHolidays": "unknown"
+    }
+   }
   },
   "brent": {
    "name": "Brent",
@@ -5420,7 +5506,8 @@
      "hours": "At all times",
      "name": "Clink Street residents’ parking zone",
      "note": "Residents’ parking zone: permit holders only.",
-     "permitOnly": true
+     "permitOnly": true,
+     "bankHolidays": "unknown"
     },
     "Nunhead": {
      "price": {
@@ -5548,7 +5635,8 @@
     "A3": {
      "hours": "Monday to Saturday 8.30am to 6.30pm (Bank and Public Holidays free)",
      "name": "South East Richmond",
-     "note": "Bay types: Permit"
+     "note": "Bay types: Permit",
+     "permitOnly": true
     },
     "B": {
      "hours": "Monday to Friday 10am to 6.30pm (Bank and Public Holidays free)",
@@ -5911,7 +5999,8 @@
      "hours": "Monday to Sunday 8.30am to 10pm (including Bank and Public Holidays)",
      "name": "Vicarage Road, Teddington",
      "note": "Bay types: Permit",
-     "bankHolidays": "charged"
+     "bankHolidays": "charged",
+     "permitOnly": true
     },
     "M3": {
      "hours": "Monday to Saturday 8am to 6.30pm (Bank and Public Holidays free)",
@@ -5962,7 +6051,7 @@
     "R": {
      "hours": "Event days only",
      "name": "Twickenham Event Zone",
-     "note": "Bay types: Permit",
+     "note": "Bay types: Permit. For smaller events only part of this area is controlled.",
      "bankHolidays": "charged",
      "periods": [],
      "event": {
@@ -5982,7 +6071,8 @@
         "to": "23:00"
        }
       ]
-     }
+     },
+     "permitOnly": true
     },
     "S": {
      "hours": "Monday to Friday 10am to 4.30pm (Bank and Public Holidays free)",
@@ -6029,7 +6119,8 @@
      "note": "Bay types: Permit",
      "price": {
       "perHour": 1.95
-     }
+     },
+     "permitOnly": true
     },
     "S3": {
      "hours": "Monday to Friday 10am to noon (Bank and Public Holidays free)",
@@ -6278,19 +6369,22 @@
     "X1": {
      "hours": "Monday to Saturday 8.30am to 12.30pm (Bank and Public Holidays free)",
      "name": "Broom Park",
-     "note": "Bay types: Permit"
+     "note": "Bay types: Permit",
+     "permitOnly": true
     },
     "Z1": {
      "hours": "Monday to Sunday 8.30am to 10pm (including Bank and Public Holidays)",
      "name": "Elleray Road, Teddington",
      "note": "Bay types: Permit",
-     "bankHolidays": "charged"
+     "bankHolidays": "charged",
+     "permitOnly": true
     },
     "Z2": {
      "hours": "Monday to Sunday 8.30am to 10pm (including Bank and Public Holidays)",
      "name": "Ferry Road, Teddington",
      "note": "Bay types: Permit",
-     "bankHolidays": "charged"
+     "bankHolidays": "charged",
+     "permitOnly": true
     },
     "Z3": {
      "hours": "Monday to Sunday 8am to 9.30pm (including Bank and Public Holidays)",
@@ -6479,8 +6573,7 @@
     "M4": "Pay and display zone: no outline traced.",
     "M5": "Pay and display zone: no outline traced.",
     "M8": "Pay and display zone: no outline traced.",
-    "M9": "Pay and display zone: no outline traced.",
-    "R": "Twickenham event-day zone: no outline traced."
+    "M9": "Pay and display zone: no outline traced."
    }
   },
   "wandsworth": {
@@ -7170,38 +7263,7 @@
       }
      ],
      "permitOnly": true,
-     "note": "The council’s map draws Alma Terrace (zone D5b: 9.30am to 4pm Monday to Saturday) inside this zone, so it isn’t shown apart and those extra hours show as unknown across the zone.",
-     "unsure": [
-      {
-       "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-       ],
-       "from": "09:30",
-       "to": "10:00"
-      },
-      {
-       "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-       ],
-       "from": "11:00",
-       "to": "16:00"
-      },
-      {
-       "days": [
-        6
-       ],
-       "from": "09:30",
-       "to": "16:00"
-      }
-     ]
+     "note": "Alma Terrace (zone D5b) has its own hours."
     },
     "D5b": {
      "name": "Alma Terrace",
@@ -7926,7 +7988,32 @@
     "A1/A3": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
     "A1/A5": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
     "AO": "Listed by the council, no outline traced (shared-permit roads or no geometry).",
-    "D5b": "Listed by the council, no outline traced (shared-permit roads or no geometry)."
+    "D5b": "One street, Alma Terrace: shown with its own hours inside zone D5a, where the council’s map draws it."
+   },
+   "specialStreets": {
+    "D5a-alma": {
+     "zone": "D5a",
+     "name": "Alma Terrace (zone D5b)",
+     "streets": [
+      "Alma Terrace"
+     ],
+     "hours": "Mon–Sat 9.30am–4pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:30",
+       "to": "16:00"
+      }
+     ],
+     "maxStay": "2 hours (visitors)"
+    }
    }
   },
   "westminster": {
@@ -9300,7 +9387,7 @@
      "name": "West Sidcup"
     }
    },
-   "notes": "Bexley publishes its zones as a road-by-road table, so zones are drawn as those roads (from OpenStreetMap). Where only part of a road is in a zone, the map shows the part near the zone’s other roads; the council’s table gives the exact extent. Abbey Wood 1 (AW1) and West Heath (WH) aren’t in that table, so they aren’t drawn. Hours are from the residents’ permit charges table.",
+   "notes": "Bexley publishes its zones as a road-by-road table, so zones are drawn as those roads (from OpenStreetMap). Where only part of a road is in a zone, the map shows the part near the zone’s other roads; the council’s table gives the exact extent. Abbey Wood 1 (AW1) and West Heath (WH) aren’t in that table: their roads are from the council’s pages about them. Both are experimental, and the council will decide by spring 2027 whether they stay. Hours are from the residents’ permit charges table.",
    "polygons": {
     "type": "streets",
     "lists": "tools/parking_lists/bexley.json",
@@ -9315,11 +9402,7 @@
     "checked": "2026-11-18"
    },
    "maxStayDefault": "2 hours",
-   "payProvider": "RingGo",
-   "notDrawn": {
-    "AW1": "Not in the council’s table of zone streets.",
-    "WH": "Not in the council’s table of zone streets."
-   }
+   "payProvider": "RingGo"
   },
   "bromley": {
    "name": "Bromley",
@@ -9592,8 +9675,26 @@
      "name": "Barnmead Road"
     },
     "BEC": {
-     "hours": "8.30am to 8pm Monday to Sunday",
-     "name": "Beckenham"
+     "hours": "8.30am to midnight Monday to Sunday",
+     "name": "Beckenham",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:30",
+       "to": "24:00"
+      }
+     ],
+     "maxStay": "2 hours in the shared bays",
+     "bankHolidays": "unknown",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "F": {
      "hours": "8.30am to 8pm Monday to Sunday",
@@ -9699,35 +9800,56 @@
     },
     "J": {
      "hours": "11am to 1pm Monday to Friday",
-     "name": "Burnt Ash Lane (North)"
+     "name": "Burnt Ash Lane (North)",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "N": {
      "hours": "8am to 8pm Monday to Sunday",
-     "name": "Camden Grove"
+     "name": "Camden Grove",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "W": {
      "hours": "12noon to 2pm Monday to Friday",
-     "name": "Chatterton Village"
+     "name": "Chatterton Village",
+     "bankHolidays": "unknown",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "CH": {
      "hours": "12noon to 2pm Monday to Friday",
-     "name": "Chelsfield"
+     "name": "Chelsfield",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "U": {
      "hours": "8.30am to 6.30pm Monday to Saturday",
-     "name": "Chislehurst"
+     "name": "Chislehurst",
+     "bankHolidays": "free",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "Z1": {
-     "hours": "8am to 6.30pm Monday to Friday",
-     "name": "Clock House"
+     "hours": "Mon–Fri 8am–6.30pm on the council’s permit page, but a 2025 notice says Mon–Sat 12noon–2pm. Check the signs.",
+     "name": "Clock House",
+     "periods": null,
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "Z2/3/4": {
      "hours": "10am to 12noon Monday to Friday",
-     "name": "Clock House"
+     "name": "Clock House",
+     "bankHolidays": "unknown",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "Z5": {
-     "hours": "8am to 6.30pm Monday to Friday",
-     "name": "Clock House"
+     "hours": "Mon–Fri 8am–6.30pm on the council’s permit page, but a 2025 notice for nearby streets says Mon–Sat 12noon–2pm. Check the signs.",
+     "name": "Clock House",
+     "periods": null
     },
     "R": {
      "hours": "Mon–Fri 8am–9:30am",
@@ -9744,11 +9866,16 @@
        "from": "08:00",
        "to": "09:30"
       }
-     ]
+     ],
+     "bankHolidays": "free",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "ELM": {
      "hours": "1pm to 2pm Monday to Friday",
-     "name": "Elms Estate"
+     "name": "Elms Estate",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "FV": {
      "hours": "8.30am to 6.30pm Monday to Saturday",
@@ -9756,11 +9883,16 @@
     },
     "WR": {
      "hours": "9am to 5pm Monday to Friday",
-     "name": "Farnborough"
+     "name": "Farnborough",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "T": {
      "hours": "8.30am to 6.30pm Monday to Sunday",
-     "name": "Kent Road"
+     "name": "Kent Road",
+     "bankHolidays": "free",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "LIN": {
      "hours": "12noon to 2pm Monday to Friday",
@@ -9780,7 +9912,9 @@
     },
     "MAP": {
      "hours": "8.30am to 6.30pm Monday to Saturday",
-     "name": "Maple Road"
+     "name": "Maple Road",
+     "bankHolidays": "free",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "H": {
      "hours": "10am to 12noon Monday to Saturday",
@@ -9788,7 +9922,9 @@
     },
     "I": {
      "hours": "8am to 8pm Monday to Saturday",
-     "name": "Orpington"
+     "name": "Orpington",
+     "bankHolidays": "unknown",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "K": {
      "hours": "8.30am to 6.30pm Monday to Saturday",
@@ -9796,11 +9932,18 @@
     },
     "M": {
      "hours": "11am to 2pm Monday to Friday",
-     "name": "Orpington"
+     "name": "Orpington",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "PGE": {
-     "hours": "12noon to 2pm Monday to Saturday",
-     "name": "Penge"
+     "hours": "Mon–Sat, 10am–12noon in the council’s 2020 order but 12noon–2pm on its permit page. Check the signs.",
+     "name": "Penge",
+     "periods": null,
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "S": {
      "hours": "8.30am to 6pm Monday to Saturday",
@@ -9812,11 +9955,17 @@
     },
     "WAL": {
      "hours": "9am to 5pm Monday to Saturday",
-     "name": "Walnuts Estate"
+     "name": "Walnuts Estate",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "WG": {
      "hours": "7.30am to 9.30am 2.30pm to 6pm Monday to Saturday",
-     "name": "Westgate Road"
+     "name": "Westgate Road",
+     "bankHolidays": "unknown",
+     "permitOnly": true,
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too."
     },
     "WMR": {
      "hours": "8.30am to 6.30pm Monday to Saturday",
@@ -9873,9 +10022,36 @@
       }
      ],
      "note": "From the zone-entry signs on the council’s town-centre map. The Inner and Central areas are drawn as one; the half-hours where their times differ are shown as unknown. Permits are sold as A and B or A and C, and A and B / A and C permit holders may not park in the bays 9.30am to 4.30pm, Monday to Saturday."
+    },
+    "R3": {
+     "hours": "Mon–Fri 8am–9:30am, Sat–Sun 8am–2:30pm",
+     "name": "Copers Cope Road",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "09:30"
+      },
+      {
+       "days": [
+        6,
+        0
+       ],
+       "from": "08:00",
+       "to": "14:30"
+      }
+     ],
+     "bankHolidays": "free",
+     "note": "Only the streets the council’s traffic orders cover in full are drawn; others may be in this zone too. The weekend hours are for part of the road only."
     }
    },
-   "notes": "Only the town-centre zones (A, B, C) are drawn: the council publishes a map for those alone, so the rest of the borough is outlined and tapping it lists every zone. They are traced from the council’s Bromley Town Centre CPZ map (2021), placed by its 1:11,372 scale and matched to road junctions in OpenStreetMap (about 7 m). The Bromley North Village restricted parking zone has its own map and isn’t drawn.",
+   "notes": "The council publishes a map for the town-centre zones (A, B, C) alone. They are traced from its Bromley Town Centre CPZ map (2021), placed by its 1:11,372 scale and matched to road junctions in OpenStreetMap (about 7 m). Most other zones are drawn as the streets their traffic orders in the London Gazette cover in full (read 30 December 2026); streets covered in part aren’t drawn, so the borough is outlined and tapping it lists every zone. The Bromley North Village restricted parking zone has its own map and isn’t drawn.",
    "polygons": {
     "type": "file",
     "path": "bromley.geojson",
@@ -9892,39 +10068,21 @@
    },
    "payProvider": "RingGo",
    "notDrawn": {
-    "BAR": "Bromley publishes no outline for this zone.",
-    "BB": "Bromley publishes no outline for this zone.",
-    "BEC": "Bromley publishes no outline for this zone.",
-    "CH": "Bromley publishes no outline for this zone.",
-    "D": "Bromley publishes no outline for this zone.",
-    "E": "Bromley publishes no outline for this zone.",
-    "ELM": "Bromley publishes no outline for this zone.",
-    "F": "Bromley publishes no outline for this zone.",
-    "FV": "Bromley publishes no outline for this zone.",
-    "G": "Bromley publishes no outline for this zone.",
-    "H": "Bromley publishes no outline for this zone.",
-    "I": "Bromley publishes no outline for this zone.",
-    "J": "Bromley publishes no outline for this zone.",
-    "K": "Bromley publishes no outline for this zone.",
-    "LB*": "Bromley publishes no outline for this zone.",
-    "LIN": "Bromley publishes no outline for this zone.",
-    "M": "Bromley publishes no outline for this zone.",
-    "MAP": "Bromley publishes no outline for this zone.",
-    "N": "Bromley publishes no outline for this zone.",
-    "PGE": "Bromley publishes no outline for this zone.",
-    "PLD": "Bromley publishes no outline for this zone.",
-    "R": "Bromley publishes no outline for this zone.",
-    "S": "Bromley publishes no outline for this zone.",
-    "T": "Bromley publishes no outline for this zone.",
-    "U": "Bromley publishes no outline for this zone.",
-    "W": "Bromley publishes no outline for this zone.",
-    "WAL": "Bromley publishes no outline for this zone.",
-    "WG": "Bromley publishes no outline for this zone.",
-    "WMR": "Bromley publishes no outline for this zone.",
-    "WR": "Bromley publishes no outline for this zone.",
-    "Z1": "Bromley publishes no outline for this zone.",
-    "Z2/3/4": "Bromley publishes no outline for this zone.",
-    "Z5": "Bromley publishes no outline for this zone."
+    "BAR": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "BB": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "D": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "E": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "F": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "FV": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "G": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "H": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "K": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "LB*": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "LIN": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "PLD": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "S": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "WMR": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it.",
+    "Z5": "Bromley publishes no outline for this zone, and the traffic orders found cover only parts of streets, or don’t settle which streets are in it."
    }
   },
   "ealing": {
@@ -10530,7 +10688,8 @@
        "to": "12:00"
       }
      ],
-     "note": "From the council’s zone map: the bays are free to use at any time except 11am to noon, Monday to Friday, when a resident or visitor permit must be displayed; yellow lines apply at the same times."
+     "note": "From the council’s zone map: the bays are free to use at any time except 11am to noon, Monday to Friday, when a resident or visitor permit must be displayed; yellow lines apply at the same times.",
+     "permitOnly": true
     },
     "Coulsdon": {
      "name": "Coulsdon (town centre)",
@@ -10765,7 +10924,7 @@
     "Sanderstead": {
      "name": "Sanderstead Permit Zone",
      "url": "https://www.croydon.gov.uk/sites/default/files/Parking%20streets%20and%20transport/Parking/permit%20zone%20maps/Sanderstead_Permit_Zone.pdf",
-     "hours": "Mon–Fri 9am–5pm",
+     "hours": "Mon–Fri 9am–5pm; Saturday unclear",
      "periods": [
       {
        "days": [
@@ -10779,7 +10938,16 @@
        "to": "17:00"
       }
      ],
-     "note": "Monday to Friday 9am to 5pm in pay-to-park bays (RingGo Broomhall Road 19551, checked 2026-11-19). Croydon publishes no table of zone hours; permit-only bays may differ, so check the zone entry signs."
+     "note": "The council’s own table (9 December 2026) says Mon–Sat 9am–5pm, but its pay bays charge Mon–Fri only (RingGo Broomhall Road 19551, checked 2026-11-19), so Saturday shows as unknown. Check the signs.",
+     "unsure": [
+      {
+       "days": [
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ]
     },
     "South Norwood": {
      "name": "South Norwood Permit Zone",
@@ -10886,6 +11054,24 @@
       }
      ],
      "note": "Monday to Sunday 8am to 8pm since 1 February 2020 (Gazette notice 3482004); RingGo (Aurelia Road 19926, Cecil Road 19925, checked 2026-11-19) charges the same, Sundays included."
+    },
+    "Station Road Kenley": {
+     "name": "Station Road, Kenley",
+     "hours": "Mon–Fri 1pm–2pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "13:00",
+       "to": "14:00"
+      }
+     ],
+     "permitOnly": true
     }
    },
    "notes": "Zone boundaries are traced from the council’s 20 permit zone maps (PDF), each placed by matching its street names to OpenStreetMap (median error 2 to 13 m per map). Several maps are old (2007 to 2021), so boundaries may have changed since; where two maps overlap, the newer one is used. The council doesn’t publish zone hours (they’re on the signs at each zone entrance), so zones are grey except where a map states its hours.",
@@ -10945,6 +11131,9 @@
      "19951": null,
      "19965": null
     }
+   },
+   "notDrawn": {
+    "Station Road Kenley": "Only some bays on the north side of the street; the council doesn’t publish where they start and end."
    }
   },
   "barnet": {
@@ -11042,7 +11231,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "EP1": {
      "name": "Elm Park",
@@ -11150,7 +11340,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "GP3": {
      "name": "Gidea Park",
@@ -11171,7 +11362,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "GP4": {
      "name": "Gidea Park",
@@ -11192,7 +11384,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "GP5": {
      "name": "Gidea Park",
@@ -11212,7 +11405,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "GP6": {
      "name": "Gidea Park",
@@ -11232,7 +11426,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HH1": {
      "name": "Harold Hill",
@@ -11253,7 +11448,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HH2": {
      "name": "Harold Hill",
@@ -11279,7 +11475,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HW2": {
      "name": "Harold Wood",
@@ -11299,7 +11496,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HW3": {
      "name": "Harold Wood",
@@ -11319,7 +11517,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HW4": {
      "name": "Harold Wood",
@@ -11339,7 +11538,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HW5": {
      "name": "Harold Wood",
@@ -11359,7 +11559,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HW6": {
      "name": "Harold Wood",
@@ -11379,7 +11580,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HWA": {
      "name": "Harold Wood",
@@ -11419,7 +11621,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HWB": {
      "name": "Harold Wood",
@@ -11459,7 +11662,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HWC": {
      "name": "Harold Wood",
@@ -11500,7 +11704,8 @@
      "note": "The council’s page for HWC calls it HWB; its street list is HWC’s.",
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HWD": {
      "name": "Harold Wood",
@@ -11533,7 +11738,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HWE": {
      "name": "Harold Wood",
@@ -11568,7 +11774,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "LCT": {
      "name": "Hornchurch (Lodge Court)",
@@ -11602,7 +11809,8 @@
      "note": "The council’s page says 10:30am to 11:30pm; that may be a typo for 11:30am, so 11:30am to 11:30pm is shown as unknown.",
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HX1": {
      "name": "Hornchurch",
@@ -11637,7 +11845,8 @@
      "note": "Some single yellow lines are given as 10:30am to 11:30pm, which may be a typo; that time is shown as unknown.",
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HX2": {
      "name": "Hornchurch",
@@ -11658,7 +11867,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "HX3": {
      "name": "Hornchurch",
@@ -11679,7 +11889,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RV1": {
      "name": "Rainham Village",
@@ -11751,7 +11962,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RP1": {
      "name": "Romford",
@@ -11782,7 +11994,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "ROST": {
      "name": "Romford St Andrews (RO2A)",
@@ -11804,7 +12017,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "ROS": {
      "name": "Romford Stadium (RO2A)",
@@ -11825,7 +12039,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "ROW": {
      "name": "Romford West (RO2A)",
@@ -11846,7 +12061,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RO2B": {
      "name": "Romford",
@@ -11875,7 +12091,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RO3": {
      "name": "Romford",
@@ -11896,7 +12113,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RO4": {
      "name": "Romford",
@@ -11923,7 +12141,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RO6": {
      "name": "Romford",
@@ -11944,7 +12163,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     },
     "RO7": {
      "name": "Romford Brooklands",
@@ -12016,7 +12236,8 @@
      ],
      "bankHolidayExcept": [
       "12-25"
-     ]
+     ],
+     "permitOnly": true
     }
    },
    "notes": "Havering publishes each zone as a list of the streets whose residents can have its permits, with the zone’s hours, in its Parking Permit Zones Lookup. Each zone is drawn around those streets in OpenStreetMap, so it shows where the zone is rather than its exact edge. Where only part of a street is listed, only the part near the zone’s other streets is drawn. Where single yellow lines in a zone run longer than its bays, that extra time is shown as unknown. Street names are matched to OpenStreetMap; a few listed streets couldn’t be found there and aren’t drawn, and GP6 (Stanley Close) isn’t drawn because the borough has more than one.",
@@ -12044,12 +12265,1377 @@
    "name": "Hillingdon",
    "short": "Hillingdon",
    "swaCode": 5510,
-   "boundaryOnly": "Hillingdon",
    "hoursUrl": "https://pre.hillingdon.gov.uk/parking",
-   "checked": "2026-11-08",
-   "licence": "Zone hours: Hillingdon council. Borough outline: Office for National Statistics / London Datastore (OGL v3).",
-   "zones": {},
-   "notes": "Hillingdon calls its zones parking management schemes and publishes their hours only in traffic-order notices.",
+   "checked": "2026-12-30",
+   "licence": "Zone streets and hours: Hillingdon Council’s traffic orders and notices. Borough outline: Office for National Statistics / London Datastore (OGL v3). Streets: © OpenStreetMap contributors (ODbL).",
+   "zones": {
+    "C1": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "C2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "C3": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "DR": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "E": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "E1": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "E2": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "E3": {
+     "hours": "Monday to Friday 11am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H1": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "HE": {
+     "hours": "Monday to Friday 8am to 10am and 2.30pm to 4.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "14:30",
+       "to": "16:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HH": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HN1": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HR": {
+     "hours": "9am to 10pm everyday",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY1": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "HY2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY3": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "HY4": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY5": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY6": {
+     "hours": "8am to 10am and 2.30pm to 4.30pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "14:30",
+       "to": "16:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY7": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY8": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY9": {
+     "hours": "8am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC3": {
+     "hours": "Monday to Friday 10am to 11am and 2pm to 3pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "10:00",
+       "to": "11:00"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "14:00",
+       "to": "15:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC4": {
+     "hours": "Monday to Friday 11am to 1pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "13:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC5": {
+     "hours": "Monday to Friday 8.30am to 10.30am and 3.30pm to 4.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:30",
+       "to": "10:30"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "15:30",
+       "to": "16:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "MW": {
+     "hours": "8am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N": {
+     "hours": "Monday to Friday 1pm to 2pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "13:00",
+       "to": "14:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N1": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N2": {
+     "hours": "Monday to Saturday 10am to 11am and 3pm to 4pm",
+     "periods": null,
+     "note": "The sources disagree or the hours are seasonal. Check the signs.",
+     "permitOnly": true
+    },
+    "NH": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "NWH": {
+     "hours": "Monday to Friday 1pm to 2pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "13:00",
+       "to": "14:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "PG": {
+     "hours": "Monday to Friday 11am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "R1": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "R2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "RG": {
+     "hours": "9am to 5pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "RL": {
+     "hours": null
+    },
+    "RL2": {
+     "hours": "9am and 7pm everyday",
+     "periods": null,
+     "note": "The sources disagree or the hours are seasonal. Check the signs.",
+     "permitOnly": true,
+     "bankHolidays": "charged"
+    },
+    "RL3": {
+     "hours": "9am to 7pm Saturday, Sunday, Bank and Public Holidays between 1st March and 31st October",
+     "periods": null,
+     "note": "The sources disagree or the hours are seasonal. Check the signs.",
+     "permitOnly": true,
+     "bankHolidays": "charged"
+    },
+    "RL4": {
+     "hours": "10am to 7pm Saturday, Sunday, Bank & Public Holidays between 1st May and 1st September",
+     "periods": null,
+     "note": "The sources disagree or the hours are seasonal. Check the signs.",
+     "permitOnly": true,
+     "bankHolidays": "charged"
+    },
+    "RM": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "RM2": {
+     "hours": "Monday to Friday 11am to Midday and 2pm to 3pm",
+     "periods": null,
+     "note": "The sources disagree or the hours are seasonal. Check the signs.",
+     "permitOnly": true
+    },
+    "RM3": {
+     "hours": "Monday to Friday 8am to 10am and Saturday and Sundays 10am to 4pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        0,
+        6
+       ],
+       "from": "10:00",
+       "to": "16:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "RM4": {
+     "hours": "Monday to Friday Midday to 1pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "12:00",
+       "to": "13:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "SR": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "SR2": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "SR3": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "TC": {
+     "hours": null
+    },
+    "U1": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U3": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U4": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U5": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U6": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U7": {
+     "hours": "Monday to Friday 11am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U8": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U9": {
+     "hours": "10am to 8.30pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "10:00",
+       "to": "20:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "UK": {
+     "hours": null
+    },
+    "UM": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "UR": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "VC": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD1": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD2": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD3": {
+     "hours": "Monday to Friday 10am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "10:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD4": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD5": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD6": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD7": {
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD8": {
+     "hours": "Monday to Friday 11am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WR1": {
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WR2": {
+     "hours": "Monday to Friday 9.30am to 10.30am and 3.30pm to 4.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:30",
+       "to": "10:30"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "15:30",
+       "to": "16:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "Y1": {
+     "hours": "Monday to Saturday 9am to 6pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "18:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "Y2": {
+     "hours": "Monday to Friday 8.30am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:30",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "YL1": {
+     "hours": "Monday to Saturday 8am to 6.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "18:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY10": {
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    }
+   },
+   "notes": "Hillingdon calls its zones parking management schemes and publishes no boundaries: its permit table lists 75. They are drawn as the streets named in the schedules it prints with its parking consultations and in its traffic orders in the London Gazette (read 30 December 2026). Main roads, streets covered only in part, and streets given two sets of hours aren’t drawn.",
    "bankHolidays": "free",
    "charges": {
     "model": "flat",
@@ -12058,7 +13644,891 @@
     "url": "https://pre.hillingdon.gov.uk/parking/street-parking-charges",
     "checked": "2026-11-18"
    },
-   "payProvider": "PayByPhone"
+   "payProvider": "PayByPhone",
+   "polygons": {
+    "type": "none"
+   },
+   "partial": "Hillingdon",
+   "specialStreets": {
+    "C1-2": {
+     "zone": "C1",
+     "name": "Streets in C1 with their own rules",
+     "streets": [
+      "Huxley Close",
+      "Station Road"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "H1-2": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Egerton Way",
+      "Manor Lane",
+      "Mondial Way",
+      "New Road",
+      "Nobel Drive",
+      "Providence Lane",
+      "Skyport Drive",
+      "St Peters Way",
+      "Victoria Lane",
+      "West End Lane",
+      "Zealand Avenue"
+     ],
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "H1-3": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Candover Close",
+      "Harmondsworth Lane",
+      "Meadowlea Close",
+      "Moor Lane",
+      "Priory Way",
+      "Wilton Close"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H1-4": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Shortlands",
+      "Sipson Way",
+      "Warner Close"
+     ],
+     "hours": "8am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "08:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H1-5": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Boltons Lane",
+      "Doghurst Avenue"
+     ],
+     "hours": "9am to 5pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H1-6": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Heath Close"
+     ],
+     "hours": "Monday to Saturday 9am to 8pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "20:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "H1-7": {
+     "zone": "H1",
+     "name": "Streets in H1 with their own rules",
+     "streets": [
+      "Pinglestone Close"
+     ],
+     "hours": "Monday to Saturday 9am to 10pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HH-2": {
+     "zone": "HH",
+     "name": "Streets in HH with their own rules",
+     "streets": [
+      "Colham Green Road",
+      "Colham Road",
+      "Old Orchard Close"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "HH-3": {
+     "zone": "HH",
+     "name": "Streets in HH with their own rules",
+     "streets": [
+      "Copperfield Avenue"
+     ],
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY1-2": {
+     "zone": "HY1",
+     "name": "Streets in HY1 with their own rules",
+     "streets": [
+      "Austin Road",
+      "Fairdale Gardens"
+     ],
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "HY1-3": {
+     "zone": "HY1",
+     "name": "Streets in HY1 with their own rules",
+     "streets": [
+      "Clarendon Road"
+     ],
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC-2": {
+     "zone": "IC",
+     "name": "Streets in IC with their own rules",
+     "streets": [
+      "Willow Tree Close"
+     ],
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "IC2-2": {
+     "zone": "IC2",
+     "name": "Streets in IC2 with their own rules",
+     "streets": [
+      "Austins Lane",
+      "Clovelly Avenue"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "N-2": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Gateway Close",
+      "Merrows Close"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N-3": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Dormans Close",
+      "Hawkesworth Close"
+     ],
+     "hours": "Monday to Friday 8am to 10am and 2.30pm to 4.30pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "10:00"
+      },
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "14:30",
+       "to": "16:30"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N-4": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Thirlmere Gardens"
+     ],
+     "hours": "Monday to Friday 11am to 3pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "11:00",
+       "to": "15:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N-5": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Halland Way"
+     ],
+     "hours": "Monday to Saturday 1pm to 2pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "13:00",
+       "to": "14:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N-6": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Rising Hill Close"
+     ],
+     "hours": "Monday to Friday 9am to 10pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "N-7": {
+     "zone": "N",
+     "name": "Streets in N with their own rules",
+     "streets": [
+      "Kirby Close"
+     ],
+     "hours": "at any time",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "00:00",
+       "to": "24:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "NH-2": {
+     "zone": "NH",
+     "name": "Streets in NH with their own rules",
+     "streets": [
+      "Tudor Way"
+     ],
+     "hours": "Monday to Friday 9am to 5pm & Saturday 10am to Midday",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      },
+      {
+       "days": [
+        6
+       ],
+       "from": "10:00",
+       "to": "12:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "SR-2": {
+     "zone": "SR",
+     "name": "Streets in SR with their own rules",
+     "streets": [
+      "Angus Drive",
+      "Bourne Avenue",
+      "Deane Avenue",
+      "Hardy Avenue",
+      "Northolt Avenue",
+      "Walnut Way"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "U1-2": {
+     "zone": "U1",
+     "name": "Streets in U1 with their own rules",
+     "streets": [
+      "Fairfield Road"
+     ],
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "U1-3": {
+     "zone": "U1",
+     "name": "Streets in U1 with their own rules",
+     "streets": [
+      "Braybourne Close"
+     ],
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U3-2": {
+     "zone": "U3",
+     "name": "Streets in U3 with their own rules",
+     "streets": [
+      "Cumbrian Way"
+     ],
+     "hours": "Monday to Saturday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U5-2": {
+     "zone": "U5",
+     "name": "Streets in U5 with their own rules",
+     "streets": [
+      "Chiltern View Road",
+      "Derby Road",
+      "Manor Waye",
+      "Myddleton Road",
+      "Queen's Road",
+      "Villier Street",
+      "Walford Road",
+      "Whitehall Road"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "U5-3": {
+     "zone": "U5",
+     "name": "Streets in U5 with their own rules",
+     "streets": [
+      "Nursery Waye"
+     ],
+     "hours": "Monday to Friday 8am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "U6-2": {
+     "zone": "U6",
+     "name": "Streets in U6 with their own rules",
+     "streets": [
+      "Waterloo Road",
+      "Wellington Road"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "U6-3": {
+     "zone": "U6",
+     "name": "Streets in U6 with their own rules",
+     "streets": [
+      "Cobden Close"
+     ],
+     "hours": "Monday to Friday 8am to 8pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "08:00",
+       "to": "20:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD1-2": {
+     "zone": "WD1",
+     "name": "Streets in WD1 with their own rules",
+     "streets": [
+      "Lantern Way"
+     ],
+     "hours": "9am to 10pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "22:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD1-3": {
+     "zone": "WD1",
+     "name": "Streets in WD1 with their own rules",
+     "streets": [
+      "Colham Mill Road"
+     ],
+     "hours": "9am to 11pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "23:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD2-2": {
+     "zone": "WD2",
+     "name": "Streets in WD2 with their own rules",
+     "streets": [
+      "Brickfields Way"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "WD5-2": {
+     "zone": "WD5",
+     "name": "Streets in WD5 with their own rules",
+     "streets": [
+      "Church Road",
+      "Swan Road",
+      "The Green"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs."
+    },
+    "WR1-2": {
+     "zone": "WR1",
+     "name": "Streets in WR1 with their own rules",
+     "streets": [
+      "Ickenham Close"
+     ],
+     "hours": "9am to 5pm every day",
+     "periods": [
+      {
+       "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    },
+    "Y1-2": {
+     "zone": "Y1",
+     "name": "Streets in Y1 with their own rules",
+     "streets": [
+      "Colham Avenue",
+      "Edgar Road",
+      "Providence Road",
+      "Whitethorn Avenue",
+      "Wraysbury Drive"
+     ],
+     "hours": "Monday to Friday 9am to 5pm",
+     "periods": [
+      {
+       "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "from": "09:00",
+       "to": "17:00"
+      }
+     ],
+     "note": "From the council’s own schedules, which list marked bays, some on part of a street. Check the signs.",
+     "permitOnly": true
+    }
+   },
+   "notDrawn": {
+    "DR": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "E1": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "HY3": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "HY8": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "N2": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "R1": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "RL": "No street or hours found in a made order or the council’s schedules.",
+    "RL2": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "RM4": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "TC": "No street or hours found in a made order or the council’s schedules.",
+    "UK": "No street or hours found in a made order or the council’s schedules.",
+    "WD6": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "WD7": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "WD8": "Its order covers main roads or parts of streets, so there’s no whole street to draw.",
+    "HY10": "Its order covers main roads or parts of streets, so there’s no whole street to draw."
+   }
   },
   "hounslow": {
    "name": "Hounslow",
@@ -13562,7 +16032,9 @@
        "from": "09:00",
        "to": "19:00"
       }
-     ]
+     ],
+     "maxStay": "4 hours",
+     "note": "The road in front of Kew Bridge Piazza, on Kew Road."
     }
    },
    "notes": "Zones traced from the council’s interactive CPZ map (its map images are placed exactly, about 2 m per pixel) and named from its own pop-ups. Bedford Park, Central Chiswick, Chiswick Mall, East Chiswick (and its extension), Chrislea Close, Hounslow West, Osborne Road and North Feltham Trading Estate, several small zones and part of Hounslow Town Centre North have outlines that aren’t closed there, so their shapes come from asking the map which zone each point is in (edges to a few metres; check them with tools/hounslow_zones.py). Hours for the Chiswick zones are from the council’s 2026 traffic orders. The council says its map is guidance only.",
@@ -13705,8 +16177,7 @@
     }
    },
    "notDrawn": {
-    "TRS": "On the council map, but its position couldn’t be found again to trace it.",
-    "KBR": "On the council map, but its position couldn’t be found again to trace it."
+    "TRS": "A small patch by Twickenham Road, Isleworth, inside event zone R; no traffic order found for it."
    }
   },
   "walthamforest": {
@@ -13867,7 +16338,8 @@
     "JF": {
      "hours": "Monday - Sunday 7.30am - 10.30pm",
      "name": "Jack's Farm",
-     "note": "Residents parking zone (RPZ)."
+     "note": "Residents parking zone (RPZ).",
+     "permitOnly": true
     },
     "KS": {
      "hours": "Monday - Friday 8.00am - 6.30pm",
@@ -13952,7 +16424,8 @@
     "ML": {
      "hours": "Monday - Sunday 7.30am - 10.30pm",
      "name": "Marlowe",
-     "note": "Residents parking zone (RPZ)."
+     "note": "Residents parking zone (RPZ).",
+     "permitOnly": true
     },
     "MR": {
      "hours": "Monday - Saturday 8.00am - 6.30pm",

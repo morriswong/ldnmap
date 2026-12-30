@@ -34,6 +34,7 @@ import MapKit
     private let manager = CLLocationManager()
     private var waiting: CheckedContinuation<CLLocationCoordinate2D, Error>?
     private var isDriving = false
+    private var isAskingForExact = false
 
     override init() {
         super.init()
@@ -46,11 +47,33 @@ import MapKit
     func current() async throws -> CLLocationCoordinate2D {
         answer(.failure(CancellationError()))
         if manager.authorizationStatus.permissionState == .denied { throw DriveError.denied }
-        if let l = manager.location, -l.timestamp.timeIntervalSinceNow < 20, l.horizontalAccuracy < 100 { return l.coordinate }
+        if let l = manager.location, -l.timestamp.timeIntervalSinceNow < 20, (0..<100).contains(l.horizontalAccuracy) { return l.coordinate }
         return try await withCheckedThrowingContinuation {
             waiting = $0
-            if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { manager.requestLocation() }
+            if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { look() }
         }
+    }
+
+    /// With Precise Location off, the phone's place can be a mile or more out, so it asks for the exact one first.
+    private func look() {
+        guard manager.accuracyAuthorization == .reducedAccuracy else { manager.requestLocation(); return }
+        guard !isAskingForExact else { return }
+        isAskingForExact = true
+        manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "Directions") { @Sendable [weak self] _ in
+            Task { @MainActor [weak self] in self?.wasAskedForExact() }
+        }
+    }
+
+    private func wasAskedForExact() {
+        isAskingForExact = false
+        guard waiting != nil else { return }
+        if manager.accuracyAuthorization == .reducedAccuracy { answer(.failure(DriveError.tooVague)) } else { manager.requestLocation() }
+    }
+
+    /// A place to start from, or to look for parking around, has to be on the right street or near it.
+    nonisolated static func usable(_ l: CLLocation, isExact: Bool) -> Result<CLLocationCoordinate2D, Error> {
+        guard isExact else { return .failure(DriveError.tooVague) }
+        return (0...200).contains(l.horizontalAccuracy) ? .success(l.coordinate) : .failure(DriveError.noLocation)
     }
 
     func start() {
@@ -79,7 +102,7 @@ import MapKit
         Task { @MainActor in
             guard waiting != nil else { return }
             switch manager.authorizationStatus.permissionState {
-            case .authorized: manager.requestLocation()
+            case .authorized: look()
             case .denied: answer(.failure(DriveError.denied))
             case .notDetermined: break
             }
@@ -89,7 +112,7 @@ import MapKit
     nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last else { return }
         Task { @MainActor in
-            answer(.success(l.coordinate))
+            answer(Self.usable(l, isExact: manager.accuracyAuthorization == .fullAccuracy))
             guard isDriving else { return }
             onFix?(DriveFix(coordinate: l.coordinate, accuracy: l.horizontalAccuracy, speed: max(0, l.speed),
                             course: l.course >= 0 && l.speed > 1.5 ? l.course : nil))
@@ -124,6 +147,10 @@ import MapKit
     }
 
     nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
+        Task { @MainActor in release() }
+    }
+    /// Cut off, by a mute or the drive's end: or the music would stay turned down.
+    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didCancel u: AVSpeechUtterance) {
         Task { @MainActor in release() }
     }
 }

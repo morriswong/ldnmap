@@ -11,7 +11,7 @@ struct RecallNotice: View {
             RowGroup {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Safety recall: needs fixing", systemImage: "exclamationmark.triangle.fill")
-                        .font(.headline).foregroundStyle(Color(ParkingStatus.tfl.uiColor))
+                        .font(.headline).foregroundStyle(Color.urgent)
                     Text("DVSA lists a safety recall on this car that hasn’t been checked or fixed. Contact the manufacturer or one of its dealers. You won’t usually have to pay.")
                         .font(.subheadline)
                     Link("Check the recall on GOV.UK", destination: Self.checker).buttonStyle(.quiet)
@@ -38,7 +38,7 @@ struct CarDetails: View {
     private func lastTest(_ test: MOTTest, on day: String) -> some View {
         RowGroup(title: "Last MOT") {
             row(test.passed ? "Passed on \(day)" : "Failed on \(day)", nil)
-            if !test.passed { Link("See why on GOV.UK", destination: Self.history).font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
+            if !test.passed { Link(destination: Self.history) { Text("See why on GOV.UK").tapTarget() }.font(.subheadline.weight(.semibold)).tint(Color.action) }
             if let advisories = test.advisories {
                 if advisories.isEmpty {
                     row("No advisories", nil)

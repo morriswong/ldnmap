@@ -5,6 +5,7 @@ struct MyCarPage: View {
     let mine: MyCarModel
     let pages: SheetPages
     @State private var confirmsRemoval = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         SheetPage(title: mine.car.record?.name ?? "My car", subtitle: mine.car.record?.about, close: pages.close) {
@@ -49,7 +50,7 @@ struct MyCarPage: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(bill.kind.name).font(.headline)
                 Text(bill.line(now: mine.now)).font(.subheadline)
-                    .foregroundStyle(bill.nextDay(now: mine.now).map { CarText.days(to: $0, from: mine.now) <= 1 } ?? true ? Color(ParkingStatus.tfl.uiColor) : .secondary)
+                    .foregroundStyle(bill.nextDay(now: mine.now).map { CarText.days(to: $0, from: mine.now) <= 1 } ?? true ? Color.urgent : .secondary)
                 if let penalty = bill.kind.penalty { Text("Missing it can cost £\(penalty)").font(.footnote).foregroundStyle(.secondary) }
                 if bill.kind == .ticket {
                     Text("Challenging it doesn’t pause the half price unless the council agrees. Go by the dates on the ticket: private car park tickets have their own.")
@@ -59,7 +60,8 @@ struct MyCarPage: View {
             DatePicker(bill.kind == .ticket ? "Got it on" : "Drove on", selection: Binding(get: { bill.day }, set: { day in Task { await mine.move(bill, to: day) } }),
                        in: ...mine.now, displayedComponents: .date)
                 .font(.subheadline).environment(\.timeZone, ParkedText.london.timeZone)
-            HStack(spacing: 10) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
                 Link(bill.kind == .ticket ? "Find the council" : "Official page", destination: bill.kind.url).buttonStyle(.quiet)
                 Button(bill.kind == .ticket ? "It’s dealt with" : "I’ve paid") { Task { await mine.done(bill) } }.buttonStyle(.quiet)
             }
@@ -86,7 +88,7 @@ struct MyCarPage: View {
             }
         }
         Text(note).font(.footnote).foregroundStyle(.secondary)
-        if let photo = mine.car.record.flatMap({ CarPhoto.of($0, body: mine.car.shape) }) { Link(photo.credit, destination: photo.page).font(.footnote).frame(minHeight: 44) }
+        if let photo = mine.car.record.flatMap({ CarPhoto.of($0, body: mine.car.shape) }) { Link(destination: photo.page) { Text(photo.credit).tapTarget() }.font(.footnote).tint(Color.action) }
         if mine.car.record != nil {
             if mine.car.shape != nil { Button("Change \(shapes.map { ($0.body ?? "").lowercased() }.joined(separator: " or "))") { Task { await mine.pick(shape: nil) } }.buttonStyle(.quiet) }
             Button("Remove my car") { confirmsRemoval = true }.buttonStyle(.quiet)
@@ -126,6 +128,11 @@ struct MyCarButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(mine.car.record == nil ? "Add my car" : mine.needsAttention ? "My car, needs attention" : "My car")
+        .accessibilityLabel(Self.label(hasCar: mine.car.record != nil, needsAttention: mine.needsAttention))
+    }
+
+    /// There can be something to pay before there's a car.
+    static func label(hasCar: Bool, needsAttention: Bool) -> String {
+        (hasCar ? "My car" : "Add my car") + (needsAttention ? ", needs attention" : "")
     }
 }

@@ -63,15 +63,15 @@ import JavaScriptCore
         }
         """)
 
-        let rulesData = (try? Data(contentsOf: scriptURL("rules", "json"))) ?? Data()
-        let decoded = (try? JSONDecoder().decode(RulesFile.self, from: rulesData)) ?? RulesFile(bankHolidays: [], boroughs: [:], rules: [:])
+        // Read once, for both the wording here and the JS: this runs before the app can show anything.
+        var rulesJSON = jsonObject("rules", "json")
+        let decoded = RulesFile(rulesJSON)
         // Many councils only say in words that match or event days are different.
         var withEvents: Set<String> = [], inWordsOnly: Set<String> = []
         for (key, rule) in decoded.rules {
             if rule.event != nil { withEvents.insert(key) }
             else if BayText.mentionsEventDays(rule.hours) || BayText.mentionsEventDays(rule.note) { inWordsOnly.insert(key) }
         }
-        var rulesJSON = jsonObject("rules", "json")
         if var all = rulesJSON as? [String: Any], var rules = all["rules"] as? [String: Any] {
             // Each bay's hours are a rule too, so its status comes from the same JS as the zones'.
             if let url = BayStore.folder?.appendingPathComponent("index.json"), let data = try? Data(contentsOf: url),
@@ -299,6 +299,7 @@ import JavaScriptCore
                 isRedRoute: false, isZoneCard: true, moment: moment, car: car)
         case .street(let street, _):
             let boroughName = rulesFile.boroughs[street.borough]?.name
+            if let noZone = street.noZone { return noZoneCard(street, noZone, council: boroughName) }
             let rule = rulesFile.rules[street.ruleKey]
             let special = (rule?.streets?.isEmpty == false) ? rule : nil
             var subtitle = "Zone \(street.zone)"
@@ -308,6 +309,30 @@ import JavaScriptCore
             return ruleCard(title: title, subtitle: subtitle, ruleKey: street.ruleKey, zoneCode: street.zone,
                 isRedRoute: street.isRedRoute, isZoneCard: false, moment: moment, car: car)
         }
+    }
+
+    /// A street outside every zone on the map. There's nothing to say it's free, so it never does.
+    private func noZoneCard(_ street: StreetFeature, _ noZone: StreetFeature.NoZone, council: String?) -> ParkingCard {
+        let title = street.name ?? "Unnamed street"
+        if street.isRedRoute {
+            return ruleCard(title: title, subtitle: council ?? "", ruleKey: "", zoneCode: "", isRedRoute: true, isZoneCard: false,
+                            moment: ParkingMoment(day: 0, minutes: 0), car: nil)
+        }
+        let headline: String, note: String
+        switch noZone {
+        case .noneKnown:
+            headline = "No parking zone here that we know of"
+            note = "Go by what’s on the street: yellow lines, signs and marked bays. In London, don’t park on the pavement unless a sign says you can."
+        case .noParking:
+            return ParkingCard(title: title, subtitle: council, status: .tfl, statusText: "No parking", headline: "At any time, on either side",
+                               rows: [.init(label: "Note", value: "From OpenStreetMap, not the council, so check for double yellow lines.")],
+                               sourceURL: nil, checked: nil)
+        case .notAllMapped:
+            headline = "Some of \(council.map { $0 + "’s" } ?? "the council’s") parking zones aren’t on this map"
+            note = "This street could be in one. Look for a zone sign where you turn in, then go by yellow lines, signs and marked bays."
+        }
+        return ParkingCard(title: title, subtitle: council, status: .unknown, statusText: "Check the signs", headline: headline,
+                           rows: [.init(label: "Note", value: note)], sourceURL: nil, checked: nil)
     }
 
     // MARK: - A parked car
@@ -336,8 +361,15 @@ import JavaScriptCore
             }
         }
         let end = london.date(byAdding: .day, value: ParkedPlan.days, to: today) ?? start
-        let max = maxStayMin ?? (usesRuleMaxStay ? (callJS("ruleMaxStayMin", [ruleKey])?.toNumber()?.intValue) : nil)
+        let max = maxStayMin ?? (usesRuleMaxStay ? maxStay(ruleKey: ruleKey) : nil)
         return (runs.first?.kind ?? .check, ParkedPlan.steps(runs, end: end, maxStayMin: max))
+    }
+
+    /// nil only when the council gives no longest stay: words the JS can't read as one length are still a limit.
+    private func maxStay(ruleKey: String) -> Int? {
+        if let minutes = callJS("ruleMaxStayMin", [ruleKey])?.toNumber()?.intValue { return minutes }
+        guard let rule = rulesFile.rules[ruleKey] else { return nil }
+        return (rule.maxStay ?? rulesFile.boroughs[rule.borough]?.maxStayDefault).flatMap(ParkedPlan.shortestStay)
     }
 
     // MARK: - JS calls
@@ -383,13 +415,38 @@ import JavaScriptCore
 
     private struct NextChange { let day: Int; let minutes: Int; let status: String; let inDays: Int }
     private func nextChangeFor(ruleKey: String, moment: ParkingMoment) -> NextChange? {
-        guard let dict = callJS("nextChange", [ruleKey, moment.day, moment.minutes, moment.isEventDay, bankHolidayArg(moment.bankHoliday)])?.toDictionary(),
+        guard let dict = callJS("nextChange", [ruleKey, moment.day, moment.minutes, moment.isEventDay, bankHolidayArg(moment.bankHoliday),
+                                               laterHolidays(after: moment)])?.toDictionary(),
               let day = (dict["day"] as? NSNumber)?.intValue,
               let minutes = (dict["minutes"] as? NSNumber)?.intValue,
               let status = dict["status"] as? String,
               let inDays = (dict["inDays"] as? NSNumber)?.intValue
         else { return nil }
         return NextChange(day: day, minutes: minutes, status: status, inDays: inDays)
+    }
+
+    /// Which date a moment stands for depends on today's. Tests set their own.
+    var clock: () -> Date = { Date() }
+    private var later: (moment: ParkingMoment, minute: Int, holidays: [Any])?
+
+    /// Which of the seven days after `moment` are bank holidays, as nextChange() takes them: on New Year's Eve, "Pay to park
+    /// from Fri" is wrong. A moment has no date, so it's the next such day, passing over a bank holiday the moment isn't on.
+    private func laterHolidays(after moment: ParkingMoment) -> [Any] {
+        let now = clock(), minute = Int(now.timeIntervalSince1970 / 60)
+        if let later, later.moment == moment, later.minute == minute { return later.holidays }
+        let london = ParkedText.london, today = london.startOfDay(for: now), minutes = self.moment(for: now).minutes
+        func noon(_ days: Int) -> ParkingMoment? {
+            london.date(byAdding: .day, value: days, to: today).flatMap { london.date(byAdding: .hour, value: 12, to: $0) }.map { self.moment(for: $0) }
+        }
+        let start = (0...21).first { days in
+            // The app's "now" can be a little behind the clock.
+            guard let there = noon(days), there.day == moment.day, days > 0 || moment.minutes > minutes - 30 else { return false }
+            guard let holiday = moment.bankHoliday else { return there.bankHoliday == nil }
+            return holiday.isEmpty || holiday == there.bankHoliday
+        }
+        let holidays: [Any] = start.map { start in (1...7).map { bankHolidayArg(noon(start + $0)?.bankHoliday) } } ?? []
+        later = (moment, minute, holidays)
+        return holidays
     }
 
     private func statusFor(ruleKey: String, moment: ParkingMoment) -> ParkingStatus {
@@ -413,7 +470,8 @@ import JavaScriptCore
         .ctrl: "Pay to park", .free: "Free", .permit: "Permit holders only",
         .unknown: "Hours unknown", .tfl: "Red route", .reserved: "Not for general parking"
     ]
-    private static let nextWord: [String: String] = ["ctrl": "pay to park", "free": "free", "permit": "permit holders only"]
+    private static let nextWord: [String: String] = ["ctrl": "pay to park", "free": "free", "permit": "permit holders only",
+                                                    "unknown": "check the sign"]
     private static let holidayNames: [String: String] = ["12-25": "Christmas Day", "12-26": "Boxing Day", "01-01": "New Year’s Day"]
 
     private func clockText(_ minutes: Int) -> String {
@@ -677,7 +735,7 @@ import JavaScriptCore
         if let notes = borough?.notes { rows.append(.init(label: "Note", value: notes)) }
         let keys = rulesFile.rules.keys
             .filter { rulesFile.rules[$0]?.borough == boroughId }
-            .sorted { (rulesFile.rules[$0]?.zone ?? "") < (rulesFile.rules[$1]?.zone ?? "") }
+            .sorted { (rulesFile.rules[$0]?.zone ?? "", $0) < (rulesFile.rules[$1]?.zone ?? "", $1) }     // the key too, or two rows for one zone swap about
         for k in keys {
             guard let r = rulesFile.rules[k] else { continue }
             let status = statusFor(ruleKey: k, moment: moment)
@@ -694,45 +752,99 @@ import JavaScriptCore
 
 // MARK: - rules.json, decoded for wording only (every day/time decision stays in the JS above)
 
-private struct RulesFile: Decodable {
-    let bankHolidays: [String]
+/// Read by hand from what JSONSerialization made: JSONDecoder takes several times as long, while the app is opening.
+private struct RulesFile {
     let boroughs: [String: BoroughData]
     let rules: [String: RuleData]
+
+    init(_ json: Any) {
+        let all = json as? [String: Any]
+        boroughs = (all?["boroughs"] as? [String: [String: Any]] ?? [:]).compactMapValues(BoroughData.init)
+        rules = (all?["rules"] as? [String: [String: Any]] ?? [:]).compactMapValues(RuleData.init)
+    }
 }
 
-private struct BoroughData: Decodable {
+private struct BoroughData {
     let name: String
-    let hoursUrl: String?
-    let checked: String?
-    let maxStayDefault: String?
-    let bankHolidays: String?
+    let hoursUrl, checked, maxStayDefault, bankHolidays, notes: String?
     let listOnly: Bool?
-    let notes: String?
     let charges: ChargesData?
+
+    init?(_ d: [String: Any]) {
+        guard let name = d["name"] as? String else { return nil }
+        self.name = name
+        hoursUrl = d["hoursUrl"] as? String
+        checked = d["checked"] as? String
+        maxStayDefault = d["maxStayDefault"] as? String
+        bankHolidays = d["bankHolidays"] as? String
+        notes = d["notes"] as? String
+        listOnly = d["listOnly"] as? Bool
+        charges = (d["charges"] as? [String: Any]).map { ChargesData(dieselPerHour: $0["dieselPerHour"] as? Double, note: $0["note"] as? String) }
+    }
 }
 
-private struct ChargesData: Decodable {
+private struct ChargesData {
     let dieselPerHour: Double?
     let note: String?
 }
 
-private struct RuleData: Decodable {
-    let borough: String
-    let zone: String
-    let name: String?
-    let hours: String?
+private struct RuleData {
+    let borough, zone: String
+    let name, hours, maxStay, pdf, url, note, bankHolidays: String?
     let periods: [PeriodData]?
-    let maxStay: String?
-    let pdf: String?
-    let url: String?
-    let note: String?
-    let bankHolidays: String?
-    let bankHolidayExcept: [String]?
+    let bankHolidayExcept, streets: [String]?
     let payCode: PayCodeData?
     let event: EventData?
-    let streets: [String]?
+
+    init?(_ d: [String: Any]) {
+        guard let borough = d["borough"] as? String, let zone = d["zone"] as? String else { return nil }
+        self.borough = borough; self.zone = zone
+        name = d["name"] as? String
+        hours = d["hours"] as? String
+        maxStay = d["maxStay"] as? String
+        pdf = d["pdf"] as? String
+        url = d["url"] as? String
+        note = d["note"] as? String
+        bankHolidays = d["bankHolidays"] as? String
+        periods = PeriodData.list(d["periods"])
+        bankHolidayExcept = d["bankHolidayExcept"] as? [String]
+        streets = d["streets"] as? [String]
+        payCode = (d["payCode"] as? [String: Any]).flatMap(PayCodeData.init)
+        event = (d["event"] as? [String: Any]).flatMap(EventData.init)
+    }
 }
 
-private struct PeriodData: Decodable { let days: [Int]; let from: String; let to: String }
-private struct PayCodeData: Decodable { let provider: String; let code: String }
-private struct EventData: Decodable { let hours: String; let maxStay: String?; let periods: [PeriodData]? }
+private struct PeriodData {
+    let days: [Int]
+    let from, to: String
+
+    /// nil when the council's hours aren't known, or any part of them can't be read.
+    static func list(_ json: Any?) -> [PeriodData]? {
+        guard let all = json as? [[String: Any]] else { return nil }
+        let read = all.compactMap { d -> PeriodData? in
+            guard let days = d["days"] as? [Int], let from = d["from"] as? String, let to = d["to"] as? String else { return nil }
+            return PeriodData(days: days, from: from, to: to)
+        }
+        return read.count == all.count ? read : nil
+    }
+}
+
+private struct PayCodeData {
+    let provider, code: String
+    init?(_ d: [String: Any]) {
+        guard let provider = d["provider"] as? String, let code = d["code"] as? String else { return nil }
+        self.provider = provider; self.code = code
+    }
+}
+
+private struct EventData {
+    let hours: String
+    let maxStay: String?
+    let periods: [PeriodData]?
+    init?(_ d: [String: Any]) {
+        guard let hours = d["hours"] as? String else { return nil }
+        self.hours = hours
+        maxStay = d["maxStay"] as? String
+        periods = PeriodData.list(d["periods"])
+    }
+}

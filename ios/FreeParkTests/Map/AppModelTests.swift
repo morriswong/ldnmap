@@ -174,7 +174,32 @@ import XCTest
         model.pick(daytime)
         XCTAssertEqual(model.card, card)
         await model.mapMoved(to: box(0.05))     // too far out, so its bays are put away
+        XCTAssertEqual(model.card, card, "the open street is the same one, with the same bays")
+    }
+
+    /// Its zone would say "Pay to park".
+    func testAnOpenStreetKeepsItsBaysAnswerWhenTheMapMovesOn() async throws {
+        let model = AppModel(rules: RulesEngine(), data: CamdenData())
+        model.pick(ParkingMoment(day: 2, minutes: 600))
+        await model.mapMoved(to: box(0.012))
+        let statuses = model.statuses
+        let permit = try XCTUnwrap(model.streets.first { model.bayStatuses(on: $0) == [.permit] && statuses[$0.ruleKey] == .ctrl })
+        let paid = try XCTUnwrap(model.streets.first { model.bayStatuses(on: $0) == [.ctrl] })
+        model.selection = .street(permit, at: permit.lines[0][0])
+        let card = try XCTUnwrap(model.card)
+        XCTAssertEqual(card.status, .permit)
+
+        await model.mapMoved(to: GeoBox(west: -0.18, south: 51.55, east: -0.17, north: 51.56))
+        XCTAssertEqual(model.card, card)
+        model.pick(ParkingMoment(day: 2, minutes: 1380))     // and it still follows the time
         XCTAssertNotEqual(model.card, card)
+        model.pick(ParkingMoment(day: 2, minutes: 600))
+        XCTAssertEqual(model.card, card)
+
+        // Another street gets its own answer, not the last one's.
+        await model.mapMoved(to: box(0.012))
+        model.selection = .street(paid, at: paid.lines[0][0])
+        XCTAssertEqual(model.card?.status, .ctrl)
     }
 
     func testCongestionNoteOnlyInsideTheZone() {

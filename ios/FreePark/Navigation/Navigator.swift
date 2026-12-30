@@ -13,7 +13,11 @@ struct DriveFix: Equatable {
     }
 }
 
-enum DriveError: Error { case denied, noLocation }
+enum DriveError: Error {
+    case denied, noLocation
+    /// Precise Location is off, so where the phone is could be a mile or more out.
+    case tooVague
+}
 
 @MainActor protocol DriveLocating: AnyObject {
     var onFix: ((DriveFix) -> Void)? { get set }
@@ -56,10 +60,12 @@ enum DriveError: Error { case denied, noLocation }
     private let voice: DriveSpeaking
     private let now: () -> Date
     private var seq = 0          // the newest request wins
+    private var picks = 0        // which place it's about: finding its routes moves `seq` on, but not this
     private var announcer = DriveAnnouncer()
     private var strayFixes = 0
     private var furthest = 0.0
     private var lastReroute = Date.distantPast
+    private var rest: (at: CLLocationCoordinate2D, since: Date)?     // where the car last stopped getting anywhere
 
     init(finder: RouteFinding, location: DriveLocating, voice: DriveSpeaking, now: @escaping () -> Date = Date.init) {
         self.finder = finder; self.location = location; self.voice = voice; self.now = now
@@ -79,8 +85,8 @@ enum DriveError: Error { case denied, noLocation }
         place = Place(coordinate: c, title: title ?? "Dropped pin")
         phase = .place
         guard title == nil else { return }
-        let mine = seq
-        guard let found = await finder.name(of: c), mine == seq else { return }
+        let mine = picks
+        guard let found = await finder.name(of: c), mine == picks else { return }
         place?.title = found.title; place?.subtitle = found.subtitle
     }
 
@@ -101,6 +107,7 @@ enum DriveError: Error { case denied, noLocation }
             guard mine == seq else { return }
             switch error {
             case DriveError.denied: isDenied = true; self.error = "Directions need your location. Turn it on in Settings."
+            case DriveError.tooVague: isDenied = true; self.error = "Directions need your exact location. Turn on Precise Location in Settings."
             case DriveError.noLocation: self.error = "Couldn't find where you are. Try again outside or near a window."
             default: self.error = "Couldn't get directions. Check your connection."
             }
@@ -118,14 +125,16 @@ enum DriveError: Error { case denied, noLocation }
     /// Straight off along the quickest route. If there isn't one, the place's page says why.
     func drive(to c: CLLocationCoordinate2D, title: String) async {
         await pick(c, title: title)
+        let mine = picks
         await findRoutes()
+        guard mine == picks else { return }     // something else was picked meanwhile: its routes aren't these
         start()
     }
 
     func start() {
         guard phase == .routes, let plan = selected else { return }
         phase = .driving
-        isFollowing = true; error = nil
+        isFollowing = true; error = nil; rest = nil
         follow(plan)
         location.start()
     }
@@ -139,12 +148,12 @@ enum DriveError: Error { case denied, noLocation }
     }
 
     private func reset() {
-        seq += 1
+        seq += 1; picks += 1
         if isDriving { location.stop(); voice.stop() }
         phase = .idle; place = nil; routes = []; selectedID = nil
         isBusy = false; isDenied = false; error = nil; progress = nil; fix = nil
         isRerouting = false; hasWeakSignal = false; isFollowing = true
-        lastReroute = .distantPast
+        lastReroute = .distantPast; rest = nil
     }
 
     private func moved(to f: DriveFix) {
@@ -155,12 +164,17 @@ enum DriveError: Error { case denied, noLocation }
         fix = f
         bearing = f.course ?? at.bearing
 
-        let straight = CLLocation(latitude: f.coordinate.latitude, longitude: f.coordinate.longitude)
-            .distance(from: CLLocation(latitude: place.coordinate.latitude, longitude: place.coordinate.longitude))
+        let straight = Self.metres(from: f.coordinate, to: place.coordinate)
         if straight < 30 || (at.offset < 45 && plan.length - at.along < 25) {
             phase = .arrived
             location.stop()
             say("You have arrived")
+            return
+        }
+
+        if hasParked(at: f.coordinate, straight: straight, left: plan.length - at.along) {
+            phase = .arrived      // unspoken: the driver has probably walked off with the phone
+            location.stop()
             return
         }
 
@@ -170,9 +184,22 @@ enum DriveError: Error { case denied, noLocation }
         strayFixes = isStray ? strayFixes + 1 : 0
         if strayFixes >= 3 { reroute(from: f.coordinate, to: place.coordinate); return }
         guard !isStray, !isRerouting else { return }     // a wrong turn's next instruction isn't on this route
+        if error != nil { error = nil }     // back on the route after all, so there's no new one to wait for
         let p = plan.progress(at: at.along)
         progress = p
         if let words = announcer.phrase(for: p, speed: f.speed) { say(words) }
+    }
+
+    /// Parked a little short, the car never reaches the place, and the drive would keep the phone's GPS on all day. A
+    /// queue stands still too, so it has to be nearly there as well, and in one spot for longer than a queue would be:
+    /// running on costs some battery, but ending in traffic would lose the driver their directions.
+    private func hasParked(at c: CLLocationCoordinate2D, straight: Double, left: Double) -> Bool {
+        guard let rest, Self.metres(from: c, to: rest.at) < 30 else { self.rest = (c, now()); return false }
+        return straight < 150 && left < 500 && now().timeIntervalSince(rest.since) > 15 * 60
+    }
+
+    private static func metres(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> Double {
+        CLLocation(latitude: a.latitude, longitude: a.longitude).distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
     }
 
     private func reroute(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) {

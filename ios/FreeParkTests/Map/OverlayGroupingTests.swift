@@ -263,6 +263,16 @@ final class OverlayGroupingTests: XCTestCase {
                             box: GeoBox(west: -0.001, south: Double(id) - 0.001, east: 0.001, north: Double(id) + 0.001))
     }
 
+    func testStreetsOutsideTheZonesAreDrawnApartWhateverTheTime() {
+        var quiet = street(id: "o:1", ruleKey: "", isRedRoute: false), red = street(id: "o:2", ruleKey: "", isRedRoute: true)
+        var yellow = street(id: "o:3", ruleKey: "", isRedRoute: false)
+        quiet.noZone = .noneKnown; red.noZone = .notAllMapped; yellow.noZone = .noParking
+        let g = ParkingOverlayGrouping.groupStreets([quiet, red, yellow, street(id: "b:1", ruleKey: "k", isRedRoute: false)], statuses: ["k": .free])
+        XCTAssertEqual(g.outside.map(\.id), ["o:1"], "double yellow lines on both sides are left off")
+        XCTAssertEqual(g.red.map(\.id), ["o:2"], "a red route is one wherever it is")
+        XCTAssertEqual(g.byStatus.mapValues { $0.map(\.id) }, [.free: ["b:1"]])
+    }
+
     private func bay(_ id: Int, _ ruleKey: String) -> BayFeature {
         let s = street(id: "x", ruleKey: ruleKey, isRedRoute: false)
         return BayFeature(id: id, borough: "b", kind: "paid", ruleKey: ruleKey, street: nil, zone: nil, hours: nil, maxStayMin: nil, noReturnMin: nil,

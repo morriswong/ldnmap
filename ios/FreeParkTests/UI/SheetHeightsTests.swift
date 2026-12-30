@@ -65,4 +65,15 @@ import XCTest
         heights.forget()
         XCTAssertEqual(heights.change(from: .bay, to: .home, at: .large), SheetHeight.half)
     }
+
+    /// Only the header at the lowest height, and everything at half: on the smallest iPhone, and at any text size.
+    func testWhatsBelowTheHeaderFadesOnlyNearTheLowestHeight() {
+        let halfOfAnSE = 300.0
+        for peek in [82, 111, 150.0] {
+            XCTAssertEqual(SheetFade.opacity(at: peek, peek: peek), 0)
+            XCTAssertEqual(SheetFade.opacity(at: peek + 1, peek: peek), 0)     // gone for VoiceOver too, whatever the rounding
+            XCTAssertEqual(SheetFade.opacity(at: halfOfAnSE, peek: peek), 1)
+        }
+        XCTAssertEqual(SheetFade.opacity(at: 127, peek: 82), 0.5, accuracy: 0.001)
+    }
 }

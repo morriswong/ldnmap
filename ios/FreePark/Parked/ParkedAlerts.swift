@@ -44,7 +44,9 @@ enum ParkedAlertPlan {
     func isDenied() async -> Bool { await centre.notificationSettings().authorizationStatus == .denied }
 
     func set(_ alerts: [ParkedAlert]) async {
-        centre.removePendingNotificationRequests(withIdentifiers: (0..<64).map { "\(prefix)-\($0)" })
+        let ours = (0..<64).map { "\(prefix)-\($0)" }
+        centre.removePendingNotificationRequests(withIdentifiers: ours)
+        centre.removeDeliveredNotifications(withIdentifiers: ours)      // or "Move by 10am" stays up after it's been moved
         for a in alerts {
             let content = UNMutableNotificationContent()
             content.title = a.title; content.body = a.body; content.sound = .default

@@ -77,7 +77,7 @@ func parseStreets(_ data: Data, borough: String) throws -> [StreetFeature] {
         out.append(StreetFeature(
             id: "\(borough):\(n)",
             borough: borough,
-            name: props["name"] as? String,
+            name: (props["name"] as? String).flatMap { $0.isEmpty ? nil : $0 },
             zone: props["zone"] as? String ?? "",
             ruleKey: props["rule"] as? String ?? "",
             isRedRoute: isTruthy(props["tfl"]),
@@ -85,6 +85,33 @@ func parseStreets(_ data: Data, borough: String) throws -> [StreetFeature] {
             lines: lines,
             box: box(ofLines: lines)
         ))
+    }
+    return out
+}
+
+/// One tile of the streets no council's data has (tools/build_app_streets.py): a list of
+/// [borough, name, class, no parking (1: a red route, 2: on either side), zone, rule, its council has unmapped zones, lines].
+/// `key` is the tile's "x_y".
+func parseOtherStreets(_ data: Data, key: String) throws -> [StreetFeature] {
+    guard let rows = try? JSONSerialization.jsonObject(with: data) as? [NSArray] else { throw ParkingDataError.decode }
+    return try rows.enumerated().map { i, row in
+        guard row.count == 8, let borough = row[0] as? String, let name = row[1] as? String, let roadClass = row[2] as? Int, let ban = row[3] as? Int,
+              let zone = row[4] as? String, let rule = row[5] as? String, let packed = row[7] as? [NSArray] else { throw ParkingDataError.decode }
+        let lines = try packed.map(steps)
+        return StreetFeature(id: "o:\(key):\(i)", borough: borough, name: name.isEmpty ? nil : name, zone: zone, ruleKey: rule,
+                             isRedRoute: ban == 1, roadClass: roadClass, lines: lines, box: box(ofLines: lines),
+                             noZone: ban == 2 ? .noParking : !rule.isEmpty ? nil : isTruthy(row[6]) ? .notAllMapped : .noneKnown)
+    }
+}
+
+/// [x, y, dx, dy, …] in units of 0.00001 degree: the first point, then the steps from each to the next.
+private func steps(_ packed: NSArray) throws -> [CLLocationCoordinate2D] {
+    var x = 0, y = 0, out: [CLLocationCoordinate2D] = []
+    out.reserveCapacity(packed.count / 2)
+    for i in stride(from: 0, to: packed.count - 1, by: 2) {
+        guard let dx = packed[i] as? Int, let dy = packed[i + 1] as? Int else { throw ParkingDataError.decode }
+        x += dx; y += dy
+        out.append(CLLocationCoordinate2D(latitude: Double(y) / 100_000, longitude: Double(x) / 100_000))
     }
     return out
 }
@@ -115,39 +142,40 @@ private func isTruthy(_ v: Any?) -> Bool {
     return false
 }
 
-private func point(_ p: [Double]) -> CLLocationCoordinate2D? {
-    guard p.count >= 2 else { return nil }
-    return CLLocationCoordinate2D(latitude: p[1], longitude: p[0])
+/// One line or ring of [longitude, latitude] pairs. Walked by hand: casting a whole borough to `[[[Double]]]` checks and
+/// copies it at every level, which takes several times as long.
+private func ring(_ json: Any) throws -> [CLLocationCoordinate2D] {
+    guard let pairs = json as? NSArray else { throw ParkingDataError.decode }
+    var out: [CLLocationCoordinate2D] = []
+    out.reserveCapacity(pairs.count)
+    for case let pair as NSArray in pairs where pair.count >= 2 {
+        guard let lng = pair[0] as? NSNumber, let lat = pair[1] as? NSNumber else { throw ParkingDataError.decode }
+        out.append(CLLocationCoordinate2D(latitude: lat.doubleValue, longitude: lng.doubleValue))
+    }
+    return out
 }
 
-private func ring(_ r: [[Double]]) -> [CLLocationCoordinate2D] { r.compactMap(point) }
+private func each<T>(_ json: Any, _ read: (Any) throws -> T) throws -> [T] {
+    guard let list = json as? NSArray else { throw ParkingDataError.decode }
+    return try list.map(read)
+}
 
 /// `Polygon` coordinates are rings (outer first, then holes); `MultiPolygon` coordinates are a
 /// list of those. Both come back as `[[[CLLocationCoordinate2D]]]` (polygons -> rings -> points),
 /// matching `ZoneFeature.polygons` and `AppModel`'s congestion-zone shape alike.
 func polygonsFrom(type: String, coordinates: Any) throws -> [[[CLLocationCoordinate2D]]] {
     switch type {
-    case "Polygon":
-        guard let rings = coordinates as? [[[Double]]] else { throw ParkingDataError.decode }
-        return [rings.map(ring)]
-    case "MultiPolygon":
-        guard let polys = coordinates as? [[[[Double]]]] else { throw ParkingDataError.decode }
-        return polys.map { $0.map(ring) }
-    default:
-        throw ParkingDataError.decode
+    case "Polygon": return [try each(coordinates, ring)]
+    case "MultiPolygon": return try each(coordinates) { try each($0, ring) }
+    default: throw ParkingDataError.decode
     }
 }
 
 private func linesFrom(type: String, coordinates: Any) throws -> [[CLLocationCoordinate2D]] {
     switch type {
-    case "LineString":
-        guard let pts = coordinates as? [[Double]] else { throw ParkingDataError.decode }
-        return [ring(pts)]
-    case "MultiLineString":
-        guard let parts = coordinates as? [[[Double]]] else { throw ParkingDataError.decode }
-        return parts.map(ring)
-    default:
-        throw ParkingDataError.decode
+    case "LineString": return [try ring(coordinates)]
+    case "MultiLineString": return try each(coordinates, ring)
+    default: throw ParkingDataError.decode
     }
 }
 

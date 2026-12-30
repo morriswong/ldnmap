@@ -163,6 +163,8 @@ struct ParkingMapView: UIViewRepresentable {
         var baySignatures: [ParkingStatus: Int] = [:]
         var redRouteOverlay: StreetStatusOverlay?
         var redRouteSignature: Int?
+        var outsideOverlay: OutsideStreetsOverlay?
+        var outsideSignature: Int?
         var cczOverlay: CongestionZoneOverlay?
         var cczSignature: Int?
         var ulezOverlay: ULEZOverlay?

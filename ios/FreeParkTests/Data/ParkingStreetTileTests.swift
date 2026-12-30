@@ -208,4 +208,108 @@ final class ParkingStreetTileTests: XCTestCase {
         let refetchCalls = await net.callCount(url)
         XCTAssertEqual(refetchCalls, 2, "the corrupt copy must be refetched, not retried silently")
     }
+
+    // MARK: - The streets that come with the app
+
+    private func shipped(_ name: String) -> ShippedStreets {
+        let files: [String: Any] = ["tiles": ["lng": 1, "lat": 1, "b": ["hf": ["0_0"]]] as [String: Any],
+                                    "hf/t/0_0": tileBody([streetFeature(1, name: name)])]
+        let packed = files.mapValues { try! JSONSerialization.data(withJSONObject: $0) }
+        return ShippedStreets { packed[$0] }
+    }
+
+    func testStreetsThatCameWithTheAppNeedNoNetwork() async throws {
+        let net = FakeParkingNetwork(), clock = TestClock()     // answers nothing: offline
+        let store = ParkingStore(network: net, cacheFolder: makeTempCacheFolder(), now: { clock.now() }, shipped: shipped("Shipped Street"))
+        let streets = try await store.streets(in: oneTile)
+        XCTAssertEqual(streets.map(\.name), ["Shipped Street"])
+        let calls = await net.calls
+        XCTAssertEqual(calls, [], "nothing is even asked for")
+    }
+
+    /// They go with the app's own rules and extra streets, so neither age nor the website's copy may replace them.
+    func testTheWebsiteNeverReplacesStreetsThatCameWithTheApp() async throws {
+        let net = FakeParkingNetwork(), clock = TestClock(), folder = makeTempCacheFolder()
+        await net.set(base.appendingPathComponent("tiles.json"), json: ["lng": 1, "lat": 1, "b": ["hf": ["0_0"]]] as [String: Any])
+        await net.set(tile, json: tileBody([streetFeature(1, name: "Website Street")]))
+        _ = try await makeStore(network: net, folder: folder, clock: clock).streets(in: oneTile)     // saved by an earlier version
+        let before = await net.calls.count
+        clock.advance(by: 60 * 60 * 24 * 400)
+        let store = ParkingStore(network: net, cacheFolder: folder, now: { clock.now() }, shipped: shipped("Shipped Street"))
+        var seen: [String?] = []
+        for try await update in store.streetUpdates(in: oneTile) { seen.append(update.streets.first?.name) }
+        XCTAssertEqual(seen.last, "Shipped Street")
+        let after = await net.calls.count
+        XCTAssertEqual(after, before, "the website isn't asked")
+    }
+
+    func testAShippedTileThatCannotBeReadComesFromTheWebsite() async throws {
+        let net = FakeParkingNetwork(), index = shipped("Shipped Street")
+        await net.set(tile, json: tileBody([streetFeature(1, name: "Website Street")]))
+        let store = ParkingStore(network: net, cacheFolder: makeTempCacheFolder(),
+                                 shipped: ShippedStreets { $0 == "tiles" ? index.read($0) : Data("broken".utf8) })
+        let streets = try await store.streets(in: oneTile)
+        XCTAssertEqual(streets.map(\.name), ["Website Street"])
+    }
+
+    // MARK: - Streets no council's data has
+
+    /// Three streets outside the zones, in 0_0, beside the councils' own.
+    private func shippedWithOthers() -> ShippedStreets {
+        let councils = shipped("Zone Street")
+        let others = Data("""
+        [["bromley","Quiet Road",5,0,"","",1,[[10,20,5,-5]]],["ealing","",4,1,"","",0,[[1,2,3,4],[5,6,7,8]]],["ealing","Yellow Road",5,2,"","",0,[[1,2,3,4]]]]
+        """.utf8)
+        return ShippedStreets { $0 == "o/t/0_0" ? others : councils.read($0) }
+    }
+
+    func testStreetsOutsideTheZonesComeAfterTheCouncilsOwn() async throws {
+        let clock = TestClock()
+        let store = ParkingStore(network: FakeParkingNetwork(), cacheFolder: makeTempCacheFolder(), now: { clock.now() },
+                                 shipped: shippedWithOthers())
+        let streets = try await store.streets(in: oneTile)
+        XCTAssertEqual(streets.map(\.name), ["Zone Street", "Quiet Road", nil, "Yellow Road"])
+        XCTAssertEqual(streets.map(\.noZone), [nil, .notAllMapped, .noneKnown, .noParking])
+        XCTAssertEqual(streets.map(\.isRedRoute), [false, false, true, false])
+        let line = try XCTUnwrap(streets[1].lines.first)
+        XCTAssertEqual(line.map(\.longitude), [0.0001, 0.00015])
+        XCTAssertEqual(line.map(\.latitude), [0.0002, 0.00015])
+        XCTAssertEqual(streets[2].lines.count, 2)
+    }
+
+    /// What a driver is told outside the zones: never that it's free, whatever the time.
+    @MainActor func testNoStreetOutsideTheZonesSaysItIsFree() async throws {
+        let shipped = try XCTUnwrap(ShippedStreets.inApp, "run tools/build_app_streets.py"), rules = RulesEngine()
+        // Barnet, where no zones are mapped, and Bromley, where a few are.
+        var seen = Set<StreetFeature.NoZone>(), count = 0
+        for x in -20...10 {
+            for key in ["\(x)_5137", "\(x)_5161"] {
+                guard let data = shipped.read("o/t/\(key)") else { continue }
+                for street in try parseOtherStreets(data, key: key) {
+                    count += 1
+                    guard let noZone = street.noZone else { XCTAssertFalse(street.ruleKey.isEmpty); continue }
+                    guard seen.insert(noZone).inserted || street.isRedRoute else { continue }
+                    let card = rules.card(for: .street(street, at: street.lines[0][0]), at: ParkingMoment(day: 0, minutes: 180))
+                    let isBanned = street.isRedRoute || noZone == .noParking
+                    XCTAssertEqual(card.status, isBanned ? .tfl : .unknown)
+                    XCTAssertFalse(card.title.isEmpty)
+                    let spot = ParkedSpots.spot(street, rules: rules, now: Date())
+                    XCTAssertEqual(spot.start, isBanned ? .noParking : .check)
+                }
+            }
+        }
+        XCTAssertTrue(seen.isSuperset(of: [.noneKnown, .notAllMapped]))
+        XCTAssertGreaterThan(count, 1000)
+    }
+
+    func testEveryStreetInTheIndexComesWithTheApp() async throws {
+        let shipped = try XCTUnwrap(ShippedStreets.inApp, "run tools/build_app_streets.py")
+        let index = try parseTileIndex(XCTUnwrap(shipped.read("tiles")))
+        XCTAssertGreaterThan(index.boroughKeys.count, 30)
+        var streets = 0
+        for (borough, keys) in index.boroughKeys {
+            for key in keys { streets += try parseStreets(XCTUnwrap(shipped.read("\(borough)/t/\(key)"), "\(borough) \(key)"), borough: borough).count }
+        }
+        XCTAssertGreaterThan(streets, 100_000)
+    }
 }

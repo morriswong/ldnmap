@@ -11,10 +11,11 @@ private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date 
     private func stay(_ key: String, line: Bool = false, max: Int? = nil, zone: Bool = false, _ from: Date) -> (start: ParkedKind, steps: [ParkedStep]) {
         rules.stay(ruleKey: key, isLine: line, maxStayMin: max, usesRuleMaxStay: zone, from: from)
     }
-    private func bayRule(_ hours: String, permit: Bool) throws -> String {
+    private func bayRule(_ hours: String, permit: Bool, neverControlled: Bool = false) throws -> String {
         let url = try XCTUnwrap(BayStore.folder?.appendingPathComponent("index.json"))
         let all = try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])?["rules"] as? [String: [String: Any]])
-        return try XCTUnwrap(all.first { $0.value["hours"] as? String == hours && ($0.value["permitOnly"] as? Bool ?? false) == permit && $0.value["borough"] as? String == "camden" }?.key)
+        return try XCTUnwrap(all.first { $0.value["hours"] as? String == hours && ($0.value["permitOnly"] as? Bool ?? false) == permit && $0.value["borough"] as? String == "camden"
+            && ($0.value["periods"] as? [Any])?.isEmpty == neverControlled }?.key)
     }
 
     // hf:E: every day 8:30am to 11pm, 90 minutes.
@@ -52,6 +53,40 @@ private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int = 0) -> Date 
         let s = stay("nowhere:Z", at(2026, 12, 29, 9))
         XCTAssertEqual(s.start, .check); XCTAssertEqual(s.steps, [])
     }
+    /// "1 or 2 hours" is a limit, though which bay has which isn't known.
+    func testALimitInWordsThatNameSeveralIsTheShortest() {
+        for (words, minutes) in [("1 or 2 hours", 60), ("4 or 10 hours", 240), ("1, 2 or 4 hours", 60), ("30 minutes or 2 hours", 30),
+                                 ("6 hours in the new pay and display bays on parts of these roads; 2 hours in other bays", 120)] {
+            XCTAssertEqual(ParkedPlan.shortestStay(words), minutes, words)
+        }
+        XCTAssertNil(ParkedPlan.shortestStay("no limit"))
+        let morning = at(2026, 12, 30, 8, 30)
+        XCTAssertEqual(stay("wandsworth:A1", zone: true, at(2026, 12, 29, 20)).steps, [.init(date: morning, kind: .pay), .init(date: at(2026, 12, 30, 9, 30), kind: .maxStay)])
+        XCTAssertEqual(stay("hf:H-long", zone: true, at(2026, 12, 29, 23)).steps, [.init(date: morning, kind: .pay), .init(date: at(2026, 12, 30, 10, 30), kind: .maxStay)])
+    }
+    /// Pancras Road's drop-off bays: free at any time, for 2 minutes.
+    func testAFreeBaysLimitCountsWhileItsFreeAndAPaidOnesDoesnt() throws {
+        func bay(_ kind: String, _ rule: String, max: Int?) -> BayFeature {
+            BayFeature(id: 1, borough: "camden", kind: kind, ruleKey: rule, street: "Pancras Road", zone: "CA-G", hours: nil, maxStayMin: max, noReturnMin: nil, price: nil,
+                       payCode: nil, text: nil, asOf: nil, source: "x", lines: [[.init(latitude: 51.5399, longitude: -0.1349), .init(latitude: 51.5399, longitude: -0.1345)]],
+                       box: GeoBox(west: -0.1349, south: 51.5399, east: -0.1345, north: 51.5399))
+        }
+        let now = at(2026, 12, 29, 20), free = try bayRule("at any time", permit: false, neverControlled: true), paid = try bayRule("mon-fri 08:30-18:30", permit: false)
+        let short = ParkedSpots.spot(bay("free", free, max: 2), rules: rules, now: now)
+        XCTAssertEqual(short.start, .free); XCTAssertEqual(short.steps, [.init(date: now.addingTimeInterval(120), kind: .maxStay)])
+        XCTAssertEqual(ParkedSpots.spot(bay("free", free, max: nil), rules: rules, now: now).steps, [])
+        XCTAssertEqual(ParkedSpots.spot(bay("paid", paid, max: 60), rules: rules, now: now).steps,
+                       [.init(date: at(2026, 12, 30, 8, 30), kind: .pay), .init(date: at(2026, 12, 30, 9, 30), kind: .maxStay)])
+        // The limit is up before the paid hours start, or only once it's free again after them.
+        let day = [ParkedStep(date: at(2026, 12, 30, 8, 30), kind: .pay), ParkedStep(date: at(2026, 12, 30, 9), kind: .free)]
+        XCTAssertEqual(ParkedPlan.limitingFree((.pay, [day[1]]), from: at(2026, 12, 30, 8, 30), maxStayMin: 60).steps, [day[1], .init(date: at(2026, 12, 30, 10), kind: .maxStay)])
+        XCTAssertEqual(ParkedPlan.limitingFree((.free, day), from: now, maxStayMin: 60).steps, [.init(date: at(2026, 12, 29, 21), kind: .maxStay)])
+        func found(_ max: Int?) -> Int {
+            let near = NearbyParking.near(.init(latitude: 51.5399, longitude: -0.1347), within: 100, minutes: 480, bays: [bay("free", free, max: max)], streets: [], rules: rules, now: now)
+            return near.free.count + near.paid.count
+        }
+        XCTAssertEqual(found(2), 0); XCTAssertEqual(found(nil), 1)
+    }
     func testClocksGoingForward() {
         // Sunday 28 March 2027 loses an hour; 8:30 is still 8:30 on the wall.
         XCTAssertEqual(stay("hf:E", zone: true, at(2027, 3, 27, 23, 30)).steps.first, .init(date: at(2027, 3, 28, 8, 30), kind: .pay))
@@ -73,6 +108,38 @@ final class ParkedCarTests: XCTestCase {
         XCTAssertEqual(car([.init(date: at(2026, 12, 29, 22), kind: .maxStay)], start: .pay).overdue(at: at(2026, 12, 29, 23)), "The longest stay here ended at 10pm.")
         XCTAssertEqual(car([], reminder: .own(at(2026, 12, 29, 22))).overdue(at: at(2026, 12, 29, 23)), "You chose 10pm.")
         XCTAssertNil(car([.init(date: at(2026, 12, 29, 22), kind: .pay)]).overdue(at: at(2026, 12, 29, 23)))
+    }
+    /// Free on the last evening known isn't free for ever.
+    func testHoursThatHaveRunOutSayCheckNeverFree() {
+        let rules = [ParkedStep(date: at(2026, 12, 30, 8, 30), kind: .pay), ParkedStep(date: at(2026, 12, 30, 18, 30), kind: .free)]
+        for reminder in [ParkedReminder.automatic, .off] {
+            var c = car(rules, reminder: reminder)      // parked on Tuesday the 29th, so known up to the 5th
+            XCTAssertEqual(c.headline(at: at(2027, 1, 4, 23)), "Free now")
+            XCTAssertEqual(c.headline(at: at(2027, 1, 5, 11)), "Check the sign"); XCTAssertEqual(c.nowKind(at: at(2027, 1, 5, 11)), .check)
+            XCTAssertNotNil(c.detail(at: at(2027, 1, 5, 11)))
+            XCTAssertFalse(WhenToMoveIntent.answer(c, now: at(2027, 1, 5, 11)).contains("Free"))
+            c.isHome = true
+            XCTAssertEqual(c.headline(at: at(2027, 1, 5, 11)), "Parked at home")
+        }
+        XCTAssertEqual(car([], start: .pay).headline(at: at(2027, 1, 5, 11)), "Check the sign")
+        // One whose stay has ended has nothing more to know.
+        XCTAssertEqual(car([.init(date: at(2026, 12, 30, 10), kind: .permit)]).headline(at: at(2027, 1, 5, 11)), "Time to move your car")
+    }
+    func testAnOwnTimeCanBeSetHoweverLongTheCarHasBeenThere() {
+        let c = car([]), now = at(2027, 1, 20, 9)
+        XCTAssertTrue(c.ownTimes(at: now).contains(now.addingTimeInterval(3600))); XCTAssertTrue(c.ownTimes(at: now).contains(at(2027, 1, 27, 8)))
+        XCTAssertEqual(c.ownTimes(at: at(2026, 12, 29, 19)).lowerBound, c.parkedAt)     // the clock a little behind
+    }
+    func testCarryingOnCountsALimitFromWhenThePaidHoursBegan() {
+        let began = at(2027, 1, 4, 22)
+        var asked: [Date] = []
+        let more = ParkedPlan.carryOn(car([.init(date: began, kind: .pay)]), to: at(2027, 1, 12, 0), now: at(2027, 1, 5, 1)) { from in
+            asked.append(from)
+            return (.pay, [.init(date: from.addingTimeInterval(4 * 3600), kind: .maxStay)])
+        }
+        XCTAssertEqual(asked, [began]); XCTAssertEqual(more?.rules, [.init(date: began, kind: .pay), .init(date: at(2027, 1, 5, 2), kind: .maxStay)])
+        // Not the hours that were saved: nothing is made up from them.
+        XCTAssertNil(ParkedPlan.carryOn(car([.init(date: began, kind: .pay)]), to: at(2027, 1, 12, 0), now: began) { _ in (.free, []) })
     }
     func testWords() {
         let now = at(2026, 12, 29, 20)
@@ -235,6 +302,8 @@ final class ParkedCarMigrationTests: XCTestCase {
     private final class Place: ParkedLocating {
         var result: Result<CLLocationCoordinate2D, Error> = .success(.init(latitude: 51.5399, longitude: -0.1347))
         var hold: CheckedContinuation<Void, Never>?; var holds = false
+        private(set) var awake = 0
+        func stayAwake() -> @MainActor () -> Void { awake += 1; return { self.awake -= 1 } }
         func current() async throws -> CLLocationCoordinate2D {
             if holds { await withCheckedContinuation { hold = $0 } }
             return try result.get()
@@ -265,7 +334,8 @@ final class ParkedCarMigrationTests: XCTestCase {
     private let store = Store(), home = Home(), place = Place(), alerts = Alerts(), display = Display(), data = Data(), rules = RulesEngine()
     /// Nothing chosen yet, as on a new phone.
     private let defaults = UserDefaults(suiteName: "ParkedModelTests-" + UUID().uuidString)!
-    private lazy var model = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults, clock: { at(2026, 12, 29, 20) })
+    private lazy var model = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults, clock: { self.time })
+    private var time = at(2026, 12, 29, 20)
 
     private func bay(_ id: Int, _ kind: String, metresNorth: Double, rule: String?) -> BayFeature {
         let lat = 51.5399 + metresNorth / 111_200
@@ -327,6 +397,78 @@ final class ParkedCarMigrationTests: XCTestCase {
         let again = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults)
         XCTAssertEqual(again.car?.reminder, .automatic); XCTAssertTrue(again.remindsToMove)
     }
+    // MARK: Parked for longer than a week
+
+    private func weekdays(permit: Bool = false) throws -> String {
+        let url = try XCTUnwrap(BayStore.folder?.appendingPathComponent("index.json"))
+        let all = try XCTUnwrap((try JSONSerialization.jsonObject(with: Foundation.Data(contentsOf: url)) as? [String: Any])?["rules"] as? [String: [String: Any]])
+        return try XCTUnwrap(all.first { $0.value["hours"] as? String == "mon-fri 08:30-18:30" && ($0.value["permitOnly"] as? Bool ?? false) == permit && $0.value["borough"] as? String == "camden" }?.key)
+    }
+    private func refreshed() async {
+        await model.refresh()
+        while model.isLookingUp { await Task.yield() }
+    }
+    func testTheHoursAreWorkedOutAgainForTheBayThatWasChosen() async throws {
+        // The nearest is another kind, on the same street: the driver put it right.
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E"), bay(2, "shared", metresNorth: 8, rule: try weekdays())]
+        await model.setRemindsToMove(true)
+        await model.parkHere(); await model.choose(model.spots[1])
+        let parkedAt = store.car?.parkedAt
+        // Still inside the first week, and already a week ahead again.
+        time = at(2027, 1, 2, 12); await refreshed()
+        XCTAssertEqual(store.car?.next(after: time), .init(date: at(2027, 1, 4, 8, 30), kind: .pay))
+        XCTAssertTrue(store.car!.rulesEnd >= at(2027, 1, 9, 0)); XCTAssertTrue(store.car!.rules.contains(.init(date: at(2027, 1, 7, 8, 30), kind: .pay)))
+        // The data's numbers change with every new copy.
+        data.bays = [bay(8, "paid", metresNorth: 1, rule: "hf:E"), bay(9, "shared", metresNorth: 8, rule: try weekdays())]
+        time = at(2027, 1, 20, 11); await refreshed()
+        XCTAssertEqual(store.car?.headline(at: time), "Pay to park now"); XCTAssertEqual(store.car?.detail(at: time), "Free from 6:30pm.")
+        XCTAssertEqual(store.car?.parkedAt, parkedAt); XCTAssertEqual(store.car?.rules.first, .init(date: at(2027, 1, 20, 8, 30), kind: .pay))
+        XCTAssertTrue(alerts.set.contains { $0.date == at(2027, 1, 21, 8) }); XCTAssertLessThan(store.car!.rules.count, 20)
+        // That bay's gone from the data: another one's hours won't do.
+        data.bays = [bay(8, "paid", metresNorth: 1, rule: "hf:E")]
+        time = at(2027, 2, 10, 11); await refreshed()
+        XCTAssertEqual(store.car?.headline(at: time), "Check the sign")
+    }
+    func testACarSavedBeforeItsBayWasNotedIsFoundByItsHours() async throws {
+        let mine = bay(2, "shared", metresNorth: 8, rule: try weekdays())
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E"), mine]
+        await model.park(in: .bay(mine))
+        store.car?.rulesFrom = nil
+        time = at(2027, 1, 12, 11)
+        let later = ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults, clock: { self.time })
+        await later.refresh()
+        while later.isLookingUp { await Task.yield() }
+        XCTAssertEqual(store.car?.headline(at: time), "Pay to park now"); XCTAssertEqual(store.car?.rulesFrom?.hasPrefix("bay|camden|shared"), true)
+        XCTAssertEqual(try? JSONDecoder().decode(ParkedCar.self, from: JSONEncoder().encode(store.car!)), store.car)
+    }
+    func testChoosingTheRightBayNearHomeIsAtHome() async throws {
+        home.spot = HomeSpot(latitude: 51.5399 + 60 / 111_200, longitude: -0.1347)
+        data.bays = [bay(1, "double_yellow", metresNorth: 0, rule: nil), bay(2, "permit", metresNorth: -14, rule: try weekdays(permit: true))]
+        await model.parkHere()
+        XCTAssertEqual(store.car?.start, .noParking); XCTAssertEqual(store.car?.isHome, false)
+        await model.choose(model.spots[1])
+        XCTAssertEqual(store.car?.isHome, true)
+    }
+    /// The app may have ended before it had cleared or set them, or notifications been off then.
+    func testAlertsArePutRightWhenTheAppStarts() async throws {
+        let left = ParkedAlert(id: "parked-0", date: at(2026, 12, 30, 8), title: "Move by 8:30am", body: "")
+        func start(_ reminder: ParkedReminder) async {
+            store.car = ParkedCar(latitude: 51.5, longitude: -0.1, place: "Test Street", parkedAt: at(2026, 12, 29, 19), start: .free,
+                                  rules: [.init(date: at(2026, 12, 30, 8, 30), kind: .permit)], reminder: reminder)
+            await ParkedModel(rules: rules, data: data, store: store, homeStore: home, location: place, alerts: alerts, display: display, defaults: defaults, clock: { self.time }).refresh()
+        }
+        defaults.set(false, forKey: "remindsToMove")      // the once-only change has been made already
+        alerts.set = [left]; await start(.off)
+        XCTAssertEqual(alerts.set, [])
+        await start(.automatic)
+        XCTAssertEqual(alerts.set.map(\.date), [at(2026, 12, 30, 8), at(2026, 12, 30, 8, 20)])
+    }
+    func testLockingThePhoneDoesntStopItBeforeTheAlertsAreSet() async {
+        let (gate, run) = await parkSlowly()
+        XCTAssertEqual(place.awake, 1)
+        await gate.open(); await run.value
+        XCTAssertEqual(place.awake, 0)
+    }
     func testSayingYesToBeingAtHomeSavesBoth() async {
         await model.parkHere(atHome: true)
         XCTAssertEqual(home.spot, HomeSpot(latitude: 51.5399, longitude: -0.1347)); XCTAssertEqual(model.home, home.spot)
@@ -382,14 +524,25 @@ final class ParkedCarMigrationTests: XCTestCase {
         XCTAssertNil(store.car); XCTAssertNil(model.car); XCTAssertEqual(alerts.set, []); XCTAssertEqual(display.shown.last, .some(nil))
     }
     func testFailuresSaveNothingAndSayWhy() async {
-        for e in [ParkedLocationError.denied, .tooVague, .none] {
+        for e in [ParkedLocationError.denied, .imprecise, .tooVague, .none] {
             place.result = .failure(e)
             await model.parkHere()
-            XCTAssertNil(store.car); XCTAssertNotNil(model.error); XCTAssertEqual(model.needsSettings, e == .denied)
+            XCTAssertNil(store.car); XCTAssertNotNil(model.error); XCTAssertEqual(model.needsSettings, e == .denied || e == .imprecise)
+            XCTAssertEqual(model.error?.contains("Precise Location"), e == .imprecise)
         }
         place.result = .success(.init(latitude: 51.5399, longitude: -0.1347)); store.works = false
         await model.parkHere()
         XCTAssertNil(model.car); XCTAssertNotNil(model.error)
+    }
+    func testFindingANewSpotCanBeTriedAgainWithAnOldOneStillSaved() async {
+        await model.parkHere()
+        let old = store.car
+        place.result = .failure(ParkedLocationError.none)
+        await model.parkHere()
+        XCTAssertEqual(store.car, old); XCTAssertTrue(model.couldntFind)
+        // Any other trouble isn't one that parking again would put right.
+        home.works = false; await model.setHome()
+        XCTAssertNotNil(model.error); XCTAssertFalse(model.couldntFind)
     }
     func testClosingTheSheetStopsALateSave() async {
         place.holds = true
