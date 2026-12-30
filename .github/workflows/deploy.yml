@@ -3,8 +3,8 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main, dev]
-    # The other maps in this repo deploy on their own (deploy-markets.yml).
-    paths-ignore: ['markets/**', '.github/workflows/deploy-markets.yml']
+    # The other maps in this repo (deploy-markets.yml) and the invites Worker (deploy-invites.yml) deploy on their own.
+    paths-ignore: ['markets/**', '.github/workflows/deploy-markets.yml', 'invites/**', '.github/workflows/deploy-invites.yml']
 
 jobs:
   deploy:
@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir site
           cp index.html style.css app.js parking-rules.js congestion.js site/
+          cp beta.html canpark-icon.png site/
           cp favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest og.png _headers site/
           cp -r data site/data
           cp -r fonts site/fonts

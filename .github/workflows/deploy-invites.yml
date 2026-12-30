@@ -1,0 +1,28 @@
+name: Deploy CanPark invites
+
+# The Worker behind freeparkldn.pages.dev/beta (invites/README.md). Its secrets are set by hand with
+# wrangler and stay as they are when it deploys.
+on:
+  push:
+    branches: [main, dev]
+    paths: ['invites/**', '.github/workflows/deploy-invites.yml']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: node --test tests/invites.test.mjs
+
+      - name: Deploy the Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: a30a1eec7f8eb1e19439a3bc00d47beb
+          wranglerVersion: '4.105.0'
+          workingDirectory: invites
+          command: deploy

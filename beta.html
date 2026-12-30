@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- CanPark's TestFlight sign-up: freeparkldn.pages.dev/beta. The email goes to the Worker in invites/. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CanPark for iPhone · try the beta</title>
+<meta name="description" content="Try CanPark, the iPhone app that shows where you can park in London. Leave your email and Apple sends you an invite.">
+<meta name="theme-color" content="#ece9e1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://freeparkldn.pages.dev/beta">
+<meta property="og:title" content="Try CanPark for iPhone">
+<meta property="og:description" content="Where you can park in London, for how long and what it costs. Leave your email and Apple sends you an invite.">
+<meta property="og:image" content="https://freeparkldn.pages.dev/canpark-icon.png">
+<link rel="icon" href="/canpark-icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/canpark-icon.png">
+<link rel="canonical" href="https://freeparkldn.pages.dev/beta">
+<style>
+  @font-face {
+    font-family: 'Overpass'; font-weight: 100 900; font-display: swap;
+    src: url(/fonts/overpass-v19-latin.woff2) format('woff2');
+  }
+  /* The map's plates and ink (style.css, FREEPARK LDN). */
+  :root {
+    color-scheme: light dark;
+    --bg: #ece9e1; --card: #fbfaf6; --text: #111214; --dim: rgba(17,18,20,0.68); --line: rgba(17,18,20,0.16);
+    --field: #fff; --yellow: #ffd100; --ink: #111214;
+    --ok: #17653a; --ok-bg: #dcefe1; --err: #a32a22; --err-bg: #f8e2df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0f11; --card: #16181b; --text: #f3f1ea; --dim: rgba(243,241,234,0.7); --line: rgba(255,255,255,0.18);
+      --field: #202328;
+      --ok: #8fdcae; --ok-bg: #16301f; --err: #ffb3ab; --err-bg: #3a1a17;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text);
+    font: 16px/1.5 'Overpass', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 440px; margin: 0 auto; padding: 40px 16px 56px; }
+  .icon { display: block; width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; margin: 20px 0 8px; text-wrap: balance; }
+  .lede { color: var(--dim); margin-bottom: 24px; }
+  .card { background: var(--card); border: 1.5px solid var(--text); border-radius: 12px; padding: 20px; }
+  label { display: block; font-weight: 700; margin-bottom: 6px; }
+  input {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--field);
+    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 8px;
+  }
+  input::placeholder { color: var(--dim); }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  .hint { color: var(--dim); font-size: 14px; margin: 6px 0 16px; }
+  .check { min-height: 65px; margin-bottom: 16px; }
+  button {
+    width: 100%; min-height: 48px; font: inherit; font-weight: 700; color: var(--ink); background: var(--yellow);
+    border: 1.5px solid var(--ink); border-radius: 8px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  [hidden] { display: none !important; }
+  .msg { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .msg.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+  .msg.err { color: var(--err); background: var(--err-bg); border-color: transparent; }
+  form:not([hidden]) + .msg { margin-top: 14px; }
+  h2 { font-size: 18px; font-weight: 800; margin: 32px 0 10px; }
+  ol { padding-left: 22px; }
+  li { margin-bottom: 8px; padding-left: 4px; }
+  a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+  .fine { color: var(--dim); font-size: 14px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/canpark-icon.png" alt="" width="72" height="72">
+  <h1>Try CanPark for iPhone</h1>
+  <p class="lede">See where you can park in London, for how long and what it costs. It’s in beta: leave your email and Apple will send you an invite.</p>
+
+  <div class="card">
+    <form id="form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="you@example.com" aria-describedby="hint">
+      <p class="hint" id="hint">It doesn’t need to be your Apple Account email.</p>
+      <div class="check" id="check"></div>
+      <button type="submit" id="send" disabled>Send my invite</button>
+    </form>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <noscript><p class="msg err">This form needs JavaScript.</p></noscript>
+  </div>
+
+  <h2>What happens next</h2>
+  <ol>
+    <li>On your iPhone (iOS 17 or later), install <a href="https://apps.apple.com/app/testflight/id899247664" rel="noopener">TestFlight</a>, Apple’s app for trying betas.</li>
+    <li>Open the email from TestFlight and tap <strong>View in TestFlight</strong>.</li>
+    <li>Tap <strong>Install</strong>, then open CanPark.</li>
+  </ol>
+
+  <p class="fine">Your email goes to Apple to send the invite, and I can see it in Apple’s list of testers. This site doesn’t keep it, and it’s not used for anything else.</p>
+  <p class="fine">No iPhone? <a href="/">Use the map on the web</a>.</p>
+</main>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=turnstileReady" async defer></script>
+<script>
+(function() {
+  // A local page talks to `wrangler dev` (invites/README.md).
+  var API = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://canpark-invites.morriswch.workers.dev';
+  var form = document.getElementById('form'), email = document.getElementById('email');
+  var send = document.getElementById('send'), msg = document.getElementById('msg');
+  var siteKey = null, widget = null, token = '', busy = false;
+
+  function show(kind, text) { msg.className = 'msg ' + kind; msg.textContent = text; msg.hidden = false; }
+  function setToken(t) { token = t; send.disabled = busy || !token; }
+
+  // The check is drawn once both Turnstile and the settings have arrived, in either order.
+  function drawCheck() {
+    if (!siteKey || !window.turnstile || widget !== null) return;
+    widget = turnstile.render('#check', {
+      sitekey: siteKey, theme: 'auto', size: 'flexible',
+      action: 'canpark-beta',   // the Worker checks it (TURNSTILE_ACTION)
+      callback: setToken,
+      'expired-callback': function() { setToken(''); },
+      'error-callback': function() { setToken(''); }
+    });
+  }
+  window.turnstileReady = drawCheck;
+
+  fetch(API + '/config').then(function(r) { return r.json(); }).then(function(c) {
+    if (!c.open) {
+      form.hidden = true;
+      show('', 'Invites aren’t open yet. Please check back soon.');
+      return;
+    }
+    siteKey = c.siteKey;
+    drawCheck();
+  }).catch(function() { show('err', 'The form didn’t load. Check your connection and reload the page.'); });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (busy || !token) return;
+    var to = email.value.trim();
+    if (!to || !email.checkValidity()) {
+      show('err', 'Enter a valid email address.');
+      email.focus();
+      return;
+    }
+    busy = true;
+    send.disabled = true;
+    send.textContent = 'Sending…';
+    fetch(API + '/invite', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: to, token: token })
+    }).then(function(r) { return r.json(); }).then(function(out) {
+      if (out.result === 'invited') {
+        form.hidden = true;
+        show('ok', 'Done. Look for an email from TestFlight at ' + to + ', usually within a few minutes. Check your junk folder too.');
+      } else if (out.result === 'full') {
+        show('', 'The beta is full for now. Please try again another day.');
+      } else {
+        show('err', out.error || 'Something went wrong. Try again in a minute.');
+      }
+    }).catch(function() {
+      show('err', 'That didn’t send. Check your connection and try again.');
+    }).then(function() {
+      busy = false;
+      send.textContent = 'Send my invite';
+      setToken('');   // each check works once: get a new one for another try
+      if (widget !== null && !form.hidden) turnstile.reset(widget);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -436,7 +436,7 @@ test('the search screen has the Buy me a coffee link under the examples, and the
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   // In the starting view, under the example places: above the keyboard on a phone, until you type.
   const app = loadApp({ routes: [] });
-  assert.match(app.SEARCH_HELPER_HTML, /search-helper-chips[^]*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank" rel="noopener noreferrer">/);
+  assert.match(app.SEARCH_HELPER_HTML, /search-helper-chips[^]*<a class="search-tip" href="\/beta">Get the iPhone app<\/a>[^]*<a class="search-tip" href="https:\/\/buymeacoffee\.com\/morriswch" target="_blank" rel="noopener noreferrer">/);
   assert.match(html, /<title>FreePark LDN/);
   assert.match(html, /<button id="brand" class="brand is-open"[^>]*aria-label="FreePark LDN: how it works"/);
   assert.doesNotMatch(html, /id="coffee-btn"/, 'the map shows the name, not the coffee button');
