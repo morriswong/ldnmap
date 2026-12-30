@@ -2,6 +2,26 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: build 18, no more blurry map
+
+State: build 18 (0.1.0) is in TestFlight for the Internal group, from `fix/ios-zone-outlines` at `ee8c2ed`. Has build 17's
+street photo too.
+
+Done
+- Zooming in fast from far out no longer leaves the map blurry or bare. MapKit was stroking every zone of one colour as a
+  single path, which took many seconds on a far-out tile, and streets waited behind it. `ZoneRenderer` draws zones one by one,
+  with a line width that suits the tile's own zoom.
+
+Checked
+- 444 tests pass. A far-out tile takes about 0.02 s in the simulator. Zones look as before at three zooms.
+- The same fast zoom on an iPhone 17 Pro simulator, twice on this code: streets back in under a second.
+
+Not checked
+- A real iPhone.
+- Once, in an earlier run, the map stayed bare for 1.4 s and then flashed blue for 0.4 s. It looks like the street lines, drawn
+  on a far-out tile. It didn't come back in six more tries. Subclassing `MKMultiPolylineRenderer` to skip those tiles isn't the
+  way: overriding `draw` makes streets almost twice as thick.
+
 ## 30 December 2026: build 17, street view on top
 
 State: build 17 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `79e3ace`.
