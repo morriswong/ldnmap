@@ -8,6 +8,9 @@ import Observation
     private(set) var error: String?
     private(set) var alertsDenied = false
     private(set) var now: Date
+    /// The last date moved on a year, so it can be undone while the page is open.
+    struct Renewal: Equatable { let which: CarDate; let from: Date; let to: Date }
+    private(set) var renewal: Renewal?
 
     enum AddStep: Int, CaseIterable { case plate = 1, check, dates }
     /// Where adding a car has got to, and the car so far. Nothing is saved until the last step.
@@ -46,7 +49,7 @@ import Observation
         // Only the dates added, moved or removed here: any other could have been changed on My car since.
         var dates = car.ownDates
         for which in CarDate.allCases.map(\.rawValue) where draft.ownDates[which] != datesBefore[which] { dates[which] = draft.ownDates[which] }
-        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: dates, bills: $0.bills, hasAskedForDetails: true) }) else { return false }
+        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: dates, bills: $0.bills, hasAskedForDetails: true, putOff: $0.putOff) }) else { return false }
         stopAdding()
         return true
     }
@@ -85,7 +88,28 @@ import Observation
     }
 
     func pick(shape: String?) async { await change { $0.shape = shape } }
-    func set(_ which: CarDate, to date: Date?) async { await change { $0.ownDates[which.rawValue] = date } }
+    func set(_ which: CarDate, to date: Date?) async { renewal = nil; await change { $0.set(which, to: date) } }
+
+    /// "I’ve renewed it", on the page or on a reminder. A reminder can be old, so it only counts when the date is due.
+    func renew(_ which: CarDate) async {
+        now = clock()
+        guard let from = car.date(which), let to = car.renewal(of: which, now: now) else { return }
+        renewal = nil
+        if await change({ $0.set(which, to: to) }) { renewal = Renewal(which: which, from: from, to: to) }
+    }
+    func undoRenewal() async {
+        guard let undo = renewal else { return }
+        renewal = nil
+        await change { $0.set(undo.which, to: undo.from) }
+    }
+    func forgetRenewal() { renewal = nil }
+    /// One more reminder, at 9am tomorrow.
+    func remindTomorrow(_ which: CarDate) async {
+        now = clock()
+        guard car.isUrgent(which, now: now), car.date(which) != nil else { return }
+        let tomorrow = ParkedText.london.date(byAdding: .day, value: 1, to: ParkedText.london.startOfDay(for: now))!
+        await change { $0.putOff = ($0.putOff ?? [:]).merging([which.rawValue: tomorrow]) { $1 } }
+    }
     func add(_ kind: Bill.Kind) async { await change { $0.bills.insert(Bill(kind: kind, day: clock()), at: 0) } }
     func move(_ bill: Bill, to day: Date) async {
         await change { car in car.bills.firstIndex { $0.id == bill.id }.map { car.bills[$0].day = day } }
@@ -95,7 +119,7 @@ import Observation
     /// Takes the plate and its dates away. What's still to pay stays.
     func removeCar() async {
         seq += 1
-        isLooking = false; error = nil
+        isLooking = false; error = nil; renewal = nil
         await change { $0 = MyCar(bills: $0.bills) }
     }
 

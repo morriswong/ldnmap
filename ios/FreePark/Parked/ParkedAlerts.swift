@@ -3,7 +3,11 @@ import Foundation
 import UserNotifications
 import WidgetKit
 
-struct ParkedAlert: Equatable { let id: String; let date: Date; let title: String; let body: String }
+struct ParkedAlert: Equatable {
+    let id: String; let date: Date; let title: String; let body: String
+    /// The buttons under it, and what they're about (CarReminder).
+    var buttons: String?, about: String?
+}
 
 enum ParkedAlertPlan {
     /// 30 and 10 minutes before each thing to act on, or at the time itself when it's sooner than that.
@@ -50,6 +54,8 @@ enum ParkedAlertPlan {
         for a in alerts {
             let content = UNMutableNotificationContent()
             content.title = a.title; content.body = a.body; content.sound = .default
+            if let buttons = a.buttons { content.categoryIdentifier = buttons }
+            if let about = a.about { content.userInfo = ["about": about] }
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, a.date.timeIntervalSinceNow), repeats: false)
             try? await centre.add(UNNotificationRequest(identifier: a.id, content: content, trigger: trigger))
         }

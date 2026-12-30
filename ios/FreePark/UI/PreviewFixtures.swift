@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, overdue, athome, unpark, fuel, station, trends,
-/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_TIME ("day,minutes", 0 for Sunday: the time set for the map), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar).
+/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_TIME ("day,minutes", 0 for Sunday: the time set for the map), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar), _DAYS ("mot:74,permit:161": days left. Only these dates, nothing to pay and no recall) and _RENEW (presses "I’ve renewed it").
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -15,12 +15,16 @@ enum PreviewFixtures {
     static var searchText: String? { env["UI_PREVIEW"] == "search" ? env["UI_PREVIEW_TEXT"] ?? "" : nil }
     static var look: Appearance? { env["UI_PREVIEW_LOOK"].flatMap(Appearance.init(rawValue:)) }
 
+    static let days: [String: Double] = (env["UI_PREVIEW_DAYS"] ?? "").split(separator: ",").map { $0.split(separator: ":") }.reduce(into: [:]) { all, pair in
+        if pair.count == 2, let left = Double(pair[1]) { all[String(pair[0])] = left }
+    }
+
     /// A made-up car, looked up nowhere and saved nowhere.
     @MainActor static func myCar() -> MyCarModel {
         struct Sample: PlateLooking {
             func find(_ plate: String) async throws -> PlateRecord {
-                PlateRecord(registration: plate, make: PreviewFixtures.env["UI_PREVIEW_MAKE"] ?? "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: PreviewFixtures.env["UI_PREVIEW_YEAR"].flatMap(Int.init) ?? 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: "2027-01-14",
-                            fuel: "Petrol", engineSize: 1242, firstUsed: "2015-03-14", co2: 120, euro: "EURO 6 AD", recall: true,
+                PlateRecord(registration: plate, make: PreviewFixtures.env["UI_PREVIEW_MAKE"] ?? "FORD", model: PreviewFixtures.env["UI_PREVIEW_MODEL"] ?? "FIESTA", colour: PreviewFixtures.env["UI_PREVIEW_COLOUR"] ?? "BLUE", year: PreviewFixtures.env["UI_PREVIEW_YEAR"].flatMap(Int.init) ?? 2015, taxStatus: nil, taxDue: nil, motStatus: "Valid", motExpiry: PreviewFixtures.days["mot"].map { CarText.dvsa(.now.addingTimeInterval($0 * 86400)) } ?? "2027-01-14",
+                            fuel: "Petrol", engineSize: 1242, firstUsed: "2015-03-14", co2: 120, euro: "EURO 6 AD", recall: PreviewFixtures.days.isEmpty,
                             lastTest: MOTTest(date: "2026-01-14", passed: true, mileage: 48211, mileageUnit: "mi", advisories: [
                                 "Nearside Front Tyre worn close to legal limit/worn on edge (5.2.3 (e))", "Offside Rear Brake pipe corroded, covered in grease or other material (1.1.11 (c))",
                                 "Front Brake disc worn, pitted or scored, but not seriously weakened both (1.1.14 (a) (ii))", "Oil leak, but not excessive (8.4.1 (a) (i))"]))
@@ -59,7 +63,9 @@ enum PreviewFixtures {
         case "mycar":
             if env["UI_PREVIEW_AT"] == nil { pages.open(.mycar) }
             await mine.find("AB12 CDE"); mine.editDraft { $0.shape = env["UI_PREVIEW_SHAPE"] }; _ = await mine.saveDraft()
-            await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion)
+            guard !days.isEmpty else { await mine.set(.permit, to: .now.addingTimeInterval(120 * 86400)); await mine.add(.congestion); return }
+            for (name, left) in days { if let which = CarDate(rawValue: name), mine.car.isEditable(which) { await mine.set(which, to: .now.addingTimeInterval(left * 86400)) } }
+            if env["UI_PREVIEW_RENEW"] != nil, let next = mine.car.next(now: .now) { await mine.renew(next) }
         case "nearby": pages.open(.nearby)
         case "car": pages.open(.car); await parked.parkHere(); model.cameraTarget = parked.coordinate
         case "timer": pages.open(.car); await parked.parkHere(); await parked.setReminder(.own(.now.addingTimeInterval(42 * 60)))

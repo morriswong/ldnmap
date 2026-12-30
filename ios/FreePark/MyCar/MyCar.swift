@@ -7,6 +7,8 @@ enum CarDate: String, CaseIterable, Identifiable {
     var name: String {
         switch self { case .mot: "MOT"; case .tax: "Car tax"; case .insurance: "Insurance"; case .permit: "Parking permit" }
     }
+    /// In the middle of a sentence.
+    var inWords: String { self == .mot ? name : name.lowercased() }
     /// Where to sort it out, on GOV.UK.
     var link: (name: String, url: URL)? {
         switch self {
@@ -14,6 +16,10 @@ enum CarDate: String, CaseIterable, Identifiable {
         case .tax: ("Tax your car", URL(string: "https://www.gov.uk/vehicle-tax")!)
         case .insurance, .permit: nil
         }
+    }
+    /// What to do about it, for a reminder.
+    var advice: String {
+        switch self { case .mot: "Book a test to avoid a fine."; case .tax: "Tax it to avoid a fine."; case .insurance, .permit: "Renew it to avoid a fine." }
     }
 }
 
@@ -92,6 +98,8 @@ struct MyCar: Codable, Equatable {
     var bills: [Bill] = []
     /// Missing on a car saved before the lookup gave recalls, the last MOT and the engine.
     var hasAskedForDetails: Bool? = nil
+    /// "Remind me tomorrow", by date. Missing on a car saved before a reminder could be put off.
+    var putOff: [String: Date]? = nil
 
     /// The lookup's date when it has one, otherwise the driver's own.
     func date(_ which: CarDate) -> Date? {
@@ -118,10 +126,15 @@ struct MyCar: Codable, Equatable {
         return [record.year.map(String.init), record.firstUsed].compactMap { $0 }.contains { $0 < day.prefix($0.count) }
     }
 
-    func line(_ which: CarDate, now: Date) -> String {
+    /// What the records say that matters more than the date.
+    private func status(_ which: CarDate, now: Date) -> String? {
         if which == .mot, mayNotNeedMOT(now: now) { return "May not need one: it’s over 40 years old" }
         if which == .tax, let status = record?.taxStatus, status != "Taxed" { return status == "SORN" ? "Off the road (SORN)" : "Not taxed" }
         if which == .mot, record?.motStatus == "Not valid" { return "No valid MOT" }
+        return nil
+    }
+    func line(_ which: CarDate, now: Date) -> String {
+        if let status = status(which, now: now) { return status }
         guard let date = date(which) else { return isEditable(which) ? "Add the date to be reminded" : "No date on record" }
         let left = CarText.days(to: date, from: now), when = CarText.day(date, from: now)
         if which == .tax { return left < 0 ? "Was due \(when)" : "Due \(when)" }
@@ -133,31 +146,77 @@ struct MyCar: Codable, Equatable {
         if which == .mot, record?.motStatus == "Not valid" { return true }
         return date(which).map { CarText.days(to: $0, from: now) <= 30 } ?? false
     }
+
+    // MARK: What's next
+
+    /// Below zero once it has run out; nil when there's no date, or the records say something that matters more.
+    func daysLeft(_ which: CarDate, now: Date) -> Int? {
+        status(which, now: now) == nil ? date(which).map { CarText.days(to: $0, from: now) } : nil
+    }
+    /// What's wrong already, then the soonest date first, then the ones with nothing to wait for.
+    func inOrder(now: Date) -> [CarDate] {
+        func rank(_ which: CarDate) -> (Int, Date) {
+            if daysLeft(which, now: now) != nil, let date = date(which) { return (1, date) }
+            return (isUrgent(which, now: now) ? 0 : 2, .distantPast)
+        }
+        return CarDate.allCases.enumerated().map { (rank($1), $0, $1) }.sorted { ($0.0.0, $0.0.1, $0.1) < ($1.0.0, $1.0.1, $1.1) }.map { $0.2 }
+    }
+    /// The one to show large. nil when no date is known yet.
+    func next(now: Date) -> CarDate? {
+        inOrder(now: now).first.flatMap { daysLeft($0, now: now) != nil || isUrgent($0, now: now) ? $0 : nil }
+    }
+    /// The earliest day an MOT can be passed and still keep its date next year, until that day comes: a month less a day
+    /// before it runs out (gov.uk/getting-an-mot/when-to-get-an-mot, checked on 30 Dec 2026).
+    func earlyMOT(now: Date) -> Date? {
+        let cal = ParkedText.london
+        guard daysLeft(.mot, now: now) != nil, let runsOut = date(.mot), let month = cal.date(byAdding: .month, value: -1, to: runsOut),
+              let day = cal.date(byAdding: .day, value: 1, to: month), CarText.days(to: day, from: now) > 0 else { return nil }
+        return day
+    }
+    /// Only the driver's own dates: the lookup sees for itself when an MOT or tax is renewed.
+    func canRenew(_ which: CarDate, now: Date) -> Bool { isEditable(which) && (daysLeft(which, now: now).map { $0 <= 30 } ?? false) }
+    /// The same day next year, or the first one still to come if it was missed for longer.
+    func renewal(of which: CarDate, now: Date) -> Date? {
+        guard canRenew(which, now: now), let old = date(which) else { return nil }
+        return (1...).lazy.compactMap { ParkedText.london.date(byAdding: .year, value: $0, to: old) }.first { CarText.days(to: $0, from: now) > 0 }
+    }
+    /// A new date starts with its own reminders.
+    mutating func set(_ which: CarDate, to date: Date?) { ownDates[which.rawValue] = date; putOff?[which.rawValue] = nil }
+
     func needsAttention(now: Date) -> Bool { !bills.isEmpty || record?.recall == true || CarDate.allCases.contains { isUrgent($0, now: now) } }
 
-    /// 30 days, 7 days and a day before each date; the evening before and the last evening for a charge;
+    /// 30 days, 7 days and a day before each date, and any put off until tomorrow; the evening before and the last evening for a charge;
     /// three days before and the last morning for a ticket.
     func alerts(now: Date) -> [ParkedAlert] {
-        var all: [(Date, String, String)] = []
-        func add(_ day: Date, _ before: Int, _ hour: Int, _ title: (Date) -> String, _ body: String) {
+        var all: [(Date, String, String, CarDate?)] = []
+        func add(_ day: Date, _ before: Int, _ hour: Int, _ title: (Date) -> String, _ body: (Date) -> String, about: CarDate? = nil) {
             let cal = ParkedText.london
             let at = cal.date(bySettingHour: hour, minute: 0, second: 0, of: cal.date(byAdding: .day, value: -before, to: day)!)!
-            if at > now { all.append((at, title(at), body)) }
+            if at > now, !all.contains(where: { $0.0 == at && $0.3 == about && about != nil }) { all.append((at, title(at), body(at), about)) }
         }
         for which in CarDate.allCases {
             guard let day = date(which) else { continue }
-            for before in [30, 7, 1] { add(day, before, 9, { "\(which.name): \(line(which, now: $0).lowercasedFirst)" }, "Sort it out before then to avoid a fine.") }
+            func title(_ at: Date) -> String {
+                let left = CarText.days(to: day, from: at)
+                return "\(which.name): " + (left > 0 ? CarText.left(left) : line(which, now: at).lowercasedFirst)
+            }
+            func body(_ at: Date) -> String { CarText.days(to: day, from: at) > 0 ? "\(line(which, now: at)). \(which.advice)" : which.advice }
+            for before in [30, 7, 1] { add(day, before, 9, title, body, about: which) }
+            // Not once the lookup has seen it renewed.
+            if let later = putOff?[which.rawValue], CarText.days(to: day, from: later) <= 30 { add(later, 0, 9, title, body, about: which) }
         }
         for bill in bills {
             for day in bill.lastDays {
                 for before in bill.kind == .ticket ? [3, 0] : [1, 0] {
                     add(day, before, bill.kind == .ticket ? 9 : 18, { "\(bill.kind.name): \(bill.line(now: $0).lowercasedFirst)" },
-                        "Already done? Tap “\(bill.kind == .ticket ? "It’s dealt with" : "I’ve paid")” in CanPark.")
+                        { _ in "Already done? Tap “\(bill.kind == .ticket ? "It’s dealt with" : "I’ve paid")” in CanPark." })
                 }
             }
         }
         // iOS keeps 64 at most, and parking needs up to 40 of them.
-        return all.sorted { $0.0 < $1.0 }.prefix(24).enumerated().map { ParkedAlert(id: "mycar-\($0)", date: $1.0, title: $1.1, body: $1.2) }
+        return all.sorted { $0.0 < $1.0 }.prefix(24).enumerated().map { i, a in
+            ParkedAlert(id: "mycar-\(i)", date: a.0, title: a.1, body: a.2, buttons: a.3.map { CarReminder.buttons(isOwn: isEditable($0)) }, about: a.3?.rawValue)
+        }
     }
 }
 
@@ -167,15 +226,17 @@ enum CarText {
         f.calendar = ParkedText.london; f.timeZone = ParkedText.london.timeZone; f.locale = Locale(identifier: "en_GB"); f.dateFormat = format
         return f
     }
-    private static let dvla = formatter("yyyy-MM-dd"), near = formatter("EEE d MMM"), far = formatter("d MMM yyyy")
+    private static let dvla = formatter("yyyy-MM-dd"), near = formatter("EEE d MMM"), brief = formatter("d MMM"), far = formatter("d MMM yyyy")
 
     static func date(_ text: String) -> Date? { dvla.date(from: text) }
     static func dvsa(_ date: Date) -> String { dvla.string(from: date) }
+    static func short(_ date: Date) -> String { brief.string(from: date) }
     static func full(_ date: Date) -> String { far.string(from: date) }
     static func days(to date: Date, from now: Date) -> Int {
         let cal = ParkedText.london
         return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day!
     }
+    static func left(_ days: Int) -> String { days == 1 ? "1 day left" : "\(days) days left" }
     /// "today", "tomorrow", "Thu 31 Dec", "14 Feb 2027".
     static func day(_ date: Date, from now: Date) -> String {
         switch days(to: date, from: now) {

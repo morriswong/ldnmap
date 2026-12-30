@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The driver's own car: what still has to be paid, and the dates that end in a fine when they're missed.
+/// The driver's own car: the dates that end in a fine when they're missed, soonest first, and what still has to be paid.
 struct MyCarPage: View {
     let mine: MyCarModel
     let pages: SheetPages
@@ -9,18 +9,24 @@ struct MyCarPage: View {
 
     var body: some View {
         SheetPage(title: mine.car.record?.name ?? "My car", subtitle: mine.car.record?.about, close: pages.close) {
-            if let record = mine.car.record, shapes.count > 1, mine.car.shape == nil {
-                ShapePicker(record: record) { shape in Task { await mine.pick(shape: shape) } }
-            } else {
-                CarPicture(record: mine.car.record, shape: mine.car.shape).carFrame()
-            }
-            if mine.car.record == nil { addCar }
+            if mine.car.record == nil { picture; addCar }
             if let error = mine.error { Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout) }
             RecallNotice(record: mine.car.record)
-            toPay
             dates
+            if !mine.car.bills.isEmpty { RowGroup(title: "To pay") { ForEach(mine.car.bills, content: billRow) } }
+            if mine.car.record != nil { picture }
+            addBill
             CarDetails(record: mine.car.record, now: mine.now)
             footer
+        }
+        .onDisappear(perform: mine.forgetRenewal)
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let record = mine.car.record, shapes.count > 1, mine.car.shape == nil {
+            ShapePicker(record: record) { shape in Task { await mine.pick(shape: shape) } }
+        } else {
+            CarPicture(record: mine.car.record, shape: mine.car.shape).carFrame()
         }
     }
 
@@ -33,16 +39,14 @@ struct MyCarPage: View {
 
     // MARK: To pay
 
-    @ViewBuilder private var toPay: some View {
-        if !mine.car.bills.isEmpty { RowGroup(title: "To pay") { ForEach(mine.car.bills, content: billRow) } }
-        VStack(spacing: 10) {
-            let drove = Menu {
+    private var addBill: some View {
+        ActionPair {
+            Menu {
                 ForEach(Bill.Kind.charges) { kind in Button(kind.name) { Task { await mine.add(kind) } } }
-            } label: { Label("I drove through a charge", systemImage: "road.lanes") }
-            // One yellow button a page: until there's a car, that's adding it.
-            if mine.car.record == nil { drove.buttonStyle(.quiet) } else { drove.buttonStyle(.main) }
-            Button { Task { await mine.add(.ticket) } } label: { Label("I got a ticket", systemImage: "doc.text") }.buttonStyle(.quiet)
+            } label: { Label("I owe a charge", systemImage: "road.lanes") }
+            Button { Task { await mine.add(.ticket) } } label: { Label("I got a ticket", systemImage: "doc.text") }
         }
+        .buttonStyle(.quiet)
     }
 
     private func billRow(_ bill: Bill) -> some View {
@@ -71,22 +75,52 @@ struct MyCarPage: View {
     // MARK: Dates
 
     private var dates: some View {
-        RowGroup(title: "Don’t miss") {
-            ForEach(CarDate.allCases) { which in
-                CarDateRow(car: mine.car, which: which, now: mine.now) { date in Task { await mine.set(which, to: date) } }
+        let next = mine.car.next(now: mine.now), order = mine.car.inOrder(now: mine.now)
+        return VStack(alignment: .leading, spacing: 8) {
+            RowGroup {
+                ForEach(order) { which in
+                    // One yellow button a page: until there's a car, that's adding it.
+                    CarDateRow(car: mine.car, which: which, now: mine.now, isNext: which == next, renew: { renew(which) },
+                               isMain: which == next && mine.car.record != nil) { date in Task { await mine.set(which, to: date) } }
+                }
+            }
+            .animation(.snappy, value: order)
+            if let renewal = mine.renewal { moved(renewal) }
+            if mine.alertsDenied {
+                Label("Notifications are off for CanPark, so you won’t be reminded.", systemImage: "bell.slash.fill").font(.footnote)
+                SettingsButton()
+            } else if mine.renewal == nil {
+                Text(reminders).font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 14)
             }
         }
+    }
+
+    private func renew(_ which: CarDate) {
+        Task {
+            await mine.renew(which)
+            if let renewal = mine.renewal { AccessibilityNotification.Announcement(words(renewal)).post() }
+        }
+    }
+    private func words(_ renewal: MyCarModel.Renewal) -> String { "\(renewal.which.name) moved to \(CarText.full(renewal.to))" }
+
+    private func moved(_ renewal: MyCarModel.Renewal) -> some View {
+        HStack(spacing: Space.item) {
+            Text(words(renewal)).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            Button { Task { await mine.undoRenewal() } } label: { Text("Undo").fontWeight(.semibold).tapTarget() }
+                .buttonStyle(.plain).foregroundStyle(Color.action).accessibilityLabel("Undo moving the \(renewal.which.name) date")
+        }
+        .font(.subheadline).padding(.horizontal, 14)
+    }
+
+    private var reminders: String {
+        let looked = [CarDate.mot, .tax].filter { !mine.car.isEditable($0) }.map(\.inWords)
+        return "We’ll remind you 30 days, 7 days and a day before each one."
+            + (looked.isEmpty ? "" : " \(looked.joined(separator: " and ")) update\(looked.count == 1 ? "s by itself" : " by themselves").")
     }
 
     // MARK: Footer
 
     @ViewBuilder private var footer: some View {
-        if mine.alertsDenied {
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Notifications are off for CanPark, so you won’t be reminded.", systemImage: "bell.slash.fill").font(.footnote)
-                SettingsButton()
-            }
-        }
         Text(note).font(.footnote).foregroundStyle(.secondary)
         if let photo = mine.car.record.flatMap({ CarPhoto.of($0, body: mine.car.shape) }) { Link(destination: photo.page) { Text(photo.credit).tapTarget() }.font(.footnote).tint(Color.action) }
         if mine.car.record != nil {
@@ -100,7 +134,7 @@ struct MyCarPage: View {
 
     private var note: String {
         [mine.car.checked.map { "\(mine.car.isEditable(.tax) ? "MOT" : "MOT and tax") checked \(CarText.day($0, from: mine.now)). A renewal can take a few days to show." },
-         "Reminders come 30 days, 7 days and a day before each date. Your number plate is saved only on this iPhone, and sent only to look it up with DVSA and DVLA. CanPark never takes payments."]
+         "Your number plate is saved only on this iPhone, and sent only to look it up with DVSA and DVLA. CanPark never takes payments."]
             .compactMap { $0 }.joined(separator: " ")
     }
 }

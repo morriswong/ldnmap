@@ -36,7 +36,7 @@ import XCTest
         XCTAssertEqual(model.car.line(.mot, now: clock), "Runs out 14 Feb 2027"); XCTAssertEqual(model.car.line(.tax, now: clock), "Due 1 Aug 2027")
         XCTAssertFalse(model.needsAttention)
         XCTAssertEqual(alerts.set.map(\.date), [at(2027, 1, 15, 9), at(2027, 2, 7, 9), at(2027, 2, 13, 9), at(2027, 7, 2, 9), at(2027, 7, 25, 9), at(2027, 7, 31, 9)])
-        XCTAssertEqual(alerts.set[2].title, "MOT: runs out tomorrow")
+        XCTAssertEqual(alerts.set[2].title, "MOT: 1 day left"); XCTAssertEqual(alerts.set[2].body, "Runs out tomorrow. Book a test to avoid a fine.")
     }
 
     func testNothingIsSavedUntilTheLastStep() async {

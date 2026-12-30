@@ -24,10 +24,16 @@ import SwiftUI
         _parked = State(initialValue: ParkedModel(rules: rules, data: data, store: ParkedCarStore(), homeStore: HomeStore(), location: ParkedLocation(),
                                                   alerts: ParkedNotifications(), display: ParkedLiveActivity()))
         #if DEBUG
-        if PreviewFixtures.isOn { _mine = State(initialValue: PreviewFixtures.myCar()); return }
+        if PreviewFixtures.isOn {
+            let mine = PreviewFixtures.myCar()
+            CarReminderPresses.shared.listen(for: mine)
+            _mine = State(initialValue: mine)
+            return
+        }
         #endif
-        _mine = State(initialValue: MyCarModel(saved: Self.myCar.load(), store: Self.myCar.save, lookup: PlateLookup(),
-                                               alerts: ParkedNotifications(prefix: "mycar")))
+        let mine = MyCarModel(saved: Self.myCar.load(), store: Self.myCar.save, lookup: PlateLookup(), alerts: ParkedNotifications(prefix: "mycar"))
+        CarReminderPresses.shared.listen(for: mine)
+        _mine = State(initialValue: mine)
     }
 
     var body: some Scene {
