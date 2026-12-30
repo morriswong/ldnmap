@@ -2,6 +2,22 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 30 December 2026: My car, dates first
+
+State: on `feat/ios-car-dates`, from build 21 (`0a771cd`). Not in a build yet.
+
+Done
+- The four yearly dates are at the top of My car, soonest first, with the days left. The next one is shown large.
+- "I’ve renewed it" moves a date on a year, with Undo. It shows from 30 days before, and only for dates the driver typed in:
+  the lookup sees for itself when an MOT or tax is renewed.
+- Reminders about dates have buttons: "I’ve renewed it" (needs the phone unlocked) and "Remind me tomorrow" (9am).
+- "I drove through a charge" is now the grey "I owe a charge", so yellow means a date is due.
+
+Watch out
+- iOS allows one `UNUserNotificationCenter` delegate. It's `CarReminderPresses` here, and `AlertTaps` in the unfinished
+  `feat/ios-fuel-day`. When that is merged, one of them has to handle both.
+- A saved car only gets the new buttons on its reminders once they're planned again: at its next daily lookup, or any change.
+
 ## 30 December 2026: build 21, Waze shows the route first
 
 State: build 21 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-street-photo` at `0a771cd`. Build 20 plus one fix.
@@ -172,19 +188,3 @@ Adding a photo
 - Red cars repaint best, because the paint separates from wheels and chrome by colour. Silver ones need the windows,
   lights and wheels traced by hand.
 - Wikimedia limits requests: one download job at a time, and wait the full `retry-after`.
-
-## 30 December 2026: My car, dates first
-
-State: on `feat/ios-car-dates`, from build 21 (`0a771cd`). Not in a build yet.
-
-Done
-- The four yearly dates are at the top of My car, soonest first, with the days left. The next one is shown large.
-- "I’ve renewed it" moves a date on a year, with Undo. It shows from 30 days before, and only for dates the driver typed in:
-  the lookup sees for itself when an MOT or tax is renewed.
-- Reminders about dates have buttons: "I’ve renewed it" (needs the phone unlocked) and "Remind me tomorrow" (9am).
-- "I drove through a charge" is now the grey "I owe a charge", so yellow means a date is due.
-
-Watch out
-- iOS allows one `UNUserNotificationCenter` delegate. It's `CarReminderPresses` here, and `AlertTaps` in the unfinished
-  `feat/ios-fuel-day`. When that is merged, one of them has to handle both.
-- A saved car only gets the new buttons on its reminders once they're planned again: at its next daily lookup, or any change.
