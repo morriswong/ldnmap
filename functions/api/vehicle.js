@@ -1,7 +1,8 @@
 // Cloudflare Pages Function: POST /api/vehicle  {"registration": "AB12 CDE"}
 //
 // The iPhone app's number plate lookup. DVSA's MOT history service says what the car is and when its
-// MOT runs out; DVLA's Vehicle Enquiry Service adds the tax. Only what the app shows is passed on. The
+// MOT runs out, and has its last test and any safety recall; DVLA's Vehicle Enquiry Service adds the tax
+// and the CO2 that many councils price parking by. Only what the app shows or works out is passed on. The
 // plate is never logged or kept, and never in this endpoint's URL.
 //
 // The keys live in the Pages project's environment variables, never in code: MOT_CLIENT_ID,
@@ -69,7 +70,38 @@ async function askMOT(registration, env, get, now) {
   return {
     make: v.make, model: v.model, colour: v.primaryColour,
     year: Number(String(v.firstUsedDate || v.registrationDate || v.manufactureDate || '').slice(0, 4)) || undefined,
-    motStatus: expiry ? (expiry >= londonDay(now) ? 'Valid' : 'Not valid') : undefined, motExpiry: expiry
+    motStatus: expiry ? (expiry >= londonDay(now) ? 'Valid' : 'Not valid') : undefined, motExpiry: expiry,
+    fuel: v.fuelType || undefined, engineSize: whole(v.engineSize) || undefined,
+    firstUsed: day(v.firstUsedDate || v.registrationDate),
+    recall: recall(v.hasOutstandingRecall), lastTest: lastTest(v.motTests)
+  };
+}
+
+// '1461' or 1461 → 1461; undefined for anything that isn't a whole number.
+function whole(x) { return /^\d+$/.test(String(x)) ? Number(x) : undefined; }
+
+// '2026.02.10 09:15:00' or '2026-02-10T09:15:00.000Z' → '2026-02-10'
+function day(text) {
+  var d = String(text || '').slice(0, 10).replace(/\./g, '-');
+  return /^\d{4}-\d\d-\d\d$/.test(d) ? d : undefined;
+}
+
+// DVSA also answers 'Unknown' and 'Unavailable'. Those aren't a no, so they're left out.
+function recall(x) {
+  var answer = String(x).toLowerCase();
+  return answer === 'yes' || answer === 'true' ? true : answer === 'no' || answer === 'false' ? false : undefined;
+}
+
+// The newest test, passed or failed: when, the mileage read, and what the tester advised.
+function lastTest(tests) {
+  var t = (tests || []).filter(function (t) { return day(t.completedDate) && /^(PASSED|FAILED)$/.test(t.testResult); })
+    .sort(function (a, b) { return String(a.completedDate) < String(b.completedDate) ? 1 : -1; })[0];
+  if (!t) return undefined;
+  var miles = t.odometerResultType === 'NO_ODOMETER' || t.odometerResultType === 'UNREADABLE' ? undefined : whole(t.odometerValue);
+  return {
+    date: day(t.completedDate), passed: t.testResult === 'PASSED',
+    mileage: miles, mileageUnit: miles === undefined ? undefined : String(t.odometerUnit).toLowerCase() === 'km' ? 'km' : 'mi',
+    advisories: (t.defects || []).filter(function (d) { return d.type === 'ADVISORY' && d.text; }).map(function (d) { return String(d.text); })
   };
 }
 
@@ -84,7 +116,9 @@ async function askDVLA(registration, env, get) {
   if (!r.ok) throw new Error('DVLA HTTP ' + r.status);
   var v = await r.json();
   return { make: v.make, colour: v.colour, year: v.yearOfManufacture,
-    taxStatus: v.taxStatus, taxDue: v.taxDueDate, motStatus: v.motStatus, motExpiry: v.motExpiryDate };
+    taxStatus: v.taxStatus, taxDue: v.taxDueDate, motStatus: v.motStatus, motExpiry: v.motExpiryDate,
+    fuel: v.fuelType || undefined, engineSize: whole(v.engineCapacity) || undefined, co2: whole(v.co2Emissions), euro: v.euroStatus || undefined,
+    month: v.monthOfFirstRegistration };
 }
 
 // "2026-12-30" in London.
@@ -118,6 +152,9 @@ export async function handleVehicle(request, env, deps) {
   // DVLA is asked last, so where both know something its answer is the one kept.
   var car = { registration: registration };
   answers.forEach(function (a) { for (var k in a) if (a[k] !== undefined) car[k] = a[k]; });
+  // DVSA knows the day it was first used, DVLA only the month.
+  if (!car.firstUsed && /^\d{4}-\d\d$/.test(car.month)) car.firstUsed = car.month;
+  delete car.month;
   return json(car);
 }
 

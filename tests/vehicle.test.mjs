@@ -67,7 +67,8 @@ const services = (car, status = 200, dvla) => async (url) => {
   return new Response(JSON.stringify(dvla || {}), { status: dvla ? 200 : 500 });
 };
 const look = async (env, fetch) => { const r = await handleVehicle(post('AB12CDE'), env, { fetch, now: NOW }); return [r.status, await r.json()]; };
-const CAR = { registration: 'AB12CDE', make: 'VOLKSWAGEN', model: 'GOLF', colour: 'Blue', year: 2019, motStatus: 'Valid', motExpiry: '2027-02-14' };
+const CAR = { registration: 'AB12CDE', make: 'VOLKSWAGEN', model: 'GOLF', colour: 'Blue', year: 2019, motStatus: 'Valid', motExpiry: '2027-02-14',
+  firstUsed: '2019-03-01', lastTest: { date: '2026-02-10', passed: false, advisories: [] } };
 
 test('the MOT service alone says what the car is and when its MOT runs out', async () => {
   assert.deepEqual(await look(MOT, services(GOLF)), [200, CAR]);
@@ -92,4 +93,30 @@ test('MOT service problems are plain too, and never show a key', async () => {
     assert.equal(got, expected);
     assert.ok(body.error && !body.off && !/mot_key|hush|pass/.test(JSON.stringify(body)));
   }
+});
+
+test('the last test, a recall and what prices go by are passed on', async () => {
+  const seen = { ...GOLF, fuelType: 'Petrol', engineSize: '1498', hasOutstandingRecall: 'Yes', motTests: [
+    { testResult: 'PASSED', completedDate: '2025-02-09T09:00:00.000Z', expiryDate: '2026-02-14', odometerValue: '30000', odometerUnit: 'MI', odometerResultType: 'READ', defects: [{ type: 'ADVISORY', text: 'Old news' }] },
+    { testResult: 'PASSED', completedDate: '2026-02-10T09:15:00.000Z', expiryDate: '2027-02-14', odometerValue: '41250', odometerUnit: 'MI', odometerResultType: 'READ', motTestNumber: '123',
+      defects: [{ type: 'ADVISORY', text: 'Nearside front tyre worn close to legal limit', dangerous: false }, { type: 'MINOR', text: 'Washer weak' }] }] };
+  const [, car] = await look(MOT, services(seen));
+  assert.deepEqual([car.fuel, car.engineSize, car.recall, car.firstUsed], ['Petrol', 1498, true, '2019-03-01']);
+  assert.deepEqual(car.lastTest, { date: '2026-02-10', passed: true, mileage: 41250, mileageUnit: 'mi', advisories: ['Nearside front tyre worn close to legal limit'] });
+
+  for (const [said, expected] of [['No', false], ['Unknown', undefined], ['Unavailable', undefined], [undefined, undefined], [null, undefined]]) {
+    assert.equal((await look(MOT, services({ ...GOLF, hasOutstandingRecall: said })))[1].recall, expected);
+  }
+  const unread = await look(MOT, services({ ...GOLF, motTests: [{ testResult: 'PASSED', completedDate: '2026-02-10', odometerValue: null, odometerResultType: 'NO_ODOMETER' }] }));
+  assert.deepEqual(unread[1].lastTest, { date: '2026-02-10', passed: true, advisories: [] });
+  // DVLA fills in "no results" from before tests were kept by computer.
+  assert.equal((await look(MOT, services({ ...GOLF, motTests: [{ testResult: null, completedDate: null, dataSource: 'dvla', expiryDate: '2027-01-01' }] })))[1].lastTest, undefined);
+});
+
+test('DVLA adds CO2, including an electric car\'s 0, and the Euro standard', async () => {
+  const dvla = { make: 'KIA', fuelType: 'ELECTRICITY', co2Emissions: 0, euroStatus: 'EURO 6 AD', engineCapacity: 0, monthOfFirstRegistration: '2021-05' };
+  const [, alone] = await look(ENV, services({}, 500, dvla));
+  assert.deepEqual(alone, { registration: 'AB12CDE', make: 'KIA', fuel: 'ELECTRICITY', co2: 0, euro: 'EURO 6 AD', firstUsed: '2021-05' });
+  const [, both] = await look({ ...MOT, ...ENV }, services(GOLF, 200, dvla));
+  assert.deepEqual([both.firstUsed, both.co2, both.month], ['2019-03-01', 0, undefined]);
 });
