@@ -9,6 +9,7 @@ struct RootView: View {
     let nearby: NearbyModel
     let mine: MyCarModel
     @State private var pages: SheetPages
+    @State private var today: TodayModel
     @State private var height = SheetHeight.half
     @State private var heights = SheetHeights()
     /// Here, not on the home page, so what's typed is still there after a look at a bay.
@@ -23,6 +24,7 @@ struct RootView: View {
     init(model: AppModel, navigator: Navigator, fuel: FuelModel, parked: ParkedModel, nearby: NearbyModel, mine: MyCarModel) {
         self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked; self.nearby = nearby; self.mine = mine
         _pages = State(initialValue: SheetPages(model: model, navigator: navigator, fuel: fuel))
+        _today = State(initialValue: TodayModel(app: model))
     }
 
     var body: some View {
@@ -35,7 +37,7 @@ struct RootView: View {
             .task { await start() }
             // Not a Timer here: each redraw would start its minute again, and in a busy one it would never tick.
             .task {
-                while (try? await Task.sleep(for: .seconds(60))) != nil { model.tick(); parked.tick(); mine.tick() }
+                while (try? await Task.sleep(for: .seconds(60))) != nil { model.tick(); today.tick(); parked.tick(); mine.tick() }
             }
             .onReceive(NotificationCenter.default.publisher(for: AskedFor.notice)) { _ in doWhatWasAsked() }
             .onOpenURL { url in
@@ -46,11 +48,11 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { leftAt = .now }
                 guard phase == .active else { return }
-                model.tick()
+                model.tick(); today.tick()
                 if let leftAt, -leftAt.timeIntervalSinceNow > 5 * 60 { startAgain() }
                 leftAt = nil
                 Task { await mine.refresh() }
-                Task { await parked.refresh(); if fuel.isOn { await fuel.refresh() } }
+                Task { await parked.refresh(); await fuel.refresh() }
             }
             .onChange(of: navigator.phase) { _, phase in
                 UIApplication.shared.isIdleTimerDisabled = phase == .driving
@@ -62,6 +64,7 @@ struct RootView: View {
                 // The list's streets are on the parking map, wherever it was opened from.
                 if new.page == .nearby, old.page != .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
             }
+            .onChange(of: model.focus) { _, focus in if let focus { Task { await today.look(at: focus.coordinate, width: focus.width) } } }
             // Prices are for the driver's own car once it's known.
             .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
     }
@@ -94,7 +97,7 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, search: search, pages: pages, height: $height, findParking: findParkingAfresh)
+        case .home: HomePage(model: model, today: today, navigator: navigator, fuel: fuel, parked: parked, nearby: nearby, mine: mine, location: location, search: search, pages: pages, height: $height, findParking: findParkingAfresh)
         case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .drive: DrivePage(model: model, navigator: navigator, pages: pages, findParking: findParking)
@@ -123,6 +126,7 @@ struct RootView: View {
         Task { await ULEZZone.shared.load() }
         await parked.refresh()
         Task { await mine.refresh() }
+        Task { await fuel.refresh() }     // the home page has the cheapest nearby
         doWhatWasAsked()
         // Only over the home page, never over what was just asked for. They count as seen once closed (WelcomePage), so
         // leaving halfway brings them back.
@@ -136,7 +140,7 @@ struct RootView: View {
         #endif
         await zones
         #if DEBUG
-        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine)
+        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, today: today)
         if let h = PreviewFixtures.height { try? await Task.sleep(for: .seconds(1)); height = h }
         #endif
     }
@@ -160,6 +164,7 @@ struct RootView: View {
         pages.goHome()
         heights.forget()
         search.clear()     // or old results would be in the way of Find parking
+        today.close()
         model.useNow()
         if fuel.isOn { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }

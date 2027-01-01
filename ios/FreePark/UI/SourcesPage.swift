@@ -7,7 +7,7 @@ struct SourcesPage: View {
     var body: some View {
         SheetPage(title: "Data sources", close: pages.close) {
             RowGroup(title: "Parking") {
-                Text("Parking data: London borough councils; streets © OpenStreetMap contributors")
+                Text("Parking data: London borough councils; streets and place names © OpenStreetMap contributors")
             }
             let sources = (BayStore.index?.sources ?? [:]).sorted { $0.key < $1.key }
             if !sources.isEmpty {

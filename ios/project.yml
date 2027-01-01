@@ -36,6 +36,8 @@ targets:
         buildPhase: resources
       - path: ../data/ulez.geojson
         buildPhase: resources
+      - path: ../data/places.json
+        buildPhase: resources
       - path: ../data/bank-holidays.json
         buildPhase: resources
       # Last-resort fallback for the weekly fuel price trend, when there's no saved copy and the
@@ -141,6 +143,8 @@ targets:
       - path: ../data/ccz.geojson
         buildPhase: resources
       - path: ../data/ulez.geojson
+        buildPhase: resources
+      - path: ../data/places.json
         buildPhase: resources
       - path: ../data/bank-holidays.json
         buildPhase: resources

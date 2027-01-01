@@ -141,4 +141,8 @@ struct Tariff: Equatable, Sendable {
 struct CongestionStatus: Equatable, Sendable {
     var isCharging: Bool
     var text: String
+    /// "£18", while it's charging.
+    var price: String?
+    /// "7am Thu", while it isn't.
+    var freeUntil: String?
 }

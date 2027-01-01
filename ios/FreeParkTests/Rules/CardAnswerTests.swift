@@ -152,36 +152,6 @@ import XCTest
     }
 }
 
-/// The day picker's Bank holiday tick, which is a date's and not a weekday's.
-@MainActor final class PickedDayTests: XCTestCase {
-    private let rules = RulesEngine()
-    private func at(_ y: Int, _ m: Int, _ d: Int) -> Date { ParkedText.london.date(from: DateComponents(year: y, month: m, day: d, hour: 10))! }
-
-    func testTheTickGoesWithTheDay() {
-        let wednesday = at(2026, 12, 30)
-        var pick = DayTimePick(moment: rules.moment(for: wednesday))
-        XCTAssertFalse(pick.isBankHoliday)
-        pick.setDay(5, rules: rules, now: wednesday)     // New Year's Day
-        XCTAssertTrue(pick.isBankHoliday)
-        pick.setDay(6, rules: rules, now: wednesday)
-        XCTAssertFalse(pick.isBankHoliday, "Saturday the 2nd is an ordinary one")
-        pick.isBankHoliday = true                        // ticked by hand, for that Saturday
-        pick.setDay(0, rules: rules, now: wednesday)
-        XCTAssertFalse(pick.isBankHoliday)
-        XCTAssertEqual(pick.moment.bankHoliday, nil)
-        XCTAssertEqual(pick.minutes, 600, "the time stays")
-    }
-
-    func testTodayIsTheNextOfItsKind() {
-        let newYear = at(2027, 1, 1)
-        var pick = DayTimePick(moment: rules.moment(for: newYear))
-        pick.setDay(1, rules: rules, now: newYear)
-        XCTAssertFalse(pick.isBankHoliday)
-        pick.setDay(5, rules: rules, now: newYear)
-        XCTAssertTrue(pick.isBankHoliday)
-    }
-}
-
 @MainActor final class CardPriceTests: XCTestCase {
     private let rules = RulesEngine()
 

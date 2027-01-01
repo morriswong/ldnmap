@@ -258,7 +258,7 @@ import JavaScriptCore
         else { return chargeStatus(at: next) }
         let minutes = Double(moment.minutes)
         if minutes >= start, minutes < end { return charged }
-        return minutes < start ? CongestionStatus(isCharging: false, text: "No Congestion Charge until " + clockText(Int(start))) : chargeStatus(at: next)
+        return minutes < start ? CongestionStatus(isCharging: false, text: "No Congestion Charge until " + clockText(Int(start)), freeUntil: clockText(Int(start))) : chargeStatus(at: next)
     }
 
     /// Only ever "until": coming in free and leaving in charging hours still costs the day's charge.
@@ -269,12 +269,13 @@ import JavaScriptCore
         // "Tomorrow" would be read from today, not from the time picked.
         var word = ccDayWordText(next, from: date)
         if word == "tomorrow" { word = Self.days[moment(for: next).day] }
-        return CongestionStatus(isCharging: false, text: "No Congestion Charge until " + ccClockText(next) + (word.isEmpty ? "" : " " + word))
+        let until = ccClockText(next) + (word.isEmpty ? "" : " " + word)
+        return CongestionStatus(isCharging: false, text: "No Congestion Charge until " + until, freeUntil: until)
     }
 
     private var charged: CongestionStatus {
-        let price = scriptNumber("CCZ_PRICES", "standard", "daily").map { moneyText($0) + " " } ?? ""
-        return CongestionStatus(isCharging: true, text: "+ \(price)Congestion Charge")
+        let price = scriptNumber("CCZ_PRICES", "standard", "daily").map(moneyText)
+        return CongestionStatus(isCharging: true, text: "+ \(price.map { $0 + " " } ?? "")Congestion Charge", price: price)
     }
 
     func isInCongestionZone(_ c: CLLocationCoordinate2D) -> Bool {
@@ -618,6 +619,20 @@ import JavaScriptCore
                            who: who[bay.kind] ?? (bay.isLine ? "No parking" : bay.name + " only"),
                            hours: BayText.signHours(hours), maxStay: bay.maxStayMin.map(BayText.duration),
                            noReturn: bay.noReturnMin.map(BayText.duration), payCode: bay.payCode)
+    }
+
+    /// Asked for two weeks at a time, for every rule around a place, and there are only so many kinds of day.
+    private struct DayKey: Hashable { let rule: String; let day: ParkingMoment }
+    private var daysAsked: [DayKey: [DaySpan]] = [:]
+
+    func day(ruleKey: String, on moment: ParkingMoment) -> [DaySpan] {
+        var day = moment
+        day.minutes = 0
+        let key = DayKey(rule: ruleKey, day: day)
+        if let known = daysAsked[key] { return known }
+        let found = daySpans(ruleKey, moment: day)
+        daysAsked[key] = found
+        return found
     }
 
     private func daySpans(_ key: String, moment: ParkingMoment, noParking: Bool = false) -> [DaySpan] {

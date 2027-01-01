@@ -2,6 +2,35 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 1 January 2027: build 23, a new home page with the day on a bar
+
+State: on `feat/ios-today`, build 22 plus this. `feat/ios-fuel-day` isn't in it.
+
+Done
+- The home page says what parking is like around the middle of the map, and until when: "Pay to park, mostly free from 8pm".
+  Tap it for the week and a bar of the day. Dragging along the bar recolours the map. It replaces the "Change" time picker.
+- "Park near me" is inside that tile, and uses the time picked. Away from the phone it's "Park near here".
+- Three small tiles: the cheapest petrol within 2 miles, My car's next date or bill, and the Congestion Charge.
+- "Near me" shows beside the search box only while the app has no location.
+- Place names are ours (`data/places.json`, from OpenStreetMap): Apple calls Soho "City of Westminster".
+- Code: `FreePark/Today`. `AreaDay` is the rules, `TodayModel` the place and time, and the rest is what's drawn.
+
+Watch out
+- The rules for the words and the bar are also in `tools/design-check/design-v2.mjs`, where they're scored at 32 places. Change
+  both, then run `export-app.mjs` again for `AreaDayTests`.
+- The hand-ticked "Bank holiday" is gone: each day on the bar is a real date and knows. The match day switch shows only where
+  enough streets have event hours. It misses Wembley, as the council doesn't say which streets.
+- Closing the Park list goes back to now, as before.
+
+Checked
+- 489 tests pass. `AreaDayTests` compares every quarter of an hour of a week at the 32 places with the scored design: no differences.
+- In the simulator: eight places on a Thursday afternoon, today (a bank holiday), dark, the largest text, a parked car, a saved
+  car, no location, outside London, and every tile.
+
+Not checked
+- A real iPhone: above all how smooth dragging is, and VoiceOver on the bar.
+- People who haven't seen it before.
+
 ## 30 December 2026: build 22, My car puts the dates first
 
 State: build 22 (0.1.0) is in TestFlight for the Internal group, from `feat/ios-car-dates` at `dbf383b`. Build 21 plus this.

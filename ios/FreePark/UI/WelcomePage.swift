@@ -61,7 +61,7 @@ struct WelcomePage: View {
             }
         case .find:
             WelcomeCardView(icon: "parkingsign", intro: intro, title: "Need a space?",
-                            text: "Tap “Find parking near me”, or search for where you’re going. The map’s colours are for right now. Tap a street for its hours and price.") {
+                            text: "The home page says what parking is like around you, and when that changes. Tap it to see the whole day, or to park near you. Tap a street for its hours and price.") {
                 ParkingKey(model: model)
                 Text("Always check the sign on the street. It’s the one that counts.").font(.footnote)
             } buttons: { Button("Start", action: close).buttonStyle(.main) }

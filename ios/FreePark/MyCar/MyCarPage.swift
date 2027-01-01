@@ -138,35 +138,3 @@ struct MyCarPage: View {
             .compactMap { $0 }.joined(separator: " ")
     }
 }
-
-/// The way to My car, beside the search box: the car itself (a question mark until there is one), with a dot when something needs doing.
-struct MyCarButton: View {
-    let mine: MyCarModel
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false)
-                .frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: Circle()).clipShape(Circle())
-            .overlay(alignment: .bottomTrailing) {
-                if mine.car.record == nil {     // not their car yet
-                    Image(systemName: "plus.circle.fill").font(.footnote.bold()).symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, Color(UIColor.signBlue))
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if mine.needsAttention {
-                    Circle().fill(Color(ParkingStatus.tfl.uiColor)).stroke(Color(.systemBackground), lineWidth: 2).frame(width: 13, height: 13)
-                }
-            }
-            .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Self.label(hasCar: mine.car.record != nil, needsAttention: mine.needsAttention))
-    }
-
-    /// There can be something to pay before there's a car.
-    static func label(hasCar: Bool, needsAttention: Bool) -> String {
-        (hasCar ? "My car" : "Add my car") + (needsAttention ? ", needs attention" : "")
-    }
-}

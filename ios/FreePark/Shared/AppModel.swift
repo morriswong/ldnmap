@@ -37,6 +37,14 @@ import Observation
     var showsULEZ = true
     /// Set to move the map; the map clears it once it has moved.
     var cameraTarget: CLLocationCoordinate2D?
+    /// With `cameraTarget`: how wide the map should be there, in degrees. nil for street level.
+    var cameraWidth: Double?
+    /// Where the map last stopped: the spot a picked place is put at, clear of the sheet, and how wide the map is.
+    struct Focus: Equatable {
+        let latitude, longitude, width: Double
+        var coordinate: CLLocationCoordinate2D { .init(latitude: latitude, longitude: longitude) }
+    }
+    var focus: Focus?
     /// When a finger last moved or tapped the map, so nothing worked out before then moves it again.
     var mapTouchedAt: Date?
     /// What's known about the driver's car, so prices can be worked out for it. nil: no car added.

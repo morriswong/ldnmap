@@ -1,14 +1,18 @@
+import CoreLocation
 import SwiftUI
 
-/// The sheet with nothing picked: search, the parked car if there is one, finding parking, and what the colours mean,
-/// all within half height; then the map's own settings further down. One page, one scroll, so pulling it up is simply
+/// The sheet with nothing picked: search, the parked car if there is one, what parking is like around here, and the
+/// driver's other questions, all within half height; then the map's own settings further down. One page, one scroll, so pulling it up is simply
 /// seeing more of it, like Maps.
 struct HomePage: View {
     let model: AppModel
+    let today: TodayModel
     let navigator: Navigator
     let fuel: FuelModel
     let parked: ParkedModel
+    let nearby: NearbyModel
     let mine: MyCarModel
+    let location: LocationPermission
     @Bindable var search: SearchModel
     let pages: SheetPages
     @Binding var height: PresentationDetent
@@ -16,7 +20,6 @@ struct HomePage: View {
     @State private var heightBeforeSearch = SheetHeight.half
     /// Set by tapping the field. It outlasts the keyboard, so scrolling the recent places doesn't close them.
     @State private var isSearchOpen = false
-    @State private var showsMomentPicker = false
     @State private var prefs = LayerPreferences()
     @FocusState private var isSearchFocused: Bool
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
@@ -62,8 +65,13 @@ struct HomePage: View {
                     if height == .large { height = heightBeforeSearch }
                 } label: { Text("Cancel").tapTarget() }
                 .tint(Color.action)
-            } else {
-                MyCarButton(mine: mine) { pages.open(.mycar) }
+            } else if location.state != .authorized {
+                // With no location the map can't open where they are, so this is the one thing to do first.
+                Button {
+                    if location.state == .denied { location.needsSettings = true } else { location.locate { model.cameraTarget = $0 } }
+                } label: { Label("Near me", systemImage: "location.fill") }
+                .buttonStyle(.main).environment(\.isBesideAnother, true).fixedSize()
+                .accessibilityHint("Shows the parking around you")
             }
         }
     }
@@ -177,47 +185,50 @@ struct HomePage: View {
 
     // MARK: Parking and fuel
 
-    @ViewBuilder private var parkingMode: some View {
-        // Parked at home, a space nearby isn’t what they came for.
-        FindParkingButton(action: findParking).buttonStyle(ActionStyle(role: parked.car?.isSettledAtHome == true ? .quiet : .main))
-        parkingMoment
-        ModeSwitch(model: model, fuel: fuel)
+    private var parkingMode: some View {
+        VStack(alignment: .leading, spacing: Space.item) {
+            whereAndWhen
+            ParkingTile(today: today, model: model, isQuiet: parked.car?.isSettledAtHome == true, parkTitle: isNearMe ? "Park near me" : "Park near here", park: park)
+            TodayTiles(today: today, model: model, fuel: fuel, mine: mine) { pages.open(.mycar) }
+        }
+    }
+
+    /// What the answer is about, and the way back from a time that was picked.
+    private var whereAndWhen: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            Text(today.area == .tooWide ? "London" : today.place ?? "Around here").font(.title3.bold())
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            let when = ClockText.moment(model.moment) + (today.isBankHoliday ? ", bank holiday" : "")
+            if model.isNow {
+                Text(when).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Button { withAnimation(.snappy) { today.backToNow() } } label: {
+                    HStack(spacing: 6) { Text(when); Image(systemName: "xmark").font(.caption2.bold()) }
+                        .font(.subheadline.weight(.semibold)).padding(.horizontal, 12).frame(minHeight: 32)
+                        .background(Color(.tertiarySystemFill), in: Capsule())
+                        .contentShape(Rectangle().inset(by: -6))
+                }
+                .buttonStyle(.plain).padding(.vertical, -4)
+                .accessibilityLabel("Showing \(when). Back to now")
+            }
+        }
+    }
+
+    /// The answer is about where the phone is, so the list can be too.
+    private var isNearMe: Bool {
+        guard model.isNow, let here = location.lastKnown, let centre = today.centre else { return false }
+        return CLLocation(latitude: here.latitude, longitude: here.longitude).distance(from: CLLocation(latitude: centre.latitude, longitude: centre.longitude)) < 800
+    }
+    private func park() {
+        if !isNearMe, let centre = today.centre { pages.openNearby(nearby, around: centre, title: today.place ?? "the map") } else { findParking() }
     }
 
     /// The way back comes first, where Find parking was.
     @ViewBuilder private var fuelMode: some View {
-        ModeSwitch(model: model, fuel: fuel)
+        BackToParking(model: model, fuel: fuel)
         FuelHome(fuel: fuel, pages: pages)
-    }
-
-    private var parkingMoment: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 10) {
-            layout {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Map colours for \(model.isNow ? "right now" : ClockText.moment(model.moment))").font(.headline)
-                    Text(momentDetail).font(.subheadline).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                HStack(spacing: 8) {
-                    if !model.isNow {
-                        Button("Now") { model.useNow(); showsMomentPicker = false }
-                            .buttonStyle(.quiet).fixedSize()
-                            .accessibilityLabel("Back to now")
-                    }
-                    Button(showsMomentPicker ? "Done" : "Change") { showsMomentPicker.toggle() }
-                        .buttonStyle(.quiet).fixedSize()
-                        .accessibilityLabel(showsMomentPicker ? "Done" : "Change the day or time")
-                }
-            }
-            if showsMomentPicker { ParkingMomentControls(model: model) }
-            if model.showsParking { ParkingKey(model: model) }
-        }
-    }
-
-    private var momentDetail: String {
-        (model.isNow ? ClockText.moment(model.moment) : "The time you picked") + (model.isZoomedOut ? ", zoom in for streets" : "")
     }
 
     // MARK: Map settings

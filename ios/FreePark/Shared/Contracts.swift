@@ -13,6 +13,8 @@ import Foundation
     /// Paying to park under a rule; nil when the price isn't in the data.
     func rate(ruleKey: String) -> HourlyRate?
     func tariff(ruleKey: String, car: CarFacts?) -> Tariff?
+    /// A rule's whole day, midnight to midnight; only `moment`'s day counts, not its time.
+    func day(ruleKey: String, on moment: ParkingMoment) -> [DaySpan]
     /// The hours differ on match or event days, or the council says they do without saying how.
     func hasEventDays(ruleKey: String) -> Bool
     func congestion(at date: Date) -> CongestionStatus
@@ -39,6 +41,7 @@ protocol ParkingDataProviding: AnyObject, Sendable {
 
 extension RulesProviding {
     func rate(ruleKey: String) -> HourlyRate? { nil }
+    func day(ruleKey: String, on moment: ParkingMoment) -> [DaySpan] { [] }
     func tariff(ruleKey: String, car: CarFacts?) -> Tariff? {
         rate(ruleKey: ruleKey).map { Tariff(min: $0.min, max: $0.max, exact: $0.min == $0.max) }
     }

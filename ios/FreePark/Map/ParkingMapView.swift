@@ -111,9 +111,9 @@ struct ParkingMapView: UIViewRepresentable {
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
 
         if let target = cameraTarget {
-            context.coordinator.moveCamera(to: target, mapView: mapView)
+            context.coordinator.moveCamera(to: target, mapView: mapView, width: model.cameraWidth)
             // Mutating the model here, inside updateUIView, isn't allowed — defer it a tick.
-            DispatchQueue.main.async { model.cameraTarget = nil }
+            DispatchQueue.main.async { model.cameraTarget = nil; model.cameraWidth = nil }
         }
     }
 
@@ -222,7 +222,10 @@ struct ParkingMapView: UIViewRepresentable {
                                  typical: fuel.prices?.typical, selectedID: fuel.selectedID, to: mapView)
             }
             let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
+            let at = mapView.convert(CGPoint(x: mapView.bounds.midX, y: mapView.bounds.height * Self.focusHeight), toCoordinateFrom: mapView)
+            let focus = isGuiding || navigator?.isDriving == true ? model.focus : .init(latitude: at.latitude, longitude: at.longitude, width: width)
             Task {
+                if model.focus != focus { model.focus = focus }
                 fuel?.mapMoved(to: box)
                 // Never load street tiles while fuel mode hides them; syncFuelTransition catches up
                 // on the live box once parking comes back.

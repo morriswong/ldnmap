@@ -22,6 +22,12 @@ a 2,700 m² strip by Green Park, near Hyde Park Corner, that the source keeps as
 
 The zone's rules (hours, prices, the Christmas break) are in `congestion.js`.
 
+## places.json: what people call each part of London
+
+- **Used by:** the app's home page (`PlaceNames.swift`), as `[name, latitude, longitude, weight]`. The website doesn't use it.
+- **Source:** OpenStreetMap's named places, © OpenStreetMap contributors (ODbL).
+- **Built by:** `python3 tools/build_places.py` (no dependencies). Checked at the 32 places in `tools/design-check/places.json`.
+
 ## ulez.geojson: the Ultra Low Emission Zone
 
 London's ULEZ, as it has been since 29 August 2023, as one GeoJSON Feature (a MultiPolygon in WGS84), about

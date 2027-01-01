@@ -4,6 +4,9 @@ import MapKit
 /// Moving the camera: coming in to street level on a search or a tap, and keeping whatever's just
 /// been picked clear of the sheet, which covers the lower half of the screen once something's open.
 extension ParkingMapView.Coordinator {
+    /// Where a place is put, as a part of the way down the screen.
+    static let focusHeight = 0.34
+
     /// `model.cameraTarget`: come in to street level when further out, and put the place a third of the way down,
     /// clear of a half-height sheet. One worked-out move: measuring the screen mid-animation gives the wrong spot.
     /// No move at all if it's as good as there. `width`, in degrees, asks for a zoom of its own.
@@ -22,7 +25,7 @@ extension ParkingMapView.Coordinator {
     /// Close enough to where `moveCamera` would put it that moving would only be a twitch: a new reading of where the
     /// phone is, a few metres from the last one.
     static func isInPlace(_ at: CGPoint, size: CGSize) -> Bool {
-        size.width > 0 && abs(at.x - size.width / 2) <= 40 && abs(at.y - size.height * 0.34) <= 40
+        size.width > 0 && abs(at.x - size.width / 2) <= 40 && abs(at.y - size.height * focusHeight) <= 40
     }
 
     static func rect(showing target: CLLocationCoordinate2D, from visible: MKMapRect, span: MKCoordinateSpan, size: CGSize,
@@ -32,7 +35,7 @@ extension ParkingMapView.Coordinator {
         let width = wanted.map { MKMapSize.world.width / 360 * $0 } ?? visible.width
         let height = size.width > 0 ? width * size.height / size.width : width
         let p = MKMapPoint(target)
-        return MKMapRect(x: p.x - width / 2, y: p.y - height * 0.34, width: width, height: height)
+        return MKMapRect(x: p.x - width / 2, y: p.y - height * focusHeight, width: width, height: height)
     }
 
     /// Nudges `coordinate`'s on-screen position up to just above the middle of the map left showing, if it's low
