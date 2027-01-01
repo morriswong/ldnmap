@@ -18,7 +18,7 @@ struct StationPage: View {
                 StreetPhotoCard(coordinate: station.coordinate, title: station.name, note: StreetPhotoNote.station) { isUnderPhoto in
                     if isUnderPhoto {
                         priceCard(station).padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.quaternarySystemFill), in: .cardUnder(photo: true))
+                            .background(Color.card, in: .cardUnder(photo: true))
                     } else { priceCard(station) }
                 } actions: { leave in directions(to: station, leave) }
                 directions(to: station) { $0() }

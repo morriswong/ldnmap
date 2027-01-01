@@ -50,6 +50,17 @@ import Observation
     /// What's known about the driver's car, so prices can be worked out for it. nil: no car added.
     var car: CarFacts?
 
+    /// The driver's own permit, while it's good: its zone's permit places are fine for them, on the map and in every answer.
+    var permit: PermitZone? {
+        didSet {
+            guard permit != oldValue else { return }
+            statuses = PermitCover.apply(permit, to: rules.statuses(at: moment))
+            // Which bays it covers is worked out as they load.
+            rulesByName = [:]; tiles = nil
+            Task { await reloadStreets() }
+        }
+    }
+
     private static let streetsFailed = "Couldn't load street details. Check your connection."
     private var loading: Task<Void, Never>?      // the newest one wins
     /// The tiles loaded, or on their way. Until the map needs others, moving it changes nothing.
@@ -76,14 +87,19 @@ import Observation
     var card: ParkingCard? { selection.map(card(for:)) }
 
     private func card(for selection: MapSelection) -> ParkingCard {
-        guard case let .street(street, _) = selection else { return rules.card(for: selection, at: moment, car: car) }
+        guard case let .street(street, _) = selection else { return withPermit(rules.card(for: selection, at: moment, car: car), isCovered(selection)) }
         let isOpen = selection == self.selection
         let own = isOpen ? openStreet(street) : nil, known = own?.rules ?? ownRules[street.id] ?? []
-        let key = StreetCardKey(selection: selection, moment: moment, car: car, bays: baysVersion, knownRules: known)
+        let key = StreetCardKey(selection: selection, moment: moment, car: car, permit: permit, bays: baysVersion, knownRules: known)
         if let last = lastStreetCard, last.key == key { return last.card }
         let bays = own.flatMap { $0.bays.isEmpty ? nil : $0.bays } ?? nearbyBays
-        let card = StreetBays.add(bays, on: street, statuses: statuses, to: rules.card(for: selection, at: moment, car: car),
-                                  knownRules: known, bayCard: { self.rules.card(for: .bay($0), at: self.moment, car: self.car) })
+        var card = StreetBays.add(bays, on: street, statuses: statuses, to: withPermit(rules.card(for: selection, at: moment, car: car), isCovered(selection)),
+                                  knownRules: known, bayCard: { self.withPermit(self.rules.card(for: .bay($0), at: self.moment, car: self.car), $0.isCovered) })
+        // Free because of the permit, and not for everyone: some of its bays wouldn't be without it.
+        if card.status != .tfl, card.permitZone == nil, let permit, known.contains(where: { PermitCover.isMarked($0) && statuses[PermitCover.plain($0)] != .free }) {
+            card.status = .permit
+            card = PermitCover.apply(permit, to: card)
+        }
         lastStreetCard = (key, card)
         return card
     }
@@ -91,7 +107,7 @@ import Observation
     /// Everything a street's card is made from, but for the statuses, which follow from the moment. Views read the card
     /// many times over, and working one out from dozens of bays takes a few milliseconds.
     private struct StreetCardKey: Equatable {
-        let selection: MapSelection, moment: ParkingMoment, car: CarFacts?, bays: Int, knownRules: Set<String>
+        let selection: MapSelection, moment: ParkingMoment, car: CarFacts?, permit: PermitZone?, bays: Int, knownRules: Set<String>
     }
     @ObservationIgnored private var lastStreetCard: (key: StreetCardKey, card: ParkingCard)?
 
@@ -121,7 +137,20 @@ import Observation
         if let (street, at) = MapGeometry.nearestStreet(in: streets, near: c, toleranceMapPoints: reach) {
             return card(for: .street(street, at: at))
         }
-        return MapGeometry.zone(containing: c, in: zones).map { rules.card(for: .zone($0), at: moment, car: car) }
+        return MapGeometry.zone(containing: c, in: zones).map { card(for: .zone($0)) }
+    }
+
+    /// Streets go by their zone here; one with bays of its own goes by those.
+    private func isCovered(_ selection: MapSelection) -> Bool {
+        switch selection {
+        case let .zone(zone): zone.ruleKey.map { permit?.covers(rule: $0) == true } ?? false
+        case let .street(street, _): !street.isRedRoute && street.noZone == nil && permit?.covers(rule: street.ruleKey) == true && !BayStore.hidesZoneColour(street)
+        case let .bay(bay): bay.isCovered
+        }
+    }
+    private func withPermit(_ card: ParkingCard, _ isCovered: Bool) -> ParkingCard {
+        guard isCovered, let permit else { return card }
+        return PermitCover.apply(permit, to: card)
     }
 
     /// What a street's own bays for ordinary cars are, all of them. Empty: none are known, so there's nothing to promise.
@@ -130,8 +159,12 @@ import Observation
         ownRules[street.id].map { Set($0.map { statuses[$0] ?? .unknown }) }
     }
 
-    /// The bays on some street in view aren't all alike and aren't drawn yet, so it's in two colours.
-    var hasMixedStreets: Bool { bays.isEmpty && streets.contains { !$0.isRedRoute && (bayStatuses(on: $0)?.count ?? 0) > 1 } }
+    /// The streets in zones and what they're drawn as, for a small picture of the map.
+    func colouredStreets(in box: GeoBox) -> [(StreetFeature, ParkingStatus)] {
+        streets.filter { $0.box.intersects(box) && $0.noZone == nil && !$0.isRedRoute }
+            .compactMap { street in ParkingOverlayGrouping.status(of: street, statuses: statuses, own: bayStatuses(on: street)).map { (street, $0) } }
+            .sorted { !$0.1.canPark && $1.1.canPark }
+    }
 
     /// A line about the Congestion Charge at the time the map shows. nil outside the zone.
     func congestionNote(at c: CLLocationCoordinate2D) -> String? {
@@ -159,7 +192,7 @@ import Observation
         guard m != moment else { return }
         moment = m
         // Most minutes change no status, and setting them anyway would redraw the map.
-        let now = rules.statuses(at: m)
+        let now = PermitCover.apply(permit, to: rules.statuses(at: m))
         if now != statuses { statuses = now }
     }
 
@@ -209,7 +242,8 @@ import Observation
         defer { notice.cancel() }
         // Bays are in the app, so they don't wait for the street lines, which come over the network.
         let updates = data.streetUpdates(in: wanted)
-        let around = await data.bays(in: wanted)
+        let permit = permit
+        let around = await data.bays(in: wanted).map { $0.covered(by: permit) }
         let found = await Task.detached(priority: .userInitiated) { BaysByStreet.rules(around) }.value
         guard !Task.isCancelled else { return }
         nearbyBays = around; baysVersion += 1
@@ -253,7 +287,7 @@ enum BaysByStreet {
     static func rules(_ bays: [BayFeature]) -> [String: Set<String>] {
         var out: [String: Set<String>] = [:]
         for bay in bays where bay.takesCars {
-            guard let street = bay.street, let rule = bay.ruleKey else { continue }
+            guard let street = bay.street, let rule = bay.colourRule else { continue }
             out[key(bay.borough, street), default: []].insert(rule)
         }
         return out

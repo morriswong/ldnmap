@@ -287,11 +287,12 @@ import XCTest
         }
     }
 
-    /// Hue is what colour-blindness takes away, so pay and permit differ in lightness too.
-    func testPayAndPermitDifferWithoutTheirHue() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            let look = UITraitCollection(userInterfaceStyle: style)
-            XCTAssertGreaterThan(contrast(ParkingStatus.ctrl.uiColor.resolvedColor(with: look), ParkingStatus.permit.uiColor.resolvedColor(with: look)), 2)
+    /// Hue is what colour-blindness takes away, so a street you can park on is also over twice as thick as one you can't.
+    @MainActor func testStreetsYouCanParkOnDifferWithoutTheirHue() {
+        for zoom in [14.0, 16, 18] {
+            let can = ParkingStatus.allCases.filter(\.canPark).map { ParkingMapView.Style.streetLineWidth(atZoom: zoom, $0) }.min()!
+            let cant = ParkingStatus.allCases.filter { !$0.canPark }.map { ParkingMapView.Style.streetLineWidth(atZoom: zoom, $0) }.max()!
+            XCTAssertGreaterThan(can, 2 * cant)
         }
     }
 }

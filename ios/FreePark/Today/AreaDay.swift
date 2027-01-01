@@ -51,6 +51,8 @@ struct AreaDay: Equatable {
     var isOutsideZones = false
     /// Enough of these streets have other hours on match or event days.
     var hasEventDays = false
+    /// The quarters it's only mostly free in because of the driver's permit.
+    var byPermit: Set<Int> = []
 
     /// Nothing but signs to go by, whenever it is: there's no day to show.
     var isAllSigns: Bool { answers.allSatisfy { $0 == .signs } }
@@ -70,7 +72,7 @@ struct AreaDay: Equatable {
         case let (_, later?):
             detail = (now == .permit ? "Free from " : "Mostly free from ") + time(q + later, isSoon: later < Self.quarters, isEnd: false)
         }
-        return AreaWords(answer: now, title: now.headline, detail: detail)
+        return AreaWords(answer: now, title: byPermit.contains(q) ? "OK with your permit" : now.headline, detail: detail)
     }
 
     static func clock(_ q: Int) -> String { ClockText.short(q % quarters * 15) }

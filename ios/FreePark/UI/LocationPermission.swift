@@ -44,6 +44,8 @@ extension CLAuthorizationStatus {
     private let manager = CLLocationManager()
     private(set) var state: LocationPermissionState
     private(set) var isLocating = false
+    /// When it was last found, so what depends on where the phone is looks again.
+    private(set) var foundAt: Date?
     /// Locate was tapped with location off: the sheet says how to turn it on.
     var needsSettings = false
     /// Until there's an answer. Refused, it waits on, for location being turned on in Settings after all.
@@ -72,6 +74,9 @@ extension CLAuthorizationStatus {
     nonisolated static func isStillWanted(asked: Date, touched: Date?, hasNewPick: Bool, isDriving: Bool) -> Bool {
         !isDriving && !hasNewPick && (touched ?? .distantPast) <= asked
     }
+
+    /// Finds where the phone is again, moving nothing. Only when that's allowed already.
+    func refresh() { if state == .authorized, onLocation == nil { manager.requestLocation() } }
 
     /// Tap handler. `.denied` is not acted on here: the caller sets `needsSettings`.
     func locate(onLocation: @escaping (CLLocationCoordinate2D) -> Void) {
@@ -103,7 +108,7 @@ extension CLAuthorizationStatus {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let c = locations.last?.coordinate else { return }
         Task { @MainActor in
-            isLocating = false
+            isLocating = false; foundAt = .now
             let tell = onLocation
             onLocation = nil      // told once: a later change in Settings mustn't move the map again
             tell?(c)

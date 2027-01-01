@@ -282,6 +282,8 @@ import JavaScriptCore
         callJS("ccInZone", [c.longitude, c.latitude])?.toBool() ?? false
     }
 
+    func councilName(_ borough: String) -> String? { rulesFile.boroughs[borough]?.name }
+
     func card(for selection: MapSelection, at moment: ParkingMoment) -> ParkingCard { card(for: selection, at: moment, car: nil) }
 
     func card(for selection: MapSelection, at moment: ParkingMoment, car: CarFacts?) -> ParkingCard {

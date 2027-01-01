@@ -42,12 +42,11 @@ final class OverlayGroupingTests: XCTestCase {
 
     // MARK: - Streets whose own bays are known
 
-    func testAStreetsOwnBaysDecideItsColourAndDifferingOnesShowTwo() {
+    func testAStreetsOwnBaysDecideItsColourAndTheBestOfThemWins() {
         let streets = ["alike", "mixed", "none", "zone"].map { street(id: $0, ruleKey: "b:a", isRedRoute: false) }
         let own: [String: Set<ParkingStatus>] = ["alike": [.permit], "mixed": [.permit, .ctrl, .unknown], "none": []]
         let g = ParkingOverlayGrouping.groupStreets(streets, statuses: ["b:a": .free], bayStatuses: { own[$0.id] })
-        XCTAssertEqual(g.byStatus.mapValues { $0.map(\.id) }, [.permit: ["alike"], .unknown: ["mixed"], .free: ["zone"]])
-        XCTAssertEqual(g.dashedByStatus.mapValues { $0.map(\.id) }, [.ctrl: ["mixed"]])
+        XCTAssertEqual(g.byStatus.mapValues { $0.map(\.id) }, [.permit: ["alike"], .ctrl: ["mixed"], .free: ["zone"]])
     }
 
     // MARK: - Selection and satellite edges
@@ -80,7 +79,7 @@ final class OverlayGroupingTests: XCTestCase {
     }
 
     @MainActor
-    func testOnlySatelliteGetsEdgesAndOneForAllTheStreets() {
+    func testOnlySatelliteGetsEdgesAndOnlyUnderStreetsYouCanParkOn() {
         let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
         let mapView = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let streets = (1...5).map { street(id: "b:\($0)", ruleKey: "b:\($0 % 2)", isRedRoute: $0 == 5) }
@@ -91,7 +90,7 @@ final class OverlayGroupingTests: XCTestCase {
             return mapView.overlays.compactMap { $0 as? EdgeOverlay }
         }
         XCTAssertEqual(edges(false).count, 0)
-        XCTAssertEqual(edges(true).map(\.polylines.count), [5])
+        XCTAssertEqual(edges(true).map(\.polylines.count), [4], "all but the red route")
         XCTAssertTrue(mapView.overlays(in: .aboveRoads).first is EdgeOverlay, "under every colour")
         XCTAssertEqual(edges(false).count, 0)
     }
@@ -130,7 +129,7 @@ final class OverlayGroupingTests: XCTestCase {
         case is ZoneStatusOverlay: return 1
         case let o as EdgeOverlay: return o === coordinator.streetEdge ? 2 : 7
         case let o as SelectionOverlay: return (o.isUnderStreets ? 3 : 11) + (o.part == .ring ? 0 : o.part == .gap ? 1 : 2)
-        case let o as StreetStatusOverlay: return o.isRedRoute ? 6 : 5
+        case let o as StreetStatusOverlay: return o.isRedRoute ? 5 : 6
         case is BayStatusOverlay: return 8
         case is ULEZOverlay: return 9
         case is CongestionZoneOverlay: return 10
@@ -166,7 +165,7 @@ final class OverlayGroupingTests: XCTestCase {
 
         coordinator.routeLines = [.make(square[0], .casing), .make(square[0], .line)]
         XCTAssertEqual(apply().count, mapView.overlays.count)
-        XCTAssertEqual(Set(mapView.overlays.map { level($0, coordinator) }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14], "one of everything")
+        XCTAssertEqual(Set(mapView.overlays.map { level($0, coordinator) }), [2, 3, 4, 5, 6, 7, 8, 9, 10, 14], "one of everything, but no zones under streets")
         XCTAssertEqual(apply().count, 0, "nothing changed")
 
         bays.append(bay(3, "b:b"))
@@ -176,7 +175,7 @@ final class OverlayGroupingTests: XCTestCase {
         XCTAssertEqual(apply().map { level($0, coordinator) }, [11, 12, 13])
 
         statuses["b:b"] = .permit
-        XCTAssertEqual(Set(apply().map { level($0, coordinator) }), [1, 2, 5, 7, 8], "not the red route, the outlines, the route or the selected bay")
+        XCTAssertEqual(Set(apply().map { level($0, coordinator) }), [2, 6, 7, 8], "not the red route, the outlines, the route or the selected bay")
 
         XCTAssertEqual(apply(isSatellite: false).count, 0)
         XCTAssertFalse(mapView.overlays.contains { $0 is EdgeOverlay })

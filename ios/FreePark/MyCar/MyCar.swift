@@ -100,6 +100,11 @@ struct MyCar: Codable, Equatable {
     var hasAskedForDetails: Bool? = nil
     /// "Remind me tomorrow", by date. Missing on a car saved before a reminder could be put off.
     var putOff: [String: Date]? = nil
+    /// Where the parking permit is for. Missing on a car saved before it could be added.
+    var permitZone: PermitZone? = nil
+
+    /// The permit's zone, until the permit runs out.
+    func validPermit(now: Date) -> PermitZone? { daysLeft(.permit, now: now).map { $0 < 0 } == true ? nil : permitZone }
 
     /// The lookup's date when it has one, otherwise the driver's own.
     func date(_ which: CarDate) -> Date? {

@@ -37,7 +37,7 @@ import Observation
         guard let plate = Plate.tidy(text) else { error = "That doesn’t look like a UK number plate."; return }
         isLooking = true; error = nil
         await look(up: plate) { found in
-            draft = MyCar(record: found.keeping(car.record), checked: clock(), ownDates: car.ownDates, hasAskedForDetails: true)
+            draft = MyCar(record: found.keeping(car.record), checked: clock(), ownDates: car.ownDates, hasAskedForDetails: true, permitZone: car.permitZone)
             datesBefore = car.ownDates
             step = .check
         } failed: { error = $0 }
@@ -49,7 +49,7 @@ import Observation
         // Only the dates added, moved or removed here: any other could have been changed on My car since.
         var dates = car.ownDates
         for which in CarDate.allCases.map(\.rawValue) where draft.ownDates[which] != datesBefore[which] { dates[which] = draft.ownDates[which] }
-        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: dates, bills: $0.bills, hasAskedForDetails: true, putOff: $0.putOff) }) else { return false }
+        guard await change({ $0 = MyCar(record: draft.record, shape: draft.shape, checked: draft.checked, ownDates: dates, bills: $0.bills, hasAskedForDetails: true, putOff: $0.putOff, permitZone: $0.permitZone) }) else { return false }
         stopAdding()
         return true
     }
@@ -115,6 +115,19 @@ import Observation
         await change { car in car.bills.firstIndex { $0.id == bill.id }.map { car.bills[$0].day = day } }
     }
     func done(_ bill: Bill) async { await change { car in car.bills.removeAll { $0.id == bill.id } } }
+
+    func set(permit zone: PermitZone?) async { await change { $0.permitZone = zone } }
+    func removePermit() async { renewal = nil; await change { $0.permitZone = nil; $0.set(.permit, to: nil) } }
+
+    /// Everything, bills included. false when it couldn't be cleared.
+    func reset() async -> Bool {
+        stopAdding()
+        renewal = nil
+        guard store(nil) else { error = "Couldn’t clear your car. Try again."; return false }
+        car = MyCar()
+        await alerts.set([])
+        return true
+    }
 
     /// Takes the plate and its dates away. What's still to pay stays.
     func removeCar() async {

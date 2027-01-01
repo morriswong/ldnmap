@@ -193,7 +193,7 @@ struct CarDateRow: View {
 }
 
 struct CarBack: View {
-    var body: some View { RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)) }
+    var body: some View { RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color.card) }
 }
 extension CarPicture {
     /// The big picture at the top of a page.

@@ -17,7 +17,7 @@ struct CarPage: View {
                 HStack(spacing: 12) { ProgressView(); Text("Finding your spot…") }.font(.headline)
             } else if let car = parked.car {
                 if car.isSettledAtHome {
-                    QuietCard(icon: "house.fill", title: car.headline(at: parked.now), detail: "No reminders while your car is here. CanPark can’t tell if your permit covers this bay, so check the sign.")
+                    QuietCard(icon: "house.fill", title: car.headline(at: parked.now), detail: "No reminders while your car is here. " + (model.permit.map { "Look for zone \($0.onSigns) on the sign." } ?? "Check the sign takes your permit."))
                 } else if car.reminder == .off, car.hasEnded(at: parked.now) {
                     QuietCard(icon: "clock.fill", title: car.headline(at: parked.now), detail: detail(car) ?? "Check the sign.")
                 } else {

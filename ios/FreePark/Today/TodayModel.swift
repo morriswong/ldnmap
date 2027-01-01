@@ -73,7 +73,8 @@ import Observation
         async let bays = app.data.bays(in: AreaStreets.box(around: c, metres: AreaStreets.bayReach))
         // Some streets missing would make a wrong answer look like a right one.
         guard let found = try? await app.data.streets(in: AreaStreets.box(around: c, metres: AreaStreets.reach)) else { return nil }
-        let around = await bays
+        let permit = app.permit
+        let around = await bays.map { $0.covered(by: permit) }
         return await Task.detached(priority: .userInitiated) {
             AreaStreets(found, ownRules: BaysByStreet.match(BaysByStreet.rules(around), to: found), around: c)
         }.value
@@ -83,7 +84,16 @@ import Observation
         guard let centre else { return }
         guard let streets else { area = .failed; return }
         guard streets.metres > 0 else { area = .noStreets(isLondon: isLondon(centre)); return }
-        area = .day(AreaDay(streets, rules: app.rules, now: now, eventDay: isEventDay ? pick.day : nil))
+        area = .day(AreaDay(streets, rules: app.rules, now: now, eventDay: isEventDay ? pick.day : nil, permit: app.permit, permitDays: permitDays))
+    }
+
+    /// How many more days the driver's permit is good for; nil when they haven't said.
+    var permitDays: Int? { didSet { if permitDays != oldValue { rebuild() } } }
+    /// The permit is a new one, or gone: which bays it covers has to be worked out again.
+    func permitChanged() async {
+        guard let here = centre else { return }
+        centre = nil     // or it would be too near to look again
+        await look(at: here, width: 0)
     }
 
     // MARK: When

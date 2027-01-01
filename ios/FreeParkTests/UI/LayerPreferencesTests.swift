@@ -11,17 +11,14 @@ final class LayerPreferencesTests: XCTestCase {
 
     func testDefaultsAreAllOn() {
         let prefs = LayerPreferences(defaults: freshDefaults())
-        XCTAssertTrue(prefs.showsParking)
         XCTAssertTrue(prefs.showsCongestion)
         XCTAssertTrue(prefs.showsULEZ)
     }
 
     func testRoundTrip() {
         var prefs = LayerPreferences(defaults: freshDefaults())
-        prefs.showsParking = false
         prefs.showsCongestion = false
         prefs.showsULEZ = false
-        XCTAssertFalse(prefs.showsParking)
         XCTAssertFalse(prefs.showsCongestion)
         XCTAssertFalse(prefs.showsULEZ)
     }
@@ -29,9 +26,9 @@ final class LayerPreferencesTests: XCTestCase {
     func testPersistsAcrossInstances() {
         let defaults = freshDefaults()
         var first = LayerPreferences(defaults: defaults)
-        first.showsParking = false
+        first.showsULEZ = false
         let second = LayerPreferences(defaults: defaults)
-        XCTAssertFalse(second.showsParking)
+        XCTAssertFalse(second.showsULEZ)
         XCTAssertTrue(second.showsCongestion)
     }
 }

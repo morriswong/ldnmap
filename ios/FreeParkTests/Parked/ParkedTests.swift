@@ -490,6 +490,40 @@ final class ParkedCarMigrationTests: XCTestCase {
         await model.setReminder(.own(at(2026, 12, 29, 22)))
         XCTAssertEqual(store.car?.headline(at: at(2026, 12, 29, 20)), "Move by 10pm"); XCTAssertFalse(alerts.set.isEmpty)
     }
+    func testHomeCanBeSetWithNoCarAndKnowsACarThatsThere() async {
+        let saved = await model.setHomeHere()
+        XCTAssertTrue(saved); XCTAssertEqual(home.spot, HomeSpot(latitude: 51.5399, longitude: -0.1347)); XCTAssertNil(store.car)
+        XCTAssertTrue(home.spot!.isNear(.init(latitude: 51.5408, longitude: -0.1347))); XCTAssertFalse(home.spot!.isNear(.init(latitude: 51.5420, longitude: -0.1347))); XCTAssertFalse(home.spot!.isNear(nil))
+        await model.parkHere()
+        XCTAssertEqual(store.car?.isHome, true)
+        _ = await model.setHome(at: .init(latitude: 51.6, longitude: -0.1))
+        XCTAssertEqual(store.car?.isHome, false, "home is somewhere else now")
+        place.result = .failure(ParkedLocationError.denied)
+        let failed = await model.setHomeHere()
+        XCTAssertFalse(failed); XCTAssertTrue(model.needsSettings); XCTAssertEqual(home.spot?.latitude, 51.6, "the old one stays")
+    }
+    func testAResetForgetsTheCarItsHomeAndItsReminders() async {
+        data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]
+        await model.parkHere(); await model.setHome(); await model.setReminder(.own(at(2026, 12, 29, 22)))
+        XCTAssertFalse(alerts.set.isEmpty)
+        home.works = false
+        let failed = await model.reset()
+        XCTAssertFalse(failed, "home is still saved, so it isn’t said to be gone")
+        home.works = true
+        let done = await model.reset()
+        XCTAssertTrue(done); XCTAssertNil(store.car); XCTAssertNil(home.spot); XCTAssertEqual(alerts.set, []); XCTAssertFalse(model.remindsToMove)
+        XCTAssertNil(display.shown.last ?? nil)
+    }
+    func testTimeLeftIsForADeadlineSoon() {
+        func left(_ end: Date) -> TimeLeft? {
+            TimeLeft(ParkedCar(latitude: 51.5, longitude: -0.1, place: "Thurlow Road", parkedAt: at(2026, 12, 29, 20), start: .free, rules: [.init(date: end, kind: .permit)], reminder: .automatic), now: at(2026, 12, 29, 20))
+        }
+        XCTAssertEqual(left(at(2026, 12, 29, 20, 42))?.title, "42 min left")
+        XCTAssertEqual(left(at(2026, 12, 29, 20, 42))?.detail, "Move by 8:42pm, Thurlow Road")
+        XCTAssertEqual(left(at(2026, 12, 29, 22))?.title, "2 hr left")
+        XCTAssertEqual(left(at(2026, 12, 29, 22, 5))?.title, "2 hr 5 min left")
+        XCTAssertNil(left(at(2026, 12, 30, 18)))
+    }
     func testParkingAtHomeAgainIsKnown() async {
         home.spot = HomeSpot(latitude: 51.5399, longitude: -0.1347)
         data.bays = [bay(1, "paid", metresNorth: 1, rule: "hf:E")]

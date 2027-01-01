@@ -59,37 +59,46 @@ struct AreaStreets: Equatable, Sendable {
 
 extension AreaDay {
     /// `eventDay`: the day, counted from today, that's a match or event day.
-    @MainActor init(_ streets: AreaStreets, rules: RulesProviding, now: Date, eventDay: Int? = nil) {
+    /// `permitDays`: how many more days the driver's permit is good for, where that's known.
+    @MainActor init(_ streets: AreaStreets, rules: RulesProviding, now: Date, eventDay: Int? = nil, permit: PermitZone? = nil, permitDays: Int? = nil) {
         let london = ParkedText.london, noon = london.date(bySettingHour: 12, minute: 0, second: 0, of: now) ?? now
         let keys = Array(Set(streets.byRules.keys.flatMap { $0 })), places = Dictionary(uniqueKeysWithValues: keys.enumerated().map { ($1, $0) })
         let groups = streets.byRules.map { (rules: $0.key.compactMap { places[$0] }, metres: $0.value) }
-        var answers: [AreaAnswer] = [], first = AreaShares(), weekday = 0
+        let covered = keys.map { PermitCover.isMarked($0) || permit?.covers(rule: $0) == true }
+        var answers: [AreaAnswer] = [], first = AreaShares(), weekday = 0, byPermit: Set<Int> = []
         for day in 0..<Self.days {
             var moment = rules.moment(for: london.date(byAdding: .day, value: day, to: noon) ?? noon)
             moment.isEventDay = day == eventDay
             if day == 0 { weekday = moment.day }
             let statuses = keys.map { key -> [ParkingStatus] in
                 var quarters = [ParkingStatus](repeating: .unknown, count: Self.quarters)
-                for span in rules.day(ruleKey: key, on: moment) { for q in span.from / 15..<min(Self.quarters, span.to / 15) { quarters[q] = span.status } }
+                for span in rules.day(ruleKey: PermitCover.plain(key), on: moment) { for q in span.from / 15..<min(Self.quarters, span.to / 15) { quarters[q] = span.status } }
                 return quarters
             }
-            for q in 0..<Self.quarters {
+            let isGood = permit != nil && day <= permitDays ?? .max
+            func shares(_ q: Int, withPermit: Bool) -> AreaShares {
                 var s = AreaShares(noParking: streets.noParking, noZone: streets.noZone)
                 for group in groups {
-                    func has(_ status: ParkingStatus) -> Bool { group.rules.contains { statuses[$0][q] == status } }
+                    func has(_ status: ParkingStatus) -> Bool {
+                        group.rules.contains { (withPermit && covered[$0] ? PermitCover.status(statuses[$0][q]) : statuses[$0][q]) == status }
+                    }
                     if has(.free) { s.free += group.metres }
                     else if has(.ctrl) { s.pay += group.metres }
                     else if has(.unknown) { s.unknown += group.metres }
                     else { s.permit += group.metres }
                 }
                 let all = max(1, streets.metres)
-                s = AreaShares(pay: s.pay / all, free: s.free / all, permit: s.permit / all, noParking: s.noParking / all,
-                               unknown: s.unknown / all, noZone: s.noZone / all)
+                return AreaShares(pay: s.pay / all, free: s.free / all, permit: s.permit / all, noParking: s.noParking / all,
+                                  unknown: s.unknown / all, noZone: s.noZone / all)
+            }
+            for q in 0..<Self.quarters {
+                let s = shares(q, withPermit: isGood)
+                if isGood, AreaAnswer(s) == .free, covered.contains(true), AreaAnswer(shares(q, withPermit: false)) != .free { byPermit.insert(answers.count) }
                 if answers.isEmpty { first = s }
                 answers.append(AreaAnswer(s))
             }
         }
         let events = streets.byZone.reduce(0) { rules.hasEventDays(ruleKey: $1.key) ? $0 + $1.value : $0 }
-        self.init(answers: answers, weekday: weekday, isOutsideZones: first.noZone >= first.unknown, hasEventDays: events >= 0.1 * max(1, streets.metres))
+        self.init(answers: answers, weekday: weekday, isOutsideZones: first.noZone >= first.unknown, hasEventDays: events >= 0.1 * max(1, streets.metres), byPermit: byPermit)
     }
 }

@@ -96,6 +96,8 @@ struct ParkingCard: Equatable, Sendable {
     var day: [DaySpan] = []
     /// What a street's own bays are, for the ones loaded.
     var bayCounts: [BayCount] = []
+    /// The driver's own permit is why it's fine to park here.
+    var permitZone: String?
 
     /// The rows the sign and the bay strip don't already say.
     var otherRows: [Row] {

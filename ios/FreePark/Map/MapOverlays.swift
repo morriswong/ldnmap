@@ -19,6 +19,7 @@ extension ParkingMapView.Coordinator {
             applyStreets(from.bays.isEmpty ? from.streets : from.streets.filter { !BayStore.hidesZoneColour($0) }, statuses: statuses)
             applyBays(from.bays, statuses: statuses)
             drawnFrom = from
+            signSpots = [:]; signsDrawnAt = nil
         }
         applyEdges()
         applyCCZ(congestionZone, show: showsCongestion)
@@ -55,20 +56,17 @@ extension ParkingMapView.Coordinator {
         outlineOverlay = g.outlines.isEmpty ? nil : BoroughOutlineOverlay(shapes(g.outlines))
     }
 
-    /// In drawing order: the dashes go over the plain lines.
-    private static let streetGroups: [StreetGroup] = [false, true].flatMap { isDashed in
-        ParkingStatus.allCases.filter { $0 != .tfl }.map { StreetGroup(status: $0, isDashed: isDashed) }
-    }
+    /// In drawing order: the streets a driver could use go over the ones they can't.
+    private static let streetOrder: [ParkingStatus] = [.tfl, .reserved, .permit, .unknown, .ctrl, .free]
 
     private func applyStreets(_ streets: [StreetFeature], statuses: [String: ParkingStatus]) {
         func shapes(_ streets: [StreetFeature]) -> [MKPolyline] { streets.flatMap { $0.lines.map(ParkingOverlayGrouping.makePolyline) } }
         let g = ParkingOverlayGrouping.groupStreets(streets, statuses: statuses, bayStatuses: { model.bayStatuses(on: $0) })
-        for group in Self.streetGroups {
-            let own = (group.isDashed ? g.dashedByStatus : g.byStatus)[group.status] ?? [], sig = ParkingOverlayGrouping.signature(of: own)
-            guard sig != streetSignatures[group] else { continue }
-            streetSignatures[group] = sig
-            streetOverlays[group] = own.isEmpty ? nil
-                : StreetStatusOverlay(status: group.status, isRedRoute: false, isDashed: group.isDashed, polylines: shapes(own))
+        for status in Self.streetOrder {
+            let own = g.byStatus[status] ?? [], sig = ParkingOverlayGrouping.signature(of: own)
+            guard sig != streetSignatures[status] else { continue }
+            streetSignatures[status] = sig
+            streetOverlays[status] = own.isEmpty ? nil : StreetStatusOverlay(status: status, isRedRoute: false, polylines: shapes(own))
         }
         let outsideSig = ParkingOverlayGrouping.signature(of: g.outside)
         if outsideSig != outsideSignature {
@@ -102,7 +100,7 @@ extension ParkingMapView.Coordinator {
         let streetSig = isOn ? streetHash.finalize() : nil, baySig = isOn ? bayHash.finalize() : nil
         if streetSig != streetEdgeSignature {
             streetEdgeSignature = streetSig
-            let lines = isOn ? streetOverlays.values.filter { !$0.isDashed }.flatMap(\.polylines) + (redRouteOverlay?.polylines ?? []) : []
+            let lines = isOn ? streetOverlays.values.filter(\.status.canPark).flatMap(\.polylines) : []
             streetEdge = lines.isEmpty ? nil : EdgeOverlay(lines)
         }
         if baySig != bayEdgeSignature {
@@ -128,7 +126,12 @@ extension ParkingMapView.Coordinator {
     private func applySelection(_ selection: MapSelection?, streets: [StreetFeature], statuses: [String: ParkingStatus]) {
         // A bay is drawn again in its own colour, which follows the time.
         var status: ParkingStatus?
-        if case let .bay(bay)? = selection { status = bay.status(statuses) }
+        switch selection {
+        case let .bay(bay)?: status = bay.status(statuses)
+        case let .street(street, _)?:
+            status = street.isRedRoute || street.noZone != nil ? .tfl : ParkingOverlayGrouping.status(of: street, statuses: statuses, own: model.bayStatuses(on: street)) ?? .tfl
+        default: break
+        }
         guard selection != drawnSelection || status != drawnSelectionStatus || (selection != nil && selectionOverlays.isEmpty) else { return }
         drawnSelection = selection
         drawnSelectionStatus = status
@@ -148,24 +151,29 @@ extension ParkingMapView.Coordinator {
                 $0.name != nil && $0.name == street.name && $0.zone == street.zone && $0.borough == street.borough
             }
             let lines = (matches.isEmpty ? [street] : matches).flatMap { $0.lines }.map(ParkingOverlayGrouping.makePolyline)
-            let shape = SelectionOverlay.Shape.street(MKMultiPolyline(lines))
+            let shape = SelectionOverlay.Shape.street(MKMultiPolyline(lines), status ?? .tfl)
             selectionOverlays = [SelectionOverlay(shape, .ring), SelectionOverlay(shape, .gap)]
         }
     }
+
+    /// The streets say it all once they're drawn. Zones are for further out, and for while the streets are on their way.
+    var showsZones: Bool { drawnFrom?.streets.isEmpty ?? true }
 
     /// Everything to draw, from the bottom up: zones, then a selected street's outline, streets, bays, the ULEZ and Congestion
     /// Charge outlines, a selected bay or zone, then the route — all under Apple's own labels, since everything is `.aboveRoads`.
     private var overlaysInOrder: [MKOverlay] {
         var order: [MKOverlay] = []
-        if let o = outlineOverlay { order.append(o) }
-        for status in ParkingStatus.allCases where status != .tfl {
-            if let o = zoneOverlays[status] { order.append(o) }
+        if showsZones {
+            if let o = outlineOverlay { order.append(o) }
+            for status in ParkingStatus.allCases where status != .tfl {
+                if let o = zoneOverlays[status] { order.append(o) }
+            }
         }
         if let o = streetEdge { order.append(o) }
         order += selectionOverlays.filter(\.isUnderStreets) as [MKOverlay]
         if let o = outsideOverlay { order.append(o) }
-        for group in Self.streetGroups { if let o = streetOverlays[group] { order.append(o) } }
         if let o = redRouteOverlay { order.append(o) }
+        for status in Self.streetOrder { if let o = streetOverlays[status] { order.append(o) } }
         if let o = bayEdge { order.append(o) }
         for status in [.tfl, .reserved, .unknown, .permit, .ctrl, .free] as [ParkingStatus] { if let o = bayOverlays[status] { order.append(o) } }
         if showsULEZ, let o = ulezOverlay { order.append(o) }
@@ -207,12 +215,12 @@ extension ParkingMapView.Coordinator {
     private func lineWidth(of overlay: MKOverlay) -> CGFloat? {
         let zoom = currentZoom
         switch overlay {
-        case is StreetStatusOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom)
+        case let o as StreetStatusOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom, o.status, isRedRoute: o.isRedRoute)
         case is OutsideStreetsOverlay: return ParkingMapView.Style.streetLineWidth(atZoom: zoom) * 0.6
         case let o as BayStatusOverlay: return ParkingMapView.Style.bayLineWidth(atZoom: zoom, o.status)
         case is CongestionZoneOverlay, is ULEZOverlay: return ParkingMapView.Style.cczLineWidth(atZoom: zoom)
         case let o as EdgeOverlay:
-            return (o === bayEdge ? ParkingMapView.Style.bayLineWidth(atZoom: zoom, .ctrl) : ParkingMapView.Style.streetLineWidth(atZoom: zoom))
+            return (o === bayEdge ? ParkingMapView.Style.bayLineWidth(atZoom: zoom, .ctrl) : ParkingMapView.Style.streetLineWidth(atZoom: zoom, .ctrl))
                 + ParkingMapView.Style.edge
         case let o as SelectionOverlay: return ParkingMapView.Style.selectionLineWidth(atZoom: zoom, o)
         default: return nil
@@ -222,8 +230,9 @@ extension ParkingMapView.Coordinator {
     // MARK: Zone letters, at middle zooms only, thinned so they don't crowd
 
     func updateLabels(_ mapView: MKMapView, zones: [ZoneFeature], statuses: [String: ParkingStatus]) {
+        updateSigns(mapView, statuses: statuses)
         let zoom = currentZoom
-        guard zoom >= 11, zoom <= 16.5, mapView.bounds.width > 0 else {
+        guard showsZones, zoom >= 11, zoom <= 16.5, mapView.bounds.width > 0 else {
             if !labelAnnotations.isEmpty { mapView.removeAnnotations(labelAnnotations); labelAnnotations = [] }
             return
         }
@@ -288,9 +297,8 @@ extension ParkingMapView.Coordinator {
             return r
         case let o as StreetStatusOverlay:
             let r = MKMultiPolylineRenderer(multiPolyline: o)
-            r.lineCap = o.isDashed ? .butt : .round   // round ends would fill the gaps
+            r.lineCap = .round
             r.lineJoin = .round
-            if o.isDashed { r.lineDashPattern = [7, 7] }
             return r
         case is EdgeOverlay, is OutsideStreetsOverlay:
             let r = MKMultiPolylineRenderer(multiPolyline: overlay as! MKMultiPolyline)
@@ -301,7 +309,7 @@ extension ParkingMapView.Coordinator {
             switch o.shape {
             case .zone(let p):
                 return MKMultiPolygonRenderer(multiPolygon: p)
-            case .street(let p), .bay(let p, _):
+            case .street(let p, _), .bay(let p, _):
                 let r = MKMultiPolylineRenderer(multiPolyline: p)
                 r.lineCap = o.part == .colour ? .butt : .round   // the colour ends where the bay does
                 r.lineJoin = .round
@@ -330,7 +338,7 @@ extension ParkingMapView.Coordinator {
         case is CongestionZoneOverlay: set(stroke: .congestion, 0.9)
         case is ULEZOverlay: set(stroke: .ulez, 0.9)
         case let o as BayStatusOverlay: set(stroke: o.status.uiColor, o.status == .tfl ? 0.7 : 1)
-        case let o as StreetStatusOverlay: set(stroke: o.isRedRoute ? ParkingStatus.tfl.uiColor : o.status.uiColor, o.isDashed ? 1 : 0.85)
+        case let o as StreetStatusOverlay: set(stroke: o.status.uiColor, o.status.canPark ? 1 : 0.6)
         case is EdgeOverlay: set(stroke: .black, 0.6)
         case is OutsideStreetsOverlay: set(stroke: ParkingStatus.unknown.uiColor, 0.5)
         case let o as SelectionOverlay:
@@ -344,18 +352,25 @@ extension ParkingMapView.Coordinator {
         }
     }
 
-    /// The plain map is muted, or satellite photos with street names, with places of interest off in both so the
-    /// parking colours stand out. Photos are busy and mostly dark, so they always get the brighter dark-mode colours.
+    /// Stations, parks and the like, to know where you are by. Shops and cafes would only hide the streets.
+    private static let landmarks: MKPointOfInterestFilter = {
+        var kinds: [MKPointOfInterestCategory] = [.publicTransport, .park, .hospital, .museum, .theater, .stadium, .university]
+        if #available(iOS 18, *) { kinds += [.nationalMonument, .castle] }
+        return MKPointOfInterestFilter(including: kinds)
+    }()
+
+    /// The plain map is muted, or satellite photos with street names, with only landmarks on both so the parking colours
+    /// stand out. Photos are busy and mostly dark, so they always get the brighter dark-mode colours.
     func applyStyle(isSatellite: Bool, to mapView: MKMapView) {
         guard isSatellite != self.isSatellite else { return }
         self.isSatellite = isSatellite
         if isSatellite {
             let photos = MKHybridMapConfiguration(elevationStyle: .flat)
-            photos.pointOfInterestFilter = .excludingAll
+            photos.pointOfInterestFilter = Self.landmarks
             mapView.preferredConfiguration = photos
         } else {
             let plain = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
-            plain.pointOfInterestFilter = .excludingAll
+            plain.pointOfInterestFilter = Self.landmarks
             mapView.preferredConfiguration = plain
         }
         mapView.overrideUserInterfaceStyle = isSatellite ? .dark : .unspecified
@@ -389,6 +404,10 @@ extension ParkingMapView {
         static func streetLineWidth(atZoom zoom: Double) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(15, 3), (18, 9)]))
         }
+        /// Streets you can park on are thick and the rest thin, so it never rests on colour alone.
+        static func streetLineWidth(atZoom zoom: Double, _ status: ParkingStatus, isRedRoute: Bool = false) -> CGFloat {
+            streetLineWidth(atZoom: zoom) * (isRedRoute ? 1.1 : status.canPark ? 1.7 : 0.6)
+        }
         /// The bays you might use stand out; lines you can't park on sit back.
         static func bayLineWidth(atZoom zoom: Double, _ status: ParkingStatus) -> CGFloat {
             CGFloat(MapGeometry.interpolate(zoom, [(15, 3.5), (17, 6), (19, 8)])) * (status == .tfl ? 0.4 : status == .reserved ? 0.7 : 1)
@@ -402,7 +421,7 @@ extension ParkingMapView {
             let line: CGFloat
             switch overlay.shape {
             case .zone: return streetLineWidth(atZoom: zoom) * 0.55 + 1
-            case .street: line = streetLineWidth(atZoom: zoom)
+            case .street(_, let status): line = streetLineWidth(atZoom: zoom, status)
             case .bay(_, let status): line = bayLineWidth(atZoom: zoom, status)
             }
             switch overlay.part {

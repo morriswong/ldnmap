@@ -56,6 +56,27 @@ import Observation
         }
     }
 
+    /// The driver's own permit, while it's good: where it covers, there's nothing to move the car for.
+    private(set) var permit: PermitZone?
+    func set(permit new: PermitZone?) async {
+        guard new != permit else { return }
+        permit = new
+        guard let parked = car, !parked.isHome, !parked.needsRules, !isSaving, !isLookingUp else { return }
+        let mine = seq, box = Self.box(around: parked)
+        let bays = await data.bays(in: box).map { $0.covered(by: new) }, zones = (try? await data.loadZones()) ?? []
+        let streets = parked.rulesFrom?.hasPrefix("bay") == true ? [] : (try? await data.streets(in: box)) ?? []
+        // The same place as before, by the new permit. Only one whose place is known: never a guess at another bay.
+        guard mine == seq, permit == new, var now = car, now.parkedAt == parked.parkedAt, now.rulesFrom != nil,
+              let place = ParkedSpots.place(of: now, bays: bays, streets: streets, zones: zones, rules: rules, permit: new) else { return }
+        let stay = place.stay(now.parkedAt)
+        guard stay.start != now.start || (stay.start == .free && stay.steps.isEmpty != now.rules.isEmpty) else { return }
+        now.start = stay.start; now.rules = stay.steps; now.rulesUntil = nil
+        guard store.save(now) else { return }
+        car = now
+        await update()
+        catchUp()
+    }
+
     var coordinate: CLLocationCoordinate2D? { car.map { .init(latitude: $0.latitude, longitude: $0.longitude) } }
 
     /// On opening the app and every minute. A countdown can only be started while the app is open.
@@ -89,12 +110,13 @@ import Observation
     private func carryOn(_ parked: ParkedCar, to week: Date, _ mine: Int) async {
         defer { if mine == seq { isLookingUp = false } }
         let box = Self.box(around: parked)
-        let bays = await data.bays(in: box), zones = (try? await data.loadZones()) ?? []
+        let permit = permit
+        let bays = await data.bays(in: box).map { $0.covered(by: permit) }, zones = (try? await data.loadZones()) ?? []
         // A bay's own hours are on the phone; a street's may have to come over the network.
         let streets = parked.rulesFrom?.hasPrefix("bay") == true ? [] : (try? await data.streets(in: box)) ?? []
         // Another bay chosen, or the car moved, meanwhile. A new reminder is kept.
         guard mine == seq, var new = car, new.parkedAt == parked.parkedAt, new.rules == parked.rules, new.rulesFrom == parked.rulesFrom,
-              let place = ParkedSpots.place(of: new, bays: bays, streets: streets, zones: zones, rules: rules),
+              let place = ParkedSpots.place(of: new, bays: bays, streets: streets, zones: zones, rules: rules, permit: permit),
               let more = ParkedPlan.carryOn(new, to: week, now: now, stay: place.stay) else { return }
         new.rules = more.rules; new.rulesUntil = more.until; new.rulesFrom = place.key
         guard store.save(new) else { return }     // nobody asked for this, so there's nothing to say: it's tried again next time
@@ -151,7 +173,7 @@ import Observation
         async let zones = try? data.loadZones()
         // Street lines come over the network; without them, the zone's own hours still answer.
         let streets = try? await data.streets(in: box)
-        let found = ParkedSpots.near(c, bays: await bays, streets: streets ?? [], zones: await zones ?? [], rules: rules, now: parked.parkedAt)
+        let found = ParkedSpots.near(c, bays: await bays.map { $0.covered(by: permit) }, streets: streets ?? [], zones: await zones ?? [], rules: rules, now: parked.parkedAt, permit: permit)
         // Moved, or parked again, while this was loading: that's the newer answer.
         guard mine == seq, let car, car.parkedAt == parked.parkedAt else { return }
         spots = found
@@ -166,7 +188,7 @@ import Observation
     /// "I parked here" on a bay or street picked on the map.
     func park(in selection: MapSelection) async {
         now = clock()
-        guard let (spot, c) = ParkedSpots.spot(for: selection, rules: rules, now: now) else { return }
+        guard let (spot, c) = ParkedSpots.spot(for: selection, rules: rules, now: now, permit: permit) else { return }
         seq += 1; isSaving = false; isLookingUp = false; error = nil; needsSettings = false
         spots = [spot]
         await finish(ParkedCar(latitude: c.latitude, longitude: c.longitude, place: spot.place, parkedAt: now, start: spot.start, rules: spot.steps, reminder: usualReminder), with: spot)
@@ -229,6 +251,31 @@ import Observation
         if keep(new) { await update() }
     }
 
+    private(set) var isFindingHome = false
+    /// Home is where the phone is now, with or without a car parked there. false when it couldn't be found or saved.
+    func setHomeHere() async -> Bool {
+        guard !isFindingHome else { return false }
+        isFindingHome = true; error = nil; needsSettings = false
+        defer { isFindingHome = false }
+        do { return await setHome(at: try await location.current()) }
+        catch ParkedLocationError.denied { needsSettings = true; error = "Turn on location for CanPark in Settings, or type your address." }
+        catch ParkedLocationError.imprecise { needsSettings = true; error = "Turn on Precise Location for CanPark in Settings, or type your address." }
+        catch { self.error = "Couldn’t find where you are. Try again, or type your address." }
+        return false
+    }
+
+    func setHome(at c: CLLocationCoordinate2D) async -> Bool {
+        let spot = HomeSpot(latitude: c.latitude, longitude: c.longitude)
+        guard homeStore.save(spot) else { error = "Couldn’t save your home spot. Try again."; return false }
+        home = spot; error = nil
+        // A car that's already parked may be at home now, or not any more.
+        guard var new = car, new.isHome != spot.covers(new, spot: nil) else { return true }
+        new.isHome.toggle()
+        if new.isHome { new.reminder = usualReminder }
+        if keep(new) { await update() }
+        return true
+    }
+
     private func keepHome(_ car: ParkedCar) -> Bool {
         let spot = HomeSpot(latitude: car.latitude, longitude: car.longitude)
         guard homeStore.save(spot) else { error = "Couldn’t save your home spot. Try again."; return false }
@@ -249,6 +296,15 @@ import Observation
         guard store.save(nil) else { error = "Couldn’t clear your parking spot. Try again."; return }
         car = nil; spots = []; spotID = nil; error = nil
         await update()
+    }
+
+    /// Everything kept about where the car is and lives, and the choice about reminders. false when it couldn't be cleared.
+    func reset() async -> Bool {
+        await moved()
+        await forgetHome()
+        remindsToMove = false
+        defaults.removeObject(forKey: Self.remindsKey)
+        return car == nil && home == nil
     }
 
     /// Closing the car's page drops a look-up of where it is, so it can't save a spot unseen. One that's saved still gets

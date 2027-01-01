@@ -28,24 +28,15 @@ final class ULEZOverlay: MKMultiPolygon {}
 final class StreetStatusOverlay: MKMultiPolyline {
     let status: ParkingStatus
     let isRedRoute: Bool
-    /// Drawn in dashes over another status: the street's bays aren't all alike.
-    let isDashed: Bool
-    init(status: ParkingStatus, isRedRoute: Bool, isDashed: Bool = false, polylines: [MKPolyline]) {
+    init(status: ParkingStatus, isRedRoute: Bool, polylines: [MKPolyline]) {
         self.status = status
         self.isRedRoute = isRedRoute
-        self.isDashed = isDashed
         super.init(polylines)
     }
 }
 
 /// The streets outside every zone on the map: thin and faint, as there's little to say about them.
 final class OutsideStreetsOverlay: MKMultiPolyline {}
-
-/// One group of streets drawn alike: those with a status, or those with bays of that status among others.
-struct StreetGroup: Hashable {
-    let status: ParkingStatus
-    var isDashed = false
-}
 
 /// On satellite photos only: one dark line under every street, and one under every bay, a little wider than the colour
 /// on top. Without an edge the colours are lost on pale roofs.
@@ -64,7 +55,7 @@ final class BayStatusOverlay: MKMultiPolyline {
 /// with a pale gap inside it, and its own colour in the middle: a street's from the lines drawn over the ring, a bay's
 /// from a line of its own, so the bays around it can't cover the outline.
 final class SelectionOverlay: NSObject, MKOverlay {
-    enum Shape { case zone(MKMultiPolygon); case street(MKMultiPolyline); case bay(MKMultiPolyline, ParkingStatus) }
+    enum Shape { case zone(MKMultiPolygon); case street(MKMultiPolyline, ParkingStatus); case bay(MKMultiPolyline, ParkingStatus) }
     enum Part { case ring, gap, colour }
     let shape: Shape
     let part: Part
@@ -75,7 +66,7 @@ final class SelectionOverlay: NSObject, MKOverlay {
         self.part = part
         switch shape {
         case .zone(let p): coordinate = p.coordinate; boundingMapRect = p.boundingMapRect
-        case .street(let p), .bay(let p, _): coordinate = p.coordinate; boundingMapRect = p.boundingMapRect
+        case .street(let p, _), .bay(let p, _): coordinate = p.coordinate; boundingMapRect = p.boundingMapRect
         }
     }
     /// Under the streets, so their own colours show inside the outline.
@@ -94,8 +85,6 @@ struct ZoneGrouping {
 
 struct StreetGrouping {
     var byStatus: [ParkingStatus: [StreetFeature]] = [:]
-    /// Streets whose bays differ, by the second of the two statuses they're drawn in.
-    var dashedByStatus: [ParkingStatus: [StreetFeature]] = [:]
     var red: [StreetFeature] = []
     /// Outside every zone on the map, but for those where nobody can park: lines there would only be in the way.
     var outside: [StreetFeature] = []
@@ -153,22 +142,22 @@ enum ParkingOverlayGrouping {
     /// What a driver would rather find, first.
     private static let mostUseful: [ParkingStatus] = [.free, .ctrl, .permit, .reserved, .unknown, .tfl]
 
+    /// What one street in a zone is drawn as; nil to leave it out. `own`: what its own bays are, where that's known.
+    static func status(of street: StreetFeature, statuses: [String: ParkingStatus], own: Set<ParkingStatus>?) -> ParkingStatus? {
+        guard let own else { return statuses[street.ruleKey] ?? .unknown }
+        return mostUseful.first { own.contains($0) }
+    }
+
     /// Buckets every street by its rule's status; a red route (TfL) always goes in `red`,
     /// overriding whatever its rule would otherwise say. Where a street's own bays are known
-    /// (`AppModel.bayStatuses(on:)`) they decide instead: one status is drawn like any other, several as
-    /// dashes of two colours, so none of them looks certain, and none at all leaves the street out.
+    /// (`AppModel.bayStatuses(on:)`) they decide instead: the best of them, as that's what a driver can look for there, and
+    /// none at all leaves the street out.
     static func groupStreets(_ streets: [StreetFeature], statuses: [String: ParkingStatus],
                              bayStatuses: (StreetFeature) -> Set<ParkingStatus>? = { _ in nil }) -> StreetGrouping {
         var g = StreetGrouping()
         for street in streets {
             if street.isRedRoute { g.red.append(street) } else if let noZone = street.noZone { if noZone != .noParking { g.outside.append(street) } } else {
-                var status = statuses[street.ruleKey] ?? .unknown
-                if let own = bayStatuses(street) {
-                    let found = mostUseful.filter { own.contains($0) }
-                    guard let best = found.first, let worst = found.last else { continue }
-                    status = worst
-                    if best != worst { g.dashedByStatus[best, default: []].append(street) }
-                }
+                guard let status = status(of: street, statuses: statuses, own: bayStatuses(street)) else { continue }
                 g.byStatus[status, default: []].append(street)
             }
         }

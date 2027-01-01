@@ -85,6 +85,17 @@ struct MyCarPage: View {
                 }
             }
             .animation(.snappy, value: order)
+            RowGroup {
+                Button { pages.open(.permit) } label: {
+                    HStack {
+                        Text("Permit zone"); Spacer()
+                        Text(mine.car.permitZone?.onSigns ?? "Add").foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
+                    }
+                    .fillsRow()
+                }
+                .buttonStyle(.plain)
+            }
             if let renewal = mine.renewal { moved(renewal) }
             if mine.alertsDenied {
                 Label("Notifications are off for CanPark, so you won’t be reminded.", systemImage: "bell.slash.fill").font(.footnote)

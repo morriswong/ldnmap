@@ -4,7 +4,7 @@ import SwiftUI
 
 /// QA only: opens the app in a state that otherwise takes touches to reach, for simulator pictures. Pass these to a
 /// launch as SIMCTL_CHILD_<name>: UI_PREVIEW (home, today: its day bar open, search, bay, place, routes, drive, nearby, mycar, addcar, car, timer, overdue, athome, unpark, fuel, station, trends,
-/// welcome, about, sources), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_TIME ("day,minutes", 0 for Sunday: the time set for the map), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar), _DAYS ("mot:74,permit:161": days left. Only these dates, nothing to pay and no recall) and _RENEW (presses "I’ve renewed it").
+/// welcome, about, sources, map, permit), UI_PREVIEW_HOME ("lat,lng"), UI_PREVIEW_PERMIT ("hf:B": the permit's zone, and _DAYS has its end), UI_PREVIEW_AT ("lat,lng"), UI_PREVIEW_TEXT (typed into search), UI_PREVIEW_TIME ("day,minutes", 0 for Sunday: the time set for the map), UI_PREVIEW_HEIGHT (peek, half, large), UI_PREVIEW_LOOK (light, dark), UI_PREVIEW_MAKE, _MODEL, _COLOUR, _YEAR and _SHAPE (My car), _STEP (addcar), _DAYS ("mot:74,permit:161": days left. Only these dates, nothing to pay and no recall) and _RENEW (presses "I’ve renewed it").
 enum PreviewFixtures {
     static let env = ProcessInfo.processInfo.environment
     static var isOn: Bool { env["UI_PREVIEW"] != nil }
@@ -40,6 +40,12 @@ enum PreviewFixtures {
         if let t = env["UI_PREVIEW_TIME"]?.split(separator: ",").compactMap({ Int($0) }), t.count == 2 { model.pick(ParkingMoment(day: t[0], minutes: t[1])) }
         try? await Task.sleep(for: .seconds(1))
         if hasPlace { model.cameraTarget = c }
+        if let home = env["UI_PREVIEW_HOME"]?.split(separator: ",").compactMap({ Double($0) }), home.count == 2 { _ = await parked.setHome(at: .init(latitude: home[0], longitude: home[1])) }
+        if let rule = env["UI_PREVIEW_PERMIT"] {
+            for _ in 0..<20 where model.zones.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }
+            await mine.set(permit: PermitZone(model.zones.first { $0.ruleKey == rule }))
+            if state != "mycar", let left = days["permit"] { await mine.set(.permit, to: .now.addingTimeInterval(left * 86400)) }
+        }
         switch state {
         case "today": today.isOpen = true
         case "bay":
@@ -81,6 +87,8 @@ enum PreviewFixtures {
             if state == "station" { fuel.selectedID = fuel.inView.first?.id }
             if state == "trends" { pages.open(.trends) }
         case "welcome": pages.open(.welcome)
+        case "map": pages.open(.map)
+        case "permit": pages.open(.permit)
         case "about": pages.open(.about)
         case "sources": pages.open(.sources)
         default: break

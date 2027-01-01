@@ -2,8 +2,8 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
-/// The parking map: zones and streets tinted by status, the Congestion Charge zone outlined, zone
-/// letters at middle zooms, and taps that select a street or zone (see MapGeometry for the pure
+/// The parking map: streets coloured by status with signs on them, or zones and their letters from further out, the
+/// Congestion Charge zone outlined, and taps that select a street or zone (see MapGeometry for the pure
 /// hit-testing this uses). Built around MKMapView directly (not SwiftUI's Map) so a dense borough
 /// can be drawn as a handful of grouped overlays instead of one per street.
 ///
@@ -28,7 +28,7 @@ struct ParkingMapView: UIViewRepresentable {
     static let turnBannerHeight: CGFloat = 120
     /// Room for the map buttons (top right, hidden while driving; see MapControls), so the
     /// compass never lands under them.
-    static let mapButtonsClearance: CGFloat = 160
+    static let mapButtonsClearance: CGFloat = 112
 
     func makeUIView(context: Context) -> MKMapView {
         // The size it's about to be given, so it can open in the right place rather than move there.
@@ -53,6 +53,7 @@ struct ParkingMapView: UIViewRepresentable {
         context.coordinator.currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
 
         mapView.register(ZoneLabelAnnotationView.self, forAnnotationViewWithReuseIdentifier: ZoneLabelAnnotationView.reuseID)
+        mapView.register(StreetSignView.self, forAnnotationViewWithReuseIdentifier: StreetSignView.reuseID)
         mapView.register(FuelAnnotationView.self, forAnnotationViewWithReuseIdentifier: FuelAnnotationView.reuseID)
 
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
@@ -161,8 +162,8 @@ struct ParkingMapView: UIViewRepresentable {
         var drawnFrom: DrawnFrom?
         var outlineOverlay: BoroughOutlineOverlay?
         var outlineSignature: Int?
-        var streetOverlays: [StreetGroup: StreetStatusOverlay] = [:]
-        var streetSignatures: [StreetGroup: Int] = [:]
+        var streetOverlays: [ParkingStatus: StreetStatusOverlay] = [:]
+        var streetSignatures: [ParkingStatus: Int] = [:]
         var bayOverlays: [ParkingStatus: BayStatusOverlay] = [:]
         var baySignatures: [ParkingStatus: Int] = [:]
         var redRouteOverlay: StreetStatusOverlay?
@@ -181,6 +182,10 @@ struct ParkingMapView: UIViewRepresentable {
         var drawnSelection: MapSelection?
         var drawnSelectionStatus: ParkingStatus?
         var labelAnnotations: [ZoneLabelAnnotation] = []
+        // Owned by StreetSigns.
+        var signs: [StreetSign] = []
+        var signSpots: [String: StreetSigns.Spot?] = [:]     // by street id; nil where there's no line to put one on
+        var signsDrawnAt: MKMapRect?
 
         init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil) { self.model = model; self.navigator = navigator; self.fuel = fuel }
 

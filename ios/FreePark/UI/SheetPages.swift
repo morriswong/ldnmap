@@ -5,7 +5,7 @@ import SwiftUI
 /// What the one pull-up sheet is showing. A bay, a place, a station and a drive come from what's picked on the
 /// map; the rest are opened from the sheet itself and wait underneath, so closing a bay goes back to them.
 @MainActor @Observable final class SheetPages {
-    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, addcar, trends, welcome, about, sources }
+    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, addcar, permit, map, trends, welcome, about, sources }
 
     private let model: AppModel
     private let navigator: Navigator
@@ -64,6 +64,10 @@ enum SheetHeight {
     /// Half the screen, or more on a short one: a street's photo, answer and button have to fit without scrolling. On a
     /// narrow one the answer takes another line.
     static func halfFraction(of screen: CGSize) -> Double { min(0.7, max(0.5, (screen.width < 390 ? 457 : 437) / screen.height)) }
+    /// The home page's middle height: what it has to show, kept between a third and two thirds of the screen.
+    static func homePoints(_ wanted: Double, screen: Double = UIScreen.main.bounds.height) -> Double {
+        wanted > 0 ? min(0.66 * screen, max(0.33 * screen, wanted)).rounded() : halfFraction * screen
+    }
     static let drive = PresentationDetent.height(drivePoints)
     static let all: Set<PresentationDetent> = [peek, half, .large]
     /// As tall as the routes and Start need, so the map has the rest. Bigger text needs more, up to where there'd be no map.
@@ -93,7 +97,7 @@ struct SheetHeights {
         if new == .home { covered = []; return SheetHeight.half }
         covered.append((page: old, height: SheetHeight.all.contains(height) ? height : SheetHeight.half))
         // Adding a car starts with typing, so it has the whole screen, keyboard and all. How the app works is read in one go.
-        return height == .large || new == .addcar || new == .welcome ? .large : SheetHeight.half
+        return height == .large || new == .addcar || new == .welcome || new == .permit ? .large : SheetHeight.half
     }
 
     /// Home afresh, not back to how it was.

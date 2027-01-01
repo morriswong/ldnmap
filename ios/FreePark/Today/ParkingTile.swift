@@ -29,7 +29,7 @@ struct ParkingTile: View {
             if today.isOpen, opens { opened }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
+        .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color.card))
     }
 
     private var day: AreaDay? { if case let .day(day) = today.area, !day.isAllSigns { day } else { nil } }

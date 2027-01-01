@@ -15,18 +15,17 @@ struct TodayTiles: View {
         layout {
             let petrol = TileWords.petrol(fuel.prices, kind: fuel.kind, near: today.centre)
             InfoTile(words: petrol, hint: "Shows fuel prices on the map") {
-                Image(systemName: "fuelpump.fill").foregroundStyle(Color.action)
+                Image(systemName: "fuelpump").font(.title3.weight(.semibold))
             } action: {
                 model.selection = nil
                 Task { await fuel.show(.fuel) }
             }
             InfoTile(words: .car(mine.car, now: mine.now), hint: "Opens My car") {
-                if mine.car.record == nil { Image(systemName: "car.fill").foregroundStyle(Color.action) }
-                else { CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false).frame(width: 68, height: 36).offset(x: -8) }
+                if mine.car.record == nil { Image(systemName: "car").font(.title3.weight(.semibold)) }
+                else { CarPicture(record: mine.car.record, shape: mine.car.shape, keepsTurning: false).frame(width: 72, height: 36) }
             } action: { openCar() }
             InfoTile(words: .charge(model.rules.congestionStatus(for: model.moment), isHere: today.isInCharge), hint: "Shows the zone on the map") {
-                Text("C").font(.footnote.bold()).dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(Color(UIColor.onStatus))
-                    .frame(width: 24, height: 24).background(Color(UIColor.congestion), in: Circle())
+                ChargeSign().dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             } action: { showZone() }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -100,15 +99,15 @@ private struct InfoTile<Picture: View>: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 2) {
-                picture.font(.headline).frame(height: 26, alignment: .leading).padding(.bottom, 2)
+            VStack(spacing: 2) {
+                picture.font(.headline).frame(height: 28).padding(.bottom, 2)
                 Text(words.title).font(.headline).monospacedDigit().foregroundStyle(words.isUrgent ? Color.urgent : .primary)
                     .lineLimit(1).minimumScaleFactor(0.75)
-                Text(words.detail).font(.caption).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                Text(words.detail).font(.caption).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.center)
             }
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
+            .padding(.horizontal, 8).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color.card))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

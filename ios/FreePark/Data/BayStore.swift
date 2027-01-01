@@ -20,6 +20,11 @@ struct BayFeature: Identifiable, @unchecked Sendable {
     let source: String
     let lines: [[CLLocationCoordinate2D]]
     let box: GeoBox
+    /// The driver's own permit is good here.
+    var isCovered = false
+    /// What its colour goes by.
+    var colourRule: String? { isCovered ? ruleKey.map(PermitCover.marked) : ruleKey }
+    func covered(by permit: PermitZone?) -> BayFeature { var bay = self; bay.isCovered = permit?.covers(self) ?? false; return bay }
 
     var isLine: Bool { ["single_yellow", "double_yellow", "red", "no_stopping"].contains(kind) }
     /// Ordinary cars may use it, at some time of day.
@@ -45,8 +50,8 @@ struct BayFeature: Identifiable, @unchecked Sendable {
             let s = ruleKey.flatMap { statuses[$0] } ?? .unknown
             return s == .ctrl ? .tfl : s
         default:
-            guard let ruleKey else { return .reserved }
-            return statuses[ruleKey] ?? .unknown
+            guard let colourRule else { return .reserved }
+            return statuses[colourRule] ?? .unknown
         }
     }
 }

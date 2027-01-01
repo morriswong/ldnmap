@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var today: TodayModel
     @State private var height = SheetHeight.half
     @State private var heights = SheetHeights()
+    @State private var homePoints = 0.0
     /// Here, not on the home page, so what's typed is still there after a look at a bay.
     @State private var search = SearchModel(search: MapKitLocationSearch())
     @State private var location = LocationPermission()
@@ -30,7 +31,7 @@ struct RootView: View {
     var body: some View {
         ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked, isSatellite: isSatellite)
             .ignoresSafeArea()
-            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location, isSatellite: $isSatellite) }
+            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location, pages: pages) }
             .overlay(alignment: .top) { if navigator.isDriving { TurnBanner(navigator: navigator) } }
             .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
             .sheet(isPresented: .constant(true)) { sheet }
@@ -48,7 +49,7 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { leftAt = .now }
                 guard phase == .active else { return }
-                model.tick(); today.tick()
+                model.tick(); today.tick(); location.refresh()
                 if let leftAt, -leftAt.timeIntervalSinceNow > 5 * 60 { startAgain() }
                 leftAt = nil
                 Task { await mine.refresh() }
@@ -67,6 +68,11 @@ struct RootView: View {
             .onChange(of: model.focus) { _, focus in if let focus { Task { await today.look(at: focus.coordinate, width: focus.width) } } }
             // Prices are for the driver's own car once it's known.
             .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
+            .onChange(of: mine.car.validPermit(now: mine.now), initial: true) { _, permit in
+                model.permit = permit
+                Task { await today.permitChanged(); await parked.set(permit: permit) }
+            }
+            .onChange(of: mine.car.daysLeft(.permit, now: mine.now), initial: true) { _, left in today.permitDays = left }
     }
 
     /// What decides how tall the sheet is.
@@ -74,17 +80,24 @@ struct RootView: View {
 
     /// Pulling the routes up shows the picked one's steps. A drive's sheet stays low.
     private var detents: Set<PresentationDetent> {
-        guard let guiding = SheetHeight.guiding(navigator) else { return SheetHeight.all }
+        guard let guiding = SheetHeight.guiding(navigator) else { return [SheetHeight.peek, half, .large] }
         return navigator.phase == .driving ? [guiding] : [guiding, .large]
+    }
+
+    /// Everything else knows one half height. On the home page it's as tall as what's there.
+    private var half: PresentationDetent { pages.page == .home && !fuel.isOn && homePoints > 0 ? .height(SheetHeight.homePoints(homePoints)) : SheetHeight.half }
+    private var shownHeight: Binding<PresentationDetent> {
+        Binding(get: { height == SheetHeight.half ? half : height }, set: { height = $0 == half ? SheetHeight.half : $0 })
     }
 
     private var sheet: some View {
         page
             .modifier(FadeIn()).id(pages.page)
-            .presentationDetents(detents, selection: $height)
+            .presentationDetents(detents, selection: shownHeight)
             .presentationDragIndicator(.visible)
+            .presentationBackground(Color.sheet)
             // It has to be a height the sheet can have now, or iOS dims the map and blocks it.
-            .presentationBackgroundInteraction(.enabled(upThrough: SheetHeight.guiding(navigator) ?? SheetHeight.half))
+            .presentationBackgroundInteraction(.enabled(upThrough: SheetHeight.guiding(navigator) ?? half))
             .presentationContentInteraction(.resizes)     // a drag moves the sheet until it’s all the way up
             .environment(\.sheetIsFull, height == .large)
             .interactiveDismissDisabled()
@@ -97,7 +110,7 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch pages.page {
-        case .home: HomePage(model: model, today: today, navigator: navigator, fuel: fuel, parked: parked, nearby: nearby, mine: mine, location: location, search: search, pages: pages, height: $height, findParking: findParkingAfresh)
+        case .home: HomePage(model: model, today: today, navigator: navigator, fuel: fuel, parked: parked, nearby: nearby, mine: mine, location: location, search: search, pages: pages, height: $height, homePoints: $homePoints, findParking: findParkingAfresh, reset: reset)
         case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages)
         case .drive: DrivePage(model: model, navigator: navigator, pages: pages, findParking: findParking)
@@ -106,6 +119,8 @@ struct RootView: View {
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
         case .mycar: MyCarPage(mine: mine, pages: pages)
+        case .permit: PermitPage(mine: mine, model: model, parked: parked, location: location, pages: pages)
+        case .map: MapPage(model: model, fuel: fuel, pages: pages, isSatellite: $isSatellite)
         case .addcar: AddCarPage(mine: mine, pages: pages)
         case .welcome: WelcomePage(model: model, location: location, pages: pages)
         case .about: AboutPage(pages: pages)
@@ -115,7 +130,6 @@ struct RootView: View {
 
     private func start() async {
         let prefs = LayerPreferences()
-        model.showsParking = prefs.showsParking
         model.showsCongestion = prefs.showsCongestion
         model.showsULEZ = prefs.showsULEZ
         #if DEBUG
@@ -169,6 +183,21 @@ struct RootView: View {
         if fuel.isOn { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }
         startAtMyLocation()
+    }
+
+    /// The app as it was on the first day. false when something couldn't be cleared, and then nothing else is touched.
+    private func reset() async -> Bool {
+        let hasNoSpot = await parked.reset(), hasNoCar = await mine.reset()
+        guard hasNoSpot, hasNoCar else { return false }
+        search.clear(); search.clearRecents()
+        SavedData.clear(); SavedData.clearNotifications()
+        await fuel.reset()
+        nearby.startAfresh(); today.close(); model.useNow()
+        model.showsCongestion = true; model.showsULEZ = true
+        heights.forget()
+        pages.goHome()
+        pages.open(.welcome)
+        return true
     }
 
     private func findParkingAfresh() { nearby.startAfresh(); findParking() }

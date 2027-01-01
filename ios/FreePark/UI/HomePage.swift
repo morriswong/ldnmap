@@ -1,8 +1,8 @@
 import CoreLocation
 import SwiftUI
 
-/// The sheet with nothing picked: search, the parked car if there is one, what parking is like around here, and the
-/// driver's other questions, all within half height; then the map's own settings further down. One page, one scroll, so pulling it up is simply
+/// The sheet with nothing picked: search, the permit or the parked car if there's something to say, what parking is like
+/// around here, and the driver's other questions, all within half height; then the settings further up. One page, one scroll, so pulling it up is simply
 /// seeing more of it, like Maps.
 struct HomePage: View {
     let model: AppModel
@@ -16,11 +16,20 @@ struct HomePage: View {
     @Bindable var search: SearchModel
     let pages: SheetPages
     @Binding var height: PresentationDetent
+    /// How tall everything that's always shown is.
+    @Binding var homePoints: Double
     let findParking: () -> Void
+    let reset: () async -> Bool
+    @State private var sheetPoints = 0.0
+    @AppStorage(HomeSetup.hiddenKey) private var hidesSetup = false
+    @AppStorage(HomeSetup.noPermitKey) private var hasNoPermit = false
+    @State private var headerPoints = 0.0
+    @State private var contentPoints = 0.0
+    @State private var confirmsReset = false
+    @State private var couldntReset = false
     @State private var heightBeforeSearch = SheetHeight.half
     /// Set by tapping the field. It outlasts the keyboard, so scrolling the recent places doesn't close them.
     @State private var isSearchOpen = false
-    @State private var prefs = LayerPreferences()
     @FocusState private var isSearchFocused: Bool
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,15 +39,18 @@ struct HomePage: View {
             if showsSearch {
                 results
             } else {
-                CarCard(parked: parked, pages: pages)
                 if fuel.isOn { fuelMode } else { parkingMode }
-                mapSettings
-                appearancePicker
-                aboutRows
+                // At half height these would only peek out, cut off.
+                if more > 0 {
+                    VStack(alignment: .leading, spacing: Space.section) { appearancePicker; aboutRows; resetButton }
+                        .opacity(more).allowsHitTesting(more > 0.5)
+                }
             }
         } header: {
             searchField.padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { headerPoints = $0; fit() }
         }
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { sheetPoints = $0 }
         .scrollDismissesKeyboard(.immediately)
         .onChange(of: isSearchFocused) { _, focused in
             guard focused else { return }
@@ -79,7 +91,7 @@ struct HomePage: View {
     private var field: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField("Where are you going?", text: $search.query)
+            TextField("Search", text: $search.query)
                 .accessibilityLabel("Search for a street, place or postcode")
                 .focused($isSearchFocused)
                 .textInputAutocapitalization(.words)
@@ -94,7 +106,7 @@ struct HomePage: View {
             }
         }
         .padding(.horizontal, 14).frame(minHeight: 44)
-        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Space.radius, style: .continuous))
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     @ViewBuilder private var results: some View {
@@ -185,13 +197,45 @@ struct HomePage: View {
 
     // MARK: Parking and fuel
 
-    private var parkingMode: some View {
+    @ViewBuilder private var parkingMode: some View {
         VStack(alignment: .leading, spacing: Space.item) {
+            permitLine
+            CarLine(parked: parked, pages: pages)
             whereAndWhen
-            ParkingTile(today: today, model: model, isQuiet: parked.car?.isSettledAtHome == true, parkTitle: isNearMe ? "Park near me" : "Park near here", park: park)
+            // With a clock running on the car, that's the first thing to know.
+            let isTimed = CarCard.isNeeded(parked)
+            if isTimed { CarCard(parked: parked, pages: pages) } else { parkingTile }
             TodayTiles(today: today, model: model, fuel: fuel, mine: mine) { pages.open(.mycar) }
         }
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { contentPoints = $0; fit() }
+        if CarCard.isNeeded(parked), more > 0 { parkingTile.opacity(more) }
     }
+
+    private var parkingTile: some View {
+        ParkingTile(today: today, model: model, isQuiet: isAtHome, parkTitle: isNearMe ? "Park near me" : "Park near here", park: park)
+    }
+
+    @ViewBuilder private var permitLine: some View {
+        let asks = parked.home == nil && parked.car == nil && !hidesSetup
+        if let words = PermitWords(mine.car, isAtHome: isAtHome, hasNoPermit: hasNoPermit, now: mine.now) ?? (asks ? .setup : nil) {
+            SlimLine(icon: words.isAtHome || words == .setup ? "house.fill" : "person.text.rectangle.fill", title: words.title, detail: words.detail, isUrgent: words.isUrgent) { pages.open(.permit) }
+                .accessibilityHint("Opens your home and parking permit")
+        }
+    }
+
+    /// The car is there, or there's no word of it being anywhere else and the phone is.
+    private var isAtHome: Bool {
+        if let car = parked.car { return car.isSettledAtHome }
+        return location.foundAt != nil && parked.home?.isNear(location.lastKnown) == true
+    }
+
+    /// The sheet's middle height is as tall as all this, so the map has the rest.
+    private func fit() {
+        guard !showsSearch, !fuel.isOn, contentPoints > 0, headerPoints > 0 else { return }
+        homePoints = headerPoints + contentPoints + 8
+    }
+    /// How much of what's further down shows. At the middle height it would only peek out, cut off.
+    private var more: Double { SheetFade.opacity(at: sheetPoints, peek: SheetHeight.homePoints(homePoints) + 40) }
 
     /// What the answer is about, and the way back from a time that was picked.
     private var whereAndWhen: some View {
@@ -227,42 +271,12 @@ struct HomePage: View {
 
     /// The way back comes first, where Find parking was.
     @ViewBuilder private var fuelMode: some View {
+        if CarCard.isNeeded(parked) { CarCard(parked: parked, pages: pages) }
         BackToParking(model: model, fuel: fuel)
         FuelHome(fuel: fuel, pages: pages)
     }
 
-    // MARK: Map settings
-
-    private var mapSettings: some View {
-        RowGroup(title: "On the map") {
-            Toggle(isOn: parkingBinding) { Label("Parking", systemImage: "parkingsign") }
-            Toggle(isOn: congestionBinding) { Label("Congestion Charge zone", systemImage: "c.circle") }
-            Toggle(isOn: ulezBinding) { Label("ULEZ", systemImage: "leaf") }
-        }
-        .tint(Color(UIColor.signBlue))
-    }
-
-    private var parkingBinding: Binding<Bool> {
-        Binding(get: { model.showsParking }, set: { newValue in
-            model.showsParking = newValue
-            prefs.showsParking = newValue
-            if newValue { Task { await model.reloadStreets() } }
-        })
-    }
-
-    private var congestionBinding: Binding<Bool> {
-        Binding(get: { model.showsCongestion }, set: { newValue in
-            model.showsCongestion = newValue
-            prefs.showsCongestion = newValue
-        })
-    }
-
-    private var ulezBinding: Binding<Bool> {
-        Binding(get: { model.showsULEZ }, set: { newValue in
-            model.showsULEZ = newValue
-            prefs.showsULEZ = newValue
-        })
-    }
+    // MARK: Settings
 
     private var appearancePicker: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -277,14 +291,54 @@ struct HomePage: View {
 
     private var aboutRows: some View {
         RowGroup {
+            Button { pages.open(.permit) } label: { Label("Where I park at home", systemImage: "house").fillsRow() }
             Button { pages.open(.welcome) } label: { Label("How CanPark works", systemImage: "questionmark.circle").fillsRow() }
             Button { pages.open(.about) } label: { Label("Made for iPhone: Siri and widgets", systemImage: "iphone").fillsRow() }
             Button { pages.open(.sources) } label: { Label("Where the data comes from", systemImage: "info.circle").fillsRow() }
-            if parked.home != nil {
-                Button { Task { await parked.forgetHome() } } label: { Label("Forget where home is", systemImage: "house").fillsRow() }
-            }
         }
         .buttonStyle(.plain)
+    }
+
+    private var resetButton: some View {
+        RowGroup {
+            Button(role: .destructive) { confirmsReset = true } label: { Label("Reset CanPark", systemImage: "arrow.counterclockwise").foregroundStyle(Color.urgent).fillsRow() }
+                .buttonStyle(.plain).accessibilityHint("Asks first, then clears everything and starts again")
+        }
+        .confirmationDialog("Clear everything and start again?", isPresented: $confirmsReset, titleVisibility: .visible) {
+            Button("Reset CanPark", role: .destructive) { Task { couldntReset = !(await reset()) } }
+        } message: { Text("This removes your car, permit, home, parked spot, reminders, recent places and settings from this iPhone. It can’t be undone.") }
+        .alert("Couldn’t clear everything", isPresented: $couldntReset) { Button("OK") {} } message: { Text("Try again in a moment.") }
+    }
+}
+
+/// One thin row that says one thing, and opens the rest.
+struct SlimLine: View {
+    let icon: String
+    let title: String
+    let detail: String
+    var isUrgent = false
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let words = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
+                words {
+                    Text(title).fontWeight(.semibold)
+                    Text(detail).foregroundStyle(isUrgent ? Color.urgent : .secondary).fontWeight(isUrgent ? .semibold : .regular)
+                }
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+            .font(.subheadline).padding(.horizontal, 14).frame(minHeight: 44)
+            .background(Color.card, in: RoundedRectangle(cornerRadius: Space.radius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 }
 

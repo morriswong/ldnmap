@@ -10,6 +10,13 @@ struct HomeSpot: Codable, Equatable, Sendable {
     /// The streets a driver with a permit parks on when the usual space is taken.
     static let closeBy = 100.0
 
+    var coordinate: CLLocationCoordinate2D { .init(latitude: latitude, longitude: longitude) }
+    /// Whether the phone is there, rather than out: indoors it can be off by a street.
+    func isNear(_ c: CLLocationCoordinate2D?) -> Bool {
+        guard let c else { return false }
+        return CLLocation(latitude: latitude, longitude: longitude).distance(from: CLLocation(latitude: c.latitude, longitude: c.longitude)) <= 150
+    }
+
     /// Whether a car left here is at home. Beyond the same space, only where parking is known to be allowed at all.
     func covers(_ car: ParkedCar, spot: ParkedSpot?) -> Bool {
         let metres = CLLocation(latitude: latitude, longitude: longitude).distance(from: CLLocation(latitude: car.latitude, longitude: car.longitude))

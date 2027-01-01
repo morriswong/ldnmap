@@ -1,14 +1,13 @@
 import SwiftUI
 
-/// On the map itself: the Congestion Charge sign, what's loading or wrong, satellite view, Locate and the key. All at the
-/// top, clear of the sheet, sharing one look with everything else floating over the map.
+/// On the map itself: the Congestion Charge sign, what's loading or wrong, and the two map
+/// buttons: what it shows, and where you are. All at the top, clear of the sheet.
 struct MapControls: View {
     let model: AppModel
     let navigator: Navigator
     let fuel: FuelModel
     let location: LocationPermission
-    @Binding var isSatellite: Bool
-    @State private var showsKey = false
+    let pages: SheetPages
 
     var body: some View {
         if !navigator.isDriving {
@@ -18,47 +17,21 @@ struct MapControls: View {
                         CongestionSignView(model: model)
                         if !fuel.isOn { LoadingErrorBanner(model: model) }
                     }
-                    if showsKey, hasKey { key.transition(.opacity) }
                 }
                 Spacer()
-                VStack(spacing: 0) { satelliteButton; locateButton; if hasKey { keyButton } }
-                    .background(.thinMaterial, in: Capsule())
+                VStack(spacing: 0) { if !navigator.isGuiding { layersButton }; locateButton }
+                    .background(Color.card, in: Capsule()).shadow(color: .black.opacity(0.15), radius: 6, y: 2)
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)     // the map stays in view; the sheet says it all at any size
         }
     }
 
-    /// There are parking colours on the map to explain.
-    private var hasKey: Bool { model.showsParking && !fuel.isOn && !navigator.isGuiding }
-
-    /// Here rather than only in the sheet, so the colours can be looked up with the sheet right down.
-    private var keyButton: some View {
-        Button { withAnimation(.easeOut(duration: 0.15)) { showsKey.toggle() } } label: {
-            Text("Key").font(.subheadline.weight(.semibold)).minimumScaleFactor(0.7).lineLimit(1)
-                .frame(width: 48, height: 48).contentShape(Rectangle())
+    private var layersButton: some View {
+        Button { pages.page == .map ? pages.close() : pages.open(.map) } label: {
+            Image(systemName: "square.3.layers.3d").font(.title3.weight(.semibold)).frame(width: 48, height: 48).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityLabel(showsKey ? "Hide the colour key" : "Colour key")
-    }
-
-    private var key: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ParkingKey(model: model)
-            if model.hasMixedStreets {
-                Text("Two colours on a street: its bays differ. Zoom in to see each one.").font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .mapChrome()
-    }
-
-    /// Shows what a tap switches to: the globe for photos, the map to go back.
-    private var satelliteButton: some View {
-        Button { isSatellite.toggle() } label: {
-            Image(systemName: isSatellite ? "map" : "globe.europe.africa.fill").font(.title3.weight(.semibold))
-                .frame(width: 48, height: 48).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).accessibilityLabel(isSatellite ? "Map view" : "Satellite view")
+        .buttonStyle(.plain).accessibilityLabel("What the map shows")
     }
 
     private var locateButton: some View {

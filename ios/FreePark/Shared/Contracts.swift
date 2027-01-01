@@ -20,6 +20,8 @@ import Foundation
     func congestion(at date: Date) -> CongestionStatus
     /// Whether driving into the charge zone costs anything at a day and time; nil when that can't be told.
     func congestionStatus(for moment: ParkingMoment) -> CongestionStatus?
+    /// A council's name, from how the data has it.
+    func councilName(_ borough: String) -> String?
     /// The same in words: "+ £18 Congestion Charge", "No Congestion Charge until 7am Thu".
     func congestionLine(for moment: ParkingMoment) -> String?
     func isInCongestionZone(_ c: CLLocationCoordinate2D) -> Bool
@@ -47,6 +49,7 @@ extension RulesProviding {
     }
     func card(for selection: MapSelection, at moment: ParkingMoment, car: CarFacts?) -> ParkingCard { card(for: selection, at: moment) }
     func congestionStatus(for moment: ParkingMoment) -> CongestionStatus? { nil }
+    func councilName(_ borough: String) -> String? { nil }
     func congestionLine(for moment: ParkingMoment) -> String? { nil }
 }
 

@@ -47,6 +47,11 @@ extension ParkingMapView.Coordinator {
             view.isEnabled = false
             return view
         }
+        if let sign = annotation as? StreetSign {
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: StreetSignView.reuseID, for: sign)
+            (view as? StreetSignView)?.configure(with: sign)
+            return view
+        }
         if let label = annotation as? ZoneLabelAnnotation {
             let view = mapView.dequeueReusableAnnotationView(withIdentifier: ZoneLabelAnnotationView.reuseID, for: label)
             (view as? ZoneLabelAnnotationView)?.configure(with: label)

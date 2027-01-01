@@ -11,6 +11,11 @@ struct ShortAnswer: Equatable {
     /// `day`: the one the card is for, 0 for Sunday.
     init(card: ParkingCard, day: Int) {
         status = card.status
+        if card.permitZone != nil {
+            title = card.statusText
+            detail = card.headline
+            return
+        }
         let lines = (card.headline ?? "").components(separatedBy: "\n").filter { !$0.isEmpty }
         let events = lines.first(where: BayText.mentionsEventDays).map { $0 == BayText.eventHoursDiffer ? "Match or event day? Check the sign" : $0 }
         let bits = (lines.first { !BayText.mentionsEventDays($0) } ?? "").components(separatedBy: " · ").filter { !$0.isEmpty }

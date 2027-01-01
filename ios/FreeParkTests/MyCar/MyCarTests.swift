@@ -39,6 +39,18 @@ import XCTest
         XCTAssertEqual(alerts.set[2].title, "MOT: 1 day left"); XCTAssertEqual(alerts.set[2].body, "Runs out tomorrow. Book a test to avoid a fine.")
     }
 
+    func testThePermitsZoneOutlivesALookUpAndGoesInAReset() async {
+        let zone = PermitZone(borough: "hf", zone: "B", ruleKey: "hf:B")
+        await model.set(permit: zone); await model.set(.permit, to: at(2027, 6, 1))
+        await add("ab12 cde")
+        XCTAssertEqual(saved?.permitZone, zone); XCTAssertFalse(alerts.set.isEmpty)
+        await model.removePermit()
+        XCTAssertNil(saved?.permitZone); XCTAssertNil(saved?.date(.permit)); XCTAssertNotNil(saved?.record, "only the permit goes")
+        await model.set(permit: zone)
+        let done = await model.reset()
+        XCTAssertTrue(done); XCTAssertNil(saved); XCTAssertEqual(model.car, MyCar()); XCTAssertEqual(alerts.set, [])
+    }
+
     func testNothingIsSavedUntilTheLastStep() async {
         await model.set(.insurance, to: at(2027, 3, 1)); await model.add(.dartford)
         let before = saved

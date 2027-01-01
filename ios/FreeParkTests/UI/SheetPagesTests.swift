@@ -98,6 +98,8 @@ private let here = CLLocationCoordinate2D(latitude: 51.5136, longitude: -0.1340)
 
     func testHalfIsTallerOnAShortPhone() {
         XCTAssertEqual(SheetHeight.halfFraction(of: .init(width: 402, height: 874)), 0.5)       // iPhone 17
+        XCTAssertEqual(SheetHeight.homePoints(360, screen: 874), 360); XCTAssertEqual(SheetHeight.homePoints(900, screen: 1000), 660, "there’s always some map")
+        XCTAssertEqual(SheetHeight.homePoints(20, screen: 1000), 330)
         XCTAssertEqual(SheetHeight.halfFraction(of: .init(width: 440, height: 956)), 0.5)
         XCTAssertEqual(SheetHeight.halfFraction(of: .init(width: 375, height: 812)), 0.56, accuracy: 0.01)
         XCTAssertEqual(SheetHeight.halfFraction(of: .init(width: 375, height: 667)), 0.69, accuracy: 0.01)       // iPhone SE

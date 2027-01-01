@@ -124,6 +124,9 @@ protocol FuelDataProviding: AnyObject, Sendable {
         if mode == .fuel { locator.refreshIfAuthorized(); await refresh() }
     }
 
+    /// Parking and petrol, as on the first day.
+    func reset() async { await show(.parking); await choose(.e10) }
+
     func choose(_ kind: FuelKind) async {
         guard kind != self.kind else { return }
         self.kind = kind

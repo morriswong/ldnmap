@@ -30,7 +30,7 @@ struct SheetScroll<Content: View, Header: View>: View {
                     .id(top)
                     .opacity(shown).accessibilityHidden(shown == 0)
             }
-            .safeAreaInset(edge: .top, spacing: 0) { header.background(isFull ? Color(.systemBackground) : .clear) }
+            .safeAreaInset(edge: .top, spacing: 0) { header.background(isFull ? Color.sheet : .clear) }
             // Outside the header, so this is the whole sheet's height, as `peekPoints` is.
             .onGeometryChange(for: Double.self) { SheetFade.opacity(at: $0.size.height) } action: { shown = $0 }
             .onChange(of: isFull) { _, isFull in if !isFull { withAnimation(.snappy) { scroll.scrollTo(top, anchor: .top) } } }
@@ -149,7 +149,7 @@ struct RowGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             if let title { Text(title).font(.headline).accessibilityAddTraits(.isHeader) }
             VStack(spacing: 0) { _VariadicView.Tree(Divided()) { content } }
-                .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color(.quaternarySystemFill)))
+                .background(RoundedRectangle(cornerRadius: Space.radius, style: .continuous).fill(Color.card))
         }
     }
     private struct Divided: _VariadicView.MultiViewRoot {
@@ -170,6 +170,8 @@ extension View {
 }
 
 extension Color {
+    /// The sheet, and the solid cards on it.
+    static let sheet = Color(.systemGroupedBackground), card = Color(.secondarySystemGroupedBackground)
     /// Words and pictures that lead somewhere. The system's blue is too pale to read easily in light mode.
     static let action = Color(UIColor.themed(0x1d4ed8, 0x60a5fa))
     /// Words about something that can't wait. Darker than the map's red, to be read on a grey row.

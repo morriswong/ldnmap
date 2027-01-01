@@ -23,7 +23,6 @@ import XCTest
         XCTAssertFalse(known.contains(nil), "Camden's bays are known, so no street goes by its zone alone")
         XCTAssertTrue(known.contains([.permit]))
         XCTAssertTrue(known.contains([.ctrl, .permit]), "some streets have both, and mustn't be shown as one")
-        XCTAssertTrue(model.hasMixedStreets)
 
         // A street's card still counts its bays, though they aren't drawn yet.
         let mixed = model.streets.filter { model.bayStatuses(on: $0) == [.ctrl, .permit] }
@@ -34,7 +33,6 @@ import XCTest
 
         await model.mapMoved(to: box(0.005))
         XCTAssertFalse(model.bays.isEmpty)
-        XCTAssertFalse(model.hasMixedStreets)
     }
 
     func testATurnedMapIsJudgedByItsWidthNotTheBoxAroundIt() async {

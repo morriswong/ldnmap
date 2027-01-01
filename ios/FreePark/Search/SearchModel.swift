@@ -6,7 +6,7 @@ import Observation
 /// it; only `query` and its methods change it.
 @MainActor @Observable final class SearchModel {
     private let search: LocationSearching
-    private let store: RecentPlaces
+    private let store: RecentPlaces?
 
     // A text field can set the text it already has, which mustn't start again or drop a choice being looked up.
     var query = "" { didSet { if query != oldValue { fetch() } } }
@@ -20,9 +20,9 @@ import Observation
 
     private var seq = 0   // the newest request wins
 
-    init(search: LocationSearching, store: RecentPlaces = RecentPlaces()) {
+    init(search: LocationSearching, store: RecentPlaces? = RecentPlaces()) {
         self.search = search; self.store = store
-        recents = store.load()
+        recents = store?.load() ?? []
     }
 
     /// Picked from the list: resolves it to somewhere on the map, or sets `error` and returns nil. Typing, clearing or
@@ -59,10 +59,10 @@ import Observation
         query = ""; suggestions = []; error = nil; isSearching = false; choosingID = nil
     }
 
-    func clearRecents() { recents = []; store.save([]) }
+    func clearRecents() { recents = []; store?.save([]) }
 
     private func remember(_ place: RecentPlace) {
-        guard place.isUsable else { return }
+        guard let store, place.isUsable else { return }
         recents = Array(([place] + recents.filter { $0.id != place.id }).prefix(RecentPlaces.most))
         store.save(recents)
     }
