@@ -25,7 +25,8 @@ struct PermitPage: View {
 
     private enum Step { case home, permit, done }
     private var step: Step {
-        if isChangingHome || (parked.home == nil && zone == nil) { return .home }
+        // Who has a permit and said they don't park at home isn't asked again.
+        if isChangingHome || (parked.home == nil && (zone == nil || !isHidden)) { return .home }
         return zone == nil && !hasNoPermit ? .permit : .done
     }
 
@@ -127,8 +128,8 @@ struct PermitPage: View {
                     .font(.footnote).foregroundStyle(.secondary).padding(.horizontal, 14)
             }
         }
-        if mine.car.canRenew(.permit, now: mine.now) { Button("I’ve renewed it") { Task { await mine.renew(.permit) } }.buttonStyle(.main) }
-        else if isSettingUp { Button("Done", action: pages.close).buttonStyle(.main) }
+        if isSettingUp { Button("Done", action: pages.close).buttonStyle(.main) }
+        else if mine.car.canRenew(.permit, now: mine.now) { Button("I’ve renewed it") { Task { await mine.renew(.permit) } }.buttonStyle(.main) }
         if mine.alertsDenied, date != nil {
             Label("Notifications are off for CanPark, so you won’t be reminded.", systemImage: "bell.slash.fill").font(.footnote)
             SettingsButton()
@@ -170,6 +171,7 @@ struct PermitPage: View {
                 if shownCouncil == nil { Text("Choose").tag("") }
                 ForEach(councils, id: \.self) { Text(name($0)).tag($0) }
             }
+            .fixedSize()     // or a long name takes two lines, over the edge of its row
         }
     }
 
@@ -188,13 +190,21 @@ struct PermitPage: View {
 
     @ViewBuilder private var dateRow: some View {
         row("Permit runs out") {
-            if date != nil || isAddingDate {
-                DatePicker("Permit runs out", selection: Binding(get: { date ?? mine.now }, set: { new in Task { await mine.set(.permit, to: new) } }), displayedComponents: .date)
-                    .labelsHidden().environment(\.timeZone, ParkedText.london.timeZone)
+            if date != nil {
+                DatePicker("Permit runs out", selection: day, displayedComponents: .date).labelsHidden().environment(\.timeZone, ParkedText.london.timeZone)
             } else {
-                Button("Add") { isAddingDate = true }.accessibilityLabel("Add the day it runs out")
+                Button(isAddingDate ? "Cancel" : "Add") { isAddingDate.toggle() }.accessibilityLabel(isAddingDate ? "Cancel" : "Add the day it runs out")
             }
         }
+        // The calendar itself: a date shown in the row would look saved before it was picked.
+        if date == nil, isAddingDate {
+            DatePicker("Permit runs out", selection: day, in: mine.now..., displayedComponents: .date).datePickerStyle(.graphical)
+                .environment(\.timeZone, ParkedText.london.timeZone)
+        }
+    }
+
+    private var day: Binding<Date> {
+        Binding(get: { date ?? mine.now }, set: { new in isAddingDate = false; Task { await mine.set(.permit, to: new) } })
     }
 
     private func row<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {

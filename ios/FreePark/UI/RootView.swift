@@ -194,7 +194,7 @@ struct RootView: View {
         await fuel.reset()
         nearby.startAfresh(); today.close(); model.useNow()
         model.showsCongestion = true; model.showsULEZ = true
-        heights.forget()
+        heights.forget(); height = SheetHeight.half     // what the welcome cards go back to
         pages.goHome()
         pages.open(.welcome)
         return true

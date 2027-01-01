@@ -2,6 +2,35 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 1 January 2027: the home screen as on the board, home and permit, reset (not uploaded)
+
+State: on `feat/ios-today`, after build 23. Not in TestFlight: it waits for an OK on the recording.
+
+Done
+- The map: thick streets you can park on with a £, £0 or ? sign, thin red ones you can't, stations and parks. No zone fills
+  under streets, no dashes. The Key button is gone; the welcome card shows the same signs.
+- Two map buttons: what the map shows (Parking, Fuel, Satellite, and the two charge zones) and my location.
+- "Where do you park at home?" on the home page sets up home and the permit there. After that it says "Parked at home" and
+  when the permit ends, in red in its last 30 days. "I don't park at home" stops it asking.
+- Your permit's zone is green on the map, in the day's bar and on a street's card.
+- The home page's sheet is as tall as what's on it. Reset CanPark, at the end of the settings, clears everything.
+
+Watch out
+- Bays all over London share `bay:NN` rules, so a bay your permit covers gets a rule of its own (`bay:NN*`, `PermitCover`).
+  Lines never do: a permit doesn't cover a yellow line.
+- "B (1)" and "B (2)" are one permit; "B (Inner area)" is another. Camden's map says CAB, its signs CA-B. A test checks that
+  every zone covers some bays where bays are known.
+- "Parked at home" shows when the phone is within 150 m of home and no car is saved anywhere else.
+
+Checked
+- 507 tests pass. In the simulator: light, dark, satellite, the setup, a permit in West Kensington and Hampstead, a timed car, reset.
+
+Not checked
+- A real iPhone, VoiceOver, and the largest text on the new setup page. Typing a home address instead of "I'm there now".
+
+Next
+- "Park near me" doesn't know about the permit yet: it still leaves out your own permit bays.
+
 ## 1 January 2027: build 23, a new home page with the day on a bar
 
 State: build 23 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `50cda2f`. Build 22 plus this, without

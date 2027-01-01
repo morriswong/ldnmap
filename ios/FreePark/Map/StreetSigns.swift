@@ -62,7 +62,7 @@ final class StreetSignView: MKAnnotationView {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         canShowCallout = false
         isEnabled = false     // a tap is for the street under it
-        accessibilityElementsHidden = true     // the streets say it themselves; a hundred signs would be read out one by one
+        isAccessibilityElement = false     // the sheet says it in words; a hundred signs would be read out one by one
         face.isAccessibilityElement = false
         displayPriority = .required
         collisionMode = .circle
