@@ -24,43 +24,75 @@ final class FuelStore: FuelDataProviding, @unchecked Sendable {
     private let cache: FuelDiskCache
     private let baseURL: URL
     private let contentURL: URL
+    private let now: @Sendable () -> Date
+    private let attempts: [TimeInterval]
 
     /// Everything that can vary is injectable, like `ParkingStore`: the network, the cache folder
-    /// (and the clock it judges staleness by), and which URLs to hit.
+    /// (and the clock it judges staleness by), which URLs to hit, and when to ask for prices again, in seconds.
     init(network: FuelNetworking = URLSessionFuelNetworking(),
          cacheFolder: URL = FuelStore.defaultCacheFolder,
          now: @escaping @Sendable () -> Date = { Date() },
          baseURL: URL = FuelStore.liveBaseURL,
-         contentURL: URL = FuelStore.weeklyPricesContentURL) {
+         contentURL: URL = FuelStore.weeklyPricesContentURL,
+         attempts: [TimeInterval] = [0, 6, 15]) {
         self.network = network
         self.cache = FuelDiskCache(folder: cacheFolder, now: now)
         self.baseURL = baseURL
         self.contentURL = contentURL
+        self.now = now
+        self.attempts = attempts
     }
 
     // MARK: - Station prices
 
     func prices(_ kind: FuelKind) async throws -> FuelPrices {
-        let key = "prices-\(kind.rawValue)"
+        let key = Self.key(kind)
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "area", value: "london"),
                                   URLQueryItem(name: "fuel", value: kind.rawValue)]
         let url = components.url!
 
         do {
-            let response = try await network.fetchData(url)
+            let response = try await firstAnswer(from: url)
             guard response.statusCode == 200 else { throw statusError(response) }
-            let found = try FuelDataDecoding.prices(from: response.data, kind: kind)
+            let found = try FuelDataDecoding.prices(from: response.data, kind: kind, now: now())
             await cache.write(key, data: response.data)
             return found
         } catch {
             guard !isCancellation(error) else { throw error }
-            guard let hit = await cache.read(key), hit.age < Self.maxPricesAge,
-                  let fallback = try? FuelDataDecoding.prices(from: hit.data, kind: kind)
-            else { throw error }
-            // A stale fallback is always flagged stale, whatever the saved answer's own warning said.
-            return FuelPrices(kind: fallback.kind, stations: fallback.stations, typical: fallback.typical,
-                               fetched: fallback.fetched, isStale: true)
+            guard let saved = await saved(kind) else { throw error }
+            return saved
+        }
+    }
+
+    func saved(_ kind: FuelKind) async -> FuelPrices? {
+        guard let hit = await cache.read(Self.key(kind)), hit.age < Self.maxPricesAge else { return nil }
+        return try? FuelDataDecoding.prices(from: hit.data, kind: kind, now: now(), isSaved: true)
+    }
+
+    private static func key(_ kind: FuelKind) -> String { "prices-\(kind.rawValue)" }
+
+    /// The first good answer. A price service that's waking up can take a minute, which looks just like a connection that's
+    /// gone dead. So it waits for the first request, but asks again beside it, and a dead one doesn't hold up the rest.
+    private func firstAnswer(from url: URL) async throws -> FuelHTTPResponse {
+        let network = network
+        return try await withThrowingTaskGroup(of: Result<FuelHTTPResponse, Error>.self) { group in
+            for delay in attempts {
+                group.addTask {
+                    do {
+                        try await Task.sleep(for: .seconds(delay))
+                        return .success(try await network.fetchData(url))
+                    } catch { return .failure(error) }
+                }
+            }
+            var last: Result<FuelHTTPResponse, Error> = .failure(FuelDataError.badResponse)
+            for try await answer in group {
+                last = answer
+                if case let .success(response) = answer, response.statusCode < 500 { break }
+            }
+            group.cancelAll()
+            try Task.checkCancellation()
+            return try last.get()
         }
     }
 

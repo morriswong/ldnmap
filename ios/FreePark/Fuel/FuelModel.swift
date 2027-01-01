@@ -50,8 +50,10 @@ struct FuelPrices: Equatable, Sendable {
     /// The median price.
     let typical: Double?
     let fetched: Date?
-    /// The prices may be out of date: the source couldn't be refreshed, or these are the phone's saved copy.
+    /// The prices may be out of date: hours old, and there's nothing newer. Not the same as the source missing one refresh.
     let isStale: Bool
+    /// The phone's saved copy, for while there's nothing better.
+    var isSaved = false
 }
 
 /// One week's UK average pump prices.
@@ -73,8 +75,14 @@ enum FuelLevel: CaseIterable, Sendable {
 
 protocol FuelDataProviding: AnyObject, Sendable {
     func prices(_ kind: FuelKind) async throws -> FuelPrices
+    /// What the phone has from last time, at once. nil when there's none, or it's too old to show.
+    func saved(_ kind: FuelKind) async -> FuelPrices?
     /// Oldest first.
     func weeks() async throws -> [FuelWeek]
+}
+
+extension FuelDataProviding {
+    func saved(_ kind: FuelKind) async -> FuelPrices? { nil }
 }
 
 /// Fuel mode's state. Views read it; only its methods change what's loaded.
@@ -144,11 +152,14 @@ protocol FuelDataProviding: AnyObject, Sendable {
         seq += 1
         let mine = seq, wanted = kind
         isLoading = true; error = nil
+        // Something to look at while it loads, which can take a minute.
+        if prices == nil, let saved = await data.saved(wanted), mine == seq { prices = saved }
+        guard mine == seq else { return }
         do {
             let found = try await data.prices(wanted)
             guard mine == seq else { return }
             prices = found
-            if !found.isStale { loadedAt = now() }     // old ones are looked for again the next time, not in ten minutes
+            if !found.isStale, !found.isSaved { loadedAt = now() }     // old ones are looked for again the next time, not in ten minutes
             if let id = selectedID, !found.stations.contains(where: { $0.id == id }) { selectedID = nil }
         } catch {
             guard mine == seq else { return }

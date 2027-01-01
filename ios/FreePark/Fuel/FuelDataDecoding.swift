@@ -4,8 +4,11 @@ import Foundation
 /// `JSONDecoder` fails a whole array on one bad element, and one bad station must not take down
 /// the other several hundred.
 enum FuelDataDecoding {
+    private static let freshFor: TimeInterval = 60 * 60 * 6
+
     /// `kind` comes from the caller, not the body, so there's never a mismatch to reconcile.
-    static func prices(from data: Data, kind: FuelKind) throws -> FuelPrices {
+    /// `isSaved`: it's the phone's own copy.
+    static func prices(from data: Data, kind: FuelKind, now: Date = Date(), isSaved: Bool = false) throws -> FuelPrices {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw FuelDataError.decode
         }
@@ -17,11 +20,11 @@ enum FuelDataDecoding {
         let stations = rawStations.compactMap(station(from:))
         let typical = obj["typical_ppl"] as? Double
         let fetched = (obj["data_fetched_at"] as? String).flatMap(parseISODate)
-        // A present, non-null "warning" (any value) makes these prices stale; absent or explicit
-        // JSON null does not.
-        let isStale: Bool
-        if let warning = obj["warning"], !(warning is NSNull) { isStale = true } else { isStale = false }
-        return FuelPrices(kind: kind, stations: stations, typical: typical, fetched: fetched, isStale: isStale)
+        // A "warning" (any value but null) means the last refresh failed. The prices it has can still be minutes old, and
+        // stations change theirs every few days, so only hours without a refresh make them stale.
+        let hasWarning = obj["warning"].map { !($0 is NSNull) } ?? false
+        let isOld = fetched.map { now.timeIntervalSince($0) > freshFor } ?? true
+        return FuelPrices(kind: kind, stations: stations, typical: typical, fetched: fetched, isStale: (hasWarning || isSaved) && isOld, isSaved: isSaved)
     }
 
     /// Drops a station with an impossible price or no coordinates; tidies the rest for display.

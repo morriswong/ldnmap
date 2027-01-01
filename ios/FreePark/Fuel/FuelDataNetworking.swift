@@ -17,16 +17,19 @@ struct FuelHTTPResponse: Sendable {
 struct URLSessionFuelNetworking: FuelNetworking {
     /// No URL cache, like the parking session, but a much longer request timeout: the site's
     /// first answer after a quiet spell can take up to a minute.
-    static let session: URLSession = {
+    /// One each, or a second try would join the first one's dead connection.
+    private static func session() -> URLSession {
         let c = URLSessionConfiguration.ephemeral
         c.urlCache = nil
         c.requestCachePolicy = .reloadIgnoringLocalCacheData
         c.timeoutIntervalForRequest = 65
         return URLSession(configuration: c)
-    }()
+    }
 
     func fetchData(_ url: URL) async throws -> FuelHTTPResponse {
-        let (data, response) = try await Self.session.data(from: url)
+        let session = Self.session()
+        defer { session.finishTasksAndInvalidate() }
+        let (data, response) = try await session.data(from: url)
         guard let http = response as? HTTPURLResponse else { throw FuelDataError.badResponse }
         return FuelHTTPResponse(data: data, statusCode: http.statusCode)
     }

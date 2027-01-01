@@ -2,10 +2,35 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 1 January 2027: fuel prices that didn't load
+
+State: on `feat/ios-today`, not on TestFlight yet. Build 25 doesn't have it.
+
+Found
+- The app asked for prices once and waited up to 65 seconds. On a connection that had gone dead it showed nothing all that
+  time, not even the prices saved on the phone, and then an error. The price service did answer, usually in under 2 seconds,
+  but some requests from the Mac got no answer at all for 20 seconds around 17:00. That this is what happened on the
+  reporter's iPhone is likely, not proven.
+- The price service missed a refresh at 16:47 and said so. The app took that as "old prices" and took the petrol price off
+  the home page, though the prices were 20 minutes old.
+
+Done
+- It asks again after 6 and 15 seconds, each on a connection of its own, and takes the first good answer.
+- Saved prices (up to 3 days old) show at once, with "Updating prices..." while newer ones load.
+- "These prices may be out of date" only when there's been no refresh for 6 hours.
+
+Checked
+- All 527 tests. Against a server that leaves the first two requests unanswered: build 25 fails after 66 seconds, this has all
+  706 stations after 16. In the simulator: home, a first-ever open, and opening again.
+- Not checked: a real iPhone, or a real bad signal.
+
+Known
+- From street level, the fuel map opens so close in that there may be no station on it. Zooming out shows them.
+
 ## 1 January 2027: build 25, street view with the map under it
 
-State: build 25 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `4c36d76`. Build 24 plus this. Apple was still
-processing it when this was written.
+State: build 25 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `4c36d76`. Build 24 plus this. Apple has
+finished processing it.
 
 Done
 - Street view is Apple's photo on the top half and the live parking map on the bottom half, like Apple Maps. Move the map or

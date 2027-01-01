@@ -49,7 +49,7 @@ struct FuelHome: View {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Loading fuel prices…") }
                 .font(.subheadline).foregroundStyle(.secondary)
                 .frame(minHeight: 44)
-        } else if let error = fuel.error {
+        } else if fuel.prices == nil, let error = fuel.error {
             VStack(alignment: .leading, spacing: Space.item) {
                 Label(error, systemImage: "exclamationmark.triangle.fill").font(.subheadline)
                 Button("Retry") { Task { await fuel.load() } }.buttonStyle(.main)
@@ -60,7 +60,10 @@ struct FuelHome: View {
                 if let typical = fuel.prices?.typical {
                     Text("Typical in London: \(FuelText.pence(typical))").font(.subheadline).foregroundStyle(.secondary)
                 }
-                if fuel.prices?.isStale == true {
+                if fuel.isLoading, fuel.prices?.isSaved == true {
+                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Updating prices…") }
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else if fuel.prices?.isStale == true {
                     Label("These prices may be out of date", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
