@@ -2,9 +2,29 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 1 January 2027: the fuel map opens on the nearest stations
+
+State: on `feat/ios-today`, not on TestFlight yet. Build 26 doesn't have it.
+
+Found
+- The fuel map kept the parking map's street-level zoom. At 9 of 16 places it said "No fuel stations in view".
+- MapKit's `region` and `visibleMapRect` leave out the layout margins. So stations in the top 222 points of the screen had
+  no price tag and weren't in the list, at any zoom.
+
+Done
+- It opens pulled back to the nearest three stations within 15 km, clear of the sheet and the map buttons. It waits for the
+  prices if they're slow, and doesn't move if the map has been touched since.
+- "Back to parking" gives back the map as it was. After a search or "Use my location" on the fuel map, it goes to that place.
+- Price tags cover the whole screen, and the list is the stations above the half-height sheet, so the two match.
+
+Checked
+- All 534 tests, 7 of them new. The 16 places of `tools/data_levels.sh` in light and dark: three stations or more at each.
+  In Sutton by hand: petrol tile, back, petrol tile, my location, back.
+- Not checked: a real iPhone, a smaller iPhone, VoiceOver, the other fuels by eye.
+
 ## 1 January 2027: fuel prices that didn't load
 
-State: on `feat/ios-today`, not on TestFlight yet. Build 25 doesn't have it.
+State: build 26 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `60090ac`. Build 25 plus this.
 
 Found
 - The app asked for prices once and waited up to 65 seconds. On a connection that had gone dead it showed nothing all that
@@ -23,9 +43,6 @@ Checked
 - All 527 tests. Against a server that leaves the first two requests unanswered: build 25 fails after 66 seconds, this has all
   706 stations after 16. In the simulator: home, a first-ever open, and opening again.
 - Not checked: a real iPhone, or a real bad signal.
-
-Known
-- From street level, the fuel map opens so close in that there may be no station on it. Zooming out shows them.
 
 ## 1 January 2027: build 25, street view with the map under it
 

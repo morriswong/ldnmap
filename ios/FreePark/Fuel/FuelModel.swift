@@ -99,7 +99,7 @@ extension FuelDataProviding {
     private(set) var weeks: [FuelWeek] = []
     private(set) var isLoadingWeeks = false
     private(set) var weeksError: String?
-    /// The part of the map on show.
+    /// The part of the map on show, above the sheet.
     private(set) var box: GeoBox?
     var selectedID: String?
 

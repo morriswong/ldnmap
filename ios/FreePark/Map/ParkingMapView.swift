@@ -116,7 +116,7 @@ struct ParkingMapView: UIViewRepresentable {
         mapView.showsUserLocation = status == .authorizedWhenInUse || status == .authorizedAlways
 
         if let target = cameraTarget {
-            context.coordinator.moveCamera(to: target, mapView: mapView, width: model.cameraWidth)
+            context.coordinator.go(to: target, width: model.cameraWidth, mapView: mapView)
             // Mutating the model here, inside updateUIView, isn't allowed — defer it a tick.
             DispatchQueue.main.async { model.cameraTarget = nil; model.cameraWidth = nil }
         }
@@ -151,6 +151,11 @@ struct ParkingMapView: UIViewRepresentable {
         let fuelLayer = FuelLayer()
         var currentZoom: Double = 12
         private var wasFuelOn = false
+        /// Fuel mode: the map to go back to for parking, and since when it has been waiting for stations to show.
+        private var parkingView: MKMapRect?
+        private var waitsForStations: Date?
+        /// Where `show` is taking the map, until it gets there. What's on screen is somewhere on the way.
+        var headingFor: MKMapRect?
         private var checkedAt: CFTimeInterval = 0
         var isSatellite: Bool?     // Owned by MapOverlays: nil until a style is set
 
@@ -206,12 +211,49 @@ struct ParkingMapView: UIViewRepresentable {
         /// Streets aren't loaded while fuel mode hides them (see `regionDidChangeAnimated` below);
         /// switching back to parking needs a fresh fetch for wherever the map ended up, not
         /// `model.reloadStreets()`'s stale `lastBox` from before fuel mode started.
+        ///
+        /// Stations are much further apart than streets, so the fuel map opens pulled back to the nearest few, once
+        /// there are prices, and parking gets the map back as it was.
         func syncFuelTransition(isOn: Bool, mapView: MKMapView) {
-            if wasFuelOn, !isOn {
-                let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
-                Task { await model.mapMoved(to: box, width: width) }
+            defer { wasFuelOn = isOn }
+            if isOn {
+                if !wasFuelOn { parkingView = headingFor ?? mapView.screenRect(); waitsForStations = .now }
+                // With somewhere to go, `go` does it.
+                guard let since = waitsForStations, model.cameraTarget == nil, let fuel, !fuel.stations.isEmpty else { return }
+                waitsForStations = nil
+                if let touched = model.mapTouchedAt, touched > since { return }     // being looked at by hand
+                if let full = stationsView(mapView) { show(full, on: mapView) }
+            } else if wasFuelOn {
+                let back = parkingView, now = mapView.screenRect()
+                parkingView = nil; waitsForStations = nil
+                if let back, model.cameraTarget == nil, !isBusy, abs(back.width - now.width) + abs(back.midX - now.midX) + abs(back.midY - now.midY) > now.width * 0.01 {
+                    show(back, on: mapView)     // its streets load as it gets there
+                } else {
+                    let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
+                    Task { await model.mapMoved(to: box, width: width) }
+                }
             }
-            wasFuelOn = isOn
+        }
+
+        /// Worked out from the parking map, as the map itself may still be moving.
+        private func stationsView(_ mapView: MKMapView) -> MKMapRect? {
+            guard !isBusy, let fuel, let parkingView else { return nil }
+            return Self.rect(showing: fuel.stations.map(\.coordinate), from: parkingView, size: mapView.bounds.size, top: mapView.safeAreaInsets.top)
+        }
+
+        /// Directions and street view have the map to themselves.
+        private var isBusy: Bool { navigator?.isGuiding == true || navigator?.isDriving == true || look?.isOpen == true }
+
+        /// `model.cameraTarget`. On the fuel map that's the place with the stations near it, and then the place is what
+        /// parking comes back to.
+        func go(to target: CLLocationCoordinate2D, width: Double?, mapView: MKMapView) {
+            guard fuel?.isOn == true, !isBusy, width == nil, let before = parkingView else { return moveCamera(to: target, mapView: mapView, width: width) }
+            let degrees = before.width / MKMapSize.world.width * 360
+            let there = Self.rect(showing: target, from: before, span: mapView.region.span, size: mapView.bounds.size,
+                                  width: degrees < AppModel.streetSpan ? degrees : AppModel.streetSpan * 0.4)
+            parkingView = there
+            if fuel?.stations.isEmpty == false { waitsForStations = nil }
+            show(stationsView(mapView) ?? there, on: mapView)
         }
 
         // MARK: MKMapViewDelegate — every pan or zoom
@@ -228,6 +270,7 @@ struct ParkingMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) { look?.mapMoves() }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            headingFor = nil
             currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
             let fuelOn = fuel?.isOn == true
             let isGuiding = navigator?.isGuiding == true
@@ -243,10 +286,12 @@ struct ParkingMapView: UIViewRepresentable {
             let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
             let at = mapView.convert(CGPoint(x: mapView.bounds.midX, y: mapView.bounds.height * spotHeight), toCoordinateFrom: mapView)
             let focus = isGuiding || navigator?.isDriving == true ? model.focus : .init(latitude: at.latitude, longitude: at.longitude, width: width)
+            let seen = mapView.screenBox(downTo: 1 - SheetHeight.halfFraction)
             let turn = look?.turn ?? 0, heading = mapView.camera.heading
             Task {
                 if model.focus != focus { model.focus = focus }
-                fuel?.mapMoved(to: box)
+                // The list shows with the sheet half way up, so it's of what's above that.
+                fuel?.mapMoved(to: seen)
                 // Never load street tiles while fuel mode hides them; syncFuelTransition catches up
                 // on the live box once parking comes back.
                 if !fuelOn { await model.mapMoved(to: box, width: width) }

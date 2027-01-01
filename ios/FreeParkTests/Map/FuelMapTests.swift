@@ -264,3 +264,97 @@ final class FuelLayerPerformanceTests: XCTestCase {
 
     private func format(_ ms: Double) -> String { String(format: "%.2f", ms) }
 }
+
+// MARK: - The map it opens with
+
+@MainActor final class FuelOpeningTests: XCTestCase {
+    private let size = CGSize(width: 440, height: 956), top: CGFloat = 62
+    private let street = CLLocationCoordinate2D(latitude: 51.5343, longitude: -0.1775)
+
+    private func screen(_ c: CLLocationCoordinate2D, width: Double = 0.012) -> MKMapRect {
+        ParkingMapView.Coordinator.rect(showing: c, from: .world, span: .init(latitudeDelta: 1, longitudeDelta: 1), size: size, width: width)
+    }
+    private func at(_ c: CLLocationCoordinate2D, in full: MKMapRect) -> CGPoint {
+        let p = MKMapPoint(c), scale = full.width / size.width
+        return CGPoint(x: (p.x - full.minX) / scale, y: (p.y - full.minY) / scale)
+    }
+    private func station(_ north: Double, _ east: Double) -> CLLocationCoordinate2D {
+        .init(latitude: street.latitude + north, longitude: street.longitude + east)
+    }
+
+    func testTheNearestThreeAndTheStreetAreClearOfTheSheet() throws {
+        let area = ParkingMapView.Coordinator.stationArea(size: size, top: top).insetBy(dx: -0.5, dy: -0.5)
+        // All round, all to one side, and miles off.
+        for near in [[station(0.01, 0), station(-0.02, 0.01), station(0, -0.03)], [station(-0.02, 0), station(-0.021, 0.001), station(-0.03, 0)],
+                     [station(0.06, 0.05), station(0.07, 0.05), station(0.05, 0.06)]] {
+            let full = try XCTUnwrap(ParkingMapView.Coordinator.rect(showing: near + [station(0.3, 0.3)], from: screen(street), size: size, top: top))
+            for c in near + [street] { XCTAssertTrue(area.contains(at(c, in: full)), "\(at(c, in: full)) not in \(area)") }
+        }
+    }
+
+    func testTheMapStaysPutWithEnoughInViewOrNoneForMiles() {
+        let close = [station(0, 0), station(0.001, 0), station(0, 0.001)]
+        XCTAssertNil(ParkingMapView.Coordinator.rect(showing: close, from: screen(street), size: size, top: top))
+        XCTAssertNil(ParkingMapView.Coordinator.rect(showing: [station(2, 0)], from: screen(street), size: size, top: top))
+        XCTAssertNil(ParkingMapView.Coordinator.rect(showing: [], from: screen(street), size: size, top: top))
+    }
+
+    func testItNeverComesIn() throws {
+        let from = screen(street, width: 0.3)
+        let full = try XCTUnwrap(ParkingMapView.Coordinator.rect(showing: [station(0.001, 0)], from: from, size: size, top: top))
+        XCTAssertEqual(full.width, from.width, accuracy: 1)
+    }
+
+    private func opened(_ list: [FuelStation]) -> (ParkingMapView.Coordinator, MKMapView, AppModel, FuelModel) {
+        let model = AppModel(rules: DevRules(), data: DevParkingData()), fuel = FuelModel(data: StubFuelData(list)), map = MKMapView(frame: CGRect(origin: .zero, size: size))
+        map.setVisibleMapRect(screen(street), animated: false)
+        return (ParkingMapView.Coordinator(model: model, fuel: fuel), map, model, fuel)
+    }
+    private var far: [FuelStation] { [(0.02, 0.0), (-0.02, 0.01), (0.0, -0.03)].enumerated().map { fuelStation("f\($0)", street.latitude + $1.0, street.longitude + $1.1, pence: 140) } }
+
+    func testParkingGetsItsMapBack() async {
+        let (coordinator, map, _, fuel) = opened(far), before = map.visibleMapRect
+        await fuel.show(.fuel)
+        coordinator.syncFuelTransition(isOn: true, mapView: map)
+        XCTAssertGreaterThan(map.visibleMapRect.width, before.width * 2)
+        coordinator.syncFuelTransition(isOn: false, mapView: map)
+        XCTAssertEqual(map.visibleMapRect.width, before.width, accuracy: before.width * 0.02)
+        XCTAssertEqual(map.visibleMapRect.midX, before.midX, accuracy: before.width * 0.02)
+        XCTAssertEqual(map.visibleMapRect.midY, before.midY, accuracy: before.width * 0.02)
+    }
+
+    func testSlowPricesStillPullTheMapBackUnlessItsBeenTouched() async {
+        for isTouched in [false, true] {
+            let (coordinator, map, model, fuel) = opened(far), before = map.visibleMapRect.width
+            coordinator.syncFuelTransition(isOn: true, mapView: map)     // no prices yet
+            XCTAssertEqual(map.visibleMapRect.width, before, accuracy: 1)
+            if isTouched { model.mapTouchedAt = Date().addingTimeInterval(1) }
+            await fuel.show(.fuel)
+            coordinator.syncFuelTransition(isOn: true, mapView: map)
+            XCTAssertEqual(map.visibleMapRect.width > before * 2, !isTouched)
+        }
+    }
+
+    func testAPlacePickedOnTheFuelMapIsWhatParkingComesBackTo() async {
+        let (coordinator, map, _, fuel) = opened(far), other = CLLocationCoordinate2D(latitude: 51.5543, longitude: -0.1775), street = map.visibleMapRect.width
+        await fuel.show(.fuel)
+        coordinator.syncFuelTransition(isOn: true, mapView: map)
+        coordinator.go(to: other, width: nil, mapView: map)
+        XCTAssertGreaterThan(map.visibleMapRect.width, street * 2)
+        coordinator.syncFuelTransition(isOn: false, mapView: map)
+        XCTAssertEqual(map.visibleMapRect.width, street, accuracy: street * 0.02)
+        XCTAssertTrue(map.visibleMapRect.contains(MKMapPoint(other)))
+    }
+
+    /// MapKit's own `region` stops at the margins, which used to leave out a station near the top of the screen.
+    func testAStationBehindTheMapButtonsStillHasItsTag() {
+        let map = MKMapView(frame: CGRect(origin: .zero, size: size))
+        map.insetsLayoutMarginsFromSafeArea = false
+        map.layoutMargins = UIEdgeInsets(top: 222, left: 8, bottom: 124, right: 8)
+        map.setVisibleMapRect(screen(street), animated: false)
+        let high = map.convert(CGPoint(x: 200, y: 100), toCoordinateFrom: map)
+        FuelLayer().apply(stations: [fuelStation("high", high.latitude, high.longitude, pence: 140)], typical: 140, selectedID: nil, to: map)
+        XCTAssertEqual(map.annotations.compactMap { ($0 as? FuelAnnotation)?.station.id }, ["high"])
+        XCTAssertFalse(GeoBox(map.region).contains(high), "the margins don't matter any more: this test can go")
+    }
+}

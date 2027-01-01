@@ -131,7 +131,7 @@ final class FuelAnnotationView: MKAnnotationView {
             return
         }
 
-        let box = GeoBox(mapView.region)
+        let box = mapView.screenBox()
         let mapPointsPerScreenPoint = mapView.visibleMapRect.size.width / Double(mapView.bounds.width)
 
         var hasher = Hasher()
