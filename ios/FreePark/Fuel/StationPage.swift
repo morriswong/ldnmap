@@ -6,6 +6,7 @@ struct StationPage: View {
     let fuel: FuelModel
     let navigator: Navigator
     let pages: SheetPages
+    let look: StreetLook
     // The price is a custom size, not a text style, so it needs its own scaling to grow with
     // Dynamic Type (SignPlateView's big "P" tile does the same for the same reason).
     @ScaledMetric(relativeTo: .largeTitle) private var priceSize = 44.0
@@ -15,13 +16,13 @@ struct StationPage: View {
         // no `else` this leaves nothing standing in its place.
         if let station = fuel.selected {
             SheetPage(title: station.name, subtitle: brand(station), close: pages.close) {
-                StreetPhotoCard(coordinate: station.coordinate, title: station.name, note: StreetPhotoNote.station) { isUnderPhoto in
+                StreetPhotoCard(look: look, coordinate: station.coordinate, title: station.name) { isUnderPhoto in
                     if isUnderPhoto {
                         priceCard(station).padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.card, in: .cardUnder(photo: true))
                     } else { priceCard(station) }
-                } actions: { leave in directions(to: station, leave) }
-                directions(to: station) { $0() }
+                }
+                directions(to: station)
                 if let address = addressText(station) { addressRow(address) }
                 if let updated = FuelUIText.updated(station.updated, now: Date()) {
                     Text(updated).font(.footnote).foregroundStyle(.secondary)
@@ -78,8 +79,8 @@ struct StationPage: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func directions(to s: FuelStation, _ leave: @escaping Leave) -> some View {
-        DirectionsButton(coordinate: s.coordinate) { leave { Task { await navigator.directions(to: s.coordinate, title: s.name) } } }
+    private func directions(to s: FuelStation) -> some View {
+        DirectionsButton(coordinate: s.coordinate) { Task { await navigator.directions(to: s.coordinate, title: s.name) } }
     }
 
     private var footer: some View {

@@ -6,7 +6,7 @@ import MapKit
 /// go of the car while driving (`handleDrag`). A double-tap is MapKit's own, to zoom in, and selects nothing.
 extension ParkingMapView.Coordinator {
     @objc func handlePress(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began, let mapView = gesture.view as? MKMapView, navigator?.isDriving == false else { return }
+        guard gesture.state == .began, let mapView = gesture.view as? MKMapView, navigator?.isDriving == false, look?.isOpen != true else { return }
         model.mapTouchedAt = Date()
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         pressed(at: mapView.convert(gesture.location(in: mapView), toCoordinateFrom: mapView))
@@ -54,6 +54,8 @@ extension ParkingMapView.Coordinator {
     func tapped(at coordinate: CLLocationCoordinate2D, in mapView: MKMapView) {
         // With routes up or a drive on, a stray tap mustn't throw them away.
         if let navigator, navigator.isDriving || navigator.isGuiding { return }
+        // In street view a tap goes there.
+        if let look, look.isOpen { look.go(to: coordinate); return }
         navigator?.closePlace()
 
         if fuel?.isOn == true {

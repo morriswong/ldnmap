@@ -20,7 +20,7 @@ import Observation
     /// The bays on the map: none until it's close in, then those in view and a little way round it.
     private(set) var bays: [BayFeature] = []
     /// Every bay around here at street level, drawn or not, so a street's card can say what its bays are before they show.
-    private var nearbyBays: [BayFeature] = []
+    private(set) var nearbyBays: [BayFeature] = []
     private var baysVersion = 0     // goes up with every change to nearbyBays
     private(set) var statuses: [String: ParkingStatus] = [:]
     private(set) var moment: ParkingMoment

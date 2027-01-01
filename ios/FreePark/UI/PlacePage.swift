@@ -8,6 +8,7 @@ struct PlacePage: View {
     let navigator: Navigator
     let nearby: NearbyModel
     let pages: SheetPages
+    let look: StreetLook
     @State private var showsSteps = false
     @State private var wasAway = false
     @Environment(\.scenePhase) private var scenePhase
@@ -22,23 +23,23 @@ struct PlacePage: View {
         let card = model.card(near: place.coordinate)
         return SheetPage(title: place.title, subtitle: place.subtitle, close: pages.close) {
             VStack(alignment: .leading, spacing: Space.item) {
-                StreetPhotoCard(coordinate: place.coordinate, title: place.title, note: StreetPhotoNote.place(parking: card.flatMap(ParkingThere.street)),
+                StreetPhotoCard(look: look, coordinate: place.coordinate, title: place.title,
                                 height: card.map { StreetPhoto.height(above: ShortAnswer(card: $0, day: model.moment.day), isPlace: true) } ?? 132) {
                     ParkingThere(card: card, day: model.moment.day, place: place.title, isUnderPhoto: $0)
-                } actions: { actions(for: place, $0) }
+                }
                 if let card { ParkingDay(card: card, model: model) }
-                actions(for: place) { $0() }
+                actions(for: place)
             }
             ChargeNotes(model: model, coordinate: place.coordinate)
         }
     }
 
-    private func actions(for place: Navigator.Place, _ leave: @escaping Leave) -> some View {
+    private func actions(for place: Navigator.Place) -> some View {
         ActionPair {
             ParkNearButton {
-                leave { pages.openNearby(nearby, around: place.coordinate, title: place.title == "Dropped pin" ? "your pin" : place.title) }
+                pages.openNearby(nearby, around: place.coordinate, title: place.title == "Dropped pin" ? "your pin" : place.title)
             }
-            DirectionsButton(coordinate: place.coordinate, role: .quiet) { leave { Task { await navigator.findRoutes() } } }
+            DirectionsButton(coordinate: place.coordinate, role: .quiet) { Task { await navigator.findRoutes() } }
         }
     }
 

@@ -18,6 +18,7 @@ struct ParkingMapView: UIViewRepresentable {
     let navigator: Navigator
     let fuel: FuelModel
     let parked: ParkedModel
+    let look: StreetLook
     let isSatellite: Bool
 
     /// How far a finger's tap can land from a street and still select it, in screen points.
@@ -28,7 +29,7 @@ struct ParkingMapView: UIViewRepresentable {
     static let turnBannerHeight: CGFloat = 120
     /// Room for the map buttons (top right, hidden while driving; see MapControls), so the
     /// compass never lands under them.
-    static let mapButtonsClearance: CGFloat = 112
+    static let mapButtonsClearance: CGFloat = 160
 
     func makeUIView(context: Context) -> MKMapView {
         // The size it's about to be given, so it can open in the right place rather than move there.
@@ -90,11 +91,14 @@ struct ParkingMapView: UIViewRepresentable {
         let showsParking = model.showsParking && !fuel.isOn && !isGuiding
         let showsCongestion = model.showsCongestion && !isGuiding
         let ulez = model.showsULEZ && !isGuiding ? ULEZZone.shared.polygons : []
-        let selection = isGuiding ? nil : model.selection
+        // Between bays, the street's outline would only cover the road markings.
+        let selection = isGuiding || look.isBetweenBays ? nil : model.selection
         let cameraTarget = model.cameraTarget
+        let isLooking = look.isOpen
 
         context.coordinator.applyStyle(isSatellite: isSatellite, to: mapView)
-        mapView.layoutMargins = Self.layoutMargins(isDriving: isDriving, routes: navigator.phase == .routes ? navigator.routes.count : 0, safeArea: mapView.safeAreaInsets)
+        mapView.layoutMargins = isLooking ? Self.lookMargins(height: mapView.bounds.height, safeArea: mapView.safeAreaInsets)
+            : Self.layoutMargins(isDriving: isDriving, routes: navigator.phase == .routes ? navigator.routes.count : 0, safeArea: mapView.safeAreaInsets)
         mapView.showsBuildings = !isGuiding
 
         context.coordinator.apply(zones: zones, streets: streets, bays: bays, statuses: statuses,
@@ -118,7 +122,7 @@ struct ParkingMapView: UIViewRepresentable {
         }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(model: model, navigator: navigator, fuel: fuel) }
+    func makeCoordinator() -> Coordinator { Coordinator(model: model, navigator: navigator, fuel: fuel, look: look) }
 
     /// In absolute screen terms (the view's `insetsLayoutMarginsFromSafeArea` is off, so this is
     /// the whole story): enough at the bottom for the logo and legal link to clear the sheet at
@@ -132,12 +136,18 @@ struct ParkingMapView: UIViewRepresentable {
                      right: max(8, safeArea.right))
     }
 
+    /// The map left under a street photo.
+    static func lookMargins(height: CGFloat, safeArea: UIEdgeInsets) -> UIEdgeInsets {
+        UIEdgeInsets(top: height * StreetLook.photoShare + 8, left: max(8, safeArea.left), bottom: safeArea.bottom + 8, right: max(8, safeArea.right))
+    }
+
     // MARK: - Coordinator
 
     @MainActor final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         let model: AppModel
         let navigator: Navigator?
         let fuel: FuelModel?
+        let look: StreetLook?
         let fuelLayer = FuelLayer()
         var currentZoom: Double = 12
         private var wasFuelOn = false
@@ -180,14 +190,16 @@ struct ParkingMapView: UIViewRepresentable {
         var bayEdgeSignature: Int?
         var selectionOverlays: [SelectionOverlay] = []
         var drawnSelection: MapSelection?
-        var drawnSelectionStatus: ParkingStatus?
+        var drawnSelectionSignature: Int?
         var labelAnnotations: [ZoneLabelAnnotation] = []
         // Owned by StreetSigns.
         var signs: [StreetSign] = []
         var signSpots: [String: StreetSigns.Spot?] = [:]     // by street id; nil where there's no line to put one on
         var signsDrawnAt: MKMapRect?
 
-        init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil) { self.model = model; self.navigator = navigator; self.fuel = fuel }
+        init(model: AppModel, navigator: Navigator? = nil, fuel: FuelModel? = nil, look: StreetLook? = nil) {
+            self.model = model; self.navigator = navigator; self.fuel = fuel; self.look = look
+        }
 
         // MARK: Fuel mode
 
@@ -213,6 +225,8 @@ struct ParkingMapView: UIViewRepresentable {
             Task { await model.mapMoved(to: box, width: width, isMoving: true) }
         }
 
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) { look?.mapMoves() }
+
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             currentZoom = MapGeometry.zoomLevel(span: mapView.region.span, viewWidthPoints: Double(mapView.bounds.width))
             let fuelOn = fuel?.isOn == true
@@ -227,14 +241,16 @@ struct ParkingMapView: UIViewRepresentable {
                                  typical: fuel.prices?.typical, selectedID: fuel.selectedID, to: mapView)
             }
             let box = GeoBox(mapView.region), width = MapGeometry.width(of: mapView)
-            let at = mapView.convert(CGPoint(x: mapView.bounds.midX, y: mapView.bounds.height * Self.focusHeight), toCoordinateFrom: mapView)
+            let at = mapView.convert(CGPoint(x: mapView.bounds.midX, y: mapView.bounds.height * spotHeight), toCoordinateFrom: mapView)
             let focus = isGuiding || navigator?.isDriving == true ? model.focus : .init(latitude: at.latitude, longitude: at.longitude, width: width)
+            let turn = look?.turn ?? 0, heading = mapView.camera.heading
             Task {
                 if model.focus != focus { model.focus = focus }
                 fuel?.mapMoved(to: box)
                 // Never load street tiles while fuel mode hides them; syncFuelTransition catches up
                 // on the live box once parking comes back.
                 if !fuelOn { await model.mapMoved(to: box, width: width) }
+                look?.mapStopped(at: at, heading: heading, turn: turn)
             }
         }
     }

@@ -2,6 +2,31 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 1 January 2027: street view with the map under it
+
+State: on `feat/ios-today`, not in a build yet. Build 24 is still the latest on TestFlight.
+
+Done
+- Street view is Apple's photo on the top half and the live parking map on the bottom half, like Apple Maps. Move the map or
+  tap it, and the photo follows. Two arrows go about 10 m along the street. Dragging the photo turns it.
+- The answer sits on the marker: "Pay until 6pm", "Loading only". Tap it for that street's card. The X goes back to where you
+  were. It opens from a new binoculars button on the map, and from the photo on any card.
+- Where a council's bays are all in the app and there's none at the marker, it says "No parking bay here", not the street's
+  own answer. That answer is for somewhere else on the street; the marker may be at a bus stop.
+- A picked street is drawn in its own colours inside the outline. It had gone white.
+
+Watch out
+- The photo can be turned only when Apple's view is shown full screen, so it has a window of its own, half as tall
+  (`StreetLookPhoto`). Apple doesn't document that: check it on a real iPhone and after each iOS update.
+- Apple's own stepping is off. It doesn't say where a step went, so the map couldn't follow.
+- `StreetLook.turn` goes up with every move, so a late photo or answer for a spot the map has left is dropped.
+
+Checked
+- 521 tests pass. In the simulator: light, dark, no photo, still loading, from the map, a street, a place and a petrol station.
+
+Not checked
+- A real iPhone, VoiceOver, a smaller iPhone, and a photo that fails to load (only in tests).
+
 ## 1 January 2027: build 24, the home screen as on the board, home and permit, reset
 
 State: build 24 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `7ae9526`. Build 23 plus this. Apple was still

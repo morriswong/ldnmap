@@ -10,6 +10,7 @@ struct RootView: View {
     let mine: MyCarModel
     @State private var pages: SheetPages
     @State private var today: TodayModel
+    @State private var look: StreetLook
     @State private var height = SheetHeight.half
     @State private var heights = SheetHeights()
     @State private var homePoints = 0.0
@@ -26,15 +27,19 @@ struct RootView: View {
         self.model = model; self.navigator = navigator; self.fuel = fuel; self.parked = parked; self.nearby = nearby; self.mine = mine
         _pages = State(initialValue: SheetPages(model: model, navigator: navigator, fuel: fuel))
         _today = State(initialValue: TodayModel(app: model))
+        _look = State(initialValue: StreetLook(model: model, navigator: navigator, fuel: fuel))
     }
 
     var body: some View {
-        ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked, isSatellite: isSatellite)
+        ParkingMapView(model: model, navigator: navigator, fuel: fuel, parked: parked, look: look, isSatellite: isSatellite)
             .ignoresSafeArea()
-            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location, pages: pages) }
+            .overlay { if look.isOpen { StreetLookMarker(look: look, model: model) } }
+            .background(StreetLookPhoto(look: look).accessibilityHidden(true))
+            .overlay(alignment: .top) { MapControls(model: model, navigator: navigator, fuel: fuel, location: location, pages: pages, look: look) }
             .overlay(alignment: .top) { if navigator.isDriving { TurnBanner(navigator: navigator) } }
             .background(WindowAppearance(appearance: appearance).accessibilityHidden(true))
-            .sheet(isPresented: .constant(true)) { sheet }
+            // Always there, but for street view, which has the map to itself.
+            .sheet(isPresented: Binding(get: { !look.isOpen }, set: { _ in })) { sheet }
             .task { await start() }
             // Not a Timer here: each redraw would start its minute again, and in a busy one it would never tick.
             .task {
@@ -111,11 +116,11 @@ struct RootView: View {
     @ViewBuilder private var page: some View {
         switch pages.page {
         case .home: HomePage(model: model, today: today, navigator: navigator, fuel: fuel, parked: parked, nearby: nearby, mine: mine, location: location, search: search, pages: pages, height: $height, homePoints: $homePoints, findParking: findParkingAfresh, reset: reset)
-        case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
-        case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages)
+        case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages, look: look)
+        case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages, look: look)
         case .drive: DrivePage(model: model, navigator: navigator, pages: pages, findParking: findParking)
         case .nearby: NearbyPage(model: model, navigator: navigator, nearby: nearby, pages: pages)
-        case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages)
+        case .station: StationPage(fuel: fuel, navigator: navigator, pages: pages, look: look)
         case .trends: TrendsPage(fuel: fuel, pages: pages)
         case .car: CarPage(model: model, parked: parked, pages: pages)
         case .mycar: MyCarPage(mine: mine, pages: pages)
@@ -154,7 +159,7 @@ struct RootView: View {
         #endif
         await zones
         #if DEBUG
-        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, today: today)
+        await PreviewFixtures.apply(pages: pages, model: model, navigator: navigator, fuel: fuel, parked: parked, mine: mine, today: today, look: look)
         if let h = PreviewFixtures.height { try? await Task.sleep(for: .seconds(1)); height = h }
         #endif
     }
@@ -175,6 +180,7 @@ struct RootView: View {
     /// car being added, as they're half done.
     private func startAgain() {
         guard !navigator.isDriving, ![.car, .nearby, .welcome, .addcar].contains(pages.page) else { return }
+        look.close()
         pages.goHome()
         heights.forget()
         search.clear()     // or old results would be in the way of Find parking
@@ -220,6 +226,7 @@ struct RootView: View {
     }
     /// From outside the app, so whatever was going on, a drive included, makes way.
     private func show(_ page: SheetPages.Page) {
+        look.close()
         if navigator.isDriving { navigator.end() }
         if page == .home { pages.goHome() } else { pages.open(page) }
     }

@@ -1,16 +1,17 @@
 import SwiftUI
 
-/// On the map itself: the Congestion Charge sign, what's loading or wrong, and the two map
-/// buttons: what it shows, and where you are. All at the top, clear of the sheet.
+/// On the map itself: the Congestion Charge sign, what's loading or wrong, and the map
+/// buttons: what it shows, street view, and where you are. All at the top, clear of the sheet.
 struct MapControls: View {
     let model: AppModel
     let navigator: Navigator
     let fuel: FuelModel
     let location: LocationPermission
     let pages: SheetPages
+    let look: StreetLook
 
     var body: some View {
-        if !navigator.isDriving {
+        if !navigator.isDriving, !look.isOpen {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: Space.item) {
                     if !navigator.isGuiding {
@@ -19,7 +20,7 @@ struct MapControls: View {
                     }
                 }
                 Spacer()
-                VStack(spacing: 0) { if !navigator.isGuiding { layersButton }; locateButton }
+                VStack(spacing: 0) { if !navigator.isGuiding { layersButton; lookButton }; locateButton }
                     .background(Color.card, in: Capsule()).shadow(color: .black.opacity(0.15), radius: 6, y: 2)
             }
             .padding(.horizontal, Space.edge).padding(.top, 8)
@@ -32,6 +33,13 @@ struct MapControls: View {
             Image(systemName: "square.3.layers.3d").font(.title3.weight(.semibold)).frame(width: 48, height: 48).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("What the map shows")
+    }
+
+    private var lookButton: some View {
+        Button { look.open() } label: {
+            Image(systemName: "binoculars").font(.title3.weight(.semibold)).frame(width: 48, height: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityLabel("Street view")
     }
 
     private var locateButton: some View {

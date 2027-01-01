@@ -46,10 +46,4 @@ import XCTest
         await late.value
         XCTAssertEqual(photo.state(for: there), .failed)
     }
-
-    func testTheNoteSaysWhatToTrust() {
-        XCTAssertEqual(StreetPhotoNote.street, "Photos can be old, so follow the sign when you get there.")
-        XCTAssertEqual(StreetPhotoNote.place(parking: "Parking on Old Brewery Mews"),
-                       "Parking on Old Brewery Mews. Photos can be old, so check the signs when you get there.")
-    }
 }

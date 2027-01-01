@@ -6,6 +6,8 @@ import MapKit
 extension ParkingMapView.Coordinator {
     /// Where a place is put, as a part of the way down the screen.
     static let focusHeight = 0.34
+    /// The same under a street photo, where it's the spot the photo is of.
+    var spotHeight: Double { look?.isOpen == true ? StreetLook.spotHeight : Self.focusHeight }
 
     /// `model.cameraTarget`: come in to street level when further out, and put the place a third of the way down,
     /// clear of a half-height sheet. One worked-out move: measuring the screen mid-animation gives the wrong spot.
@@ -14,7 +16,7 @@ extension ParkingMapView.Coordinator {
         let span = mapView.region.span, size = mapView.bounds.size
         if width == nil, span.longitudeDelta < AppModel.streetSpan,
            Self.isInPlace(mapView.convert(target, toPointTo: mapView), size: size) { return }
-        let full = Self.rect(showing: target, from: mapView.visibleMapRect, span: span, size: size, width: width)
+        let full = Self.rect(showing: target, from: mapView.visibleMapRect, span: span, size: size, width: width, height: spotHeight)
         // MapKit fits what it's given inside the layout margins, so give it only the part between them.
         let m = mapView.layoutMargins, scale = full.width / max(1, mapView.bounds.width)
         let inner = MKMapRect(x: full.minX + m.left * scale, y: full.minY + m.top * scale,
@@ -29,13 +31,13 @@ extension ParkingMapView.Coordinator {
     }
 
     static func rect(showing target: CLLocationCoordinate2D, from visible: MKMapRect, span: MKCoordinateSpan, size: CGSize,
-                     width degrees: Double? = nil) -> MKMapRect {
+                     width degrees: Double? = nil, height part: Double? = nil) -> MKMapRect {
         let isFar = span.longitudeDelta >= AppModel.streetSpan
         let wanted: Double? = degrees ?? (isFar ? AppModel.streetSpan * 0.4 : nil)
         let width = wanted.map { MKMapSize.world.width / 360 * $0 } ?? visible.width
         let height = size.width > 0 ? width * size.height / size.width : width
         let p = MKMapPoint(target)
-        return MKMapRect(x: p.x - width / 2, y: p.y - height * focusHeight, width: width, height: height)
+        return MKMapRect(x: p.x - width / 2, y: p.y - height * (part ?? focusHeight), width: width, height: height)
     }
 
     /// Nudges `coordinate`'s on-screen position up to just above the middle of the map left showing, if it's low

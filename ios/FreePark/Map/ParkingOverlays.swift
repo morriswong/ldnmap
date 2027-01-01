@@ -69,8 +69,8 @@ final class SelectionOverlay: NSObject, MKOverlay {
         case .street(let p, _), .bay(let p, _): coordinate = p.coordinate; boundingMapRect = p.boundingMapRect
         }
     }
-    /// Under the streets, so their own colours show inside the outline.
-    var isUnderStreets: Bool { if case .street = shape { return true } else { return false } }
+    /// Over the other streets but under the bays, which may be on it.
+    var isStreet: Bool { if case .street = shape { return true } else { return false } }
 }
 
 // MARK: - Grouping (pure: no MKMapView)

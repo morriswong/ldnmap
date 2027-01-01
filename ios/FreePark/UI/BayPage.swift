@@ -9,17 +9,18 @@ struct BayPage: View {
     let navigator: Navigator
     let nearby: NearbyModel
     let pages: SheetPages
+    let look: StreetLook
 
     var body: some View {
         if let card = model.card {
             let answer = ShortAnswer(card: card, day: model.moment.day)
             SheetPage(title: card.title, subtitle: card.subtitle?.asSentence, close: pages.close) {
                 VStack(alignment: .leading, spacing: Space.item) {
-                    StreetPhotoCard(coordinate: coordinate, title: card.title, note: StreetPhotoNote.street, height: StreetPhoto.height(above: answer)) {
+                    StreetPhotoCard(look: look, coordinate: coordinate, title: card.title, height: StreetPhoto.height(above: answer)) {
                         ShortAnswerCard(answer: answer, isUnderPhoto: $0)
-                    } actions: { action(card, $0) }
+                    }
                     ParkingDay(card: card, model: model)
-                    action(card) { $0() }.padding(.top, 4)
+                    action(card).padding(.top, 4)
                 }
                 if let sign = card.sign { SignPlateView(sign: sign) }
                 if !card.bayCounts.isEmpty { BayStripView(counts: card.bayCounts, areDrawn: !model.bays.isEmpty) }
@@ -33,12 +34,12 @@ struct BayPage: View {
     }
 
     /// Permit holders only, or no parking at all: directions there would be no help, so it's somewhere near instead.
-    @ViewBuilder private func action(_ card: ParkingCard, _ leave: @escaping Leave) -> some View {
+    @ViewBuilder private func action(_ card: ParkingCard) -> some View {
         if let c = coordinate {
             if card.status == .permit || card.status == .tfl {
-                ParkNearButton { leave { pages.openNearby(nearby, around: c, title: card.title) } }
+                ParkNearButton { pages.openNearby(nearby, around: c, title: card.title) }
             } else {
-                DirectionsButton(coordinate: c) { leave { Task { await navigator.directions(to: c, title: card.title) } } }
+                DirectionsButton(coordinate: c) { Task { await navigator.directions(to: c, title: card.title) } }
             }
         }
     }
