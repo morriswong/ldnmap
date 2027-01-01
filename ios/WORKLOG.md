@@ -2,9 +2,10 @@
 
 Newest first. What was done, what's checked, and what's next.
 
-## 1 January 2027: street view with the map under it
+## 1 January 2027: build 25, street view with the map under it
 
-State: on `feat/ios-today`, not in a build yet. Build 24 is still the latest on TestFlight.
+State: build 25 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `4c36d76`. Build 24 plus this. Apple was still
+processing it when this was written.
 
 Done
 - Street view is Apple's photo on the top half and the live parking map on the bottom half, like Apple Maps. Move the map or
