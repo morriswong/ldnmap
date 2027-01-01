@@ -32,7 +32,7 @@ Checked
 
 Not checked
 - A real iPhone, VoiceOver, a smaller iPhone, and a photo or streets that fail to load (only in tests).
-- The other 20 boroughs by eye. Their data is of the same kinds.
+- The other 21 boroughs by eye. Their data is of the same kinds.
 
 ## 1 January 2027: build 24, the home screen as on the board, home and permit, reset
 
