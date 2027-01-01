@@ -2,9 +2,10 @@
 
 Newest first. What was done, what's checked, and what's next.
 
-## 1 January 2027: the home screen as on the board, home and permit, reset (not uploaded)
+## 1 January 2027: build 24, the home screen as on the board, home and permit, reset
 
-State: on `feat/ios-today`, after build 23. Not in TestFlight: it waits for an OK on the recording.
+State: build 24 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `7ae9526`. Build 23 plus this. Apple was still
+processing it when this was written.
 
 Done
 - The map: thick streets you can park on with a £, £0 or ? sign, thin red ones you can't, stations and parks. No zone fills
