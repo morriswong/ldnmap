@@ -103,6 +103,23 @@ Past failures: a one-line "zoom button blocked" complaint cascaded into 4 broken
 - **Reviewer disagreement → flag the structural difference** — if two reviewers propose mechanically different solutions (e.g. `top` vs `padding-top`), state explicitly which is a correctness issue vs a style preference. Don't treat them as equal options.
 - **Layered guesses → stop** — if the same visible bug has been shipped twice without resolution, the third attempt must not be another guess. Stop, request a fresh screenshot or live debug session.
 
+## Test every level of parking data, not just Hampstead
+
+Hampstead is the best case. Only Camden and Hackney have every bay mapped; everywhere else the data is thinner, and that is where answers go wrong. (Street view once said "Free" beside double yellow lines in Newham, and a Hampstead-only check missed it.)
+
+Before calling any parking change done, on the website or in the iPhone app, look at it at **every** level, from most data to least:
+
+1. Every bay mapped: Camden (bays only), Hackney (bays and yellow lines). Try a bay, a yellow line and a gap between bays.
+2. Zone hours only, no bays: most boroughs, such as Westminster, Hammersmith and Fulham, Newham.
+3. Event-day zones, red routes and no-parking streets: Richmond, Lambeth, Greenwich.
+4. A zone whose hours couldn't be read: Barking and Dagenham.
+5. No known zone: Sutton. Zones missing from the map: Hounslow. No zone map at all: Barnet.
+6. No data: outside London, and when the streets fail to load.
+
+- For the app, `ios/tools/data_levels.sh` photographs a screen at all of these except a failed load, which needs a test. Look at every picture, and compare the answer with what the street photo shows.
+- The less we know, the less sure the words must be. A zone's hours are never an answer for one exact spot.
+- Recordings and pictures for review must include a low-data place, and the report must say which levels were checked and which weren't.
+
 ## Linear tickets
 
 Always assign new Linear tickets for this repo to the `ldnmap` project (project ID: `70541a2f-aa3f-45a7-824b-2e5b015bfb6f`, team: `wch`).

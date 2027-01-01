@@ -12,7 +12,11 @@ Done
 - The answer sits on the marker: "Pay until 6pm", "Loading only". Tap it for that street's card. The X goes back to where you
   were. It opens from a new binoculars button on the map, and from the photo on any card.
 - Where a council's bays are all in the app and there's none at the marker, it says "No parking bay here", not the street's
-  own answer. That answer is for somewhere else on the street; the marker may be at a bus stop.
+  own answer. That answer is for somewhere else on the street; the marker may be at a bus stop. Only Camden and Hackney.
+- Everywhere else the app knows only the zone's hours, so the answer is outlined, not filled, and adds "check signs and
+  lines". In Newham it had said a solid green "Free" beside double yellow lines.
+- With no streets it says "No parking details here", or "Parking didn’t load here" if that's why.
+- A picked street with no parking on either side is red. It had gone white.
 - A picked street is drawn in its own colours inside the outline. It had gone white.
 
 Watch out
@@ -22,10 +26,13 @@ Watch out
 - `StreetLook.turn` goes up with every move, so a late photo or answer for a spot the map has left is dropped.
 
 Checked
-- 521 tests pass. In the simulator: light, dark, no photo, still loading, from the map, a street, a place and a petrol station.
+- 523 tests pass. In the simulator: light, dark, no photo, still loading, from the map, a street, a place and a petrol station.
+- Every level of data, light and dark, with `tools/data_levels.sh`: Camden, Hackney, Westminster, Hammersmith, Newham,
+  Richmond, Lambeth, Barking, Greenwich, Sutton, Hounslow, Barnet and Watford. Moving along: Newham, Barnet, Watford.
 
 Not checked
-- A real iPhone, VoiceOver, a smaller iPhone, and a photo that fails to load (only in tests).
+- A real iPhone, VoiceOver, a smaller iPhone, and a photo or streets that fail to load (only in tests).
+- The other 20 boroughs by eye. Their data is of the same kinds.
 
 ## 1 January 2027: build 24, the home screen as on the board, home and permit, reset
 

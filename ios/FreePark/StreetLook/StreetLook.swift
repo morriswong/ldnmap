@@ -42,7 +42,8 @@ import Observation
         self.model = model; self.navigator = navigator; self.fuel = fuel; self.fetch = fetch
     }
 
-    enum Answer { case street(ParkingCard), noBay, zoomIn, unknown }
+    /// `street`: for the spot itself. `zone`: only the hours round here, as this council's bays and lines aren't in the app.
+    enum Answer { case street(ParkingCard), zone(ParkingCard), noBay, zoomIn, unknown, failed }
 
     /// Whether you can park at the spot itself. The map's own answer for the bay or street there, but where every bay on the
     /// street is known and none is here, that answer is for somewhere else along it: this may be a bus stop. nil while the map
@@ -51,7 +52,9 @@ import Observation
         guard spot != nil, !fuel.isOn else { return nil }
         if model.isZoomedOut { return .zoomIn }
         if isBetweenBays { return .noBay }
-        return model.card.map(Answer.street) ?? .unknown
+        guard let card = model.card else { return model.loadError == nil ? .unknown : .failed }
+        if case let .street(street, _)? = model.selection, !street.isRedRoute, street.noZone == nil { return .zone(card) }
+        return .street(card)
     }
     var isBetweenBays: Bool {
         if isOpen, case let .street(street, _)? = model.selection { BayStore.hidesZoneColour(street) } else { false }

@@ -5,14 +5,14 @@ import XCTest
 /// The photo, the answer and the map are always about the same spot.
 @MainActor final class StreetLookTests: XCTestCase {
     private final class Data: ParkingDataProviding, @unchecked Sendable {
-        let street: StreetFeature, bays: [BayFeature]
-        init(_ street: StreetFeature, _ bays: [BayFeature]) { self.street = street; self.bays = bays }
+        let street: StreetFeature?, bays: [BayFeature], fails: Bool
+        init(_ street: StreetFeature?, _ bays: [BayFeature], fails: Bool = false) { self.street = street; self.bays = bays; self.fails = fails }
         func loadZones() async throws -> [ZoneFeature] { [] }
         func loadCongestionZone() async throws -> [[[CLLocationCoordinate2D]]] { [] }
-        func streets(in box: GeoBox) async throws -> [StreetFeature] { [street] }
+        func streets(in box: GeoBox) async throws -> [StreetFeature] { if fails { throw Offline() }; return [street].compactMap { $0 } }
         func bays(in box: GeoBox) async -> [BayFeature] { bays }
     }
-    private struct Offline: Error {}
+    fileprivate struct Offline: Error {}
     private let a = CLLocationCoordinate2D(latitude: 51.4893, longitude: -0.2068)
     private var model: AppModel!, navigator: Navigator!, asked: [CLLocationCoordinate2D] = []
 
@@ -100,10 +100,26 @@ import XCTest
             let look = await look(in: borough), gap = a.moved(100, towards: 90)
             look.open(at: gap)
             await settle(look, at: gap)
-            if case .noBay? = look.answer { XCTAssertTrue(isGap) } else if case .street? = look.answer { XCTAssertFalse(isGap) } else { XCTFail(borough) }
+            if case .noBay? = look.answer { XCTAssertTrue(isGap) } else if case .zone? = look.answer { XCTAssertFalse(isGap, "its zone's hours, never a yes to this very spot") } else { XCTFail(borough) }
             look.open(at: a.moved(30, towards: 90)); look.go(to: a.moved(30, towards: 90))
             await settle(look, at: model.cameraTarget!)
             guard case .street? = look.answer else { return XCTFail("on the bay itself") }
+        }
+    }
+
+    /// The least there can be: no streets at all, outside London or because they didn't load. Those aren't the same.
+    func testWithNoStreetsItSaysWhyAndStillShowsThePhoto() async {
+        for fails in [false, true] {
+            model = AppModel(rules: DevRules(), data: Data(nil, [], fails: fails))
+            navigator = Navigator(finder: AppleRouteFinder(), location: DriveLocation(), voice: DriveVoice())
+            await model.mapMoved(to: GeoBox(west: -0.2085, south: 51.4885, east: -0.2045, north: 51.4905))
+            asked = []
+            let look = StreetLook(model: model, navigator: navigator, fuel: FuelModel(data: FuelStore(), kind: .e10)) { [unowned self] in asked.append($0); return nil }
+            look.open(at: a)
+            await settle(look, at: a)
+            if case .failed? = look.answer { XCTAssertTrue(fails) } else if case .unknown? = look.answer { XCTAssertFalse(fails) } else { XCTFail("\(fails)") }
+            XCTAssertEqual(asked.count, 1)
+            XCTAssertTrue(look.steps.isEmpty)
         }
     }
 

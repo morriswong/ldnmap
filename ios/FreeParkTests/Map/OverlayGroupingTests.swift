@@ -67,6 +67,20 @@ final class OverlayGroupingTests: XCTestCase {
         XCTAssertEqual(drawn.suffix(2).map { o -> ParkingStatus? in if case let .street(_, status) = o.shape { status } else { nil } }, [.permit, .free])
     }
 
+    /// It had gone white, as it's left off the map until it's picked.
+    @MainActor
+    func testAPickedStreetWithNoParkingIsRed() {
+        let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))
+        let mapView = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        var s = street(id: "o:1", ruleKey: "", isRedRoute: false)
+        s.noZone = .noParking
+        coordinator.apply(zones: [], streets: [s], statuses: [:], congestionZone: [], showsParking: true, showsCongestion: false,
+                          selection: .street(s, at: s.lines[0][0]), to: mapView)
+        let last = mapView.overlays(in: .aboveRoads).last as? SelectionOverlay
+        XCTAssertEqual(last?.part, .colour)
+        guard case .street(_, .tfl)? = last?.shape else { return XCTFail("red") }
+    }
+
     @MainActor
     func testASelectedBayKeepsItsColourAsTheTimeChanges() {
         let coordinator = ParkingMapView.Coordinator(model: AppModel(rules: NullRules(), data: NullData()))

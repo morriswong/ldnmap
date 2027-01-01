@@ -139,6 +139,9 @@ extension ParkingMapView.Coordinator {
             if pieces.isEmpty { pieces = [street] }
             colours = ParkingOverlayGrouping.groupStreets(pieces.filter(isColoured), statuses: statuses, bayStatuses: { model.bayStatuses(on: $0) })
             if !colours.red.isEmpty { colours.byStatus[.tfl, default: []] += colours.red }
+            // Left off the map until it's picked, and then it has to say why.
+            let banned = pieces.filter { $0.noZone == .noParking && !$0.isRedRoute && isColoured($0) }
+            if !banned.isEmpty { colours.byStatus[.tfl, default: []] += banned }
             if !colours.outside.isEmpty { colours.byStatus[.unknown, default: []] += colours.outside }
         case nil: break
         }

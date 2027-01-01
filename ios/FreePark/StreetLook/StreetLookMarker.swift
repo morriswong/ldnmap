@@ -41,30 +41,38 @@ struct StreetLookMarker: View {
         var card: ParkingCard?, words: String
         switch answer {
         case let .street(c): card = c; words = ShortAnswer(card: c, day: model.moment.day).title
+        case let .zone(c): card = c; words = ShortAnswer(card: c, day: model.moment.day).title
         case .noBay: card = model.card; words = "No parking bay here"
         case .zoomIn: words = "Zoom in for parking"
         case .unknown: words = "No parking details here"
+        case .failed: words = "Parking didn’t load here"
         }
         let isForHere = if case .street = answer { true } else { false }
-        let colour = isForHere ? card?.status ?? .unknown : .unknown
+        // The hours round here aren't a yes to this very spot, which may have double yellow lines. So it's only outlined
+        // in its colour, and says what to look for in the photo.
+        let isZone = if case .zone = answer { true } else { false }
+        let colour = Color((isForHere || isZone ? card?.status ?? .unknown : .unknown).uiColor)
+        let time = (isForHere || isZone) && !model.isNow ? ClockText.moment(model.moment) : nil
+        let small = [time, isZone ? "check signs and lines" : nil].compactMap { $0 }.joined(separator: " · ")
         return Button { look.close(showingStreet: true) } label: {
             VStack(spacing: 0) {
                 HStack(spacing: 5) {
                     Text(words).font(.subheadline.bold())
                     if card != nil { Image(systemName: "chevron.right").font(.caption2.bold()).opacity(0.7) }
                 }
-                if isForHere, !model.isNow { Text(ClockText.moment(model.moment)).font(.caption2.weight(.semibold)).opacity(0.85) }
+                if !small.isEmpty { Text(small.prefix(1).uppercased() + small.dropFirst()).font(.caption2.weight(.semibold)).opacity(0.85) }
             }
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color(UIColor.onStatus))
+            .foregroundStyle(isZone ? Color.primary : Color(UIColor.onStatus))
             .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 38)
-            .background(Color(colour.uiColor), in: .capsule)
+            .background(isZone ? Color.card : colour, in: .capsule)
+            .overlay { if isZone { Capsule().strokeBorder(colour, lineWidth: 3) } }
             .shadow(color: .black.opacity(0.25), radius: 4, y: 1)
             .frame(maxWidth: 300)
         }
         .buttonStyle(.plain)
         .allowsHitTesting(card != nil)
-        .accessibilityLabel([words, card?.title].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([words, isZone ? "Check signs and lines" : nil, card?.title].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint(card == nil ? "" : "Opens the street’s details")
     }
 
