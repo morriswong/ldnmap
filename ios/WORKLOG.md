@@ -4,7 +4,8 @@ Newest first. What was done, what's checked, and what's next.
 
 ## 1 January 2027: build 23, a new home page with the day on a bar
 
-State: on `feat/ios-today`, build 22 plus this. `feat/ios-fuel-day` isn't in it.
+State: build 23 (0.1.0) is uploaded to TestFlight, from `feat/ios-today` at `50cda2f`. Build 22 plus this, without
+`feat/ios-fuel-day`. Apple was still processing it when this was written.
 
 Done
 - The home page says what parking is like around the middle of the map, and until when: "Pay to park, mostly free from 8pm".
