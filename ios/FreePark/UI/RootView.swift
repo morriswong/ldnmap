@@ -70,7 +70,9 @@ struct RootView: View {
                 // The list's streets are on the parking map, wherever it was opened from.
                 if new.page == .nearby, old.page != .nearby, fuel.isOn { Task { await fuel.show(.parking) } }
             }
-            .onChange(of: model.focus) { _, focus in if let focus { Task { await today.look(at: focus.coordinate, width: focus.width) } } }
+            // Not while the map is about fuel: home is still about the parking it goes back to.
+            .onChange(of: model.focus) { if !fuel.isOn { lookAround() } }
+            .onChange(of: fuel.isOn) { _, isOn in if !isOn, today.centre == nil { lookAround() } }
             // Prices are for the driver's own car once it's known.
             .onChange(of: mine.car.record?.facts, initial: true) { _, facts in model.car = facts }
             .onChange(of: mine.car.validPermit(now: mine.now), initial: true) { _, permit in
@@ -204,6 +206,10 @@ struct RootView: View {
         pages.goHome()
         pages.open(.welcome)
         return true
+    }
+
+    private func lookAround() {
+        if let focus = model.focus { Task { await today.look(at: focus.coordinate, width: focus.width) } }
     }
 
     private func findParkingAfresh() { nearby.startAfresh(); findParking() }

@@ -87,6 +87,7 @@ struct FuelPage: View {
             Text("No fuel stations here. Try moving the map.")
                 .font(.subheadline).foregroundStyle(.secondary)
                 .frame(minHeight: 44, alignment: .leading)
+                .modifier(FadeIn(after: 1))     // the map may still be on its way to some
         }
     }
 

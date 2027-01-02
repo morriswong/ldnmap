@@ -51,9 +51,10 @@ extension EnvironmentValues {
 /// A new page fades in. Only the new one: a bay's or a place's page is blank the moment it closes, so there's nothing
 /// to fade out. Nothing moves, so it's the same with Reduce Motion. It starts again when the page has a new `id`.
 struct FadeIn: ViewModifier {
+    var after = 0.0
     @State private var isShown = false
     func body(content: Content) -> some View {
-        content.opacity(isShown ? 1 : 0).onAppear { withAnimation(.easeOut(duration: 0.18)) { isShown = true } }
+        content.opacity(isShown ? 1 : 0).onAppear { withAnimation(.easeOut(duration: 0.18).delay(after)) { isShown = true } }
     }
 }
 
