@@ -39,7 +39,7 @@ struct HomePage: View {
             if showsSearch {
                 results
             } else {
-                if fuel.isOn { fuelMode } else { parkingMode }
+                parkingMode
                 // At half height these would only peek out, cut off.
                 if more > 0 {
                     VStack(alignment: .leading, spacing: Space.section) { appearancePicker; aboutRows; resetButton }
@@ -195,7 +195,7 @@ struct HomePage: View {
         search.clear()
     }
 
-    // MARK: Parking and fuel
+    // MARK: Parking
 
     @ViewBuilder private var parkingMode: some View {
         VStack(alignment: .leading, spacing: Space.item) {
@@ -231,7 +231,7 @@ struct HomePage: View {
 
     /// The sheet's middle height is as tall as all this, so the map has the rest.
     private func fit() {
-        guard !showsSearch, !fuel.isOn, contentPoints > 0, headerPoints > 0 else { return }
+        guard !showsSearch, contentPoints > 0, headerPoints > 0 else { return }
         homePoints = headerPoints + contentPoints + 8
     }
     /// How much of what's further down shows. At the middle height it would only peek out, cut off.
@@ -267,13 +267,6 @@ struct HomePage: View {
     }
     private func park() {
         if !isNearMe, let centre = today.centre { pages.openNearby(nearby, around: centre, title: today.place ?? "the map") } else { findParking() }
-    }
-
-    /// The way back comes first, where Find parking was.
-    @ViewBuilder private var fuelMode: some View {
-        if CarCard.isNeeded(parked) { CarCard(parked: parked, pages: pages) }
-        BackToParking(model: model, fuel: fuel)
-        FuelHome(fuel: fuel, pages: pages)
     }
 
     // MARK: Settings

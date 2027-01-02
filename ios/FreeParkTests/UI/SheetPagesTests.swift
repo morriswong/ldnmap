@@ -96,6 +96,37 @@ private let here = CLLocationCoordinate2D(latitude: 51.5136, longitude: -0.1340)
         XCTAssertEqual(pages.page, .home)
     }
 
+    func testFuelPricesHaveAWayBackHome() async {
+        await fuel.show(.fuel)
+        XCTAssertEqual(pages.page, .fuel)
+        fuel.selectedID = "one"
+        pages.close()
+        XCTAssertEqual(pages.page, .fuel, "a station closes to the prices")
+        pages.open(.trends); pages.close()
+        XCTAssertEqual(pages.page, .fuel, "and so do the trends")
+        pages.close()
+        XCTAssertEqual(pages.page, .home)
+        XCTAssertFalse(fuel.isOn, "the parking is back on the map")
+    }
+
+    func testFuelPricesPickedFromTheMapsListOpenWhenItCloses() async {
+        pages.open(.map)
+        await fuel.show(.fuel)
+        XCTAssertEqual(pages.page, .map)
+        pages.close()
+        XCTAssertEqual(pages.page, .fuel)
+        pages.goHome()
+        XCTAssertEqual(pages.page, .home)
+    }
+
+    func testFuelPricesLeaveRoomForTheMapAndHomeComesBackAsItWas() {
+        var heights = SheetHeights()
+        XCTAssertEqual(heights.change(from: .home, to: .fuel, at: .large), SheetHeight.half)
+        XCTAssertEqual(heights.change(from: .fuel, to: .station, at: SheetHeight.peek), SheetHeight.half)
+        XCTAssertEqual(heights.change(from: .station, to: .fuel, at: SheetHeight.half), SheetHeight.peek)
+        XCTAssertEqual(heights.change(from: .fuel, to: .home, at: SheetHeight.half), .large)
+    }
+
     func testHalfIsTallerOnAShortPhone() {
         XCTAssertEqual(SheetHeight.halfFraction(of: .init(width: 402, height: 874)), 0.5)       // iPhone 17
         XCTAssertEqual(SheetHeight.homePoints(360, screen: 874), 360); XCTAssertEqual(SheetHeight.homePoints(900, screen: 1000), 660, "there’s always some map")

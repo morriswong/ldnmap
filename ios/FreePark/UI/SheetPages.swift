@@ -3,9 +3,9 @@ import Observation
 import SwiftUI
 
 /// What the one pull-up sheet is showing. A bay, a place, a station and a drive come from what's picked on the
-/// map; the rest are opened from the sheet itself and wait underneath, so closing a bay goes back to them.
+/// map, and fuel prices from what the map shows; the rest are opened from the sheet itself and wait underneath, so closing a bay goes back to them.
 @MainActor @Observable final class SheetPages {
-    enum Page: Hashable { case home, bay, place, station, drive, nearby, car, mycar, addcar, permit, map, trends, welcome, about, sources }
+    enum Page: Hashable { case home, fuel, bay, place, station, drive, nearby, car, mycar, addcar, permit, map, trends, welcome, about, sources }
 
     private let model: AppModel
     private let navigator: Navigator
@@ -21,7 +21,7 @@ import SwiftUI
         if navigator.showsSheet { return .place }
         if model.selection != nil { return .bay }
         if fuel.selectedID != nil { return .station }
-        return opened.last ?? .home
+        return opened.last ?? (fuel.isOn ? .fuel : .home)
     }
 
     func open(_ page: Page) {
@@ -38,10 +38,10 @@ import SwiftUI
             if [.bay, .place, .station].contains(page) { model.cameraTarget = there }
         } else if navigator.isDriving { navigator.end(); clearMap() }
         else if navigator.showsSheet || model.selection != nil || fuel.selectedID != nil { clearMap() }
-        else { _ = opened.popLast() }
+        else if opened.popLast() == nil { fuel.mode = .parking }     // back from fuel prices
     }
 
-    func goHome() { clearMap(); opened = [] }
+    func goHome() { clearMap(); opened = []; fuel.mode = .parking }
 
     /// Places to park around somewhere. Opening the list lets go of what was picked, so what it needs is taken first.
     func openNearby(_ nearby: NearbyModel, around c: CLLocationCoordinate2D, title: String) {
@@ -95,7 +95,8 @@ struct SheetHeights {
             return before
         }
         if new == .home { covered = []; return SheetHeight.half }
-        covered.append((page: old, height: SheetHeight.all.contains(height) ? height : SheetHeight.half))
+        defer { covered.append((page: old, height: SheetHeight.all.contains(height) ? height : SheetHeight.half)) }
+        if new == .fuel { return SheetHeight.half }     // the prices are on the map, so there has to be some
         // Adding a car starts with typing, so it has the whole screen, keyboard and all. How the app works is read in one go.
         return height == .large || new == .addcar || new == .welcome || new == .permit ? .large : SheetHeight.half
     }

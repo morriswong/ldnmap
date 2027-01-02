@@ -101,6 +101,21 @@ struct CloseButton: View {
     }
 }
 
+/// For a page that takes over the sheet and the map, rather than a card over them. It looks like `CloseButton`, on the other side.
+struct BackButton: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.left").font(.subheadline.bold()).foregroundStyle(.secondary)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)     // or it outgrows its circle
+                .frame(width: 30, height: 30).background(Circle().fill(Color(.tertiarySystemFill)))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).padding(.top, -7).padding(.leading, -7)
+        .accessibilityLabel("Back")
+    }
+}
+
 /// `.main`: the page's one yellow button. `.quiet`: any other action beside or below it.
 struct ActionStyle: ButtonStyle {
     enum Role { case main, quiet }

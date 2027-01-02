@@ -2,6 +2,25 @@
 
 Newest first. What was done, what's checked, and what's next.
 
+## 2 January 2027: petrol is a page with a back arrow
+
+State: on `feat/ios-today`, not on TestFlight yet. Build 26 doesn't have it.
+
+Found
+- Fuel prices were the home page with its middle swapped, so they kept home's search field, needed a "Back to parking"
+  button, and had home's settings under them.
+
+Done
+- `FuelPage`, one of the sheet's pages: a back arrow, the fuel as the title and its menu, London's typical price, then the
+  stations. No search: moving the map moves the list. Back gives home and the map as they were.
+- It opens at half height even from a sheet pulled all the way up, as the prices are on the map.
+- With none in view it says "No fuel stations here. Try moving the map."
+
+Checked
+- All 537 tests, 3 of them new. By hand: petrol tile, a station, its X, another fuel, back. Premium diesel at the 16 places
+  of `tools/data_levels.sh`; dark, lowest, tallest, the largest text, and Brighton, which has no stations.
+- Not checked: a real iPhone, a smaller iPhone, VoiceOver.
+
 ## 1 January 2027: the fuel map opens on the nearest stations
 
 State: on `feat/ios-today`, not on TestFlight yet. Build 26 doesn't have it.

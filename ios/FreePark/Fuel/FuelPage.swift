@@ -1,22 +1,40 @@
 import CoreLocation
 import SwiftUI
 
-/// The fuel part of the home page: a fuel type, the cheapest stations on the map now, how that
-/// compares with London typically, the colour key, and the way into the price trends. Lives
-/// inside the home page's own scroll view and margins, so it adds none of its own.
-struct FuelHome: View {
+/// Fuel prices, while the map shows them: the way back and the fuel in the header, then the cheapest stations on the map
+/// now, the colour key, and the way into the price trends. No search: moving the map moves the list.
+struct FuelPage: View {
     let fuel: FuelModel
+    let parked: ParkedModel
     let pages: SheetPages
     private static let maxRows = 5
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.item) {
-            kindMenu
+        SheetScroll {
+            if CarCard.isNeeded(parked) { CarCard(parked: parked, pages: pages) }
+            if typeSize.isAccessibilitySize { typical }
             content
+        } header: {
+            HStack(alignment: .top, spacing: Space.item) {
+                BackButton { pages.close() }
+                VStack(alignment: .leading, spacing: 2) {
+                    kindMenu
+                    if !typeSize.isAccessibilitySize { typical }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Space.edge).padding(.top, 22).padding(.bottom, Space.item)
         }
     }
 
+    @ViewBuilder private var typical: some View {
+        if let typical = fuel.prices?.typical {
+            Text("Typical in London: \(FuelText.pence(typical))").font(.subheadline).foregroundStyle(.secondary)
+        }
+    }
+
+    /// The page's title, and a menu of the other fuels.
     private var kindMenu: some View {
         Menu {
             ForEach(FuelKind.allCases) { kind in
@@ -29,19 +47,17 @@ struct FuelHome: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "fuelpump.fill").font(.title3)
-                Text(fuel.kind.name).font(.headline)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.bold())
+                Text(fuel.kind.name).font(.title2.bold()).lineLimit(2).multilineTextAlignment(.leading)
+                Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.secondary)
             }
             .foregroundStyle(.primary)
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(Capsule().fill(Color(.tertiarySystemFill)))
-            .contentShape(Capsule())
+            .contentShape(Rectangle().inset(by: -8))
         }
         .buttonStyle(.plain)     // the menu's own style drops the arrows
         .tint(.primary)
         .accessibilityLabel("Fuel: \(fuel.kind.name)")
         .accessibilityHint("Choose a different fuel")
+        .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var content: some View {
@@ -57,9 +73,6 @@ struct FuelHome: View {
         } else if !fuel.inView.isEmpty {
             VStack(alignment: .leading, spacing: Space.item) {
                 RowGroup { ForEach(fuel.inView.prefix(Self.maxRows)) { stationRow($0) } }
-                if let typical = fuel.prices?.typical {
-                    Text("Typical in London: \(FuelText.pence(typical))").font(.subheadline).foregroundStyle(.secondary)
-                }
                 if fuel.isLoading, fuel.prices?.isSaved == true {
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Updating prices…") }
                         .font(.footnote).foregroundStyle(.secondary)
@@ -71,7 +84,7 @@ struct FuelHome: View {
                 trendsButton
             }
         } else if fuel.prices != nil {
-            Text("No fuel stations in view.")
+            Text("No fuel stations here. Try moving the map.")
                 .font(.subheadline).foregroundStyle(.secondary)
                 .frame(minHeight: 44, alignment: .leading)
         }

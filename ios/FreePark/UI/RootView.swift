@@ -90,7 +90,7 @@ struct RootView: View {
     }
 
     /// Everything else knows one half height. On the home page it's as tall as what's there.
-    private var half: PresentationDetent { pages.page == .home && !fuel.isOn && homePoints > 0 ? .height(SheetHeight.homePoints(homePoints)) : SheetHeight.half }
+    private var half: PresentationDetent { pages.page == .home && homePoints > 0 ? .height(SheetHeight.homePoints(homePoints)) : SheetHeight.half }
     private var shownHeight: Binding<PresentationDetent> {
         Binding(get: { height == SheetHeight.half ? half : height }, set: { height = $0 == half ? SheetHeight.half : $0 })
     }
@@ -116,6 +116,7 @@ struct RootView: View {
     @ViewBuilder private var page: some View {
         switch pages.page {
         case .home: HomePage(model: model, today: today, navigator: navigator, fuel: fuel, parked: parked, nearby: nearby, mine: mine, location: location, search: search, pages: pages, height: $height, homePoints: $homePoints, findParking: findParkingAfresh, reset: reset)
+        case .fuel: FuelPage(fuel: fuel, parked: parked, pages: pages)
         case .bay: BayPage(model: model, navigator: navigator, nearby: nearby, pages: pages, look: look)
         case .place: PlacePage(model: model, navigator: navigator, nearby: nearby, pages: pages, look: look)
         case .drive: DrivePage(model: model, navigator: navigator, pages: pages, findParking: findParking)
@@ -169,7 +170,7 @@ struct RootView: View {
     private func startAtMyLocation() {
         let asked = Date.now
         location.locate { here in
-            guard [.home, .welcome, .about].contains(pages.page) else { return }
+            guard [.home, .fuel, .welcome, .about].contains(pages.page) else { return }
             if let touched = model.mapTouchedAt, touched > asked { return }
             model.cameraTarget = here
         }
@@ -186,7 +187,6 @@ struct RootView: View {
         search.clear()     // or old results would be in the way of Find parking
         today.close()
         model.useNow()
-        if fuel.isOn { Task { await fuel.show(.parking) } }
         withAnimation(.snappy) { height = SheetHeight.half }
         startAtMyLocation()
     }
